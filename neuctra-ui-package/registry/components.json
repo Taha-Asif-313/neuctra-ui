@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema#",
   "package": "@neuctra/ui",
-  "version": "1.1.1",
-  "generatedAt": "2026-11-21T13:28:32.782Z",
+  "version": "1.1.2",
+  "generatedAt": "2026-12-06T14:31:33.438Z",
   "componentCount": 134,
   "components": [
     {
@@ -12987,7 +12987,7 @@
         }
       ],
       "extends": [],
-      "example": ""
+      "example": "// app/root.tsx\nimport type { ReactNode } from \"react\";\nimport { ThemeScript } from \"@neuctra/ui\";\n\nexport function Layout({ children }: { children: ReactNode }) {\n  return (\n    <html lang=\"en\" suppressHydrationWarning>\n      <head>\n        <ThemeScript />\n        {/* Meta, Links ... */}\n      </head>\n      <body>{children}</body>\n    </html>\n  );\n}"
     },
     {
       "name": "ThemeToggleButton",
@@ -12995,7 +12995,7 @@
       "module": "ThemeToggleButton",
       "category": "actions",
       "propsInterface": "ThemeToggleProps",
-      "description": "A modern, animated dark mode toggle built for SaaS applications. It supports Sun/Moon icon transitions, smooth thumb animation, and works with a context-driven theme system.",
+      "description": "An animated light and dark mode toggle with Sun and Moon icon transitions. Drop it anywhere inside ThemeProvider and it works with no props.",
       "props": [
         {
           "name": "context",
@@ -13034,7 +13034,7 @@
         }
       ],
       "extends": [],
-      "example": "<ThemeToggleButton\n  context={theme}\n  className=\"h-10 w-10\"\n  sunClassName=\"text-amber-400\"\n  moonClassName=\"text-indigo-400\"\n/>"
+      "example": "import { ThemeToggleButton, useTheme } from \"@neuctra/ui\";\n\nfunction NavbarToggle() {\n  const theme = useTheme();\n  return <ThemeToggleButton context={theme} />;\n}"
     },
     {
       "name": "Timeline",
@@ -14004,7 +14004,7 @@
       "description": "Light, dark and system theming for your whole app. Persists the choice, follows OS changes, syncs across tabs, and exposes a useTheme hook for toggles and settings screens.",
       "props": [],
       "extends": [],
-      "example": "function HeaderToggle() {\n  const { resolvedMode, toggle } = useTheme();\n  return (\n    <Card className=\"w-full max-w-md\">\n      <CardBody className=\"flex items-center justify-between gap-3\">\n        <div>\n          <p className=\"text-sm font-semibold text-foreground\">Acme Dashboard</p>\n          <p className=\"text-xs text-muted-foreground\">Theme: {resolvedMode}</p>\n        </div>\n        <ThemeToggleButton context={{ isDark: resolvedMode === \"dark\", toggleTheme: toggle }} />\n      </CardBody>\n    </Card>\n  );\n}\n\n<ThemeProvider defaultMode=\"dark\" applyTo=\"wrapper\" storage={memoryStorage}>\n  <HeaderToggle />\n</ThemeProvider>"
+      "example": "function HeaderToggle() {\n  const { resolvedMode } = useTheme();\n  return (\n    <Card className=\"w-full max-w-md\">\n      <CardBody className=\"flex items-center justify-between gap-3\">\n        <div>\n          <p className=\"text-sm font-semibold text-foreground\">Acme Dashboard</p>\n          <p className=\"text-xs text-muted-foreground\">Theme: {resolvedMode}</p>\n        </div>\n        <ThemeToggleButton />\n      </CardBody>\n    </Card>\n  );\n}\n\n<ThemeProvider defaultMode=\"dark\" applyTo=\"wrapper\" storage={memoryStorage}>\n  <HeaderToggle />\n</ThemeProvider>"
     },
     {
       "name": "useToast",
