@@ -3,7 +3,7 @@
 import { motion, useScroll } from "framer-motion";
 
 const STOPS = [
-  { href: "#assemble", label: "Assemble" },
+  { href: "#assemble", label: "Explore" },
   { href: "#untangle", label: "Why" },
   { href: "#pipeline", label: "How" },
   { href: "#try", label: "Try it" },

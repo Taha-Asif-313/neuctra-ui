@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import AssemblyHero from "@/components/landing/AssemblyHero";
 import AudienceMap from "@/components/landing/AudienceMap";
 import ClosingSection from "@/components/landing/ClosingSection";
 import LiveShowcase from "@/components/landing/LiveShowcase";
 import PipelineSection from "@/components/landing/PipelineSection";
+import ProductHero from "@/components/landing/ProductHero";
 import ScrollRail from "@/components/landing/ScrollRail";
 import SectionHeading from "@/components/landing/SectionHeading";
 import UntangleSection from "@/components/landing/UntangleSection";
@@ -23,7 +23,8 @@ const FAQS = [
       "Yes. It is published under the MIT license, which allows personal and commercial use.",
   },
   {
-    question: "Does Neuctra UI include complete dashboard or authentication templates?",
+    question:
+      "Does Neuctra UI include complete dashboard or authentication templates?",
     answer:
       "Neuctra UI provides components you can compose into dashboards and authentication screens. Your app supplies the page structure, data, validation, authentication, and business logic.",
   },
@@ -38,7 +39,8 @@ const FAQS = [
       "Tailwind must scan the installed component package. Tailwind v4 uses an @source directive in the global stylesheet; Tailwind v3 uses the content configuration. The path depends on your stylesheet location.",
   },
   {
-    question: "Can the Neuctra UI assistant help with a project using another UI library?",
+    question:
+      "Can the Neuctra UI assistant help with a project using another UI library?",
     answer:
       "Yes. Its general UI engineering, design-system, accessibility, responsive design, and SEO guidance can be applied across projects. Neuctra-specific component APIs and tokens apply when a project uses @neuctra/ui.",
   },
@@ -66,7 +68,7 @@ export default function LandingPage() {
           }}
         />
 
-        <AssemblyHero />
+        <ProductHero />
         <UntangleSection />
         <PipelineSection />
         <LiveShowcase />
@@ -117,16 +119,24 @@ export default function LandingPage() {
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {blogPosts.slice(0, 3).map((post) => (
-              <article key={post.slug} className="rounded-2xl border border-border bg-card p-5">
+              <article
+                key={post.slug}
+                className="rounded-2xl border border-border bg-card p-5"
+              >
                 <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                   {post.category}
                 </p>
                 <h3 className="mt-3 text-lg font-semibold leading-snug text-foreground">
-                  <Link href={`/blog/${post.slug}`} className="hover:text-primary">
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="hover:text-primary"
+                  >
                     {post.title}
                   </Link>
                 </h3>
-                <p className="mt-3 text-sm leading-6 text-secondary">{post.summary}</p>
+                <p className="mt-3 text-sm leading-6 text-secondary">
+                  {post.summary}
+                </p>
               </article>
             ))}
           </div>
