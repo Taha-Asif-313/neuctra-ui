@@ -1,6 +1,6 @@
 {
   "name": "@neuctra/ui-cli",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "type": "module",
   "description": "Official CLI for Neuctra UI: sets up @neuctra/ui in Next.js, Vite, React Router and Remix projects with Tailwind CSS v4, theme tokens, ThemeProvider and no theme flash.",
   "author": {

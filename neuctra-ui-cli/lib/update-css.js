@@ -218,19 +218,26 @@ export const updateCssFile = async (cssFile, cwd = process.cwd(), primaryColor =
   css = css.replace(/^\s*@import\s+["']tailwindcss["'][^;]*;\s*$/gm, "");
   css = css.replace(/^\s*@source\s+["'][^"']*@neuctra\/ui[^"']*["']\s*;\s*$/gm, "");
   css = css.replace(/^\s*@custom-variant\s+dark\b[^;]*;\s*$/gm, "");
+  css = css.replace(/^\s*\/\* Dark mode follows the \.dark class that ThemeProvider sets on <html>\. \*\/\s*$/gm, "");
 
   const lines = css.split("\n");
   let insertAt = 0;
+  let firstLocalImport = -1;
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i].trim();
     if (line.startsWith("@import") || line.startsWith("@charset") || line === "" || line.startsWith("/*") || line.startsWith("*") || line.endsWith("*/")) {
       if (line.startsWith("@import") || line.startsWith("@charset")) insertAt = i + 1;
+      if (firstLocalImport < 0 && /^@import\s+["']\.{1,2}\//.test(line)) firstLocalImport = i;
       continue;
     }
     break;
   }
+  // Local stylesheets (e.g. the effects.css the Neuctra MCP adds) are inlined by
+  // Tailwind and may use its layers, so they must come after "tailwindcss";
+  // remote url() imports must stay above it.
+  const tailwindImport = '@import "tailwindcss";';
   const header = [
-    '@import "tailwindcss";',
+    ...(firstLocalImport < 0 ? [tailwindImport] : []),
     `@source "${sourcePath}";`,
     "",
     "/* Dark mode follows the .dark class that ThemeProvider sets on <html>. */",
@@ -238,6 +245,7 @@ export const updateCssFile = async (cssFile, cwd = process.cwd(), primaryColor =
     "",
   ];
   lines.splice(insertAt, 0, ...(insertAt > 0 ? ["", ...header] : header));
+  if (firstLocalImport >= 0) lines.splice(firstLocalImport, 0, tailwindImport);
   css = lines.join("\n");
 
   // 5. Managed theme block at the end, so project styles above can still
