@@ -37,6 +37,7 @@ const sidebarSections = [
     links: [
       { label: "AI Assistant Overview", href: "/docs/ai-assistant" },
       { label: "Neuctra UI MCP", href: "/docs/mcp" },
+      { label: "Effects (Aceternity + React Bits)", href: "/docs/effects" },
       { label: "Remote MCP (HTTP)", href: "/docs/mcp-http" },
       { label: "Neuctra UI CLI", href: "/docs/cli" },
     ],

@@ -192,11 +192,11 @@ export async function setupEffects({ projectPath, framework, language, libraries
       tsx: language !== "js",
       tailwind: { config: "", css: rel(effectsCss), baseColor: "neutral", cssVariables: true, prefix: "" },
       iconLibrary: "lucide",
-      aliases: { components: `${alias}/components`, ui: `${alias}/components/effects`, utils: `${alias}/lib/utils`, lib: `${alias}/lib`, hooks: `${alias}/hooks` },
+      aliases: { components: `${alias}/components`, ui: `${alias}/components/ui`, utils: `${alias}/lib/utils`, lib: `${alias}/lib`, hooks: `${alias}/hooks` },
       registries,
     };
     await fs.writeFile(componentsFile, `${JSON.stringify(config, null, 2)}\n`);
-    changes.push(`Created components.json (effects install to ${alias}/components/effects; component CSS goes to ${rel(effectsCss)})`);
+    changes.push(`Created components.json (Aceternity installs into ${alias}/components/ui, React Bits into ${alias}/components; component CSS goes to ${rel(effectsCss)})`);
   }
 
   // 3. cn helper the registry components import.
@@ -227,7 +227,7 @@ export async function setupEffects({ projectPath, framework, language, libraries
     manual,
     registries,
     aceternityPro,
-    componentsFolder: `${alias}/components/effects`,
+    installFolders: { aceternity: `${alias}/components/ui`, reactBits: `${alias}/components` },
     examples: libraries.map((id) => EFFECT_LIBRARIES[id].example),
     rules: EFFECTS_RULES,
   };
@@ -239,7 +239,7 @@ export function manualEffectsSteps(libraries) {
   return [
     "Effects layer (after Neuctra UI is set up). Do NOT run `npx shadcn init`: it replaces the Neuctra theme tokens.",
     'Create effects.css next to the global stylesheet and add `@import "./effects.css";` right after `@import "tailwindcss";` (before the Neuctra theme block).',
-    `Create components.json with "tailwind.css" pointing at effects.css, aliases.ui = "@/components/effects", aliases.utils = "@/lib/utils", and "registries": ${JSON.stringify(registries)}.`,
+    `Create components.json with "tailwind.css" pointing at effects.css, aliases.components = "@/components", aliases.ui = "@/components/ui", aliases.utils = "@/lib/utils", and "registries": ${JSON.stringify(registries)}.`,
     "Aceternity Pro (optional): put ACETERNITY_PRO_TOKEN=<key> in .env.local (kept out of git) and use the registry form { url, headers: { Authorization: \"Bearer ${ACETERNITY_PRO_TOKEN}\" } }. Without a key, the free registry string above is used.",
     "Vite: add \"paths\": { \"@/*\": [\"./src/*\"] } to tsconfig.json and tsconfig.app.json, and resolve.alias { \"@\": fileURLToPath(new URL(\"./src\", import.meta.url)) } to vite.config.",
     "npm install motion clsx tailwind-merge, and add lib/utils with cn() = twMerge(clsx(inputs)).",

@@ -15,26 +15,10 @@ import {
 } from "lucide-react";
 import { Container, Text } from "@neuctra/ui";
 import ComponentFaq from "@/components/ComponentFaq";
+import { mcpFaq } from "./faq";
 
 const REMOTE_MCP_URL = "https://mcp.ui.neuctra.com/mcp";
 
-const mcpFaq = [
-  {
-    question: "How do I connect Neuctra UI MCP to my AI coding assistant?",
-    answer:
-      "Add https://mcp.ui.neuctra.com/mcp as a remote MCP server in your AI tool's MCP settings - no package installation is required. Most AI tools with remote MCP or connector support (Claude Code, Cursor, Antigravity) accept this URL directly.",
-  },
-  {
-    question: "What can the AI do once Neuctra UI MCP is connected?",
-    answer:
-      "It can call list_components to discover components, get_component to inspect exact props/types/defaults/examples for one component, search_components to find a component by natural-language query, and get_theme to fetch semantic color tokens and styling guidelines - instead of guessing from training data.",
-  },
-  {
-    question: "Do I need to run the MCP server locally?",
-    answer:
-      "No. Choose the hosted server for a quick connection, or run @neuctra/ui-mcp locally when your coding tool supports local stdio servers or you prefer a local process. The assistant still needs to be an MCP-compatible coding tool.",
-  },
-];
 
 const McpDocPage = () => {
   return (
@@ -59,9 +43,10 @@ const McpDocPage = () => {
             </h1>
 
             <p className="text-zinc-200 mt-3 max-w-3xl leading-7">
-              Give your AI coding assistant direct access to Neuctra UI's
-              components, props, examples, theme tokens, and design
-              guidelines.
+              Turn your AI coding assistant into a design agent for Neuctra UI.
+              It sets up your project, asks what you want, plans complete
+              animated and responsive pages with real components and design
+              rules, and checks the code it writes.
             </p>
           </div>
         </div>
@@ -404,29 +389,114 @@ AI generates Neuctra UI code`}
         <DocSection
           icon={Sparkles}
           title="What Can the AI Do?"
-          description="After connecting MCP, you can work with Neuctra UI naturally."
+          description="Neuctra UI MCP works as a design agent: it sets up your project, asks what you want, plans the page and checks the result."
         >
           <div className="grid gap-4 md:grid-cols-2">
             <Benefit
-              title="Find Components"
-              description="Ask the AI to find the best Neuctra UI component for a specific UI requirement."
+              title="Set Up the Project"
+              description="Install Neuctra UI, the theme and Tailwind CSS v4, plus the Aceternity UI and React Bits effects layer, in one step."
             />
-
             <Benefit
-              title="Check Props"
-              description="Ask the AI to inspect the correct props before using a component."
+              title="Ask Before Designing"
+              description="Ask you about style, animation, the main action, the audience and brand colour before any code is written."
             />
-
             <Benefit
-              title="Build Interfaces"
-              description="Ask the AI to create pages and features using actual Neuctra UI components."
+              title="Plan Whole Pages"
+              description="Choose a layout from about 50 real page types and return the components, design rules, motion, SEO and a per-section effects plan."
             />
-
             <Benefit
-              title="Follow the Theme"
-              description="Ask the AI to use Neuctra UI semantic colors and design rules."
+              title="Use the Real API"
+              description="Look up exact imports, props, defaults, examples and usage guidance instead of guessing."
+            />
+            <Benefit
+              title="Add Professional Motion"
+              description="Pick animated backgrounds, text effects and hover effects that fit your brand, coloured with your Neuctra theme."
+            />
+            <Benefit
+              title="Check the Result"
+              description="Validate generated code for foreign UI libraries, unknown props, missing imports and hardcoded colours."
             />
           </div>
+        </DocSection>
+
+        {/* =====================================================
+            QUESTIONS FIRST
+        ====================================================== */}
+
+        <DocSection
+          icon={HelpCircle}
+          title="Questions Before Design"
+          description="The page planning tools ask what you want before they return a plan, so the site matches your taste instead of a default template."
+        >
+          <p className="text-zinc-200 text-sm leading-6">
+            The first call to{" "}
+            <code className="text-primary">neuctra-ui-page-builder</code> or{" "}
+            <code className="text-primary">neuctra-ui-design-from-prompt</code>{" "}
+            returns questions instead of a plan. Your assistant asks you, then
+            calls the tool again with your answers.
+          </p>
+
+          <CodeBlock
+            language="json"
+            code={`{
+  "status": "needs-user-input",
+  "instruction": "STOP. Do not plan, design or write any code yet. Ask the user these questions...",
+  "layoutPreview": { "id": "landing-page", "name": "Marketing Landing Page" },
+  "questions": [
+    {
+      "id": "style",
+      "question": "Which look should the site have? Name any websites you like as well.",
+      "options": [
+        { "label": "Calm & trustworthy (suggested)", "value": "trust" },
+        { "label": "Sleek & technical", "value": "technical" },
+        { "label": "Elegant & premium", "value": "elegant" },
+        { "label": "Bold & playful", "value": "playful" }
+      ]
+    },
+    { "id": "effects", "question": "How much animation and effects should the site have?" },
+    { "id": "primaryAction", "question": "What is the one thing a visitor should do on this page?" },
+    { "id": "audience", "question": "Who is the site for?" },
+    { "id": "brandColor", "question": "Which brand color should the theme use?" }
+  ]
+}`}
+          />
+
+          <ul className="list-disc pl-5 space-y-2 text-zinc-300 text-sm">
+            <li>
+              Marketing pages ask about style, animation, main action, audience
+              and brand colour. App screens ask only about style and density.
+            </li>
+            <li>
+              The suggested option comes first, based on your request. A law firm
+              gets &quot;Calm &amp; trustworthy&quot;, a developer tool gets
+              &quot;Sleek &amp; technical&quot;.
+            </li>
+            <li>
+              You can always type your own answer and name websites you like.
+            </li>
+            <li>
+              Say &quot;just build it&quot; to skip the questions. The assistant
+              then passes <code className="text-primary">skipQuestions: true</code>{" "}
+              and tells you what it assumed.
+            </li>
+          </ul>
+
+          <FrameworkTitle>Second call, with your answers</FrameworkTitle>
+
+          <CodeBlock
+            language="json"
+            code={`{
+  "request": "Landing page for a family law firm",
+  "preferences": {
+    "effectsMood": "trust",
+    "visualDirection": "Calm and credible, like a modern private bank",
+    "effects": "balanced",
+    "primaryAction": "Book a free consultation",
+    "audience": "families going through a divorce",
+    "brandColor": "keep"
+  }
+}`}
+          />
         </DocSection>
 
         {/* =====================================================
@@ -436,195 +506,150 @@ AI generates Neuctra UI code`}
         <DocSection
           icon={Wrench}
           title="Available MCP Tools"
-          description="Neuctra UI MCP exposes focused tools that the AI can use when it needs information."
+          description="Neuctra UI MCP has 10 tools. Your assistant chooses them itself; the inputs below show what it sends."
         >
+          <FrameworkTitle>Project setup</FrameworkTitle>
+
           <ToolCard
-            name="list_components"
-            description="List available Neuctra UI components."
+            name="neuctra-ui-setup"
+            description="Analyze a project, then set it up: installs @neuctra/ui and lucide-react, configures Tailwind CSS v4, merges the theme into your global CSS and wraps the app in ThemeProvider and ToastProvider. Then adds the Aceternity UI and React Bits effects layer and the shadcn MCP server. Works with Next.js, Vite, React Router and Remix."
             input={`{
-  "category": "form"
+  "action": "setup",
+  "framework": "nextjs",
+  "setupMode": "cli",
+  "primaryColor": "#2563eb",
+  "effects": ["aceternity", "react-bits"],
+  "mcpClient": "claude"
 }`}
-            useCase="Use this when the AI needs to discover available components."
+            useCase="Call it first with action: analyze, then with action: setup. It changes files on your computer, so it needs the local MCP server."
           />
 
           <ToolCard
-            name="get_component"
-            description="Get the complete specification for a specific component."
-            input={`{
-  "name": "Button"
-}`}
-            useCase="Use this when the AI needs exact props, types, defaults, and examples."
-          />
-
-          <ToolCard
-            name="search_components"
-            description="Search for components using a natural-language query."
-            input={`{
-  "query": "date picker"
-}`}
-            useCase="Use this when the AI knows what it wants to build but doesn't know the component name."
-          />
-
-          <ToolCard
-            name="get_theme"
-            description="Get Neuctra UI theme tokens and design guidance."
+            name="neuctra-ui-theme-setup"
+            description="Return the semantic colour tokens, their Tailwind CSS mappings and theme initialization guidance."
             input={`{}`}
-            useCase="Use this when the AI needs to style an interface according to Neuctra UI."
+            useCase="Use this to configure or explain the theme system by hand."
+          />
+
+          <FrameworkTitle>Plan pages</FrameworkTitle>
+
+          <ToolCard
+            name="neuctra-ui-page-builder"
+            description="Plan a complete page: the layout from about 50 real page types, design variants, matching components with props, design rules, motion presets, SEO guidance and an effectsPlan with Aceternity UI and React Bits picks per section. Asks its questions first."
+            input={`{
+  "request": "Landing page for an API testing tool for backend developers",
+  "preferences": {
+    "effectsMood": "technical",
+    "effects": "expressive",
+    "primaryAction": "Start free trial",
+    "audience": "backend developers",
+    "brandColor": "keep"
+  }
+}`}
+            useCase="Start here for any website, landing page, dashboard or app screen."
           />
 
           <ToolCard
-            name="get_design_rules"
-            description="Get the styling rules, anti-AI-look rules and the full product design guide."
-            input={`{}`}
-            useCase="Use this before generating any UI, so layout, hierarchy and styling follow Neuctra UI's design rules."
+            name="neuctra-ui-design-from-prompt"
+            description="Plan a screen in one call: UX rules first, then the layout, the components, an implementation contract and the gaps Neuctra UI cannot fill. With output: code it also returns a starting JSX skeleton. Asks its questions first."
+            input={`{
+  "request": "Settings page where a team admin manages members and roles",
+  "output": "code",
+  "sourcePolicy": "neuctra-first",
+  "preferences": { "effectsMood": "modern", "density": "balanced" }
+}`}
+            useCase="Use it when you want a plan and a code skeleton together. Use sourcePolicy neuctra-only to forbid other UI libraries."
           />
 
           <ToolCard
             name="neuctra-ui-landing-design"
-            description="Plan a landing page around your product: a story archetype, a visual direction and a section plan, with rules against a generic AI look. Returns working Framer Motion code and techniques for drawn workflows, stacking and pinned sections, fly-in heroes and before-and-after wipes."
+            description="Design story-led marketing pages: a story archetype, a visual direction and a section plan, then working Framer Motion code for signatures such as drawn workflows, stacking and pinned sections, zoom-through heroes and before-and-after wipes."
             input={`{
   "request": "An open-source API testing tool for backend developers.",
   "avoid": ["developer-first", "terminal-hero"],
   "variation": 1
 }`}
-            useCase="Use this for landing and marketing pages. Pass the usedIds of earlier pages as avoid so each page takes a different shape, then call again with signature ids to get their code or build steps."
+            useCase="Use it for landing pages that need their own shape. Pass the usedIds of earlier pages as avoid, then call again with signature ids to get their code."
+          />
+
+          <FrameworkTitle>Components and rules</FrameworkTitle>
+
+          <ToolCard
+            name="get-neuctra-ui-component"
+            description="Find components for a need in plain words, look one up by name, or get whole sets by layout (forms, dashboards, authentication) or family (table, toast). Returns imports, props, examples, usage guidance and the related design rules. With no arguments it returns a short index of every component."
+            input={`{
+  "request": "a dismissible confirmation dialog"
+}`}
+            useCase="Use it before writing any component, to get its exact props."
           />
 
           <ToolCard
-            name="get_seo_guide"
-            description="Get the SEO, AEO and GEO playbook, or one topic of it."
+            name="get_design_rules"
+            description="Return design guidance in blocks: core, layout, components, accessibilityInteraction, modernDesign, uxLaws and antiAiDesignRules."
             input={`{
-  "topic": "geo"
+  "blocks": ["core", "uxLaws"]
 }`}
-            useCase="Use this before building public pages that need to rank in search and be cited by AI answer engines."
+            useCase="Use it for broader design questions. The page builder already includes the rules each page needs."
+          />
+
+          <FrameworkTitle>Quality and SEO</FrameworkTitle>
+
+          <ToolCard
+            name="validate-ui-code"
+            description="Check generated code for foreign UI libraries, raw controls that should be Neuctra components, unknown props, missing imports, composition gaps and hardcoded colours."
+            input={`{
+  "code": "import { Button } from \\"@neuctra/ui\\";\\nexport default () => <Button>Save</Button>;",
+  "sourcePolicy": "neuctra-first"
+}`}
+            useCase="Run it on every page after it is built."
           />
 
           <ToolCard
-            name="generate_page_seo"
-            description="Generate a page's meta title, description, canonical, OpenGraph tags and a linked JSON-LD schema graph, as a ready snippet for your framework."
+            name="neuctra-ui-seo-setup"
+            description="Return the SEO, AEO and GEO rules for an evidence-based review, with a prioritized list of common fixes and how to verify each one. Read-only audit by default."
             input={`{
-  "framework": "nextjs-app",
-  "pageType": "docs",
-  "siteName": "Neuctra UI",
-  "siteUrl": "https://ui.neuctra.com",
-  "path": "/docs/card",
-  "primaryKeyword": "react card component"
+  "framework": "nextjs-app"
 }`}
-            useCase="Use this for every public page to get correct metadata and structured data in Next.js, Vite, React Router, Astro, TanStack Start, Gatsby or plain HTML."
+            useCase="Use it before launching public pages. Private app screens only need noindex."
           />
 
           <ToolCard
-            name="audit_page_seo"
-            description="Score a page's SEO, AEO and schema and list every fix."
+            name="check-neuctra-ui-registry"
+            description="Report the version of the component registry the MCP server uses, and compare it with a version you pass."
             input={`{
-  "url": "https://example.com/docs/card",
-  "title": "Card",
-  "h1s": ["Card"],
-  "faqCount": 0
+  "upstreamVersion": "1.1.2"
 }`}
-            useCase="Use this to check a finished page before it goes live."
+            useCase="Use it when the AI seems to know an older component API."
           />
         </DocSection>
 
         {/* =====================================================
-            COMPONENT SEARCH
+            EFFECTS
         ====================================================== */}
 
         <DocSection
-          icon={Search}
-          title="Component Discovery"
-          description="The AI can discover components before writing your code."
+          icon={Sparkles}
+          title="Effects with Aceternity UI and React Bits"
+          description="Neuctra UI builds the page; Aceternity UI and React Bits add the motion around it."
         >
-          <FrameworkTitle>
-            list_components
-          </FrameworkTitle>
-
-          <CodeBlock
-            language="json"
-            code={`{
-  "category": "form"
-}`}
-          />
-
           <p className="text-zinc-200 text-sm leading-6">
-            The category is optional. Without a category, the AI can browse
-            the complete component registry.
+            Setup connects both libraries through the shadcn registry without
+            replacing your theme. The page builder then picks animated
+            backgrounds, text effects, hover effects and scroll reveals for each
+            section, matched to your brand mood and coloured with Neuctra tokens.
+            Forms, buttons, cards, dialogs, navigation and tours always stay
+            Neuctra UI components.
           </p>
 
-          <CodeBlock
-            language="json"
-            code={`[
-  {
-    "name": "Calendar",
-    "category": "form",
-    "propCount": 9
-  },
-  {
-    "name": "Checkbox",
-    "category": "form",
-    "propCount": 29
-  },
-  {
-    "name": "DatePicker",
-    "category": "form",
-    "propCount": 15
-  }
-]`}
-          />
-
-          <FrameworkTitle>
-            search_components
-          </FrameworkTitle>
-
-          <CodeBlock
-            language="json"
-            code={`{
-  "query": "loading state"
-}`}
-          />
-
-          <p className="text-zinc-200 text-sm leading-6">
-            This allows the AI to search using functionality, descriptions,
-            categories, component names, and prop information.
-          </p>
-        </DocSection>
-
-        {/* =====================================================
-            COMPONENT DETAILS
-        ====================================================== */}
-
-        <DocSection
-          icon={Code2}
-          title="Get Component Details"
-          description="The AI can inspect a component before using it."
-        >
-          <CodeBlock
-            language="json"
-            code={`{
-  "name": "Button"
-}`}
-          />
-
-          <p className="text-zinc-200 text-sm">
-            The response can provide information such as:
-          </p>
-
-          <ul className="list-disc pl-5 space-y-2 text-zinc-200 text-sm">
-            <li>Component name</li>
-            <li>Category</li>
-            <li>Description</li>
-            <li>Props</li>
-            <li>TypeScript types</li>
-            <li>Required and optional props</li>
-            <li>Default values</li>
-            <li>Prop descriptions</li>
-            <li>Usage examples</li>
-          </ul>
-
-          <p className="text-zinc-300 text-sm leading-6">
-            This is especially useful when the AI has never used a particular
-            Neuctra UI component before.
-          </p>
+          <div className="border border-border rounded-lg p-4 bg-background/40">
+            <p className="text-sm text-zinc-300 leading-6">
+              Read the{" "}
+              <a className="text-primary underline" href="/docs/effects">
+                Effects guide
+              </a>{" "}
+              for what setup changes, the rules, examples and troubleshooting.
+            </p>
+          </div>
         </DocSection>
 
         {/* =====================================================
@@ -638,20 +663,10 @@ AI generates Neuctra UI code`}
         >
           <p className="text-zinc-200 text-sm leading-6">
             The{" "}
-            <code className="text-primary">
-              get_theme
-            </code>{" "}
-            tool provides theme information and styling guidance.
+            <code className="text-primary">neuctra-ui-theme-setup</code> tool
+            returns the theme tokens, and every planning tool includes the
+            styling rules. Generated UI uses semantic tokens such as:
           </p>
-
-          <CodeBlock
-            language="json"
-            code={`{}`}
-          />
-
-          <FrameworkTitle>
-            Semantic Tokens
-          </FrameworkTitle>
 
           <CodeBlock
             language="text"
@@ -675,23 +690,11 @@ bg-info`}
           />
 
           <p className="text-zinc-200 text-sm leading-6">
-            Semantic tokens allow the AI to work with your application's
-            theme instead of randomly choosing colors from a Tailwind
-            palette.
+            Semantic tokens let the AI work with your application&apos;s theme
+            instead of choosing colours from a Tailwind palette, so pages follow
+            your brand colour and dark mode automatically. Effects are coloured
+            with the same tokens.
           </p>
-
-          <FrameworkTitle>
-            Design Guidelines
-          </FrameworkTitle>
-
-          <ul className="list-disc pl-5 space-y-2 text-zinc-200 text-sm">
-            <li>Prefer semantic theme tokens.</li>
-            <li>Avoid unnecessary hardcoded brand colors.</li>
-            <li>Use existing Neuctra UI components.</li>
-            <li>Keep layouts clean and purposeful.</li>
-            <li>Avoid unnecessary visual effects.</li>
-            <li>Follow the application's existing visual language.</li>
-          </ul>
         </DocSection>
 
         {/* =====================================================
@@ -701,50 +704,36 @@ bg-info`}
         <DocSection
           icon={Bot}
           title="How AI Uses MCP"
-          description="The AI can query Neuctra UI whenever it needs additional information."
+          description="A typical request, from an empty folder to a finished page."
         >
           <CodeBlock
             language="text"
             code={`User:
-"Create a registration form using Neuctra UI."
+"Build a landing page for my bakery with Neuctra UI."
 
         ↓
-
-AI searches for relevant components
-
+neuctra-ui-setup          analyze, then set up Neuctra UI + effects
         ↓
-
-search_components
-
+neuctra-ui-page-builder   returns questions
         ↓
-
-AI finds Input, Checkbox and Button
-
+AI asks you               style, animation, main action, audience, colour
         ↓
-
-get_component
-
+neuctra-ui-page-builder   with your answers: layout, components,
+                          rules, SEO and the effects plan
         ↓
-
-AI checks the exact props and examples
-
+get-neuctra-ui-component  exact props for each component it uses
         ↓
-
-get_theme
-
+AI builds the page        installs the planned effects, uses
+                          Neuctra components and theme tokens
         ↓
-
-AI checks the correct theme tokens
-
-        ↓
-
-AI generates the React implementation`}
+validate-ui-code          checks the result`}
           />
 
           <p className="text-zinc-200 text-sm leading-6">
-            You don't have to manually paste Neuctra UI documentation into
-            every prompt. The AI can retrieve the information it needs
-            through MCP.
+            You don&apos;t have to paste Neuctra UI documentation into your
+            prompts. The server also tells your assistant this workflow when it
+            connects, so it uses Neuctra UI for website and page requests even if
+            you don&apos;t name it.
           </p>
         </DocSection>
 
@@ -755,25 +744,25 @@ AI generates the React implementation`}
         <DocSection
           icon={Sparkles}
           title="Example Requests"
-          description="After connecting MCP, you can simply ask your AI assistant to use Neuctra UI."
+          description="After connecting MCP, ask your assistant in plain words."
         >
           <CodeBlock
             language="text"
-            code={`Create a login page using Neuctra UI.
+            code={`Set up this project with Neuctra UI.
 
-Build a registration form using Neuctra UI components.
+Build a landing page for my bakery.
 
-Find the best Neuctra UI component for selecting a date.
+Build a premium, animated homepage for a boutique hotel.
 
-Create a dashboard using Neuctra UI.
+Create a sales analytics dashboard for my team.
 
-Use Neuctra UI semantic theme tokens instead of hardcoded colors.
+Build a settings page where admins manage members and roles.
 
-Create a responsive settings page using Neuctra UI.
+Add an animated background from React Bits behind the hero, in my brand colour.
 
-Check the correct props for the Button component before using it.
+Find the best Neuctra UI component for selecting a date range.
 
-Find a Neuctra UI component suitable for displaying a loading state.`}
+Check this page with validate-ui-code.`}
           />
         </DocSection>
 
@@ -787,9 +776,10 @@ Find a Neuctra UI component suitable for displaying a loading state.`}
           description="Run the MCP server locally when you need a local development setup."
         >
           <p className="text-zinc-200 text-sm leading-6">
-            Most users should use the remote MCP server. A local installation
-            is mainly useful when you are developing or testing the MCP
-            package locally.
+            Use the local server when you want your assistant to set up your
+            project: <code className="text-primary">neuctra-ui-setup</code>{" "}
+            installs packages and edits files, which only works on your own
+            computer. All other tools work the same on the hosted server.
           </p>
 
           <CodeBlock
@@ -941,6 +931,21 @@ AI assistant`}
           />
 
           <Trouble
+            title="Setup didn't change my project"
+            description="neuctra-ui-setup only works with the local MCP server (npx -y @neuctra/ui-mcp). The hosted server runs on Cloudflare and cannot reach the files on your computer."
+          />
+
+          <Trouble
+            title="The AI wrote code without asking me anything"
+            description="Make sure it called neuctra-ui-page-builder or neuctra-ui-design-from-prompt and answered the questions they return. Ask it to use the Neuctra UI page builder and ask you the design questions first."
+          />
+
+          <Trouble
+            title="The AI can't find Aceternity UI or React Bits components"
+            description="Restart your assistant after setup so it loads the shadcn MCP server, and check that components.json lists the @aceternity and @react-bits registries."
+          />
+
+          <Trouble
             title="MCP stopped working after configuration changes"
             description="Restart your AI application after changing MCP configuration so it can initialize the connection again."
           />
@@ -978,9 +983,9 @@ AI assistant`}
                 color="muted"
                 className="leading-6"
               >
-                Connect the remote Neuctra UI MCP server to your AI coding
-                assistant and let it discover components, inspect APIs,
-                understand the theme, and build with Neuctra UI.
+                Connect Neuctra UI MCP to your AI coding assistant and let it set
+                up your project, ask what you want, and build professional,
+                animated, responsive pages with Neuctra UI.
               </Text>
             </div>
           </div>

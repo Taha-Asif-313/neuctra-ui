@@ -222,7 +222,7 @@ export function buildEffectsPlan({ request, layout, pageKind, preferences = {} }
   }
 
   return {
-    source: "Aceternity UI (@aceternity) and React Bits (@react-bits) via the shadcn MCP server; installs into @/components/effects",
+    source: "Aceternity UI (@aceternity) and React Bits (@react-bits) via the shadcn MCP server; Aceternity files install into @/components/ui, React Bits files into @/components",
     requires: "neuctra-ui-setup with the effects layer (components.json registries). If the registries are missing, run neuctra-ui-setup first.",
     intensity,
     mood,
