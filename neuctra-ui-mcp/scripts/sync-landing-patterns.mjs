@@ -18,10 +18,12 @@ const FOUNDATION = {
   "useScrub.js": fromSite("components/landing/useScrub.js"),
   "themeScope.js": fromSite("components/landing/themeScope.js"),
   "Reveal.jsx": fromSite("components/landing/Reveal.js"),
+  "CopyCommand.jsx": fromSite("components/landing/CopyCommand.js"), // imported by assembly-hero
+  "SectionHeading.jsx": fromSite("components/landing/SectionHeading.js"), // imported by untangle, token-tree, audience-map
 };
 
 const SIGNATURES = {
-  "assembly-hero": fromSite("components/landing/AssemblyHero.js"),
+  "assembly-hero": fromPatterns("AssemblyHero.jsx"), // removed from the site in 6149668; kept as a portable pattern
   untangle: fromSite("components/landing/UntangleSection.js"),
   "sideways-pipeline": fromSite("components/landing/PipelineSection.js"),
   "token-tree": fromSite("components/landing/LiveShowcase.js"),

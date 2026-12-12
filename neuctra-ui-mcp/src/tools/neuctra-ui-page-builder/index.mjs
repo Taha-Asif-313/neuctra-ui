@@ -4,6 +4,8 @@ import { findNeuctraUiComponents } from "../get-neuctra-ui-component/index.mjs";
 import { getDesignRulesContext } from "../get-design-rules/index.mjs";
 import { buildSeoGuideContext } from "../neuctra-ui-seo-setup/index.mjs";
 import { selectDesignVariants } from "./variants.mjs";
+import { buildEffectsPlan } from "./effects-plan.mjs";
+import { buildDiscovery } from "./discovery.mjs";
 
 export function getLayouts(layoutData) {
   const grouped = (layoutData?.layoutGroups ?? []).flatMap((group) =>
@@ -61,10 +63,20 @@ export function resolveLayout(request, requestedType, layoutData) {
 const APP_MOTION_CATEGORIES = new Set(["saas-app", "forms", "tools"]);
 const APP_MOTION_LAYOUTS = new Set(["checkout", "shopping-cart", "order-confirmation", "documentation"]);
 
+export function getPageKind(layout) {
+  return APP_MOTION_CATEGORIES.has(layout.category) || APP_MOTION_LAYOUTS.has(layout.id) ? "app" : "marketing";
+}
+
+/** Questions the agent must ask the user before a brief is built, or null when answered or skipped. */
+export function getDiscovery(data, { request, pageType = "auto", preferences = {}, skipQuestions = false }) {
+  const { layout } = resolveLayout(request, pageType, data.layouts);
+  return layout ? buildDiscovery({ request, layout, pageKind: getPageKind(layout), preferences, skipQuestions }) : null;
+}
+
 export function getMotionGuidance(motion, layout) {
   if (!motion) return null;
   const { byPageKind, ...guide } = motion;
-  const pageKind = APP_MOTION_CATEGORIES.has(layout.category) || APP_MOTION_LAYOUTS.has(layout.id) ? "app" : "marketing";
+  const pageKind = getPageKind(layout);
   return { ...guide, pageKind, forThisPage: byPageKind?.[pageKind] };
 }
 
@@ -112,7 +124,7 @@ export function buildPageBrief(data, { request, pageType = "auto", framework = "
   }
 
   const components = getComponentGuidance(data.registry, request, layout);
-  const pageKind = APP_MOTION_CATEGORIES.has(layout.category) || APP_MOTION_LAYOUTS.has(layout.id) ? "app" : "marketing";
+  const pageKind = getPageKind(layout);
   const designRuleNumbers = layout.designRuleNumbers
     ? [...new Set([...layout.designRuleNumbers, 57, 62, ...getUxLawNumbers(layout, pageKind)])]
     : undefined;
@@ -122,6 +134,7 @@ export function buildPageBrief(data, { request, pageType = "auto", framework = "
     framework,
     ruleIds: layout.seoRuleIds,
   });
+  const effectsPlan = buildEffectsPlan({ request, layout, pageKind, preferences });
   const signals = detectTaskSignals(request);
   const designVariants = selectDesignVariants(data.variants, { request, layoutId: layout.id, preferences });
   const preferencesToClarify = [];
@@ -158,7 +171,11 @@ export function buildPageBrief(data, { request, pageType = "auto", framework = "
     ...(designVariants && { designVariants }),
     designRules: design,
     ...(motion && { motion }),
-    seoGuidance: seo ? {
+    effectsPlan,
+    // Signed-in SaaS screens are not indexed, so they skip the SEO guide.
+    seoGuidance: layout.category === "saas-app"
+      ? { note: "Private application screen: set noindex (robots meta) and skip SEO work. Use neuctra-ui-seo-setup only for public pages." }
+      : seo ? {
       framework: seo.framework,
       relevantRules: seo.seoRules,
       implementationSteps: seo.implementationSteps,
@@ -170,6 +187,8 @@ export function buildPageBrief(data, { request, pageType = "auto", framework = "
       ...(designVariants ? ["Build the navigation shell, page header, stat cards and dashboard grid from designVariants.selections. Use the recommended variant unless an alternative clearly fits the brief better; if the project already has an app shell, keep that instead."] : []),
       "Use Neuctra UI components with the exact props and semantic theme tokens from the supplied context.",
       ...(motion ? [`Add medium-level motion with Framer Motion using the motion presets: ${motion.forThisPage} Respect reduced motion and keep brand effects (gradients, glows, blur, animated backgrounds) to theme tokens only.`] : []),
+      ...(effectsPlan.sections.length ? ["Apply effectsPlan section by section: install each pick with its command, wrap or layer it around the Neuctra components for that section, colour it with Neuctra tokens, and follow effectsPlan.rules for budget, mobile and reduced motion."] : []),
+      "Make it responsive from 360px up: single column first, fluid type with clamp(), section padding that grows at md and lg, 44px tap targets, images with sizes and dimensions.",
       "Apply the SEO steps only when the page is public and indexable; protect private application pages.",
       "When framework is auto, inspect the project files and choose metadata and rendering APIs for the installed framework and router.",
     ],
@@ -183,12 +202,12 @@ export function registerNeuctraUiPageBuilderTool(server, data) {
   server.registerTool(
     "neuctra-ui-page-builder",
     {
-      title: "Analyze and plan a Neuctra UI page",
+      title: "Neuctra UI design agent: plan a complete, animated, responsive page",
       description:
-        "Analyze a page request and choose from every layout in the grouped real-world catalog in data/layouts.json, including marketing, SaaS dashboards, commerce, publishing, support, portfolios, communities, events, and system pages. Use pageType=auto to select the closest specific layout from the request, or choose an explicit pageType. Returns the selected recipe, context-matched design variants (navigation shell, page header, stat cards, dashboard grid), matching @neuctra/ui component specs, relevant design rules, Framer Motion animation presets, and SEO guidance.",
+        "Neuctra UI design agent. Start here to design or build any website or app page in React (Next.js, Vite, Remix, React Router): it turns a request into a professional, human-looking, responsive page plan. Analyze a page request and choose from every layout in the grouped real-world catalog in data/layouts.json, including marketing, SaaS dashboards, commerce, publishing, support, portfolios, communities, events, and system pages. Use pageType=auto to select the closest specific layout from the request, or choose an explicit pageType. Returns the selected recipe, context-matched design variants (navigation shell, page header, stat cards, dashboard grid), matching @neuctra/ui component specs, relevant design rules, Framer Motion animation presets, SEO guidance, and an effectsPlan: per-section Aceternity UI and React Bits picks (animated hero backgrounds, text effects, hover cards, CTA borders, logo marquees, count-ups, scroll reveals) with install commands, matched to the brand mood and coloured with the Neuctra theme. Neuctra UI stays the source of every control and surface. The first call returns needs-user-input questions about style, animation, main action, audience and brand colour: ask the user, then call again with the answers in preferences (skipQuestions only when the user says to just build it). Run neuctra-ui-setup first; run validate-ui-code after building.",
       inputSchema: {
         request: z.string().min(8).describe("Describe the page to create and the main user task."),
-        pageType: z.enum(pageTypeOptions).default("auto").describe(`Layout ID from the full catalog (${layouts.map((layout) => layout.id).join(", ")}) or auto to infer the best match from the request.`),
+        pageType: z.enum(pageTypeOptions).default("auto").describe("Layout ID, or auto to infer it from the request."),
         framework: z.enum(["auto", ...FRAMEWORKS, "remix"]).default("auto").describe("Framework and router for framework-specific SEO implementation guidance."),
         preferences: z.object({
           visualDirection: z.string().optional(),
@@ -196,21 +215,27 @@ export function registerNeuctraUiPageBuilderTool(server, data) {
           primaryAction: z.string().optional(),
           platform: z.enum(["desktop", "mobile", "responsive"]).default("responsive"),
           audience: z.string().optional(),
+          effects: z.enum(["auto", "none", "subtle", "balanced", "expressive"]).default("auto").describe("How much Aceternity UI / React Bits motion to plan. auto: expressive for marketing, balanced for trust-led brands (law, health, finance), subtle for app screens."),
+          effectsMood: z.enum(["technical", "elegant", "playful", "trust", "modern"]).optional().describe("Brand mood for effect picks; inferred from the request and visualDirection when omitted."),
+          brandColor: z.string().optional().describe("User's answer to the brand colour question: keep, suggest, or a hex."),
           variants: z.object({
             navigationShell: z.string(),
             pageHeader: z.string(),
             statCard: z.string(),
             dashboardBody: z.string(),
           }).partial().optional().describe("Force a specific variant id per group (see designVariants in the response for ids). Use this to keep an existing app's shell consistent."),
-        }).default({}).describe("Optional design and audience preferences."),
+        }).default({}).describe("The user's answers to the needs-user-input questions, plus any other design and audience preferences."),
+        skipQuestions: z.boolean().default(false).describe("Only when the user explicitly asked to skip questions or to just build it. Otherwise the first call returns questions for the user."),
       },
     },
-    async ({ request, pageType, framework, preferences }) => {
+    async ({ request, pageType, framework, preferences, skipQuestions }) => {
+      const discovery = getDiscovery(data, { request, pageType, preferences, skipQuestions });
+      if (discovery) return { content: [{ type: "text", text: JSON.stringify(discovery) }] };
       const brief = buildPageBrief(data, { request, pageType, framework, preferences });
       if (brief.error) {
         return { isError: true, content: [{ type: "text", text: brief.error }] };
       }
-      return { content: [{ type: "text", text: JSON.stringify(brief, null, 2) }] };
+      return { content: [{ type: "text", text: JSON.stringify(brief) }] };
     },
   );
 }

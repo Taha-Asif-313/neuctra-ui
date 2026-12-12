@@ -29,9 +29,15 @@ function withEmbeddedComponentRules(data) {
   };
 }
 
+const SERVER_INSTRUCTIONS = `Neuctra UI is a design agent for React websites and app UIs: it plans and builds professional, animated, responsive pages that look designed by a person, not generated.
+Use it whenever the user wants a website, landing page, homepage, dashboard or any page designed, built or made to look modern or premium, even if Neuctra is not named.
+Workflow: neuctra-ui-setup (action=analyze, then setup: installs @neuctra/ui, its theme and the Aceternity UI + React Bits effects layer) -> neuctra-ui-page-builder for app and content pages, or neuctra-ui-landing-design for story-led marketing pages (neuctra-ui-design-from-prompt does planning and a code skeleton in one call) -> get-neuctra-ui-component for exact props -> build -> validate-ui-code.
+Neuctra UI components are the source of every control and surface (forms, buttons, cards, dialogs, navigation, toasts, tours) and its theme tokens colour everything. Aceternity UI and React Bits (through the shadcn MCP server) are only for backgrounds, text, hover and motion effects, following the effectsPlan the page builder returns. Never run shadcn init in a Neuctra project.
+Always ask before designing: the page builder and design-from-prompt first return needs-user-input questions (style and reference sites, animation level, main action, audience, brand colour). Ask the user those questions, wait for the answers, and pass them back as preferences. Design to the user's stated taste, not a default template. Skip the questions only when the user says to just build it.`;
+
 export function createServer(inputData = loadDataFromDisk()) {
   const data = withEmbeddedComponentRules(inputData);
-  const server = new McpServer({ name: "neuctra-ui", version: "0.5.0" });
+  const server = new McpServer({ name: "neuctra-ui", version: "0.5.0" }, { instructions: SERVER_INSTRUCTIONS });
 
   registerNeuctraUiSetupTool(server, data);
   registerGetNeuctraUiComponentTool(server, data.registry);

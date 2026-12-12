@@ -69,7 +69,7 @@ export function registerCheckNeuctraUiRegistryTool(server, data) {
             nextAction: status === "needs-review"
               ? "Review upstream changes manually. Do not run sync-registry unless intended."
               : "Continue using the pinned registry.",
-          }, null, 2),
+          }),
         }],
       };
     },

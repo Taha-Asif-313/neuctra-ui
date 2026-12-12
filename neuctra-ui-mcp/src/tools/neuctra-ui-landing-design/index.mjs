@@ -239,7 +239,7 @@ export function registerNeuctraUiLandingDesignTool(server, { landingDesign, land
         result = getLandingGuidance(landingDesign, request, { variation: variation ?? 0, avoid: avoid ?? [] });
       }
 
-      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+      return { content: [{ type: "text", text: JSON.stringify(result) }] };
     },
   );
 }

@@ -18,7 +18,7 @@ export function registerValidateUiCodeTool(server, data) {
     async ({ code, sourcePolicy, fileName }) => ({
       content: [{
         type: "text",
-        text: JSON.stringify(validateUiCode(code, { sourcePolicy, fileName, registry: data.registry }), null, 2),
+        text: JSON.stringify(validateUiCode(code, { sourcePolicy, fileName, registry: data.registry })),
       }],
     }),
   );

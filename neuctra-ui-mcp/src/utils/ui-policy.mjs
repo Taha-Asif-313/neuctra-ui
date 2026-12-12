@@ -75,8 +75,10 @@ export function buildImplementationContract({
     must.push("Prefer @neuctra/ui for every need that has a registry component.");
     must.push("Use a fallback only for a returned gap and keep the fallback narrowly scoped.");
     never.push("Do not introduce a second UI component library for needs Neuctra already covers.");
+    never.push("Do not use Aceternity UI or React Bits for forms, fields, buttons, cards, dialogs, tables, navigation, toasts or tours; Neuctra owns those. Never run shadcn init (it replaces the Neuctra theme).");
     allowedFallbacks = [
       "Framer Motion for animation",
+      "Aceternity UI and React Bits (via the shadcn MCP registries @aceternity / @react-bits) for backgrounds, hover, text and motion effects only, coloured with Neuctra tokens",
       "Chart or media libraries for returned gaps",
       "Native HTML only for semantics that Neuctra does not expose",
     ];

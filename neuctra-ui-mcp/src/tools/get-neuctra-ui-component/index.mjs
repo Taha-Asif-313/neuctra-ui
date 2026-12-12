@@ -158,6 +158,11 @@ function summarize(component, guidance = null) {
   };
 }
 
+// Browsing lists every component, so it stays an index: name, category, first sentence.
+function indexEntry(component) {
+  return { name: component.name, category: component.category, description: component.description?.split(/(?<=\.)\s/)[0] ?? "" };
+}
+
 export function findNeuctraUiComponents(registry, request, { category, limit = 5 } = {}) {
   if (!request?.trim()) return [];
   return registry.components
@@ -187,7 +192,7 @@ export function registerGetNeuctraUiComponentTool(server, registry) {
     {
       title: "Get Neuctra UI components for a UI need",
       description:
-        "Find and retrieve the real @neuctra/ui components that fit a natural-language UI requirement, such as layout containers, input forms, images, carousels, cards, modals, or drawers. Returns exact package imports, prop specifications, documented examples, and per-component usage guidance (where to use / what to avoid / compulsory requirements). By default (`guidance: lean`) the exact design-rule prose is returned once in designRules, so one call is enough and no get_design_rules follow-up is needed. Use layout for intent-level sets (all form components, all display components, all modals and drawers) and family for a group of related components such as table or toast. Omit request/componentName/category to browse all components as summaries.",
+        "Find and retrieve the real @neuctra/ui components that fit a natural-language UI requirement, such as layout containers, input forms, images, carousels, cards, modals, or drawers. Returns exact package imports, prop specifications, documented examples, and per-component usage guidance (where to use / what to avoid / compulsory requirements). By default (`guidance: lean`) the exact design-rule prose is returned once in designRules, so one call is enough and no get_design_rules follow-up is needed. Use layout for intent-level sets (all form components, all display components, all modals and drawers) and family for a group of related components such as table or toast. Omit request/componentName/category to get a one-line index of all components.",
       inputSchema: {
         request: z.string().optional().describe("Describe the UI need naturally, e.g. 'a dismissible confirmation dialog' or 'responsive carousel for product images'."),
         componentName: z.string().optional().describe("Exact component name when already known, e.g. Container, Input, Carousel, Card, Modal, or Drawer."),
@@ -204,7 +209,7 @@ export function registerGetNeuctraUiComponentTool(server, registry) {
       // ranked lookup (also used by the page builder) keeps its behaviour.
       if (layout || family) {
         const result = search.deepSearch(request, { layout, family, category, detail, limit, guidance });
-        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
       }
 
       if (componentName) {
@@ -217,7 +222,7 @@ export function registerGetNeuctraUiComponentTool(server, registry) {
             if (baseline) payload.guidanceBaseline = baseline;
             if (guidance === "full" || guidance === "lean") payload.designRules = search.designRulesFor([exact]);
           }
-          return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }] };
+          return { content: [{ type: "text", text: JSON.stringify(payload) }] };
         }
         if (!request?.trim()) {
           const suggestions = registry.components
@@ -232,7 +237,7 @@ export function registerGetNeuctraUiComponentTool(server, registry) {
               text: JSON.stringify({
                 message: `No exact component named "${componentName}"${category ? ` in category "${category}"` : ""}.`,
                 suggestions,
-              }, null, 2),
+              }),
             }],
           };
         }
@@ -242,15 +247,11 @@ export function registerGetNeuctraUiComponentTool(server, registry) {
         const originals = registry.components
           .filter((component) => !category || component.category === category);
         const payload = {
-          components: originals.map((component) => summarize(
-            component,
-            guidance !== "none" ? search.guidanceFor(component, guidance) : null,
-          )),
+          importFrom: "@neuctra/ui",
+          next: "Call again with componentName, request, layout or family for props, examples, guidance and design rules.",
+          components: originals.map(indexEntry),
         };
-        const baseline = search.guidanceBaseline(guidance);
-        if (guidance !== "none" && baseline) payload.guidanceBaseline = baseline;
-        if (guidance === "full" || guidance === "lean") payload.designRules = search.designRulesFor(originals);
-        return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }] };
+        return { content: [{ type: "text", text: JSON.stringify(payload) }] };
       }
 
       const ranked = findNeuctraUiComponents(registry, request, { category, limit });
@@ -258,9 +259,9 @@ export function registerGetNeuctraUiComponentTool(server, registry) {
       if (!ranked.length) {
         const suggestions = registry.components
           .filter((component) => !category || component.category === category)
-          .map((component) => summarize(component, guidance !== "none" ? search.guidanceFor(component, guidance) : null));
+          .map(indexEntry);
         return {
-          content: [{ type: "text", text: JSON.stringify({ message: "No component matched that request. Browse these available components or refine the request.", suggestions }, null, 2) }],
+          content: [{ type: "text", text: JSON.stringify({ message: "No component matched that request. Browse these available components or refine the request.", suggestions }) }],
         };
       }
 
@@ -282,7 +283,7 @@ export function registerGetNeuctraUiComponentTool(server, registry) {
       return {
         content: [{
           type: "text",
-          text: JSON.stringify(payload, null, 2),
+          text: JSON.stringify(payload),
         }],
       };
     },

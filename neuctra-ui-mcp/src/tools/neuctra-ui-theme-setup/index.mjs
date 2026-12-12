@@ -10,7 +10,7 @@ export function registerNeuctraUiThemeSetupTool(server, { theme }) {
     async () => {
       const { rules, antiAiLookRules, ...themeSetup } = theme;
       return {
-        content: [{ type: "text", text: JSON.stringify(themeSetup, null, 2) }],
+        content: [{ type: "text", text: JSON.stringify(themeSetup) }],
       };
     },
   );

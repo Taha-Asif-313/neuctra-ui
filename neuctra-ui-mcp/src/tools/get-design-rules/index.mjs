@@ -58,7 +58,7 @@ export function registerGetDesignRulesTool(server, { theme, aiDesignRules }) {
     async ({ blocks }) => ({
       content: [{
         type: "text",
-        text: JSON.stringify(getDesignRulesContext(theme, aiDesignRules, undefined, blocks), null, 2),
+        text: JSON.stringify(getDesignRulesContext(theme, aiDesignRules, undefined, blocks)),
       }],
     }),
   );

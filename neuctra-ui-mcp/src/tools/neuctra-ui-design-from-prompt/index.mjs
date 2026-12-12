@@ -10,7 +10,7 @@ import {
   SOURCE_POLICIES,
 } from "../../utils/ui-policy.mjs";
 import { getDesignRulesContext } from "../get-design-rules/index.mjs";
-import { buildPageBrief, getLayouts, resolveLayout } from "../neuctra-ui-page-builder/index.mjs";
+import { buildPageBrief, getDiscovery, getLayouts, resolveLayout } from "../neuctra-ui-page-builder/index.mjs";
 
 // Rules that apply to every generated interface. They are loaded before the
 // prompt is interpreted so layout and component choices are constrained by
@@ -294,7 +294,38 @@ export function buildDesignFromPrompt(data, {
     });
   }
 
-  return narrowResponse(result, { output });
+  return narrowResponse(dedupeDesignRules(result), { output });
+}
+
+// uxRules, designUi and components each carried the same numbered rules; send them once.
+function dedupeDesignRules(result) {
+  const byNumber = new Map();
+  const collect = (value) => {
+    if (Array.isArray(value)) value.forEach(collect);
+    else if (value && typeof value === "object") {
+      if (typeof value.number === "number" && value.content) byNumber.set(value.number, value);
+      else Object.values(value).forEach(collect);
+    }
+  };
+  const ux = result.uxRules.rules ?? {};
+  collect(ux.productDesignRules);
+  collect(result.designUi.designRules?.productDesignRules);
+  collect(result.components.designRules);
+  const { rules, ...uxRules } = result.uxRules;
+  const { designRules: _ui, ...designUi } = result.designUi;
+  const { designRules: _components, ...components } = result.components;
+  return {
+    ...result,
+    uxRules,
+    designRules: {
+      stylingRules: ux.stylingRules ?? result.designUi.designRules?.stylingRules,
+      antiAiDesignRules: ux.antiAiDesignRules ?? result.designUi.designRules?.antiAiDesignRules,
+      goldenRule: ux.goldenRule ?? result.designUi.designRules?.goldenRule,
+      rules: [...byNumber.values()].sort((a, b) => a.number - b.number),
+    },
+    components,
+    designUi,
+  };
 }
 
 export function registerNeuctraUiDesignFromPromptTool(server, data) {
@@ -307,10 +338,10 @@ export function registerNeuctraUiDesignFromPromptTool(server, data) {
     {
       title: "Design a UI screen from a prompt with Neuctra UI first",
       description:
-        "One-call universal UI planning tool with Neuctra UI as the default priority. It resolves UX rules first, uses them to choose the page layout, retrieves real @neuctra/ui components, then returns an implementation contract, gaps, an optional code skeleton, and the full design brief. sourcePolicy=neuctra-first is the default: use Neuctra everywhere it has a component and only fill explicit gaps. Use neuctra-only to forbid other UI sources, or universal to allow other libraries while still preferring Neuctra. output=code returns a starting JSX skeleton; then run validate-ui-code.",
+        "One-call universal UI planning tool with Neuctra UI as the default priority. It resolves UX rules first, uses them to choose the page layout, retrieves real @neuctra/ui components, then returns an implementation contract, gaps, an optional code skeleton, and the full design brief. sourcePolicy=neuctra-first is the default: use Neuctra everywhere it has a component and only fill explicit gaps. Use neuctra-only to forbid other UI sources, or universal to allow other libraries while still preferring Neuctra. output=code returns a starting JSX skeleton; then run validate-ui-code. The first call returns needs-user-input questions about the user's desired style; ask the user, then call again with the answers in preferences.",
       inputSchema: {
         request: z.string().min(8).describe("Describe the screen to create and the main user task."),
-        pageType: z.enum(pageTypeOptions).default("auto").describe(`Layout ID to force, or auto to infer the best match from the prompt and UX rules. ${layouts.map((layout) => layout.id).join(", ")}`),
+        pageType: z.enum(pageTypeOptions).default("auto").describe("Layout ID to force, or auto to infer it from the prompt and UX rules."),
         framework: z.enum(["auto", ...FRAMEWORKS, "remix"]).default("auto").describe("Framework and router for framework-specific SEO guidance."),
         preferences: z.object({
           visualDirection: z.string().optional(),
@@ -318,6 +349,9 @@ export function registerNeuctraUiDesignFromPromptTool(server, data) {
           primaryAction: z.string().optional(),
           platform: z.enum(["desktop", "mobile", "responsive"]).default("responsive"),
           audience: z.string().optional(),
+          effects: z.enum(["auto", "none", "subtle", "balanced", "expressive"]).default("auto").describe("How much Aceternity UI / React Bits motion to plan (see neuctra-ui-page-builder)."),
+          effectsMood: z.enum(["technical", "elegant", "playful", "trust", "modern"]).optional(),
+          brandColor: z.string().optional(),
           variants: z.object({
             navigationShell: z.string(),
             pageHeader: z.string(),
@@ -337,9 +371,12 @@ export function registerNeuctraUiDesignFromPromptTool(server, data) {
           themeTokens: z.array(z.string()).optional(),
           existingShell: z.string().optional(),
         }).default({}).describe("Optional project context from neuctra-ui-setup or the caller."),
+        skipQuestions: z.boolean().default(false).describe("Only when the user explicitly asked to skip questions or to just build it. Otherwise the first call returns questions for the user."),
       },
     },
-    async ({ request, pageType, framework, preferences, detail, limit, guidance, sourcePolicy, output, projectContext }) => {
+    async ({ request, pageType, framework, preferences, detail, limit, guidance, sourcePolicy, output, projectContext, skipQuestions }) => {
+      const discovery = getDiscovery(data, { request, pageType, preferences, skipQuestions });
+      if (discovery) return { content: [{ type: "text", text: JSON.stringify(discovery) }] };
       const result = buildDesignFromPrompt(data, {
         request,
         pageType,
@@ -355,7 +392,7 @@ export function registerNeuctraUiDesignFromPromptTool(server, data) {
       if (result.error) {
         return { isError: true, content: [{ type: "text", text: result.error }] };
       }
-      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+      return { content: [{ type: "text", text: JSON.stringify(result) }] };
     },
   );
 }

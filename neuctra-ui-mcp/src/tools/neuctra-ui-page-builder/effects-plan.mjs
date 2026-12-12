@@ -1,0 +1,246 @@
+// Effects layer for page briefs: Aceternity UI + React Bits on top of Neuctra UI.
+// Names were checked against https://ui.aceternity.com/registry/{name}.json and
+// https://reactbits.dev/r/{Name}-TS-TW.json (Dec 2026).
+// shortcut: hand-kept catalog, re-check names when either registry renames items.
+
+const A = "aceternity";
+const R = "react-bits";
+// Application screens only get quiet, state-confirming motion.
+const APP_SAFE = new Set(["FadeContent", "AnimatedContent", "CountUp", "SpotlightCard", "glowing-effect", "GlareHover"]);
+const MOODS = ["technical", "elegant", "playful", "trust", "modern"];
+
+// [library, name, roles, moods ("*" = any), flags]  flags: w = WebGL/canvas (heavy), g = gsap
+const CATALOG = [
+  // Hero / section backgrounds
+  [A, "aurora-background", ["heroBackground"], ["elegant", "modern", "playful"]],
+  [A, "background-beams", ["heroBackground"], ["technical", "modern"]],
+  [A, "background-beams-with-collision", ["heroBackground"], ["playful", "technical"]],
+  [A, "spotlight-new", ["heroBackground", "ctaBackground"], ["*"]],
+  [A, "lamp", ["heroBackground"], ["modern", "technical"]],
+  [A, "wavy-background", ["heroBackground"], ["playful", "elegant"]],
+  [A, "background-lines", ["heroBackground"], ["trust", "elegant", "modern"]],
+  [A, "background-gradient-animation", ["heroBackground"], ["playful", "modern"]],
+  [A, "shooting-stars", ["heroBackground"], ["technical", "playful"]],
+  [A, "vortex", ["heroBackground"], ["playful"], "w"],
+  [R, "Aurora", ["heroBackground"], ["elegant", "modern"], "w"],
+  [R, "LightRays", ["heroBackground"], ["modern", "elegant", "technical"], "w"],
+  [R, "DarkVeil", ["heroBackground"], ["technical", "modern"], "w"],
+  [R, "Threads", ["heroBackground"], ["technical", "elegant"], "w"],
+  [R, "Silk", ["heroBackground"], ["elegant"], "w"],
+  [R, "DotGrid", ["heroBackground"], ["technical", "modern", "trust"], "w"],
+  [R, "Galaxy", ["heroBackground"], ["playful", "technical"], "w"],
+  [R, "Beams", ["heroBackground"], ["technical"], "w"],
+  [R, "Iridescence", ["heroBackground"], ["playful", "elegant"], "w"],
+  [R, "Orb", ["heroBackground"], ["modern", "technical"], "w"],
+  [R, "Particles", ["heroBackground", "ctaBackground"], ["technical", "playful"], "w"],
+  [A, "background-boxes", ["ctaBackground"], ["playful", "technical", "modern"]],
+  [A, "sparkles", ["ctaBackground"], ["playful", "elegant"]],
+  [A, "meteors", ["ctaBackground"], ["technical", "playful"]],
+  // Headline and accent text
+  [R, "SplitText", ["headline"], ["*"], "g"],
+  [R, "BlurText", ["headline"], ["elegant", "trust", "modern"]],
+  [A, "text-generate-effect", ["headline", "reveal"], ["modern", "elegant", "trust"]],
+  [R, "DecryptedText", ["headline", "accentWord"], ["technical"]],
+  [R, "TextType", ["headline"], ["technical", "playful"], "g"],
+  [A, "typewriter-effect", ["headline"], ["technical", "playful"]],
+  [R, "TrueFocus", ["headline"], ["modern", "technical"]],
+  [A, "flip-words", ["accentWord"], ["*"]],
+  [R, "RotatingText", ["accentWord"], ["playful", "modern", "technical"]],
+  [R, "ShinyText", ["accentWord"], ["elegant", "modern", "technical"]],
+  [R, "GradientText", ["accentWord"], ["playful", "modern"]],
+  [A, "hero-highlight", ["accentWord"], ["trust", "modern"]],
+  [A, "pointer-highlight", ["accentWord"], ["trust", "modern", "elegant"]],
+  [A, "colourful-text", ["accentWord"], ["playful"]],
+  // Scroll reveal
+  [R, "FadeContent", ["reveal"], ["*"], "g"],
+  [R, "AnimatedContent", ["reveal"], ["*"], "g"],
+  [R, "ScrollReveal", ["reveal"], ["elegant", "modern", "trust"], "g"],
+  [R, "ScrollFloat", ["reveal"], ["playful", "modern"], "g"],
+  // Card hover
+  [A, "card-spotlight", ["cardHover"], ["technical", "modern"]],
+  [R, "SpotlightCard", ["cardHover"], ["*"]],
+  [R, "GlareHover", ["cardHover"], ["elegant", "modern", "trust"]],
+  [A, "glowing-effect", ["cardHover"], ["technical", "modern"]],
+  [A, "3d-card", ["cardHover"], ["playful", "modern"]],
+  [R, "TiltedCard", ["gallery"], ["playful", "elegant"]],
+  [A, "evervault-card", ["cardHover"], ["technical"]],
+  [A, "wobble-card", ["cardHover"], ["playful"]],
+  // CTA buttons and cursor
+  [A, "hover-border-gradient", ["cta"], ["*"]],
+  [A, "moving-border", ["cta"], ["technical", "modern", "playful"]],
+  [R, "StarBorder", ["cta"], ["elegant", "technical", "modern"]],
+  [R, "ElectricBorder", ["cta"], ["technical", "playful"]],
+  [R, "Magnet", ["cta"], ["*"]],
+  [R, "ClickSpark", ["cta"], ["playful"]],
+  // Logos, testimonials, stats
+  [R, "LogoLoop", ["marquee"], ["*"]],
+  [A, "infinite-moving-cards", ["marquee"], ["*"]],
+  [R, "CountUp", ["stats"], ["*"]],
+  // Product / workflow showcase
+  [A, "sticky-scroll-reveal", ["showcase"], ["*"]],
+  [A, "tracing-beam", ["showcase"], ["technical", "trust", "modern"]],
+  [A, "container-scroll-animation", ["showcase"], ["modern", "technical", "playful"]],
+  [R, "ScrollStack", ["showcase"], ["modern", "playful", "elegant"]],
+  [A, "compare", ["showcase"], ["*"]],
+  [A, "lens", ["showcase", "gallery"], ["elegant", "playful"]],
+  // Galleries
+  [R, "CircularGallery", ["gallery"], ["playful", "elegant"], "w"],
+  [A, "parallax-scroll", ["gallery"], ["elegant", "modern"]],
+  [A, "focus-cards", ["gallery"], ["elegant", "modern", "playful"]],
+].map(([library, name, roles, moods, flags = ""]) => ({
+  library,
+  name,
+  roles,
+  moods,
+  heavy: flags.includes("w"),
+  install: library === A ? `npx shadcn@latest add @aceternity/${name}` : `npx shadcn@latest add @react-bits/${name}-TS-TW`,
+}));
+
+const ROLE_USE = {
+  heroBackground: "Decorative layer: absolute inset-0 -z-10, pointer-events-none, aria-hidden, behind the Neuctra Container holding the hero copy and Buttons.",
+  ctaBackground: "Decorative layer behind the final CTA band; the CTA copy and Neuctra Button sit on top.",
+  headline: "Animate the hero H1 once on load. Keep the full sentence in the DOM (aria-label or visually hidden copy) for SEO and screen readers.",
+  accentWord: "One accent word or phrase inside the headline or eyebrow, never a whole paragraph.",
+  reveal: "Wrap a section's content so it eases in once (once: true) on first scroll into view.",
+  cardHover: "Wrap the Neuctra Card (the content stays Neuctra); strip the effect's own background, border and padding so the Neuctra Card shows through.",
+  cta: "Wrap the primary Neuctra Button only. Never more than one decorated button per view.",
+  marquee: "Logo strip or real testimonials. Pause on hover, and render a static row under reduced motion.",
+  stats: "Count up real numbers once when the stat enters the viewport; the final value is the rendered text.",
+  showcase: "Product, workflow or before/after proof. Screens and text inside stay Neuctra components or real screenshots.",
+  gallery: "Image or project gallery. Images keep alt text and dimensions.",
+};
+
+const SECTION_ROLES = [
+  [/hero|value proposition|above the fold/i, ["heroBackground", "headline", "accentWord", "cta"]],
+  [/logo|trusted|social proof|partners?|clients?/i, ["marquee"]],
+  [/testimonial|reviews?|quotes?/i, ["marquee"]],
+  [/\bstats?\b|statistics|metric|numbers?|kpi|results|impact/i, ["stats", "reveal"]],
+  [/workflow|how it works|steps?|process|demo|showcase|before|walkthrough|product (or|proof)|proof/i, ["showcase"]],
+  [/gallery|portfolio|projects?|case stud|selected work|menu|rooms|listings/i, ["gallery", "reveal"]],
+  [/pricing|plans?/i, ["cardHover", "reveal"]],
+  [/feature|benefit|capabilit|services?|why |values?|bento/i, ["cardHover", "reveal"]],
+  [/final cta|call to action|\bcta\b|sign ?up|waitlist|get started|book|contact/i, ["ctaBackground", "cta"]],
+  [/faq|questions/i, ["reveal"]],
+  [/form|checkout|settings|table|filters?|navigation|header|footer|sidebar|nav\b|loading|empty|error|states?\b|chart/i, []],
+];
+
+const MOOD_PATTERNS = [
+  ["technical", /\b(dev|developer|api|ai|ml|data|cloud|security|cyber|crypto|web3|saas|infra|devtools?|open source|code|platform|startup)\b/i],
+  ["elegant", /\b(luxury|fashion|hotel|resort|beauty|spa|wellness|jewel|interior|architect|wedding|boutique|wine|fine dining|premium|editorial|minimal)\b/i],
+  ["playful", /\b(kids?|game|gaming|fun|creative|agency|studio|music|festival|event|party|toy|bold|vibrant|colorful|colourful)\b/i],
+  ["trust", /\b(law|legal|finance|bank|insurance|clinic|health|medical|dental|hospital|accounting|government|school|education|university|nonprofit|charity|real estate|corporate|consult)\b/i],
+];
+
+const INTENSITY_ROLES = {
+  none: [],
+  subtle: ["reveal", "stats", "cardHover"],
+  balanced: ["heroBackground", "headline", "accentWord", "reveal", "stats", "cardHover", "cta", "marquee", "showcase", "gallery"],
+  expressive: ["heroBackground", "headline", "accentWord", "reveal", "stats", "cardHover", "cta", "marquee", "showcase", "gallery", "ctaBackground"],
+};
+
+function hash(text) {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+export function detectMood(request, visualDirection = "") {
+  const text = `${visualDirection} ${request}`;
+  return MOOD_PATTERNS.find(([, pattern]) => pattern.test(visualDirection))?.[0]
+    ?? MOOD_PATTERNS.find(([, pattern]) => pattern.test(text))?.[0]
+    ?? "modern";
+}
+
+const THEME_COLOR_HELPER = `"use client";
+import { useEffect, useState } from "react";
+
+// Neuctra token value for effects that need a real colour string (WebGL, canvas).
+// Re-reads when ThemeProvider toggles .dark on <html>.
+export function useThemeColor(token = "--primary") {
+  const [color, setColor] = useState("");
+  useEffect(() => {
+    const read = () => setColor(getComputedStyle(document.documentElement).getPropertyValue(token).trim());
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, [token]);
+  return color;
+}`;
+
+/**
+ * Plan of Aceternity UI / React Bits effects per layout section. Deterministic per
+ * request (same brief, same picks), different across requests and moods.
+ */
+export function buildEffectsPlan({ request, layout, pageKind, preferences = {} }) {
+  const mood = MOODS.includes(preferences.effectsMood) ? preferences.effectsMood : detectMood(request, preferences.visualDirection);
+  const intensity = preferences.effects && preferences.effects !== "auto"
+    ? preferences.effects
+    : pageKind === "app" ? "subtle" : mood === "trust" ? "balanced" : "expressive";
+  if (intensity === "none") return { intensity, mood, sections: [], note: "Effects disabled for this page." };
+
+  const allowedRoles = new Set(INTENSITY_ROLES[intensity]);
+  const allowHeavy = intensity === "expressive" && pageKind !== "app";
+  const used = new Set();
+  let heavyUsed = false;
+
+  const pick = (role, section) => {
+    const options = CATALOG.filter((item) => item.roles.includes(role)
+      && (pageKind !== "app" || APP_SAFE.has(item.name))
+      && (item.moods.includes("*") || item.moods.includes(mood))
+      && (allowHeavy || !item.heavy)
+      && !used.has(item.name));
+    if (!options.length) return null;
+    const start = hash(`${request}|${role}|${section}`) % options.length;
+    const ordered = [...options.slice(start), ...options.slice(0, start)];
+    const choice = ordered.find((item) => !(item.heavy && heavyUsed));
+    if (!choice) return null;
+    used.add(choice.name);
+    if (choice.heavy) heavyUsed = true;
+    return {
+      role,
+      use: ROLE_USE[role],
+      pick: { library: choice.library, component: choice.name, install: choice.install, ...(choice.heavy ? { heavy: "WebGL/canvas: lazy-load, one per page, static token gradient on mobile and reduced motion" } : {}) },
+      alternatives: ordered.filter((item) => item !== choice && !(item.heavy && heavyUsed)).slice(0, 2).map((item) => `${item.library}/${item.name}`),
+    };
+  };
+
+  const sections = [];
+  let textEffects = 0;
+  for (const outlineItem of layout.outline ?? []) {
+    const roles = (SECTION_ROLES.find(([pattern]) => pattern.test(outlineItem))?.[1] ?? (pageKind === "app" ? [] : ["reveal"])).filter((role) => allowedRoles.has(role));
+    const effects = [];
+    for (const role of roles) {
+      // One animated text effect per viewport: hero gets a headline OR an accent word on balanced pages.
+      if ((role === "headline" || role === "accentWord") && (textEffects >= (intensity === "expressive" ? 2 : 1))) continue;
+      const effect = pick(role, outlineItem);
+      if (!effect) continue;
+      if (role === "headline" || role === "accentWord") textEffects += 1;
+      effects.push(effect);
+    }
+    sections.push({ section: outlineItem, effects: effects.length ? effects : "none: let Neuctra components and spacing carry this section" });
+  }
+
+  return {
+    source: "Aceternity UI (@aceternity) and React Bits (@react-bits) via the shadcn MCP server; installs into @/components/effects",
+    requires: "neuctra-ui-setup with the effects layer (components.json registries). If the registries are missing, run neuctra-ui-setup first.",
+    intensity,
+    mood,
+    signatureMoment: pageKind === "app"
+      ? "No signature effect on application screens: motion only confirms state (reveal, counts, hover)."
+      : "Spend the boldest effect on the hero; every later section is quieter so the page has rhythm, not noise.",
+    sections,
+    install: [...new Set(sections.flatMap((s) => (Array.isArray(s.effects) ? s.effects.map((e) => e.pick.install) : [])))],
+    rules: [
+      "Neuctra UI renders every real control and surface (Button, Card, Input, Form fields, Dialog, Tabs, Accordion, Navbar, Toast, onboarding tours). Effects only wrap, decorate or sit behind them.",
+      "Before installing, confirm the name with the shadcn MCP search (registry @aceternity or @react-bits); use an alternative if a pick is unavailable. In JavaScript projects use the -JS-TW React Bits variant.",
+      "Colour every effect with Neuctra tokens: Tailwind classes such as bg-primary, text-foreground, border-border, or var(--primary). For WebGL/canvas colour props, use the useThemeColor helper below so effects follow light and dark mode. Replace demo hex colours and neutral-* classes.",
+      "Budget: at most one WebGL/canvas effect per page, at most two full backgrounds, one decorated CTA per view, no effects on forms, navigation, tables, FAQs or legal text.",
+      "Responsive: below md swap WebGL backgrounds for a static token gradient (bg-gradient-to-b from-primary/15 to-background), shorten text animations, and give hover effects a tap or focus equivalent. Nothing important may appear only on hover.",
+      "Accessibility: honour prefers-reduced-motion (render the final state, no loops), keep decorative layers aria-hidden and pointer-events-none, keep text contrast against animated backgrounds at AA or better.",
+      "Performance: effects are client components (\"use client\"); lazy-load below-the-fold and canvas effects (next/dynamic with ssr: false in Next.js, React.lazy elsewhere), pause loops offscreen, animate transform and opacity only.",
+      "Human, not template: one idea per section, varied section shapes, real copy and numbers. Do not stack two effects on one element or repeat the same effect in two sections.",
+    ],
+    themeColorHelper: { file: "lib/use-theme-color.ts", code: THEME_COLOR_HELPER },
+  };
+}

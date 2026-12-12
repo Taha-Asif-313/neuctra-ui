@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { setupEffects, manualEffectsSteps, MCP_CLIENTS } from "./effects.mjs";
 
 const FRAMEWORKS = ["nextjs", "vite", "remix", "react-router"];
 const ignored = new Set(["node_modules", ".git", ".next", "dist", "build"]);
@@ -199,13 +200,17 @@ export async function setupNeuctraUi(input, { theme } = {}) {
   if (primaryColor && !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(primaryColor)) {
     return { ...report, needsInput: "primaryColor", message: "primaryColor must be a 3- or 6-digit hex color such as #2563eb." };
   }
+  const effects = input.effects ?? ["aceternity", "react-bits"];
+  const mcpClient = input.mcpClient ?? "claude";
+  if (!MCP_CLIENTS.includes(mcpClient)) throw new Error(`mcpClient must be one of ${MCP_CLIENTS.join(", ")}.`);
   if (!input.setupMode) {
     return { ...report, selectedFramework: framework, needsInput: "setupMode", allowedSetupModes: ["cli", "manual"], message: "Choose whether to run the Neuctra UI CLI setup or get manual setup instructions." };
   }
   const setupMode = input.setupMode;
   if (!["cli", "manual"].includes(setupMode)) throw new Error("setupMode must be cli or manual.");
   if (setupMode === "manual") {
-    return { ...report, selectedFramework: framework, setupMode, ...manualInstructions(framework, theme, primaryColor) };
+    const manual = manualInstructions(framework, theme, primaryColor);
+    return { ...report, selectedFramework: framework, setupMode, ...manual, steps: [...manual.steps, ...manualEffectsSteps(effects)] };
   }
 
   const projectExists = report.filesFound > 0;
@@ -231,6 +236,9 @@ export async function setupNeuctraUi(input, { theme } = {}) {
   let staticExport = null;
   if (framework === "nextjs" && input.staticExport) staticExport = await enableStaticExport(projectPath);
 
+  // Effects layer (Aceternity UI + React Bits) goes on top of the finished Neuctra setup.
+  const effectsResult = await setupEffects({ projectPath, framework, language, libraries: effects, mcpClient, files: await walk(projectPath), run });
+
   const summary = cliOutput.split("\n").filter((line) => /^\s*[•→]/.test(line)).map((line) => line.trim());
   return {
     ...(await analyze(projectPath)),
@@ -240,8 +248,10 @@ export async function setupNeuctraUi(input, { theme } = {}) {
     themeInitializedBy: "@neuctra/ui-cli init",
     cliSummary: summary,
     ...(staticExport ? { staticExport } : {}),
+    effects: effectsResult,
     nextSteps: [
       'Use components from "@neuctra/ui"; <ThemeToggleButton /> works with no props inside the ThemeProvider.',
+      ...(effects.length ? ["Restart the agent so it loads the shadcn MCP server, then search the @aceternity / @react-bits registries for effects only (see effects.rules)."] : []),
       "Run the dev server and check the page in light and dark mode.",
     ],
   };

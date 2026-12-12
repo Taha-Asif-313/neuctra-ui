@@ -109,7 +109,7 @@ export function registerNeuctraUiSeoSetupTool(server, { seoGuide }) {
       response.framework.projectContext = projectContext ?? null;
 
       return {
-        content: [{ type: "text", text: JSON.stringify(response, null, 2) }],
+        content: [{ type: "text", text: JSON.stringify(response) }],
       };
     },
   );
