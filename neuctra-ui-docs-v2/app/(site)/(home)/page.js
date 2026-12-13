@@ -8,6 +8,9 @@ import WorksWith from "@/components/home/WorksWith";
 import HomeHero from "@/components/home/HomeHero";
 import UntangleCompare from "@/components/home/UntangleCompare";
 import SceneScroll from "@/components/home/SceneScroll";
+import WhatIsNeuctra from "@/components/home/WhatIsNeuctra";
+import GetStarted from "@/components/home/GetStarted";
+import LiveShowcase from "@/components/landing/LiveShowcase";
 import SectionHeading from "@/components/landing/SectionHeading";
 import { MotionPreferenceProvider } from "@/components/patterns/MotionPreference";
 import { blogPosts } from "@/lib/blogPosts";
@@ -29,6 +32,11 @@ const FAQS = [
     question: "What is Neuctra UI?",
     answer:
       "Neuctra UI is a React component library and design system: reusable components, semantic theme tokens, a setup CLI, and an MCP server that lets AI assistants design pages with those components.",
+  },
+  {
+    question: "What is an MCP server, and do I need it?",
+    answer:
+      "MCP (Model Context Protocol) is how AI coding assistants such as Claude Code, Cursor and VS Code connect to outside tools. The Neuctra UI MCP gives your assistant the real component APIs and design rules, so it builds pages with Neuctra UI instead of guessing. It is optional: the components work on their own.",
   },
   {
     question: "Is Neuctra UI free to use?",
@@ -80,10 +88,13 @@ export default function LandingPage() {
       <div className="bg-background text-foreground">
         <HomeHero facts={FACTS} />
         <WorksWith />
+        <WhatIsNeuctra componentCount={FACTS.components} />
         <UntangleCompare />
+        <LiveShowcase />
         <SceneScroll />
         <AgentShowcase />
         <Capabilities componentCount={FACTS.components} />
+        <GetStarted />
         <HomeFaq faqs={FAQS} />
 
         <section

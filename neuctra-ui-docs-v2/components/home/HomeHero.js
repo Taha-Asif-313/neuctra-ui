@@ -59,8 +59,8 @@ export default function HomeHero({ facts }) {
         </h1>
 
         <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-secondary sm:text-lg">
-          {facts.components} components, one-command setup, and an MCP agent that
-          builds pages with them.
+          A free React component library: {facts.components} ready-made components,
+          one theme for all of them, and an AI helper that designs pages with them.
         </p>
 
         <div className="mx-auto mt-8 flex max-w-xl flex-col items-center justify-center gap-3 sm:flex-row">
