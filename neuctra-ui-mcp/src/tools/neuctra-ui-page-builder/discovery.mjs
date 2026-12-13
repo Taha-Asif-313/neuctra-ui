@@ -144,9 +144,11 @@ const SUGGEST_ORDER = ["web-app", "classic", "content-site", "ecommerce-product"
 
 const SITE_TYPE_PREFERENCE = "siteType (option value); for custom also siteTypeDetails with the user's description";
 
-export function siteTypeQuestion(request = "") {
+export function siteTypeQuestion(request = "", context = "") {
   // Most specific first: "product page for my shoe shop" is an e-commerce product page, not a SaaS landing page.
-  const suggested = SUGGEST_ORDER.find((id) => SITE_TYPES[id].match.test(request));
+  // The request decides; the context only when the request names no type ("freelancers" there is the audience).
+  const find = (text) => SUGGEST_ORDER.find((id) => SITE_TYPES[id].match.test(text));
+  const suggested = find(request) ?? find(context);
   return {
     id: "siteType",
     header: "Website type",
@@ -160,21 +162,77 @@ export function siteTypeQuestion(request = "") {
   };
 }
 
-/** Step 1 response: only the website-type question. */
-export function siteTypeDiscovery(request) {
+// Step 1: the full picture of what the user wants, in their own words. Every later
+// question, the copy and the image prompts are written from it.
+const CONTEXT_FIELDS = [
+  { id: "summary", required: true, question: "What are we building, and for whom? Describe the business, product or project in a few sentences." },
+  { id: "offer", question: "What exactly do you offer (products, services, features, plans)? List the main ones." },
+  { id: "differentiator", question: "Why do customers choose you over others? Any real numbers, clients or results you can show?" },
+  { id: "pages", question: "Which pages or sections do you need? Anything that must be on the site?" },
+  { id: "assets", question: "What do you already have: logo, brand colours, photos, product images, copy, a current site?" },
+  { id: "references", question: "Any websites you like (or dislike), and what about them?" },
+];
+
+/** Step 1 response: the open context questions. */
+export function contextDiscovery(request) {
   return {
     status: "needs-user-input",
-    step: "1 of 2: website type",
-    instruction: "STOP. Do not plan, design or write any code yet. First ask the user only this question and show every option as a numbered list in your message (it has more options than most question tools allow; do not drop any). Wait for the answer. Then call this tool again with the same request and the chosen value in preferences.siteType (top-level siteType for neuctra-ui-landing-design); for \"custom\", also siteTypeDetails with their description. Pass the same siteType to every later design call. The next call asks the remaining design questions. Only if the user explicitly says to skip questions or to just build it, call again with skipQuestions: true and state the assumptions you made.",
-    questions: [siteTypeQuestion(request)],
+    step: "1 of 3: context",
+    instruction: "STOP. Do not plan, design or write any code yet. First get the full context of what the user wants to create. Ask these open questions in one plain message (no option lists; they need the user's own words). Fill in what the request already answers and ask the user to confirm or correct it instead of asking again. Wait for the answers. Then call this tool again with the same request and the answers in preferences.context ({ summary, offer, differentiator, pages, assets, references }; summary is required, leave out what the user skips). Never invent facts the user did not give. Only if the user explicitly says to skip questions or to just build it, call again with skipQuestions: true and state the assumptions you made.",
+    request,
+    questions: CONTEXT_FIELDS.map(({ id, required, question }) => ({ id, question, setsPreference: `context.${id}`, ...(required && { required: true }) })),
+  };
+}
+
+/** Step 2 response: only the website-type question. */
+export function siteTypeDiscovery(request, context) {
+  return {
+    status: "needs-user-input",
+    step: "2 of 3: website type",
+    instruction: "STOP. Do not plan, design or write any code yet. Ask the user only this question and show every option as a numbered list in your message (it has more options than most question tools allow; do not drop any). Wait for the answer. Then call this tool again with the same request and preferences.context, plus the chosen value in preferences.siteType; for \"custom\", also siteTypeDetails with their description. Pass the same siteType and context to every later design call. The next call asks the remaining design questions. Only if the user explicitly says to skip questions or to just build it, call again with skipQuestions: true and state the assumptions you made.",
+    questions: [siteTypeQuestion(request, context)],
+  };
+}
+
+const VISUALS = [
+  ["mix", "Mix of both", "Animated workflow diagrams where something must be explained, images everywhere else."],
+  ["diagrams", "Animated workflow diagrams", "No images: animated diagrams built from Neuctra UI components with Framer Motion, effects from Aceternity UI or React Bits."],
+  ["placeholders", "Image placeholders", "Themed placeholders at fixed file paths; you add the images later and they appear without code changes."],
+  ["own", "I have my own images", "Use your photos or product shots; the plan lists the file name and size for each slot."],
+];
+
+function suggestedVisuals(siteType, mood) {
+  if (["ecommerce", "ecommerce-product"].includes(siteType)) return "own";
+  if (["classic", "content-site"].includes(siteType)) return "placeholders";
+  return mood === "technical" ? "diagrams" : "mix";
+}
+
+/** Follow-up after the visuals answer: offer image-generation prompts for every placeholder. */
+function imagePromptsDiscovery(preferences) {
+  return {
+    status: "needs-user-input",
+    step: "3 of 3: image prompts",
+    siteType: { value: preferences.siteType, label: SITE_TYPES[preferences.siteType].label },
+    instruction: "STOP. Ask the user this one question, then call this tool again with the same request and preferences plus preferences.imagePrompts (true or false). With true, the plan returns visuals.images: one prompt per image, written from the context, style and brand colour, with the exact file name and folder. Show the user every prompt with its file path and tell them where to put the files.",
+    questions: [{
+      id: "imagePrompts",
+      header: "Image prompts",
+      question: "Do you want me to write image-generation prompts for each placeholder (matched to your content, style and colours), so you can generate the images and drop them in?",
+      setsPreference: "imagePrompts (true or false)",
+      options: [
+        { label: "Yes, give me the prompts (suggested)", value: true, description: "One prompt per image, plus the file name and folder for each." },
+        { label: "No, just the file names", value: false, description: "I will make or find the images myself." },
+      ],
+    }],
   };
 }
 
 export function buildDiscovery({ request, layout, pageKind, preferences = {}, skipQuestions = false }) {
   if (skipQuestions) return null;
-  if (!preferences.siteType || !SITE_TYPES[preferences.siteType]) return siteTypeDiscovery(request);
+  if (!preferences.context?.summary) return contextDiscovery(request);
+  if (!preferences.siteType || !SITE_TYPES[preferences.siteType]) return siteTypeDiscovery(request, preferences.context.summary);
   const site = SITE_TYPES[preferences.siteType];
-  const detected = detectMood(request, preferences.visualDirection);
+  const detected = detectMood(`${request} ${preferences.context.summary}`, preferences.visualDirection);
   const questions = [];
 
   if (!preferences.visualDirection && !preferences.effectsMood) {
@@ -236,6 +294,16 @@ export function buildDiscovery({ request, layout, pageKind, preferences = {}, sk
         ],
       });
     }
+    if (!preferences.visuals) {
+      const suggested = suggestedVisuals(preferences.siteType, preferences.effectsMood ?? detected);
+      questions.push({
+        id: "visuals",
+        header: "Visuals",
+        question: "How should the page show things: images, animated workflow diagrams, or both?",
+        setsPreference: "visuals",
+        options: VISUALS.map(([value, label, description]) => ({ label: `${label}${value === suggested ? " (suggested)" : ""}`, value, description })),
+      });
+    }
     if (!preferences.brandColor) {
       questions.push({
         id: "brandColor",
@@ -251,12 +319,15 @@ export function buildDiscovery({ request, layout, pageKind, preferences = {}, sk
     }
   }
 
-  if (!questions.length) return null;
+  if (!questions.length) {
+    const wantsImages = ["placeholders", "mix"].includes(preferences.visuals);
+    return wantsImages && typeof preferences.imagePrompts !== "boolean" && pageKind !== "app" ? imagePromptsDiscovery(preferences) : null;
+  }
   return {
     status: "needs-user-input",
-    step: "2 of 2: design details",
+    step: "3 of 3: design details",
     siteType: { value: preferences.siteType, label: site.label },
-    instruction: "STOP. Do not plan, design or write any code yet. Ask the user these questions in one message (use your question tool, such as AskUserQuestion, with these options when you have one; every question also accepts the user's own answer). Then call this tool again with the same request and the answers in preferences, keeping preferences.siteType. Only if the user explicitly says to skip questions or to just build it, call again with skipQuestions: true and state the assumptions you made.",
+    instruction: "STOP. Do not plan, design or write any code yet. Ask the user these questions in one message (use your question tool, such as AskUserQuestion, with these options when you have one; every question also accepts the user's own answer). Then call this tool again with the same request and the answers in preferences, keeping preferences.context and preferences.siteType. If the user picks image placeholders or a mix, the next call asks whether they want image-generation prompts. Only if the user explicitly says to skip questions or to just build it, call again with skipQuestions: true and state the assumptions you made.",
     layoutPreview: { id: layout.id, name: layout.name, outline: layout.outline },
     questions,
   };

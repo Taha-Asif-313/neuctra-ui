@@ -262,9 +262,9 @@ export function HeroParticles() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold">How the page builder picks effects</h2>
+        <h2 className="text-xl font-semibold">How neuctra-ui-design picks effects</h2>
         <p className="text-sm leading-6 text-secondary">
-          <code className="text-primary">neuctra-ui-page-builder</code> returns an <code className="text-primary">effectsPlan</code>:
+          <code className="text-primary">neuctra-ui-design</code> returns an <code className="text-primary">effectsPlan</code>:
           for each section of the page, one effect with its install command and two alternatives. Picks follow the
           brand mood (technical, elegant, playful, trust, modern) and an intensity level:
         </p>

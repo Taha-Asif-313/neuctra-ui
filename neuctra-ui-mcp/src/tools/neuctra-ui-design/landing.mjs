@@ -1,5 +1,3 @@
-import { siteTypeBrief, siteTypeDiscovery, SITE_TYPES } from "../neuctra-ui-page-builder/discovery.mjs";
-import { z } from "zod";
 import { CRAFT_RULES, EFFECTS_POST_INSTALL } from "../../utils/craft-rules.mjs";
 
 const normalize = (text) => ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
@@ -186,7 +184,7 @@ export function getLandingGuidance(landingDesign, request, options = {}) {
     techniques: techniques.map(({ id, name, use }) => ({ id, name, use })),
     catalog: catalog.map(({ id, slots, name, job, pinned, hasCode }) => ({ id, slots, name, job, pinned, hasCode })),
     nextStep:
-      "Call this tool again with signatures set to the ids you chose, to get their code or build steps plus the techniques they use. Ask for extra techniques by id with techniques.",
+      "Call neuctra-ui-design again with signatures set to the ids you chose, to get their code or build steps plus the techniques they use. Ask for extra techniques by id with techniques.",
   };
 }
 
@@ -227,57 +225,12 @@ export function getLandingSignatures(landingDesign, landingPatterns, ids, { incl
     remixRules: landingDesign.remixRules,
     adaptationNotes: landingDesign.adaptationNotes,
     ...(needsEffects && { effectsLayer: { install: EFFECTS_POST_INSTALL, craftRules: CRAFT_RULES } }),
-    ...(includeFoundation && { foundation: neededFoundation(landingPatterns, signatures) }),
+    ...(includeFoundation && {
+      foundation: neededFoundation(landingPatterns, signatures),
+      // Building rules ride with the first code call (the plan leaves them out to stay small).
+      buildRules: Object.fromEntries(["motionValues", "technicalRules", "knownPitfalls"].filter((key) => landingDesign[key] !== undefined).map((key) => [key, landingDesign[key]])),
+    }),
     signatures,
     techniques: getLandingTechniques(landingDesign, techniqueIds),
   };
-}
-
-export function registerNeuctraUiLandingDesignTool(server, { landingDesign, landingPatterns }) {
-  const ids = landingDesign.catalog.map((signature) => signature.id);
-  const techniqueIds = landingDesign.techniques.map((technique) => technique.id);
-
-  server.registerTool(
-    "neuctra-ui-landing-design",
-    {
-      title: "Design a modern Neuctra UI landing page",
-      description:
-        "Design landing pages and marketing sites that do not look AI-generated and do not repeat each other: Framer Motion workflows drawn by scroll, pinned and stacking sections, zoom-through heroes, before-and-after wipes, and live product demos. Call first with request to get the design rules and a brief: a story archetype that sets the page order, a visual direction (composition, type, motion personality, surface), and a section plan. Pass avoid with the usedIds of earlier pages, or raise variation, to get a different page shape. Then call again with signatures to get code or build steps, plus the motion techniques they use. Use it for landing, home, and marketing pages. Use neuctra-ui-page-builder for application screens.",
-      inputSchema: {
-        request: z.string().optional().describe("What the product is, who it is for, and what the page should achieve. Used to plan a structure that suits this product."),
-        variation: z.number().int().min(0).max(50).optional().describe("0 gives the best match. Any other number gives a different archetype, direction, and sections for the same request. Use it when a plan feels familiar."),
-        avoid: z.array(z.string()).optional().describe("Archetype, direction, or signature ids to avoid, usually the usedIds from earlier pages, so this page takes a different shape."),
-        signatures: z.array(z.enum(ids)).optional().describe("Signature ids from the catalog. Returns their code or build steps and the techniques they use, instead of the guidance."),
-        techniques: z.array(z.enum(techniqueIds)).optional().describe("Motion technique ids. Returns their Framer Motion snippets and caveats. Can be combined with signatures."),
-        includeFoundation: z.boolean().optional().describe("With signatures, also return the shared motion code and CSS. Defaults to true. Set false if the project already has them."),
-        siteType: z.enum(Object.keys(SITE_TYPES)).optional().describe("The user's answer to the website type question, asked before any design (see neuctra-ui-page-builder)."),
-        siteTypeDetails: z.string().optional().describe("For siteType custom: the user's own description of the site."),
-        skipQuestions: z.boolean().default(false).describe("Only when the user explicitly asked to skip questions or to just build it."),
-      },
-    },
-    async ({ request, variation, avoid, signatures, techniques, includeFoundation, siteType, siteTypeDetails, skipQuestions }) => {
-      let result;
-      if (signatures?.length) {
-        result = getLandingSignatures(landingDesign, landingPatterns, signatures, {
-          includeFoundation: includeFoundation ?? true,
-          techniques: techniques ?? [],
-        });
-      } else if (techniques?.length) {
-        result = { techniques: getLandingTechniques(landingDesign, techniques) };
-      } else if (request && !siteType && !skipQuestions) {
-        // Same first step as the page builder: know the kind of website before planning it.
-        result = siteTypeDiscovery(request);
-      } else {
-        const site = siteTypeBrief({ siteType, siteTypeDetails });
-        const described = [request, site?.label, siteTypeDetails].filter(Boolean).join(". ");
-        result = {
-          ...(site && { siteType: site }),
-          ...(siteType === "classic" && { note: "Classic sites are traditional on purpose: skip the motion signatures and scroll effects below, and build a plain, fixed-width page with neuctra-ui-page-builder (siteType classic)." }),
-          ...getLandingGuidance(landingDesign, described || request, { variation: variation ?? 0, avoid: avoid ?? [] }),
-        };
-      }
-
-      return { content: [{ type: "text", text: JSON.stringify(result) }] };
-    },
-  );
 }

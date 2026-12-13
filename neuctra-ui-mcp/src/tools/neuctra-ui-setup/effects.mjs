@@ -119,21 +119,15 @@ async function mergeMcpConfig(projectPath, client) {
 }
 
 /**
- * Runs after the Neuctra CLI: registries in components.json, an effects.css that the
- * Neuctra theme overrides, the cn helper, motion, and the shadcn MCP server.
+ * Runs after the Neuctra CLI and setupUtilities: registries in components.json, an effects.css
+ * that the Neuctra theme overrides, and the shadcn MCP server.
  */
 export async function setupEffects({ projectPath, framework, language, libraries, mcpClient, files, run }) {
   const changes = [];
   const manual = [];
   if (!libraries.length) return { changes, manual, skipped: true };
 
-  let aliasInfo = await findAlias(projectPath);
-  if (!aliasInfo && framework === "vite") {
-    const vite = await addViteAlias(projectPath, language);
-    changes.push(...(vite.changes ?? []));
-    if (vite.manual) manual.push(vite.manual);
-    else aliasInfo = await findAlias(projectPath);
-  }
+  const aliasInfo = await findAlias(projectPath);
   if (!aliasInfo) {
     manual.push('No import alias found. Add "paths": { "@/*": ["./src/*"] } to tsconfig (and resolve.alias in vite.config), then run neuctra-ui-setup again to add Aceternity UI and React Bits.');
     return { changes, manual };
@@ -142,11 +136,7 @@ export async function setupEffects({ projectPath, framework, language, libraries
   const rel = (p) => path.relative(projectPath, p).split(path.sep).join("/");
 
   // 1. effects.css next to the Neuctra stylesheet, imported before the theme block so Neuctra tokens win.
-  let globalCss = null;
-  for (const file of files.filter((f) => f.endsWith(".css"))) {
-    const content = await fs.readFile(path.join(projectPath, file), "utf8").catch(() => "");
-    if (content.includes("NEUCTRA_THEME_START")) { globalCss = { file: path.join(projectPath, file), content }; break; }
-  }
+  const globalCss = await findThemeCss(projectPath, files);
   if (!globalCss) {
     manual.push("Neuctra theme stylesheet not found; finish the Neuctra UI setup first.");
     return { changes, manual };
@@ -203,23 +193,7 @@ export async function setupEffects({ projectPath, framework, language, libraries
     changes.push(`Created components.json (Aceternity installs into ${alias}/components/ui, React Bits into ${alias}/components; component CSS goes to ${rel(effectsCss)})`);
   }
 
-  // 3. cn helper the registry components import.
-  const utilsFile = path.join(baseDir, "lib", language === "js" ? "utils.js" : "utils.ts");
-  const utils = await fs.readFile(utilsFile, "utf8").catch(() => null);
-  if (utils === null) {
-    await fs.mkdir(path.dirname(utilsFile), { recursive: true });
-    await fs.writeFile(utilsFile, language === "js"
-      ? 'import { clsx } from "clsx";\nimport { twMerge } from "tailwind-merge";\n\nexport function cn(...inputs) {\n  return twMerge(clsx(inputs));\n}\n'
-      : 'import { clsx, type ClassValue } from "clsx";\nimport { twMerge } from "tailwind-merge";\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs));\n}\n');
-    changes.push(`Created ${rel(utilsFile)} with cn()`);
-  } else if (!/\bcn\b/.test(utils)) {
-    manual.push(`${rel(utilsFile)} exists without a cn() export; add one (clsx + tailwind-merge) for Aceternity and React Bits components.`);
-  }
-
-  // 4. Shared runtime deps. Per-component deps (gsap, three, ...) are installed by `shadcn add`.
-  const [command, args] = installCommand(projectPath, await fs.readdir(projectPath));
-  await run(command, [...args, "motion", "clsx", "tailwind-merge"], projectPath);
-  changes.push("Installed motion, clsx and tailwind-merge");
+  // 3. cn(), clsx, tailwind-merge and motion come from setupUtilities, which runs first.
 
   // 5. shadcn MCP server, so the agent can search and install from both registries.
   const mcp = await mergeMcpConfig(projectPath, mcpClient);
@@ -237,6 +211,73 @@ export async function setupEffects({ projectPath, framework, language, libraries
   };
 }
 
+/** The project's import alias, adding `@/*` to Vite projects that ship without one. */
+async function ensureAlias(projectPath, framework, language) {
+  const changes = [];
+  const manual = [];
+  let aliasInfo = await findAlias(projectPath);
+  if (!aliasInfo && framework === "vite") {
+    const vite = await addViteAlias(projectPath, language);
+    changes.push(...(vite.changes ?? []));
+    if (vite.manual) manual.push(vite.manual);
+    else aliasInfo = await findAlias(projectPath);
+  }
+  return { aliasInfo, changes, manual };
+}
+
+/** The global stylesheet holding the Neuctra theme block, if setup has written it. */
+export async function findThemeCss(projectPath, files) {
+  for (const file of files.filter((f) => f.endsWith(".css"))) {
+    const content = await fs.readFile(path.join(projectPath, file), "utf8").catch(() => "");
+    if (content.includes("NEUCTRA_THEME_START")) return { file: path.join(projectPath, file), content };
+  }
+  return null;
+}
+
+/**
+ * Utilities every Neuctra project gets, with or without effects: the import alias,
+ * cn() (clsx + tailwind-merge) and motion for the design tool's motion presets.
+ * Content sites also get @tailwindcss/typography for article text.
+ */
+export async function setupUtilities({ projectPath, framework, language, siteType, files, run }) {
+  const { aliasInfo, changes, manual } = await ensureAlias(projectPath, framework, language);
+  const packages = ["motion", "clsx", "tailwind-merge", ...(siteType === "content-site" ? ["@tailwindcss/typography"] : [])];
+
+  if (aliasInfo) {
+    const rel = (p) => path.relative(projectPath, p).split(path.sep).join("/");
+    const utilsFile = path.join(aliasInfo.baseDir, "lib", language === "js" ? "utils.js" : "utils.ts");
+    const utils = await fs.readFile(utilsFile, "utf8").catch(() => null);
+    if (utils === null) {
+      await fs.mkdir(path.dirname(utilsFile), { recursive: true });
+      await fs.writeFile(utilsFile, language === "js"
+        ? 'import { clsx } from "clsx";\nimport { twMerge } from "tailwind-merge";\n\nexport function cn(...inputs) {\n  return twMerge(clsx(inputs));\n}\n'
+        : 'import { clsx, type ClassValue } from "clsx";\nimport { twMerge } from "tailwind-merge";\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs));\n}\n');
+      changes.push(`Created ${rel(utilsFile)} with cn()`);
+    } else if (!/\bcn\b/.test(utils)) {
+      manual.push(`${rel(utilsFile)} exists without a cn() export; add one: twMerge(clsx(inputs)).`);
+    }
+  } else {
+    manual.push('No import alias found. Add "paths": { "@/*": ["./src/*"] } to tsconfig, then run neuctra-ui-setup again for cn() and the effects layer.');
+  }
+
+  const [command, args] = installCommand(projectPath, await fs.readdir(projectPath));
+  await run(command, [...args, ...packages], projectPath);
+  changes.push(`Installed ${packages.join(", ")}`);
+
+  if (siteType === "content-site") {
+    const css = await findThemeCss(projectPath, files);
+    const plugin = '@plugin "@tailwindcss/typography";';
+    if (css && !css.content.includes("@tailwindcss/typography")) {
+      const updated = /@import\s+["']tailwindcss["'];?/.test(css.content)
+        ? css.content.replace(/(@import\s+["']tailwindcss["'];?)/, `$1\n${plugin}`)
+        : `${plugin}\n${css.content}`;
+      await fs.writeFile(css.file, updated);
+      changes.push(`Enabled the typography plugin in ${path.relative(projectPath, css.file)} (use className="prose dark:prose-invert" on article bodies)`);
+    } else if (!css) manual.push(`Add ${plugin} to the global stylesheet after @import "tailwindcss".`);
+  }
+  return { changes, manual, packages };
+}
+
 export function manualEffectsSteps(libraries) {
   if (!libraries.length) return [];
   const registries = Object.fromEntries(libraries.map((id) => [EFFECT_LIBRARIES[id].registry, EFFECT_LIBRARIES[id].url]));
@@ -246,7 +287,6 @@ export function manualEffectsSteps(libraries) {
     `Create components.json with "tailwind.css" pointing at effects.css, aliases.components = "@/components", aliases.ui = "@/components/ui", aliases.utils = "@/lib/utils", and "registries": ${JSON.stringify(registries)}.`,
     "Aceternity Pro (optional): put ACETERNITY_PRO_TOKEN=<key> in .env.local (kept out of git) and use the registry form { url, headers: { Authorization: \"Bearer ${ACETERNITY_PRO_TOKEN}\" } }. Without a key, the free registry string above is used.",
     "Vite: add \"paths\": { \"@/*\": [\"./src/*\"] } to tsconfig.json and tsconfig.app.json, and resolve.alias { \"@\": fileURLToPath(new URL(\"./src\", import.meta.url)) } to vite.config.",
-    "npm install motion clsx tailwind-merge, and add lib/utils with cn() = twMerge(clsx(inputs)).",
     "Add the shadcn MCP server: npx shadcn@latest mcp init --client claude (or cursor / vscode), then restart the agent.",
     ...EFFECTS_RULES,
   ];

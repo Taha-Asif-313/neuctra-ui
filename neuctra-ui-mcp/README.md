@@ -5,7 +5,7 @@ Give your AI coding assistant accurate, ready-to-use knowledge of [`@neuctra/ui`
 ## What you can do
 
 - Set up Neuctra UI in a React project with the guided setup tool.
-- Plan a tool page, blog, dashboard, form, store page, and more with the page builder.
+- Plan a tool page, blog, dashboard, form, store page, and more with `neuctra-ui-design`.
 - Find the right prebuilt component from a natural-language description and get its exact import, props, and example.
 - Retrieve Neuctra UI theme tokens and design rules.
 - Get SEO, AEO, and GEO rules with implementation guidance for your framework.
@@ -52,10 +52,10 @@ Restart or reload your AI client after changing its MCP settings. On first launc
 ## Recommended workflow
 
 1. Ask your assistant to analyze the current project with `neuctra-ui-setup`. Analyze now reports the detected framework, whether Neuctra UI is installed, its declared version, and likely theme files.
-2. Use `neuctra-ui-design-from-prompt`. It resolves UX rules first, then selects the layout and real components. The default `sourcePolicy: "neuctra-first"` keeps Neuctra UI as the default source while allowing narrowly scoped fallbacks for returned gaps.
+2. Use `neuctra-ui-design`. It asks the website type and the design questions first, then resolves UX rules, then selects the layout and real components. The default `sourcePolicy: "neuctra-first"` keeps Neuctra UI as the default source while allowing narrowly scoped fallbacks for returned gaps.
 3. Use `output: "code"` when you want a starting JSX skeleton with verified imports, followed by `validate-ui-code` on the generated code. Fix reported errors before presenting the result.
-4. If you only need the page recipe, use `neuctra-ui-page-builder`. If you only need component discovery, use `get-neuctra-ui-component`.
-5. Use `neuctra-ui-theme-setup` and `get_design_rules` for theme tokens and broader design topics. Component-level composition and usage rules already come with every component search result.
+4. If you only need the page recipe, use `neuctra-ui-design` with `output: "plan"`. If you only need component discovery, use `get-neuctra-ui-component`.
+5. Use `neuctra-ui-setup` with `action: "theme"` and `get_design_rules` for theme tokens and broader design topics. Component-level composition and usage rules already come with every component search result.
 6. For public pages, use `neuctra-ui-seo-setup` with the project’s framework so the assistant can apply the right SEO steps.
 
 The assistant writes the final application code. `output: "code"` supplies a scaffold, not a production-complete page; the design brief, contract, and validator are guardrails for accuracy and consistency.
@@ -64,10 +64,15 @@ The assistant writes the final application code. `output: "code"` supplies a sca
 
 ### `neuctra-ui-setup`
 
-Analyze a project and guide or run Neuctra UI setup.
+One tool that sets up everything a Neuctra UI project needs: framework, packages, theme, website type, utilities, effects and project SEO. It replaces `neuctra-ui-theme-setup`.
 
 - First call with `action: "analyze"` to detect the existing framework, project state, `hasNeuctraUi`, `neuctraUiVersion`, and likely `themeFiles`.
-- Then call with `action: "setup"` and choose `setupMode: "cli"` or `"manual"`.
+- `action: "theme"` returns the semantic theme tokens, Tailwind mappings and theme guidance without touching the project. Use the tokens (such as `bg-primary` and `text-foreground`) so components work in light and dark mode.
+- Then call with `action: "setup"` and choose `setupMode: "cli"` or `"manual"`. On a fresh setup it asks, one `needsInput` at a time:
+  - `siteType`: the same 9 website types as `neuctra-ui-design`. Classic sites get no effects layer; content sites get `@tailwindcss/typography`; the type also picks the JSON-LD organization type.
+  - `seo`: `none`, `basic` (site config, title template, description, canonical, robots and sitemap) or `pro` (basic plus Open Graph, Twitter, web manifest and site-wide JSON-LD), with `siteName`, `siteDescription` and optional `siteUrl`. Existing files are never overwritten; custom layout metadata gets a merge note instead. Page-level SEO and audits stay in `neuctra-ui-seo-setup`.
+- Every setup adds utilities: the import alias, `cn()` (clsx + tailwind-merge) and `motion`.
+- Choices are saved in `neuctra.config.json`, so re-running setup (for example after `npx shadcn add`) never asks again.
 - Supported setup frameworks: `nextjs`, `vite`, `remix`, and `react-router`.
 - If no framework is specified, Next.js App Router with JavaScript, Tailwind, and static export is the recommended default.
 - Existing matching projects are initialized in place. Replacing or clearing files requires explicit confirmation.
@@ -87,19 +92,28 @@ Example setup request after selecting Next.js and CLI setup:
 {
   "action": "setup",
   "framework": "nextjs",
-  "setupMode": "cli"
+  "setupMode": "cli",
+  "siteType": "services",
+  "seo": "pro",
+  "siteName": "Northside Plumbing",
+  "siteDescription": "Emergency and planned plumbing across North London.",
+  "siteUrl": "https://northsideplumbing.example"
 }
 ```
 
-### `neuctra-ui-design-from-prompt`
+### `neuctra-ui-design`
 
-One-call orchestration for turning a prompt into an implementable UI plan. It runs strictly in this order:
+The one design tool for websites, landing pages and app screens. It replaces `neuctra-ui-design-from-prompt` and `neuctra-ui-landing-design`.
+
+The first call returns open context questions: what is being built and for whom, the offer, why customers choose it, the pages needed, existing assets (logo, colours, photos, copy) and reference sites. Pass the answers as `preferences.context` (`summary` is required) on every later call; the copy, suggestions and image prompts are written from it. The second call returns a single question, the website type: product landing page, services website, business landing page, WordPress-style content site, classic (traditional, not modern) design, e-commerce store, e-commerce product landing page, web app or dashboard, or something custom. Pass the answer as `preferences.siteType`. The next call asks about style, animation, visuals, the main action, the audience and brand colour. Visuals can be `placeholders`, `diagrams` (animated workflow diagrams from Neuctra UI components and Framer Motion, with Aceternity UI or React Bits effects), `mix` or `own`; with placeholders or a mix, the next call asks whether the user wants image-generation prompts (`preferences.imagePrompts`). With all answers in `preferences` (or `skipQuestions: true` when the user says to just build it), it:
 
 1. resolves the UX/design rules relevant to the prompt
 2. uses those rules plus the prompt to select the best real-world page layout
 3. retrieves the real `@neuctra/ui` components and their usage guidance
 4. returns the page-builder design brief with variants, motion, and SEO context
 5. attaches an `implementationContract`, explicit `neuctraGaps`, and an optional code skeleton
+6. for landing-style sites, adds a `landingPlan` (see below); classic sites get a note to stay plain instead
+7. on non-app pages with `preferences.visuals`, adds `visuals`: each image's path in `public/assets/`, size, alt guidance and (with `imagePrompts`) a generation prompt built from the context, style and brand colour; the sections to build as animated diagrams and their signatures; and `tellUser`, the note telling the user where to put each file. Slots render a themed placeholder (the `LazyImage.jsx` foundation file, `fallbackLabel="Add public/assets/<file>"`), so added images appear without code changes
 
 ```json
 {
@@ -132,6 +146,61 @@ The response is ordered as `uxRules` → `layout` → `components` → `designUi
 - `minimal`: compact routing view with rule numbers, layout ID, component names, variants, and contract.
 
 Leave `pageType: "auto"` unless you need to force a specific layout. Use `detail: "full"` when you need every prop and example; the default summaries are cheaper.
+
+#### Landing plan and section code
+
+For product, services, business and e-commerce product landing pages, `neuctra-ui-design` also returns `landingPlan`, so the page does not look AI-generated or like other pages. It holds the landing design rules, common signs of generic AI design, known motion pitfalls, and a **brief** for that product:
+
+- **Archetype:** the order of the story, such as *From mess to fixed*, *Follow the work*, *Show the terminal*, or *Help them decide*. There are seven.
+- **Direction:** one choice on each of four axes: composition, type, motion personality, and surface.
+- **Plan:** a section for each slot in the archetype, with two alternatives each.
+- **usedIds:** every id the brief used.
+
+```json
+{
+  "request": "An open-source API testing tool for backend developers."
+}
+```
+
+To get a different page shape, pass the `usedIds` from earlier pages as `avoid`, or raise `variation`:
+
+```json
+{
+  "request": "An open-source API testing tool for backend developers.",
+  "avoid": ["developer-first", "terminal-hero", "sideways-pipeline"],
+  "variation": 1
+}
+```
+
+Then call `neuctra-ui-design` again with the signatures you want (no request needed). Coded signatures return their source; recipe signatures return build steps. Both come with the Framer Motion techniques they use, as snippets with caveats, plus the shared motion code and CSS. Set `includeFoundation` to `false` if the project already has the shared code. Use `techniques` on its own to get any technique by id.
+
+```json
+{
+  "signatures": ["scroll-flowchart", "before-after-wipe"],
+  "techniques": ["motion-along-path"]
+}
+```
+
+The catalog has 29 signatures, 18 with code. They include a drawn workflow with parallel branches, a stacking deck, a fly-in product hero, a before-and-after wipe, self-running feature tabs, a kinetic headline, a live bento grid, and a terminal replay. The technique library has 18 entries, such as scroll-drawn paths, sticky stacks, horizontal tracks, clip-path wipes, layout morphs, travel along a path, and scroll-velocity effects.
+
+The code is a reference, not a template. Follow the `remixRules` so that the page follows your product's own story. Application screens get the page plan without a landing plan.
+
+#### Lighter page plan: `output: "plan"`
+
+`neuctra-ui-design` with `output: "plan"` replaces the old `neuctra-ui-page-builder` tool. It asks the same questions, then infers a page type, selects a matching layout recipe, and combines it with relevant Neuctra UI component specs, design rules, and framework-aware SEO guidance.
+
+Supported page recipes include tool pages, blog pages, dashboards, landing pages, forms, authentication, settings, data tables, ecommerce, documentation, and custom pages.
+
+```json
+{
+  "request": "Build an online image compressor with upload, preview, and download steps.",
+  "pageType": "auto",
+  "framework": "auto",
+  "output": "plan"
+}
+```
+
+Use `pageType: "auto"` to infer the closest specific layout from the request, or choose any layout ID from the grouped catalog in `data/layouts.json`. The catalog covers marketing, SaaS applications, e-commerce, publishing, support, portfolios, communities, events, forms, and system pages. Use `framework: "auto"` to have the assistant identify the project framework, or provide a framework such as `nextjs-app`, `react-vite`, `react-router`, or `remix`.
 
 ### `validate-ui-code`
 
@@ -172,22 +241,6 @@ Returns the local version, component count, search version, rule counts, local-e
 
 This fork also supports locally authored modern components. Run `npm run merge-local-components` after regenerating the sibling package registry; it adds new components, refreshes the props, examples and descriptions of components whose generated API changed, records the additions under `localExtensions`, and never runs `sync-registry`. Run it again whenever a component's props change, otherwise the MCP keeps serving the old API. The current registry contains 132 public entries from the 44 new module families (53 named exports).
 
-### `neuctra-ui-page-builder`
-
-Describe the page and the task it should support. The tool infers a page type, selects a matching layout recipe, and combines it with relevant Neuctra UI component specs, design rules, and framework-aware SEO guidance.
-
-Supported page recipes include tool pages, blog pages, dashboards, landing pages, forms, authentication, settings, data tables, ecommerce, documentation, and custom pages.
-
-```json
-{
-  "request": "Build an online image compressor with upload, preview, and download steps.",
-  "pageType": "auto",
-  "framework": "auto"
-}
-```
-
-Use `pageType: "auto"` to infer the closest specific layout from the request, or choose any layout ID from the grouped catalog in `data/layouts.json`. The catalog covers marketing, SaaS applications, e-commerce, publishing, support, portfolios, communities, events, forms, and system pages. Use `framework: "auto"` to have the assistant identify the project framework, or provide a framework such as `nextjs-app`, `react-vite`, `react-router`, or `remix`.
-
 ### `get-neuctra-ui-component`
 
 Find components by describing what the interface needs. Results include the component’s exact package import, full prop definitions, and documented usage example.
@@ -223,24 +276,17 @@ Set `detail: "full"` to get the raw specs with props and examples instead of sum
 
 Every component result includes a `guidance` object: `useFor` (where and why to use it), `avoid` (common mistakes), `requirements` (compulsory rules such as `CardBody`, Modal scrolling, or form placeholders), and an optional `composition` tree.
 
-The default `guidance: "lean"` mode is token-optimized and still self-contained:
-
-- per-component `rules` are `{ number, title }`
-- the full `{ number, title, content }` prose appears **once** in the top-level `designRules` array
-- `guidanceBaseline` also uses titles only because those rules are already in `designRules`
-- internal `search` metadata and raw `ruleIds` are never exposed
+The default `guidance: "compact"` mode keeps each lookup small (about 1k tokens for Button instead of 2.8k): per-component `rules` are `{ number, title }`, and the rule prose is not repeated on every lookup. The design plan already carries a one-line gist of each rule, and `get_design_rules { "numbers": [43] }` returns the full text of any rule.
 
 ```json
 { "componentName": "Modal" }
 ```
 
-So one call tells the assistant how to use the component correctly — no `get_design_rules` follow-up is needed.
-
 | Mode | Per-component rules | Top-level `designRules` | Use when |
 |---|---|---|---|
-| `lean` (default) | `{ number, title }` | full prose once | normal code generation; lowest cost for one-call guidance |
+| `compact` (default) | `{ number, title }` | omitted | normal code generation; smallest useful response |
+| `lean` | `{ number, title }` | full prose once | one self-contained call without the design plan |
 | `full` | `{ number, title, content }` | full prose too | legacy clients that expect duplicated prose |
-| `compact` | `{ number, title }` | omitted | you only need selection/API plus short notes |
 | `none` | omitted | omitted | pure discovery / minimum context |
 
 Use `get_design_rules` only for broader topics such as UX laws, anti-AI patterns, or landing-page rules.
@@ -263,13 +309,9 @@ function BasicExample() {
 
 Check the returned props and example before using a component. Component APIs can differ from similarly named components in other libraries.
 
-### `neuctra-ui-theme-setup`
-
-Returns the Neuctra UI semantic theme tokens, Tailwind theme mappings, and theme setup guidance. Use these tokens (such as `bg-primary` and `text-foreground`) so components work with the configured light and dark themes. The tool also explains the `toast()` API.
-
 ### `get_design_rules`
 
-Returns Neuctra UI’s design guidance, including component composition requirements, theme usage, accessibility, responsive behavior, spacing, hierarchy, and visual consistency. Use it when planning or reviewing an interface. The page builder includes the rules most relevant to its selected page layout.
+Pass `numbers` (for example `{ "numbers": [1, 43] }`) for the full text of specific numbered rules that the plan or a component lists. Without it, it returns Neuctra UI’s design guidance, including component composition requirements, theme usage, accessibility, responsive behavior, spacing, hierarchy, and visual consistency. Use it when planning or reviewing an interface. `neuctra-ui-design` includes the rules most relevant to its selected page layout.
 
 ### `neuctra-ui-seo-setup`
 
@@ -284,47 +326,51 @@ Returns the complete SEO, AEO, and GEO rules and ordered implementation steps. F
 
 The guidance covers titles and descriptions, keyword and search intent, heading structure, canonical URLs, robots directives, sitemaps, structured data (JSON-LD), visible FAQs, performance, trust signals, and framework-specific implementation. It is a reference for the assistant; it does not generate a one-off metadata snippet or audit a page.
 
+Pass `sections` (`on-page`, `technical`, `geo`, `aeo`, `local`, `launch-checklist`, `common-fixes`) to get only those parts: the whole guide is about 7k tokens, the on-page part alone about 2.4k.
+
 The response also has a `common_fixes` guide: problems that often appear in real reviews, such as content missing from the initial HTML, lost social images, inaccurate claims, outdated URLs, and unsafe schema. Each one lists its symptoms, cause, detection, fix, and verification steps. When you pass a framework, you get only that framework’s notes.
 
-### `neuctra-ui-landing-design`
+## Context budget
 
-Design landing and marketing pages that do not look AI-generated, and that do not look like each other. Use it in two steps.
+Neuctra UI is built to use at most about 20% of the assistant's context. Measured in tokens (about 4 characters each):
 
-First, describe the product. The tool returns the design rules, common signs of generic AI design, known motion pitfalls, and a **brief** for that product:
+| What | Tokens |
+|---|---|
+| Tool list + server instructions (sent every turn) | ~5.2k |
+| Each question step | 0.4k-1.1k |
+| `neuctra-ui-design` plan, `budget: "normal"` (default) | ~15k landing page, ~12k dashboard |
+| `neuctra-ui-design` plan, `budget: "small"` | ~7k |
+| `neuctra-ui-design` plan, `budget: "full"` (everything) | ~40k |
+| Section code, first call (with foundation and build rules) / later calls | ~7k / ~4k for 3 sections |
+| `get-neuctra-ui-component` for one component | ~0.7k-1k |
 
-- **Archetype:** the order of the story, such as *From mess to fixed*, *Follow the work*, *Show the terminal*, or *Help them decide*. There are seven.
-- **Direction:** one choice on each of four axes: composition, type, motion personality, and surface.
-- **Plan:** a section for each slot in the archetype, with two alternatives each.
-- **usedIds:** every id the brief used.
+A full landing page session (questions, plan, section code, five components, validation) comes to about 35k tokens, under 20% of a 200k window.
+
+How the plan stays small at `normal`:
+
+- one component list with a compact props signature (`variant?: primary | secondary = primary`, `*` = required) instead of two lists with full prop prose
+- compulsory theme and anti-AI rules cut to their lead sentence; numbered rules as number, title and a one-line gist; full text on demand with `get_design_rules { numbers }`
+- SEO as rule names with the first two actions; the full guide from `neuctra-ui-seo-setup`
+- landing pitfalls, motion values and technical rules arrive with the first section-code call, where they are used
+
+Models with little context (about 64k tokens or less):
+
+- pass `budget: "small"` to `neuctra-ui-design`, or start the server with `NEUCTRA_UI_BUDGET=small` to make it the default (`full` works the same way for very large windows)
+- build one section at a time and keep short notes of the plan (layout id, components, signature ids, image paths) instead of re-reading old responses
+- pass `includeFoundation: false` on section-code calls after the first, and `sharedRules: false` when planning a second page
+- fetch components one by one with `componentName`, only the ones you use
 
 ```json
 {
-  "request": "An open-source API testing tool for backend developers."
+  "mcpServers": {
+    "neuctra-ui": {
+      "command": "npx",
+      "args": ["-y", "@neuctra/ui-mcp"],
+      "env": { "NEUCTRA_UI_BUDGET": "small" }
+    }
+  }
 }
 ```
-
-To get a different page shape, pass the `usedIds` from earlier pages as `avoid`, or raise `variation`:
-
-```json
-{
-  "request": "An open-source API testing tool for backend developers.",
-  "avoid": ["developer-first", "terminal-hero", "sideways-pipeline"],
-  "variation": 1
-}
-```
-
-Then request the signatures you want. Coded signatures return their source; recipe signatures return build steps. Both come with the Framer Motion techniques they use, as snippets with caveats, plus the shared motion code and CSS. Set `includeFoundation` to `false` if the project already has the shared code. Use `techniques` on its own to get any technique by id.
-
-```json
-{
-  "signatures": ["scroll-flowchart", "before-after-wipe"],
-  "techniques": ["motion-along-path"]
-}
-```
-
-The catalog has 29 signatures, 18 with code. They include a drawn workflow with parallel branches, a stacking deck, a fly-in product hero, a before-and-after wipe, self-running feature tabs, a kinetic headline, a live bento grid, and a terminal replay. The technique library has 18 entries, such as scroll-drawn paths, sticky stacks, horizontal tracks, clip-path wipes, layout morphs, travel along a path, and scroll-velocity effects.
-
-The code is a reference, not a template. Follow the `remixRules` so that the page follows your product's own story. For application screens, use `neuctra-ui-page-builder`.
 
 ## Tips for better results
 

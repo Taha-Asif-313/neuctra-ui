@@ -4,6 +4,8 @@ import { useState } from "react";
 
 // Serves the original file untouched. A themed pulse holds the space until it
 // loads; lazy unless `priority`. Plain <img> so it works outside Next.js too.
+// `fallbackLabel` replaces "Image unavailable", e.g. "Add public/assets/hero.png"
+// for a planned image that has not been added yet.
 export default function LazyImage({
   src,
   alt,
@@ -12,6 +14,7 @@ export default function LazyImage({
   priority = false,
   className = "",
   imgClassName = "",
+  fallbackLabel = "Image unavailable",
   ...rest
 }) {
   const [state, setState] = useState("loading"); // loading | loaded | error
@@ -34,7 +37,7 @@ export default function LazyImage({
             state === "loading" ? "motion-safe:animate-pulse" : ""
           }`}
         >
-          {state === "error" && <span className="text-xs text-muted-foreground">Image unavailable</span>}
+          {state === "error" && <span className="px-3 text-center text-xs text-muted-foreground">{fallbackLabel}</span>}
         </span>
       )}
       {/* eslint-disable-next-line @next/next/no-img-element -- original file on purpose, works outside Next.js */}

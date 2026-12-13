@@ -1,5 +1,5 @@
 // Builds data/landing-patterns.json, the source code served by the
-// neuctra-ui-landing-design tool. The tool has to work on Cloudflare Workers,
+// neuctra-ui-design tool (landing signatures). The tool has to work on Cloudflare Workers,
 // which cannot read files at runtime, so the code ships as JSON. The real
 // landing page stays the single source of truth; patterns/ holds the portable
 // components that page does not use.

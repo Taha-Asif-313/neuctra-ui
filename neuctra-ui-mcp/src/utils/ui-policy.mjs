@@ -1,5 +1,5 @@
 // Universal UI policy with a Neuctra-first default. The policy travels with
-// design-from-prompt responses so the assistant sees the enforcement rules at
+// neuctra-ui-design responses so the assistant sees the enforcement rules at
 // the same time as the layout and component decisions.
 
 import { searchComponentsByQueries } from "./component-search.mjs";

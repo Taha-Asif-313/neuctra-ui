@@ -50,16 +50,19 @@ export function registerGetDesignRulesTool(server, { theme, aiDesignRules }) {
     {
       title: "Get Neuctra UI design rules",
       description:
-        "Return structured Neuctra UI design guidance in focused blocks: core, layout, components, accessibilityInteraction, modernDesign, uxLaws (applied UX laws such as Hick, Fitts, Jakob, Doherty, Peak-End), and antiAiDesignRules. By default returns core guidance and anti-AI rules; request additional blocks when needed. The page builder supplies only the sections relevant to its selected layout. Component usage and composition rules are already returned by get-neuctra-ui-component, so use this tool for broader design topics rather than to learn how to use a specific component.",
+        "Return structured Neuctra UI design guidance in focused blocks: core, layout, components, accessibilityInteraction, modernDesign, uxLaws (applied UX laws such as Hick, Fitts, Jakob, Doherty, Peak-End), and antiAiDesignRules. By default returns core guidance and anti-AI rules; request additional blocks when needed. neuctra-ui-design supplies only the sections relevant to its selected layout. Pass numbers for the full text of specific numbered rules that neuctra-ui-design or get-neuctra-ui-component list by number and title.",
       inputSchema: {
         blocks: z.array(z.enum(BLOCK_NAMES)).optional().describe("Named design rule blocks to return. Defaults to core and antiAiDesignRules."),
+        numbers: z.array(z.number().int().min(1)).optional().describe("Only these numbered rules, in full (the numbers neuctra-ui-design and get-neuctra-ui-component list)."),
       },
     },
-    async ({ blocks }) => ({
-      content: [{
-        type: "text",
-        text: JSON.stringify(getDesignRulesContext(theme, aiDesignRules, undefined, blocks)),
-      }],
-    }),
+    async ({ blocks, numbers }) => {
+      if (numbers?.length) {
+        const wanted = new Set(numbers);
+        const rules = Object.values(aiDesignRules.blocks ?? {}).flat().filter((rule) => wanted.has(rule.number));
+        return { content: [{ type: "text", text: JSON.stringify({ rules }) }] };
+      }
+      return { content: [{ type: "text", text: JSON.stringify(getDesignRulesContext(theme, aiDesignRules, undefined, blocks)) }] };
+    },
   );
 }

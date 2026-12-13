@@ -1,13 +1,10 @@
-import { z } from "zod";
-import { FRAMEWORKS } from "../../seo.mjs";
 import { findNeuctraUiComponents } from "../get-neuctra-ui-component/index.mjs";
 import { getDesignRulesContext } from "../get-design-rules/index.mjs";
 import { buildSeoGuideContext } from "../neuctra-ui-seo-setup/index.mjs";
 import { selectDesignVariants } from "./variants.mjs";
 import { buildEffectsPlan } from "./effects-plan.mjs";
-import { buildDiscovery, pageTypeForSite, siteTypeBrief, SITE_TYPES, withSiteTypeDefaults } from "./discovery.mjs";
+import { buildDiscovery, pageTypeForSite, siteTypeBrief, withSiteTypeDefaults } from "./discovery.mjs";
 
-const SITE_TYPE_IDS = Object.keys(SITE_TYPES);
 
 export function getLayouts(layoutData) {
   const grouped = (layoutData?.layoutGroups ?? []).flatMap((group) =>
@@ -215,51 +212,4 @@ export function buildPageBrief(data, { request, pageType = "auto", framework = "
       "When framework is auto, inspect the project files and choose metadata and rendering APIs for the installed framework and router.",
     ],
   };
-}
-
-export function registerNeuctraUiPageBuilderTool(server, data) {
-  const layouts = getLayouts(data.layouts);
-  const pageTypeOptions = ["auto", ...layouts.map((layout) => layout.id)];
-
-  server.registerTool(
-    "neuctra-ui-page-builder",
-    {
-      title: "Neuctra UI design agent: plan a complete, animated, responsive page",
-      description:
-        "Neuctra UI design agent. Start here to design or build any website or app page in React (Next.js, Vite, Remix, React Router): it turns a request into a professional, human-looking, responsive page plan. Analyze a page request and choose from every layout in the grouped real-world catalog in data/layouts.json, including marketing, SaaS dashboards, commerce, publishing, support, portfolios, communities, events, and system pages. Use pageType=auto to select the closest specific layout from the request, or choose an explicit pageType. Returns the selected recipe, context-matched design variants (navigation shell, page header, stat cards, dashboard grid), matching @neuctra/ui component specs, relevant design rules, Framer Motion animation presets, SEO guidance, and an effectsPlan: per-section Aceternity UI and React Bits picks (animated hero backgrounds, text effects, hover cards, CTA borders, logo marquees, count-ups, scroll reveals) with install commands, matched to the brand mood and coloured with the Neuctra theme. Neuctra UI stays the source of every control and surface. The first call returns one needs-user-input question, the website type (product landing, services, business landing, WordPress-style content site, classic non-modern design, e-commerce store, e-commerce product page, web app or dashboard, or custom); ask it, then call again with preferences.siteType. The second call asks about style, animation, main action, audience and brand colour: ask those, then call again with all answers in preferences (skipQuestions only when the user says to just build it). Run neuctra-ui-setup first; run validate-ui-code after building.",
-      inputSchema: {
-        request: z.string().min(8).describe("Describe the page to create and the main user task."),
-        pageType: z.enum(pageTypeOptions).default("auto").describe("Layout ID, or auto to infer it from the request."),
-        framework: z.enum(["auto", ...FRAMEWORKS, "remix"]).default("auto").describe("Framework and router for framework-specific SEO implementation guidance."),
-        preferences: z.object({
-          siteType: z.enum(SITE_TYPE_IDS).optional().describe("The user's answer to the website type question (asked first): product-landing, services, business-landing, content-site (WordPress-style), classic (traditional, not modern), ecommerce, ecommerce-product, web-app, or custom."),
-          siteTypeDetails: z.string().optional().describe("For siteType custom: the user's own description of the site."),
-          visualDirection: z.string().optional(),
-          density: z.enum(["compact", "balanced", "spacious"]).optional(),
-          primaryAction: z.string().optional(),
-          platform: z.enum(["desktop", "mobile", "responsive"]).default("responsive"),
-          audience: z.string().optional(),
-          effects: z.enum(["auto", "none", "subtle", "balanced", "expressive"]).default("auto").describe("How much Aceternity UI / React Bits motion to plan. auto: expressive for marketing, balanced for trust-led brands (law, health, finance), subtle for app screens."),
-          effectsMood: z.enum(["technical", "elegant", "playful", "trust", "modern"]).optional().describe("Brand mood for effect picks; inferred from the request and visualDirection when omitted."),
-          brandColor: z.string().optional().describe("User's answer to the brand colour question: keep, suggest, or a hex."),
-          variants: z.object({
-            navigationShell: z.string(),
-            pageHeader: z.string(),
-            statCard: z.string(),
-            dashboardBody: z.string(),
-          }).partial().optional().describe("Force a specific variant id per group (see designVariants in the response for ids). Use this to keep an existing app's shell consistent."),
-        }).default({}).describe("The user's answers to the needs-user-input questions, plus any other design and audience preferences."),
-        skipQuestions: z.boolean().default(false).describe("Only when the user explicitly asked to skip questions or to just build it. Otherwise the first call returns questions for the user."),
-      },
-    },
-    async ({ request, pageType, framework, preferences, skipQuestions }) => {
-      const discovery = getDiscovery(data, { request, pageType, preferences, skipQuestions });
-      if (discovery) return { content: [{ type: "text", text: JSON.stringify(discovery) }] };
-      const brief = buildPageBrief(data, { request, pageType, framework, preferences });
-      if (brief.error) {
-        return { isError: true, content: [{ type: "text", text: brief.error }] };
-      }
-      return { content: [{ type: "text", text: JSON.stringify(brief) }] };
-    },
-  );
 }

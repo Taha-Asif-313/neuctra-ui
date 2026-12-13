@@ -1,7 +1,30 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { spawn } from "node:child_process";
-import { setupEffects, manualEffectsSteps, MCP_CLIENTS } from "./effects.mjs";
+import { setupEffects, setupUtilities, manualEffectsSteps, MCP_CLIENTS } from "./effects.mjs";
+import { manualSeoSteps, SEO_LEVELS, setupSeo } from "./seo.mjs";
+import { SITE_TYPES, siteTypeQuestion } from "../neuctra-ui-page-builder/discovery.mjs";
+
+// The user's project choices, kept so re-running setup (for example after shadcn add) never asks again.
+const CONFIG_FILE = "neuctra.config.json";
+const CONFIG_KEYS = ["siteType", "siteTypeDetails", "seo", "siteName", "siteUrl", "siteDescription", "primaryColor"];
+
+async function readProjectConfig(projectPath) {
+  try { return JSON.parse(await fs.readFile(path.join(projectPath, CONFIG_FILE), "utf8")); } catch { return {}; }
+}
+
+async function writeProjectConfig(projectPath, choices) {
+  const config = Object.fromEntries(CONFIG_KEYS.filter((key) => choices[key] !== undefined).map((key) => [key, choices[key]]));
+  if (!Object.keys(config).length) return null;
+  await fs.writeFile(path.join(projectPath, CONFIG_FILE), `${JSON.stringify({ $comment: "Choices made with neuctra-ui-setup. Pass siteType to neuctra-ui-design.", ...config }, null, 2)}\n`);
+  return CONFIG_FILE;
+}
+
+/** The theme configuration: semantic colour tokens, Tailwind mappings and how to start the theme. */
+export function themeSetup(theme) {
+  const { rules, antiAiLookRules, ...themeSetup } = theme ?? {};
+  return { action: "theme", ...themeSetup, apply: "neuctra-ui-setup with action=setup writes these tokens into the project's global CSS; pass primaryColor to change the brand colour." };
+}
 
 const FRAMEWORKS = ["nextjs", "vite", "remix", "react-router"];
 const ignored = new Set(["node_modules", ".git", ".next", "dist", "build", "out", "coverage"]);
@@ -183,6 +206,7 @@ function manualInstructions(framework, theme, primaryColor) {
 
 /** Analyze first; setup actions require a subsequent explicit call with framework and choices. */
 export async function setupNeuctraUi(input, { theme } = {}) {
+  if (input.action === "theme") return themeSetup(theme);
   const projectPath = path.resolve(input.projectPath || process.cwd());
   const report = await analyze(projectPath);
   if (input.action !== "setup") {
@@ -200,7 +224,6 @@ export async function setupNeuctraUi(input, { theme } = {}) {
   if (primaryColor && !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(primaryColor)) {
     return { ...report, needsInput: "primaryColor", message: "primaryColor must be a 3- or 6-digit hex color such as #2563eb." };
   }
-  const effects = input.effects ?? ["aceternity", "react-bits"];
   const mcpClient = input.mcpClient ?? "claude";
   if (!MCP_CLIENTS.includes(mcpClient)) throw new Error(`mcpClient must be one of ${MCP_CLIENTS.join(", ")}.`);
   if (!input.setupMode) {
@@ -208,9 +231,44 @@ export async function setupNeuctraUi(input, { theme } = {}) {
   }
   const setupMode = input.setupMode;
   if (!["cli", "manual"].includes(setupMode)) throw new Error("setupMode must be cli or manual.");
+
+  // Website type and SEO level: asked on a fresh setup (or reinitialize), then saved.
+  const saved = await readProjectConfig(projectPath);
+  const choices = { ...saved, ...Object.fromEntries(CONFIG_KEYS.filter((key) => input[key] !== undefined).map((key) => [key, input[key]])) };
+  const asking = !saved.siteType && (!report.hasNeuctraUi || input.reinitialize);
+  if (asking && !SITE_TYPES[choices.siteType]) {
+    return {
+      ...report, selectedFramework: framework, setupMode, needsInput: "siteType",
+      message: "Ask the user what kind of website this is (show every option), then call setup again with siteType. It sets the effects layer, extra packages and the structured data type, and is saved for neuctra-ui-design.",
+      question: siteTypeQuestion(input.siteTypeDetails ?? ""),
+    };
+  }
+  if (asking && !SEO_LEVELS[choices.seo]) {
+    return {
+      ...report, selectedFramework: framework, setupMode, siteType: choices.siteType, needsInput: "seo",
+      message: "Ask the user which SEO setup the project should start with, then call setup again with seo (and siteName, siteDescription and, if known, siteUrl for basic or pro).",
+      options: Object.entries(SEO_LEVELS).map(([value, description]) => ({ value, label: value === "basic" ? "Basic SEO (suggested)" : value === "pro" ? "Pro SEO" : "No SEO for now", description })),
+    };
+  }
+  if (choices.seo && choices.seo !== "none" && (!choices.siteName || !choices.siteDescription)) {
+    return {
+      ...report, selectedFramework: framework, setupMode, needsInput: "siteDetails",
+      message: "Ask for the site name, a one-sentence description (used as the meta description) and the live URL if there is one, then call setup again with siteName, siteDescription and siteUrl. Do not invent them.",
+    };
+  }
+  if (choices.siteUrl && !/^https?:\/\/[^\s/]+/i.test(choices.siteUrl)) {
+    return { ...report, needsInput: "siteUrl", message: "siteUrl must be a full URL such as https://example.com." };
+  }
+  // Classic sites are plain on purpose: no effects layer unless asked for.
+  const effects = input.effects ?? (choices.siteType === "classic" ? [] : ["aceternity", "react-bits"]);
   if (setupMode === "manual") {
     const manual = manualInstructions(framework, theme, primaryColor);
-    return { ...report, selectedFramework: framework, setupMode, ...manual, steps: [...manual.steps, ...manualEffectsSteps(effects)] };
+    const utilities = `Utilities: npm install motion clsx tailwind-merge${choices.siteType === "content-site" ? ' @tailwindcss/typography (and add @plugin "@tailwindcss/typography"; after @import "tailwindcss")' : ""}, and add lib/utils with cn() = twMerge(clsx(inputs)).`;
+    return {
+      ...report, selectedFramework: framework, setupMode, ...manual,
+      ...(choices.siteType && { siteType: choices.siteType }),
+      steps: [...manual.steps, utilities, ...manualEffectsSteps(effects), ...manualSeoSteps(choices.seo, framework)],
+    };
   }
 
   const projectExists = report.filesFound > 0;
@@ -248,8 +306,13 @@ export async function setupNeuctraUi(input, { theme } = {}) {
   let staticExport = null;
   if (framework === "nextjs" && input.staticExport) staticExport = await enableStaticExport(projectPath);
 
-  // Effects layer (Aceternity UI + React Bits) goes on top of the finished Neuctra setup.
+  // Utilities (alias, cn(), motion) for every project, then the effects layer on top.
+  const utilitiesResult = await setupUtilities({ projectPath, framework, language, siteType: choices.siteType, files: await walk(projectPath), run });
   const effectsResult = await setupEffects({ projectPath, framework, language, libraries: effects, mcpClient, files: await walk(projectPath), run });
+  const seoResult = choices.seo && choices.seo !== "none"
+    ? await setupSeo({ projectPath, framework, language, level: choices.seo, siteName: choices.siteName, siteDescription: choices.siteDescription, siteUrl: choices.siteUrl, siteType: choices.siteType, primaryColor: choices.primaryColor })
+    : { level: choices.seo ?? "none", changes: [], manual: [] };
+  const configFile = await writeProjectConfig(projectPath, choices);
 
   const summary = cliOutput.split("\n").filter((line) => /^\s*[•→]/.test(line)).map((line) => line.trim());
   return {
@@ -262,8 +325,13 @@ export async function setupNeuctraUi(input, { theme } = {}) {
       : "@neuctra/ui-cli init",
     ...(keepExisting ? {} : { cliSummary: summary }),
     ...(staticExport ? { staticExport } : {}),
+    ...(choices.siteType && { siteType: { value: choices.siteType, label: SITE_TYPES[choices.siteType]?.label } }),
+    utilities: utilitiesResult,
     effects: effectsResult,
+    seo: seoResult,
+    ...(configFile && { savedChoices: configFile }),
     nextSteps: [
+      ...(choices.siteType ? [`Design pages with neuctra-ui-design and pass preferences.siteType "${choices.siteType}" so it skips asking the website type again.`] : []),
       'Use components from "@neuctra/ui"; <ThemeToggleButton /> works with no props inside the ThemeProvider.',
       ...(effects.length ? ["Restart the agent so it loads the shadcn MCP server, then search the @aceternity / @react-bits registries for effects only (see effects.rules)."] : []),
       "Run the dev server and check the page in light and dark mode.",

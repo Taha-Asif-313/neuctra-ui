@@ -184,29 +184,30 @@ export function registerGetNeuctraUiComponentTool(server, registry) {
   const search = createComponentSearch(registry);
   const layoutIds = Object.keys(registry.search?.layouts ?? {});
   const familyIds = Object.keys(registry.search?.families ?? {});
-  const enumOrString = (ids, description) =>
-    (ids.length ? z.enum(ids) : z.string()).optional().describe(description);
 
   server.registerTool(
     "get-neuctra-ui-component",
     {
       title: "Get Neuctra UI components for a UI need",
       description:
-        "Find and retrieve the real @neuctra/ui components that fit a natural-language UI requirement, such as layout containers, input forms, images, carousels, cards, modals, or drawers. Returns exact package imports, prop specifications, documented examples, and per-component usage guidance (where to use / what to avoid / compulsory requirements). By default (`guidance: lean`) the exact design-rule prose is returned once in designRules, so one call is enough and no get_design_rules follow-up is needed. Use layout for intent-level sets (all form components, all display components, all modals and drawers) and family for a group of related components such as table or toast. Omit request/componentName/category to get a one-line index of all components.",
+        "Get real @neuctra/ui components for a UI need: exact imports, props, examples and usage guidance with rule numbers (get_design_rules { numbers } for a rule's full text). Use componentName for one component, request for a need, layout for a screen's whole set, family for related components (table, toast...). No arguments: a one-line index of all components.",
       inputSchema: {
         request: z.string().optional().describe("Describe the UI need naturally, e.g. 'a dismissible confirmation dialog' or 'responsive carousel for product images'."),
         componentName: z.string().optional().describe("Exact component name when already known, e.g. Container, Input, Carousel, Card, Modal, or Drawer."),
         category: z.enum(COMPONENT_CATEGORIES).optional().describe("Optionally restrict component discovery to a library category."),
-        layout: enumOrString(layoutIds, "Deep search by layout intent: returns the whole component set for that kind of screen."),
-        family: enumOrString(familyIds, "Deep search by component family (e.g. modal, drawer, table, toast) including related members."),
+        layout: z.string().optional().describe("Layout intent id (e.g. forms, dialogs, data-tables, dashboards); an unknown id returns the list."),
+        family: z.string().optional().describe("Component family (e.g. modal, drawer, table, toast); an unknown id returns the list."),
         detail: z.enum(["summary", "full"]).default("summary").describe("summary returns compact component summaries; full returns raw specs with props and examples."),
         limit: z.number().int().min(1).max(80).default(5).describe("Maximum number of components to return. Layout/family searches can need more than 5."),
-        guidance: z.enum(["lean", "full", "compact", "none"]).default("lean").describe("lean (default) returns one self-contained response: per-component guidance with rule titles plus the full rule prose once in designRules. full repeats the prose per component for compatibility; compact keeps only guidance notes and rule titles; none omits guidance entirely."),
+        guidance: z.enum(["lean", "full", "compact", "none"]).default("compact").describe("compact (default) keeps guidance notes and rule numbers and titles; get_design_rules { numbers } returns a rule's full text. lean adds the full rule prose once in designRules; full repeats it per component; none omits guidance."),
       },
     },
     async ({ request, componentName, category, layout, family, detail, limit, guidance }) => {
       // Deep search is intentionally opt-in via layout/family so the existing
       // ranked lookup (also used by the page builder) keeps its behaviour.
+      // Ids are plain strings in the schema to keep the tool list small; check them here.
+      if (layout && !layoutIds.includes(layout)) return { isError: true, content: [{ type: "text", text: `Unknown layout "${layout}". Use one of: ${layoutIds.join(", ")}` }] };
+      if (family && !familyIds.includes(family)) return { isError: true, content: [{ type: "text", text: `Unknown family "${family}". Use one of: ${familyIds.join(", ")}` }] };
       if (layout || family) {
         const result = search.deepSearch(request, { layout, family, category, detail, limit, guidance });
         return { content: [{ type: "text", text: JSON.stringify(result) }] };

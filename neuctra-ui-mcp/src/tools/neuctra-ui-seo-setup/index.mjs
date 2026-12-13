@@ -88,6 +88,8 @@ export function buildSeoGuideContext(seoGuide, { framework = "auto", ruleIds } =
   };
 }
 
+const SECTION_IDS = ["on-page", "technical", "geo", "aeo", "local", "launch-checklist", "common-fixes"];
+
 export function registerNeuctraUiSeoSetupTool(server, { seoGuide }) {
   server.registerTool(
     "neuctra-ui-seo-setup",
@@ -104,11 +106,19 @@ export function registerNeuctraUiSeoSetupTool(server, { seoGuide }) {
           .string()
           .optional()
           .describe("Optional package.json, framework/router configuration, or brief project details. Used as evidence when framework is auto."),
+        sections: z
+          .array(z.enum(SECTION_IDS))
+          .optional()
+          .describe("Only these parts of the guide, to save context: on-page, technical, geo, aeo, local, launch-checklist, common-fixes. Omit for the whole guide."),
       },
     },
-    async ({ framework, projectContext }) => {
-      const response = buildSeoGuideContext(seoGuide, { framework });
-      if (!response) {
+    async ({ framework, projectContext, sections }) => {
+      // "common-fixes" maps to no checklist group, so asking for it alone returns only the fixes.
+      const built = buildSeoGuideContext(seoGuide, { framework, ruleIds: sections });
+      // seoRules and implementationSteps repeat the checklists and workflow for the page builder; the tool sends them once.
+      const { seoRules, implementationSteps, ...response } = built ?? {};
+      if (sections?.includes("common-fixes") && seoGuide?.common_fixes) response.common_fixes = selectCommonFixes(seoGuide.common_fixes, framework);
+      if (!built) {
         return {
           isError: true,
           content: [{ type: "text", text: "SEO guide data was not loaded into this server." }],

@@ -1,19 +1,13 @@
-import { z } from "zod";
-import { FRAMEWORKS } from "../../seo.mjs";
 import { searchComponentsByQueries } from "../../utils/component-search.mjs";
 import { buildCodeSkeleton } from "../../utils/code-skeleton.mjs";
 import {
   buildImplementationContract,
   detectNeuctraGaps,
   narrowResponse,
-  OUTPUT_MODES,
-  SOURCE_POLICIES,
 } from "../../utils/ui-policy.mjs";
 import { getDesignRulesContext } from "../get-design-rules/index.mjs";
-import { buildPageBrief, getDiscovery, getLayouts, resolveLayout } from "../neuctra-ui-page-builder/index.mjs";
-import { pageTypeForSite, SITE_TYPES } from "../neuctra-ui-page-builder/discovery.mjs";
-
-const SITE_TYPE_IDS = Object.keys(SITE_TYPES);
+import { buildPageBrief, resolveLayout } from "../neuctra-ui-page-builder/index.mjs";
+import { pageTypeForSite } from "../neuctra-ui-page-builder/discovery.mjs";
 
 // Rules that apply to every generated interface. They are loaded before the
 // prompt is interpreted so layout and component choices are constrained by
@@ -329,75 +323,4 @@ function dedupeDesignRules(result) {
     components,
     designUi,
   };
-}
-
-export function registerNeuctraUiDesignFromPromptTool(server, data) {
-  const layouts = getLayouts(data.layouts);
-  const pageTypeOptions = ["auto", ...layouts.map((layout) => layout.id)];
-  const guidanceEnum = ["lean", "full", "compact", "none"];
-
-  server.registerTool(
-    "neuctra-ui-design-from-prompt",
-    {
-      title: "Design a UI screen from a prompt with Neuctra UI first",
-      description:
-        "One-call universal UI planning tool with Neuctra UI as the default priority. It resolves UX rules first, uses them to choose the page layout, retrieves real @neuctra/ui components, then returns an implementation contract, gaps, an optional code skeleton, and the full design brief. sourcePolicy=neuctra-first is the default: use Neuctra everywhere it has a component and only fill explicit gaps. Use neuctra-only to forbid other UI sources, or universal to allow other libraries while still preferring Neuctra. output=code returns a starting JSX skeleton; then run validate-ui-code. The first call returns the website type question (product landing, services, business landing, WordPress-style, classic non-modern, e-commerce store, e-commerce product page, web app or dashboard, or custom); ask it, then call again with preferences.siteType. The second call asks about style; ask the user, then call again with all answers in preferences.",
-      inputSchema: {
-        request: z.string().min(8).describe("Describe the screen to create and the main user task."),
-        pageType: z.enum(pageTypeOptions).default("auto").describe("Layout ID to force, or auto to infer it from the prompt and UX rules."),
-        framework: z.enum(["auto", ...FRAMEWORKS, "remix"]).default("auto").describe("Framework and router for framework-specific SEO guidance."),
-        preferences: z.object({
-          siteType: z.enum(SITE_TYPE_IDS).optional().describe("The user's answer to the website type question (asked first): product-landing, services, business-landing, content-site (WordPress-style), classic (traditional, not modern), ecommerce, ecommerce-product, web-app, or custom."),
-          siteTypeDetails: z.string().optional().describe("For siteType custom: the user's own description of the site."),
-          visualDirection: z.string().optional(),
-          density: z.enum(["compact", "balanced", "spacious"]).optional(),
-          primaryAction: z.string().optional(),
-          platform: z.enum(["desktop", "mobile", "responsive"]).default("responsive"),
-          audience: z.string().optional(),
-          effects: z.enum(["auto", "none", "subtle", "balanced", "expressive"]).default("auto").describe("How much Aceternity UI / React Bits motion to plan (see neuctra-ui-page-builder)."),
-          effectsMood: z.enum(["technical", "elegant", "playful", "trust", "modern"]).optional(),
-          brandColor: z.string().optional(),
-          variants: z.object({
-            navigationShell: z.string(),
-            pageHeader: z.string(),
-            statCard: z.string(),
-            dashboardBody: z.string(),
-          }).partial().optional(),
-        }).default({}).describe("Optional design and audience preferences."),
-        detail: z.enum(["summary", "full"]).default("summary").describe("summary returns component summaries; full returns raw specs with props and examples."),
-        limit: z.number().int().min(1).max(80).default(24).describe("Maximum number of components to return."),
-        guidance: z.enum(guidanceEnum).default("lean").describe("lean (default) keeps full rule prose once; full repeats it per component; compact keeps titles only; none omits guidance."),
-        sourcePolicy: z.enum(SOURCE_POLICIES).default("neuctra-first").describe("neuctra-first (default) prefers Neuctra with scoped gap fallbacks; neuctra-only forbids other UI sources; universal allows any source."),
-        output: z.enum(OUTPUT_MODES).default("brief").describe("brief returns the full brief; code adds a starting JSX skeleton; minimal returns a compact routing view."),
-        projectContext: z.object({
-          framework: z.string().optional(),
-          router: z.string().optional(),
-          neuctraUiVersion: z.string().optional(),
-          themeTokens: z.array(z.string()).optional(),
-          existingShell: z.string().optional(),
-        }).default({}).describe("Optional project context from neuctra-ui-setup or the caller."),
-        skipQuestions: z.boolean().default(false).describe("Only when the user explicitly asked to skip questions or to just build it. Otherwise the first call returns questions for the user."),
-      },
-    },
-    async ({ request, pageType, framework, preferences, detail, limit, guidance, sourcePolicy, output, projectContext, skipQuestions }) => {
-      const discovery = getDiscovery(data, { request, pageType, preferences, skipQuestions });
-      if (discovery) return { content: [{ type: "text", text: JSON.stringify(discovery) }] };
-      const result = buildDesignFromPrompt(data, {
-        request,
-        pageType,
-        framework,
-        preferences,
-        detail,
-        limit,
-        guidance,
-        sourcePolicy,
-        output,
-        projectContext,
-      });
-      if (result.error) {
-        return { isError: true, content: [{ type: "text", text: result.error }] };
-      }
-      return { content: [{ type: "text", text: JSON.stringify(result) }] };
-    },
-  );
 }

@@ -1,5 +1,5 @@
 // Craft rules learned building the Neuctra UI home page with the effects layer.
-// Shared by neuctra-ui-page-builder and neuctra-ui-landing-design.
+// Used by neuctra-ui-design (page plan and landing plan).
 
 export const EFFECTS_POST_INSTALL = "Signatures with installEffects need those registry items: npx shadcn@latest add <items> (use -JS-TW instead of -TS-TW in JavaScript projects). Never run shadcn init. Then call neuctra-ui-setup again: it keeps the theme and patches the installed effect files (theme colours instead of demo colours, missing imports and keyframes).";
 

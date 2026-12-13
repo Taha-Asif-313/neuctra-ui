@@ -1,14 +1,16 @@
 import { z } from "zod";
 import { setupNeuctraUi } from "./index.mjs";
+import { SITE_TYPES } from "../neuctra-ui-page-builder/discovery.mjs";
+import { SEO_LEVELS } from "./seo.mjs";
 
 export function registerNeuctraUiSetupTool(server, data = {}) {
   server.registerTool(
     "neuctra-ui-setup",
     {
-      title: "Analyze or set up a Neuctra UI project",
-      description: "Dedicated project setup assistant for @neuctra/ui. Call with action=analyze first: it detects Next.js, Vite React, Remix or React Router. Setup with setupMode=cli runs @neuctra/ui-cli init non-interactively, which installs @neuctra/ui and lucide-react with the project's package manager, configures Tailwind CSS v4 for the bundler, merges the theme tokens into the existing global CSS (keeping the project's own styles, with a .neuctra-backup copy), and wraps the app in ThemeProvider + ToastProvider from @neuctra/ui with a no-flash theme script. setupMode=manual returns the same steps plus the token CSS to paste. Existing matching projects are initialized in place; replacing or clearing a populated directory needs explicit confirmation flags. Static export for Next.js is opt-in (staticExport=true). After Neuctra UI it adds an effects layer (effects, default both): Aceternity UI and React Bits registries in components.json, an effects.css the Neuctra theme overrides, cn(), motion, and the shadcn MCP server for searching and installing them. Aceternity uses the free registry unless ACETERNITY_PRO_TOKEN is set (env, .env.local or .env), then the Pro registry; Vite projects get the @/* alias added automatically. It never runs shadcn init, so the Neuctra theme stays. Neuctra UI stays the source for forms, buttons, cards, dialogs, tours and other reusable components; Aceternity and React Bits are only for backgrounds, hover, text and motion effects.",
+      title: "Set up a Neuctra UI project: framework, packages, theme, site type, utilities, effects and SEO",
+      description: "Sets up everything a Neuctra UI project needs. action=analyze first (framework, Neuctra install, theme files); action=theme returns the theme tokens only; action=setup asks step by step (setupMode, then on a fresh setup the website type and SEO level: ask each needsInput and call again with the answer), then scaffolds the framework if needed, runs @neuctra/ui-cli init (theme, providers, Tailwind v4), adds utilities (cn(), motion, typography for content sites), the Aceternity UI / React Bits effects layer (not for classic sites; never shadcn init) and project SEO (basic or pro) without overwriting files, and saves choices in neuctra.config.json. Re-run after npx shadcn add to theme new effect files. Page SEO audits: neuctra-ui-seo-setup.",
       inputSchema: {
-        action: z.enum(["analyze", "setup"]).default("analyze").describe("Always analyze before setup; setup performs the selected workflow."),
+        action: z.enum(["analyze", "setup", "theme"]).default("analyze").describe("analyze first; setup performs the workflow; theme returns the theme tokens and mappings only."),
         projectPath: z.string().optional().describe("Project directory; defaults to the MCP client's current working directory."),
         framework: z.enum(["nextjs", "vite", "remix", "react-router"]).optional().describe("Framework selected by the user. With no preference, the recommended default is Next.js App Router with TypeScript and Tailwind CSS v4."),
         setupMode: z.enum(["cli", "manual"]).optional().describe("Use the setup CLI workflow, or return manual setup instructions."),
@@ -20,6 +22,12 @@ export function registerNeuctraUiSetupTool(server, data = {}) {
         mcpClient: z.enum(["claude", "cursor", "vscode", "codex", "none"]).optional().describe("Agent to register the shadcn MCP server for (search/install Aceternity and React Bits). Defaults to claude (.mcp.json); codex returns the config.toml snippet."),
         reinitialize: z.boolean().optional().describe("Re-run the Neuctra CLI on a project that already has Neuctra UI. Off by default: existing projects keep their customised theme and providers and only get the effects layer. Passing primaryColor also re-runs it."),
         confirmReplace: z.boolean().optional().describe("Explicit confirmation to replace an existing detected framework with a different one."),
+        siteType: z.enum(Object.keys(SITE_TYPES)).optional().describe("The user's answer to the website type question. Sets effects (none for classic), extra packages (typography for content sites) and the structured data type; saved for neuctra-ui-design."),
+        siteTypeDetails: z.string().optional().describe("For siteType custom: the user's own description of the site."),
+        seo: z.enum(Object.keys(SEO_LEVELS)).optional().describe("Project SEO to write: none, basic or pro. Page-level SEO stays in neuctra-ui-seo-setup."),
+        siteName: z.string().optional().describe("Site or business name, for titles, the manifest and structured data. Needed for basic and pro SEO."),
+        siteDescription: z.string().optional().describe("One-sentence site description for the meta description. Needed for basic and pro SEO; never invent it."),
+        siteUrl: z.string().optional().describe("Live URL such as https://example.com, for canonical URLs, robots and the sitemap. Optional; a placeholder is used until it is set."),
       },
     },
     async (input) => {

@@ -108,7 +108,7 @@ const ROLE_USE = {
   cta: "Wrap the primary Neuctra Button only. Never more than one decorated button per view.",
   marquee: "Logo strip or real testimonials. Pause on hover, and render a static row under reduced motion.",
   stats: "Count up real numbers once when the stat enters the viewport; the final value is the rendered text.",
-  showcase: "Product, workflow or before/after proof. Screens and text inside stay Neuctra components or real screenshots. For before/after, use the before-after-wipe signature of neuctra-ui-landing-design (keyboard accessible); Aceternity compare is not.",
+  showcase: "Product, workflow or before/after proof. Screens and text inside stay Neuctra components or real screenshots. For before/after, use the before-after-wipe signature of neuctra-ui-design (keyboard accessible); Aceternity compare is not.",
   gallery: "Image or project gallery. Images keep alt text and dimensions.",
 };
 
@@ -245,7 +245,7 @@ export function buildEffectsPlan({ request, layout, pageKind, preferences = {} }
       "Human, not template: one idea per section, varied section shapes, real copy and numbers. Do not stack two effects on one element or repeat the same effect in two sections.",
     ],
     craftRules: CRAFT_RULES,
-    helpers: "useThemeColor, useIsDark, useLiteEffects, WavesBackdrop (aurora + waves) and FadeRule ship as foundation files of neuctra-ui-landing-design: call it with signatures such as aurora-waves-hero or waves-cta.",
+    helpers: "useThemeColor, useIsDark, useLiteEffects, WavesBackdrop (aurora + waves) and FadeRule ship as foundation files of neuctra-ui-design: call it with signatures such as aurora-waves-hero or waves-cta.",
     themeColorHelper: { file: "lib/use-theme-color.ts", code: THEME_COLOR_HELPER },
   };
 }
