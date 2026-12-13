@@ -223,7 +223,10 @@ It reports:
 - composition problems such as `Modal` without `ModalBody`
 - hardcoded hex or Tailwind palette colors
 - missing loading/empty/error state markers
+- PageSpeed mistakes, with `category: "pagespeed"` and the same severity under every policy: React state set from a timer or `requestAnimationFrame` (error), WebGL/canvas with no visibility or interaction gate (error), ungated infinite Framer Motion loops, PNG/JPG and unsized images, analytics loaded during page load, and more than five font weights
 - a 0–100 score, `passed`, and `nextAction`
+
+Every `neuctra-ui-design` plan also returns `pageSpeed`: the target (Lighthouse mobile 90+, desktop 95+, accessibility/best practices/SEO 100) and the rules that keep effects from costing those scores. Run `npm test` to check the PageSpeed validator.
 
 Always fix errors and rerun validation before presenting generated UI.
 

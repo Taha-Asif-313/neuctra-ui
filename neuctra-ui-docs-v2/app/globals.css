@@ -51,8 +51,8 @@ button {
    LIGHT THEME
 ========================= */
 :root {
-  /* Darker green than dark mode so text-primary keeps 4.7:1 on white. */
-  --primary: #00870f;
+  /* Darker green than dark mode so text-primary keeps 4.5:1 on the background and on primary/10 tints. */
+  --primary: #00780d;
   --primary-foreground: #ffffff;
 
   --background: #ffffff;

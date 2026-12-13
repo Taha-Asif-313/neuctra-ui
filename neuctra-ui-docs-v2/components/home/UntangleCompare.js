@@ -30,8 +30,8 @@ export default function UntangleCompare() {
       <div className="mt-12 grid items-center gap-8 lg:grid-cols-[1fr_18rem]">
         <div className="rounded-2xl border border-border bg-card p-2 sm:p-3">
           <Compare
-            firstImage="/assets/untangle-before.png"
-            secondImage="/assets/untangle-after.png"
+            firstImage="/assets/untangle-before.webp"
+            secondImage="/assets/untangle-after.webp"
             firstImageAlt="Tangled, inconsistent interface pieces in grey."
             secondImageAlt="The same interface pieces organised into one consistent system, highlighted in green."
             label="Compare an interface before and after Neuctra UI"

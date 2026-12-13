@@ -105,7 +105,7 @@ function MessToOrder() {
       />
       <div ref={ref} className="relative mx-auto aspect-[600/334] w-full max-w-2xl">
         <img
-          src="/assets/untangle-before.png"
+          src="/assets/untangle-before.webp"
           alt="Interface panels tangled in wires, turning neat and green as you scroll."
           width="600"
           height="334"
@@ -114,7 +114,7 @@ function MessToOrder() {
           className="absolute inset-0 h-full w-full object-contain"
         />
         <motion.img
-          src="/assets/untangle-after.png"
+          src="/assets/untangle-after.webp"
           alt=""
           aria-hidden="true"
           width="600"

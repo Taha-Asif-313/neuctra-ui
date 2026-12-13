@@ -12,7 +12,7 @@ function AgentScene() {
   return (
     <div className="grid h-full place-items-center p-2 sm:p-4">
       <LazyImage
-        src="/assets/scene-agent-flow.png"
+        src="/assets/scene-agent-flow.webp"
         alt="Three answered questions flow into a wireframe plan of the page, which becomes the finished, validated landing page."
         width={1280}
         height={800}

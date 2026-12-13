@@ -142,6 +142,82 @@ function extractAttributes(names) {
     && !/^on[A-Z]/.test(name));
 }
 
+// Top-level arguments of the call whose "(" is at `open`.
+function callArgs(code, open) {
+  const args = [];
+  let depth = 0;
+  let start = open + 1;
+  let j = open;
+  while (j < code.length) {
+    const ch = code[j];
+    if (ch === "\"" || ch === "'" || ch === "`") { j = skipString(code, j); continue; }
+    if ("([{".includes(ch)) depth += 1;
+    else if (")]}".includes(ch)) {
+      depth -= 1;
+      if (depth === 0) { args.push(code.slice(start, j)); return args; }
+    } else if (ch === "," && depth === 1) { args.push(code.slice(start, j)); start = j + 1; }
+    j += 1;
+  }
+  return args;
+}
+
+// The code a timer runs: the inline callback, or the body of the function it names.
+function callbackBody(code, arg = "") {
+  const name = arg.trim();
+  if (!/^[A-Za-z_$][\w$]*$/.test(name)) return arg;
+  const def = new RegExp(`(?:function\\s+${name}\\s*\\([^)]*\\)\\s*|\\b${name}\\s*=\\s*(?:async\\s*)?(?:\\([^)]*\\)|[\\w$]+)\\s*=>\\s*)`).exec(code);
+  if (!def) return "";
+  const start = def.index + def[0].length;
+  return code[start] === "{" ? code.slice(start, skipBraces(code, start)) : code.slice(start, code.indexOf("\n", start));
+}
+
+// React state setters (setOpen(...)), not timers or DOM methods (el.setAttribute).
+const SET_STATE = /(?<![.\w$])set(?!Timeout\b|Interval\b|Immediate\b)[A-Z]\w*\s*\(/;
+const HEAVY_EFFECT = /getContext\(\s*["'`]webgl|<Canvas\b|\bfrom\s+["'](?:three|ogl|@react-three\/fiber)["']/;
+const EFFECT_GATE = /\b(?:useInView|IntersectionObserver|useEngaged|useLiteEffects|paused|whileInView)\b/;
+const THIRD_PARTY = /googletagmanager|gtag\/js|google-analytics|clarity\.ms|hotjar|connect\.facebook\.net|intercom|crisp\.chat|tawk\.to/;
+
+/** PageSpeed checks: the mistakes that cost the Neuctra UI home page its mobile score. */
+function pageSpeedViolations(text, tags) {
+  const found = [];
+  const add = (severity, message, extra = {}) => found.push({ severity, category: "pagespeed", message, ...extra });
+
+  for (const match of text.matchAll(/\b(setTimeout|setInterval|requestAnimationFrame)\s*\(/g)) {
+    const args = callArgs(text, match.index + match[0].length - 1);
+    const delay = match[1] === "requestAnimationFrame" ? 0 : Number(args[1]?.trim() || 0);
+    if (delay <= 50 && SET_STATE.test(callbackBody(text, args[0]))) {
+      add("error", `React state is set from ${match[1]}${match[1] === "requestAnimationFrame" ? "" : ` every ${delay}ms`}: every frame re-renders React and blocks the main thread. Animate with motion values (useMotionValue, animate), CSS, or direct style writes.`);
+      break;
+    }
+  }
+
+  if (HEAVY_EFFECT.test(text) && !EFFECT_GATE.test(text)) {
+    add("error", "WebGL or canvas effect with no visibility or interaction gate. Pause it off-screen (useInView), start it on first interaction (useEngaged), and use the still version with useLiteEffects.");
+  }
+  if (/repeat\s*:\s*Infinity/.test(text) && !EFFECT_GATE.test(text) && !/useReducedMotion|MotionConfig/.test(text)) {
+    add("warning", "Infinite Framer Motion loop with no in-view or reduced-motion gate. Run it only while visible.");
+  }
+
+  const raster = unique([...text.matchAll(/["'`](\/[^"'`\s]+\.(?:png|jpe?g))["'`]/gi)].map((m) => m[1]))
+    .filter((src) => !/(?:^|[/_-])(?:og|opengraph|twitter|favicon|apple-touch|logo)/i.test(src));
+  if (raster.length) {
+    add("warning", "PNG/JPG images in the page. Serve WebP or AVIF resized to their display size.", { images: raster });
+  }
+  const unsized = tags.filter((tag) => tag.name === "img" && !(tag.attributes.includes("width") && tag.attributes.includes("height"))).length;
+  if (unsized) {
+    add("warning", `${unsized} <img> without width and height: the layout shifts as it loads (CLS). Give both, or wrap it in an aspect-ratio box.`);
+  }
+
+  if (THIRD_PARTY.test(text) && /strategy\s*=\s*["'{]*(?:afterInteractive|beforeInteractive)/.test(text)) {
+    add("warning", "Third-party script (analytics, chat, pixel) loads during page load. Use next/script strategy=\"lazyOnload\".");
+  }
+  if (/from\s+["']next\/font/.test(text)) {
+    const weights = [...text.matchAll(/\bweight\s*:\s*\[([^\]]*)\]/g)].map((m) => m[1].split(",").filter((w) => w.trim()).length);
+    if (weights.some((count) => count > 5)) add("warning", "Font loads more than five weights. Load only the weights the site uses.");
+  }
+  return found;
+}
+
 export function validateUiCode(code, {
   sourcePolicy = "neuctra-first",
   registry,
@@ -225,6 +301,9 @@ export function validateUiCode(code, {
   if (needsStates && !/\b(isLoading|loading|empty|error|success|no results)\b/i.test(text)) {
     add("info", "No loading/empty/error state markers found. Add states required by the selected layout.");
   }
+
+  // PageSpeed is not a source-policy matter: these keep their severity under every policy.
+  violations.push(...pageSpeedViolations(text, tags));
 
   const score = Math.max(0, 100 - violations.reduce((total, violation) => total + (severityWeight[violation.severity] ?? 1), 0));
   const passed = !violations.some((violation) => violation.severity === "error");

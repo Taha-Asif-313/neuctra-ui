@@ -10,11 +10,12 @@ import ShinyText from "@/components/ShinyText";
 import ElectricBorder from "@/components/ElectricBorder";
 import CopyCommand from "@/components/landing/CopyCommand";
 import WavesBackdrop from "@/components/home/WavesBackdrop";
-import { useLiteEffects } from "@/lib/use-lite-effects";
+import { useEngaged, useLiteEffects } from "@/lib/use-lite-effects";
 import { useThemeColor } from "@/lib/use-theme-color";
 
 export default function HomeHero({ facts }) {
   const still = useLiteEffects();
+  const engaged = useEngaged();
   // Canvas effects need real colours; these fallbacks only show before the theme is read.
   const primary = useThemeColor("--primary", "#00c214");
   const foreground = useThemeColor("--foreground", "#fafafa");
@@ -70,11 +71,13 @@ export default function HomeHero({ facts }) {
             thickness={1.5}
             speed={0.8}
             chaos={0.4}
-            active={!still}
+            active={!still && engaged}
             className="shrink-0"
           >
             <Link
               href="/docs/full-setup"
+              // In view at load: prefetching would pull the whole docs bundle into page load.
+              prefetch={false}
               className="flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-colors duration-200 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             >
               Get started <ArrowRight size={17} aria-hidden="true" />
@@ -136,7 +139,9 @@ function HeroImage({ still }) {
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
       >
         <LazyImage
-          src="/assets/product-dashboard-3d.png"
+          src="/assets/product-dashboard-3d-1600.webp"
+          srcSet="/assets/product-dashboard-3d-800.webp 800w, /assets/product-dashboard-3d-1600.webp 1600w"
+          sizes="(min-width: 896px) 896px, 100vw"
           alt="A Neuctra UI dashboard surrounded by its components: switches, tables, charts, a calendar, notifications and settings panels."
           width={1672}
           height={941}

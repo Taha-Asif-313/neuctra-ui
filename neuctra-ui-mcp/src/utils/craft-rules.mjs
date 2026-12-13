@@ -19,6 +19,29 @@ export const CRAFT_RULES = [
   "Values that change between renders (Math.random, Date) render only after mount, or hydration fails."
 ];
 
+// Learned taking the Neuctra UI home page from PageSpeed mobile 35 to 81 and desktop 99, with
+// accessibility, best practices and SEO at 100. Sent with every plan: effects never trade these away.
+export const PAGESPEED_RULES = {
+  target: "PageSpeed / Lighthouse: Performance 90+ on mobile and 95+ on desktop, Accessibility, Best Practices and SEO at 100. A design choice that costs these scores is dropped or rebuilt, never kept.",
+  rules: [
+    "No animation runs through React state. Never call setState from setInterval, setTimeout or requestAnimationFrame to move something: use motion values (useMotionValue, useTransform, animate), CSS animations, or direct style writes. One per-frame setState can block the main thread for over a minute on a phone.",
+    "Every loop (autoplay, marquee, counter, canvas, infinite Framer Motion) runs only while on screen (useInView or IntersectionObserver) and while the tab is visible, and stops once it has settled.",
+    "WebGL and canvas effects never start with the page: render the still version first and start the effect on the visitor's first pointer move, touch, scroll or key press (a useEngaged hook next to useLiteEffects). Never run more than one at a time. A WebGL loop in the hero keeps a phone busy and the page never becomes interactive.",
+    "Images are WebP or AVIF, resized to their largest display size (icons at twice their rendered size). Never ship multi-megabyte PNG or JPG files. Every <img> has width and height or an aspect ratio, so nothing shifts as it loads (CLS 0).",
+    "The LCP image (usually the hero) loads eagerly with fetchPriority=\"high\", has srcSet and sizes so phones get a small file, and is visible from first paint. Never fade it in from opacity 0 after JavaScript or onLoad runs.",
+    "Below-the-fold images use loading=\"lazy\" and decoding=\"async\".",
+    "Links visible at load that point to heavy routes (docs, dashboards, editors) get prefetch={false}, so those routes' bundles do not download and run during page load.",
+    "Fonts use next/font (or self-hosted woff2 with font-display: swap) and load only the weights the site uses, at most five. Italic loads only if the design really uses it.",
+    "Analytics, chat widgets and pixels load after the page: next/script strategy=\"lazyOnload\", never afterInteractive or beforeInteractive.",
+    "Keep heavy libraries out of the first load: syntax highlighters, charts, maps, 3D and editors load with dynamic import() only where they are used. GSAP and Framer Motion only where a section needs them.",
+    "With Tailwind in Next.js, set experimental.inlineCss: true so the stylesheet stops blocking first paint.",
+    "Contrast is AA in both themes: text-primary is at least 4.5:1 on the background and on primary tints (bg-primary/10). Dimmed or inactive text stays at 4.5:1: dim with a token colour (text-secondary), not opacity below about 75%.",
+    "Accessibility 100: one h1, headings in order, alt text on content images (alt=\"\" on decorative ones), a name on every icon-only button and link, a keyboard path for every pointer interaction (sliders, drag, hover reveals), and visible focus.",
+    "Best practices 100: no console errors or hydration warnings, no deprecated APIs, HTTPS assets only. SEO 100: a unique title and meta description, crawlable <a href> links, and descriptive link text.",
+    "Before handing over, build for production and run Lighthouse on mobile and desktop (npx lighthouse <url> --form-factor=mobile, then --preset=desktop). Fix whatever is below target, then run validate-ui-code.",
+  ],
+};
+
 // Agents must invent each page's patterns from the site's context; catalog items are references.
 export const DESIGN_THINKING = {
   required: "Before writing any section code, write this design note for the user (a few lines per section) and build from it. Do not skip it, even when a signature or effect pick looks ready to use.",

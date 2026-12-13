@@ -17,8 +17,8 @@ import { SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION } from "@/lib/seo/site";
 // regardless, so there's no reason to pay for fonts nothing uses.
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
-  style: ["normal", "italic"],
+  // Only the weights the site uses; italic is rare enough for the browser to synthesize.
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-poppins",
   display: "swap",
 });
@@ -70,9 +70,9 @@ export default function RootLayout({ children }) {
         </ThemeProvider>
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <Script id="ga-init" strategy="afterInteractive">
+        <Script id="ga-init" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}

@@ -12,40 +12,40 @@ export default function Capabilities({ componentCount }) {
 
   const items = [
     {
-      icon: "/assets/icon-components.png",
+      icon: "/assets/icon-components.webp",
       title: `${componentCount} components, documented`,
       text: "Forms, cards, tables, dialogs, tours and app shells, each with live examples and a props table.",
       href: "/docs/button",
       span: "md:col-span-2",
     },
     {
-      icon: "/assets/icon-theme.png",
+      icon: "/assets/icon-theme.webp",
       title: "One theme, every screen",
       text: "Semantic tokens drive colour, radius and dark mode. Change one value and the whole product follows.",
       href: "/docs/full-setup",
     },
     {
-      icon: "/assets/icon-cli.png",
+      icon: "/assets/icon-cli.webp",
       title: "Set up in one command",
       text: "The CLI detects Next.js, Vite, React Router or Remix and writes the Tailwind v4 config for you.",
       href: "/docs/cli",
     },
     {
-      icon: "/assets/icon-agent.png",
+      icon: "/assets/icon-agent.webp",
       title: "An MCP design agent",
       text: "Seven tools that set up, ask, plan, build and validate pages with real component APIs instead of guessed props.",
       href: "/docs/mcp",
       span: "md:col-span-2",
     },
     {
-      icon: "/assets/icon-effects.png",
+      icon: "/assets/icon-effects.webp",
       title: "Effects without a second theme",
       text: "Aceternity UI and React Bits add motion and backgrounds. Neuctra keeps your colours and components.",
       href: "/docs/effects",
       span: "md:col-span-2",
     },
     {
-      icon: "/assets/icon-page.png",
+      icon: "/assets/icon-page.webp",
       title: "Accessible by default",
       text: "Keyboard support, visible focus and reduced-motion handling are built into the components.",
       href: "/docs/skip-link",

@@ -1,6 +1,6 @@
 "use client";;
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, animate, useInView, useMotionValue, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
 import { GripVertical } from "lucide-react";
 
@@ -19,58 +19,46 @@ export const Compare = ({
   secondImageAlt = "",
   label = "Compare the two images"
 }) => {
-  const [sliderXPercent, setSliderXPercent] = useState(initialSliderPercentage);
+  // Slider position lives in a motion value so autoplay and dragging never re-render React.
+  const sliderX = useMotionValue(initialSliderPercentage);
+  const handleLeft = useTransform(sliderX, (v) => `${v}%`);
+  const firstClip = useTransform(sliderX, (v) => `inset(0 ${100 - v}% 0 0)`);
   const [isDragging, setIsDragging] = useState(false);
-
-  const sliderRef = useRef(null);
-
   const [isMouseOver, setIsMouseOver] = useState(false);
 
-  const autoplayRef = useRef(null);
+  const sliderRef = useRef(null);
+  const inputRef = useRef(null);
+  const inView = useInView(sliderRef);
 
-  const startAutoplay = useCallback(() => {
-    if (!autoplay) return;
+  // Keep the range input's value (read by screen readers) in step without a render.
+  useEffect(
+    () => sliderX.on("change", (v) => inputRef.current && (inputRef.current.value = String(Math.round(v)))),
+    [sliderX]
+  );
 
-    const startTime = Date.now();
-    const animate = () => {
-      const elapsedTime = Date.now() - startTime;
-      const progress =
-        (elapsedTime % (autoplayDuration * 2)) / autoplayDuration;
-      const percentage = progress <= 1 ? progress * 100 : (2 - progress) * 100;
-
-      setSliderXPercent(percentage);
-      autoplayRef.current = setTimeout(animate, 16); // ~60fps
-    };
-
-    animate();
-  }, [autoplay, autoplayDuration]);
-
-  const stopAutoplay = useCallback(() => {
-    if (autoplayRef.current) {
-      clearTimeout(autoplayRef.current);
-      autoplayRef.current = null;
-    }
-  }, []);
-
+  // Autoplay only while visible and untouched.
   useEffect(() => {
-    startAutoplay();
-    return () => stopAutoplay();
-  }, [startAutoplay, stopAutoplay]);
+    if (!autoplay || !inView || isMouseOver) return;
+    const controls = animate(sliderX, [0, 100, 0], {
+      duration: (autoplayDuration * 2) / 1000,
+      ease: "linear",
+      repeat: Infinity,
+    });
+    return () => controls.stop();
+  }, [autoplay, autoplayDuration, inView, isMouseOver, sliderX]);
 
   function mouseEnterHandler() {
     setIsMouseOver(true);
-    stopAutoplay();
   }
 
   function mouseLeaveHandler() {
     setIsMouseOver(false);
     if (slideMode === "hover") {
-      setSliderXPercent(initialSliderPercentage);
+      sliderX.set(initialSliderPercentage);
     }
     if (slideMode === "drag") {
       setIsDragging(false);
     }
-    startAutoplay();
   }
 
   const handleStart = useCallback(
@@ -93,14 +81,11 @@ export const Compare = ({
       if (!sliderRef.current) return;
       if (slideMode === "hover" || (slideMode === "drag" && isDragging)) {
         const rect = sliderRef.current.getBoundingClientRect();
-        const x = clientX - rect.left;
-        const percent = (x / rect.width) * 100;
-        requestAnimationFrame(() => {
-          setSliderXPercent(Math.max(0, Math.min(100, percent)));
-        });
+        const percent = ((clientX - rect.left) / rect.width) * 100;
+        sliderX.set(Math.max(0, Math.min(100, percent)));
       }
     },
-    [slideMode, isDragging]
+    [slideMode, isDragging, sliderX]
   );
 
   const handleMouseDown = useCallback(
@@ -159,10 +144,11 @@ export const Compare = ({
         type="range"
         min={0}
         max={100}
-        value={Math.round(sliderXPercent)}
+        ref={inputRef}
+        defaultValue={initialSliderPercentage}
         onChange={(e) => {
-          stopAutoplay();
-          setSliderXPercent(Number(e.target.value));
+          setIsMouseOver(true); // stops autoplay until the pointer leaves
+          sliderX.set(Number(e.target.value));
         }}
         aria-label={label}
         className="sr-only"
@@ -171,7 +157,7 @@ export const Compare = ({
         <motion.div
           className="h-full w-px absolute top-0 m-auto z-30 bg-gradient-to-b from-transparent from-[5%] to-[95%] via-primary to-transparent"
           style={{
-            left: `${sliderXPercent}%`,
+            left: handleLeft,
             top: "0",
             zIndex: 40,
           }}
@@ -195,7 +181,7 @@ export const Compare = ({
                 firstImageClassName
               )}
               style={{
-                clipPath: `inset(0 ${100 - sliderXPercent}% 0 0)`,
+                clipPath: firstClip,
               }}
               transition={{ duration: 0 }}
             >

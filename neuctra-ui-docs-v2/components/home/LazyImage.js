@@ -17,7 +17,8 @@ export default function LazyImage({
   fallbackLabel = "Image unavailable",
   ...rest
 }) {
-  const [state, setState] = useState("loading"); // loading | loaded | error
+  // Priority images are usually the LCP: paint them at once, not after hydration.
+  const [state, setState] = useState(priority ? "loaded" : "loading"); // loading | loaded | error
 
   // A cached image can finish before React attaches onLoad.
   const checkCached = (img) => {

@@ -4,6 +4,10 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  // Tailwind CSS is small; inlining removes the render-blocking stylesheet request.
+  experimental: {
+    inlineCss: true,
+  },
 };
 
 export default nextConfig;

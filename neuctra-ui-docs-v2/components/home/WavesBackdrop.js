@@ -3,19 +3,20 @@
 import { useRef } from "react";
 import { useInView } from "framer-motion";
 import Waves from "@/components/Waves";
-import { useLiteEffects } from "@/lib/use-lite-effects";
+import { useEngaged, useLiteEffects } from "@/lib/use-lite-effects";
 import { useIsDark, useThemeColor } from "@/lib/use-theme-color";
 
 /**
  * Aurora shades plus pointer-reactive waves, tinted from the theme.
  * Fills its nearest `relative` parent. The waves canvas pauses while
  * off-screen, so several backdrops on one page never animate at once.
- * Low-end devices and reduced motion get a static glow instead.
+ * Low-end devices, reduced motion and the first paint get a static glow instead.
  */
 export default function WavesBackdrop({ className = "", waveMask, aurora = true }) {
   const ref = useRef(null);
   const inView = useInView(ref);
-  const lite = useLiteEffects();
+  // Static glow until the first interaction, so WebGL never slows page load.
+  const lite = useLiteEffects() || !useEngaged();
   const isDark = useIsDark();
   // Waves draws on a canvas, so it needs a real colour, not a CSS variable.
   const primary = useThemeColor("--primary", "#00c214");
