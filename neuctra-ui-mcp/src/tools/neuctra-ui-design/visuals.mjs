@@ -37,7 +37,7 @@ const OUTLINE_SLOTS = [
 
 // Sections that animated diagrams can carry, and the signatures that build them.
 const DIAGRAM_SIGNATURES = {
-  hero: ["aurora-waves-hero", "assembly-hero", "zoom-through-hero", "self-building-hero"],
+  hero: ["zoom-through-hero", "assembly-hero", "self-building-hero", "kinetic-headline", "aurora-waves-hero"],
   explain: ["untangle", "before-after-wipe", "scroll-statement", "chapter-snap"],
   overview: ["hub-diagram", "audience-map", "glow-bento", "bento-grid", "stack-loop"],
   process: ["scroll-flowchart", "sideways-pipeline", "pinned-steps", "stacking-cards"],

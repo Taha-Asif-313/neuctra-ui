@@ -36,6 +36,55 @@ const CATALOG = [
   [R, "Orb", ["heroBackground"], ["modern", "technical"], "w"],
   [R, "Particles", ["heroBackground", "ctaBackground"], ["technical", "playful"], "w"],
   [R, "Waves", ["heroBackground", "ctaBackground"], ["technical", "modern", "elegant", "trust"], "w"],
+  [A, "background-ripple-effect", ["heroBackground"], ["technical", "modern", "playful"]],
+  [A, "dotted-glow-background", ["heroBackground", "ctaBackground"], ["technical", "trust", "modern"]],
+  [A, "glowing-stars", ["heroBackground"], ["technical", "playful"]],
+  [A, "stars-background", ["heroBackground"], ["technical", "elegant"]],
+  [A, "noise-background", ["heroBackground", "ctaBackground"], ["elegant", "trust", "modern"]],
+  [A, "background-cubes-grid", ["heroBackground"], ["technical", "playful"]],
+  [A, "canvas-reveal-effect", ["heroBackground"], ["technical", "modern"], "w"],
+  [A, "dither-shader", ["heroBackground"], ["technical", "modern"], "w"],
+  [A, "cloud-shader", ["heroBackground"], ["elegant", "trust"], "w"],
+  [R, "SoftAurora", ["heroBackground"], ["elegant", "trust"], "w"],
+  [R, "LiquidEther", ["heroBackground"], ["playful", "modern"], "w"],
+  [R, "FloatingLines", ["heroBackground"], ["modern", "elegant", "technical"], "w"],
+  [R, "LightPillar", ["heroBackground"], ["modern", "elegant"], "w"],
+  [R, "ColorBends", ["heroBackground"], ["playful", "modern"], "w"],
+  [R, "Grainient", ["heroBackground"], ["elegant", "modern", "trust"], "w"],
+  [R, "Topography", ["heroBackground"], ["trust", "elegant"], "w"],
+  [R, "GradientBlinds", ["heroBackground"], ["modern", "elegant"], "w"],
+  [R, "FaultyTerminal", ["heroBackground"], ["technical"], "w"],
+  [R, "LetterGlitch", ["heroBackground"], ["technical"], "w"],
+  [R, "GridScan", ["heroBackground"], ["technical"], "w"],
+  [R, "Radar", ["heroBackground"], ["technical", "trust"], "w"],
+  [R, "RippleGrid", ["heroBackground"], ["technical", "modern"], "w"],
+  [R, "ShapeGrid", ["heroBackground"], ["modern", "trust", "technical"], "w"],
+  [R, "PixelBlast", ["heroBackground"], ["playful", "technical"], "w"],
+  [R, "Dither", ["heroBackground"], ["technical", "playful"], "w"],
+  [R, "Hyperspeed", ["heroBackground"], ["playful", "technical"], "w"],
+  [R, "Plasma", ["heroBackground"], ["playful", "modern"], "w"],
+  [R, "Prism", ["heroBackground"], ["modern", "elegant"], "w"],
+  [R, "LiquidChrome", ["heroBackground"], ["elegant", "playful"], "w"],
+  [R, "Balatro", ["heroBackground"], ["playful"], "w"],
+  [R, "Ballpit", ["heroBackground"], ["playful"], "w"],
+  // Hero interaction: the page answers the pointer (desktop only, never replaces the native cursor)
+  [A, "following-pointer", ["interaction"], ["playful", "modern"]],
+  [A, "svg-mask-effect", ["interaction"], ["elegant", "modern", "technical"]],
+  [A, "text-hover-effect", ["interaction"], ["modern", "elegant", "technical"]],
+  [A, "gravity-trail", ["interaction"], ["playful"]],
+  [A, "matrix-trail", ["interaction"], ["technical"]],
+  [R, "MagnetLines", ["interaction"], ["technical", "modern"]],
+  [R, "Crosshair", ["interaction"], ["technical"]],
+  [R, "CursorGrid", ["interaction"], ["technical", "modern"]],
+  [R, "GlowCursor", ["interaction"], ["modern", "elegant", "technical"]],
+  [R, "GhostCursor", ["interaction"], ["elegant"]],
+  [R, "Ribbons", ["interaction"], ["playful", "elegant"], "w"],
+  [R, "PixelTrail", ["interaction"], ["technical", "playful"], "w"],
+  [R, "SplashCursor", ["interaction"], ["playful"], "w"],
+  [R, "BlobCursor", ["interaction"], ["playful"]],
+  [R, "Cubes", ["interaction"], ["technical", "playful"]],
+  [R, "VariableProximity", ["interaction"], ["elegant", "trust", "modern"]],
+  [R, "TextPressure", ["interaction"], ["playful", "modern"]],
   [A, "background-boxes", ["ctaBackground"], ["playful", "technical", "modern"]],
   [A, "sparkles", ["ctaBackground"], ["playful", "elegant"]],
   [A, "meteors", ["ctaBackground"], ["technical", "playful"]],
@@ -99,12 +148,13 @@ const CATALOG = [
 }));
 
 const ROLE_USE = {
-  heroBackground: "Decorative layer: absolute inset-0 -z-10, pointer-events-none, aria-hidden, behind the Neuctra Container holding the hero copy and Buttons.",
+  heroBackground: "Choose from options by what the site is about (its product, story and audience), not by habit: aurora is one choice among many. Decorative layer: absolute inset-0 -z-10, pointer-events-none, aria-hidden, behind the Neuctra Container holding the hero copy and Buttons.",
   ctaBackground: "Decorative layer behind the final CTA band; the CTA copy and Neuctra Button sit on top.",
   headline: "Animate the hero H1 once on load. Keep the full sentence in the DOM (aria-label or visually hidden copy) for SEO and screen readers.",
   accentWord: "One accent word or phrase inside the headline or eyebrow, never a whole paragraph.",
   reveal: "Wrap a section's content so it eases in once (once: true) on first scroll into view.",
   cardHover: "Wrap the Neuctra Card (the content stays Neuctra); strip the effect's own background, border and padding so the Neuctra Card shows through.",
+  interaction: "One pointer-driven moment in the hero that shows the product's idea (e.g. a mask that reveals, lines that turn to the cursor). Desktop and fine pointers only; keep the native cursor; static under reduced motion and on touch.",
   cta: "Wrap the primary Neuctra Button only. Never more than one decorated button per view.",
   marquee: "Logo strip or real testimonials. Pause on hover, and render a static row under reduced motion.",
   stats: "Count up real numbers once when the stat enters the viewport; the final value is the rendered text.",
@@ -113,7 +163,7 @@ const ROLE_USE = {
 };
 
 const SECTION_ROLES = [
-  [/hero|value proposition|above the fold/i, ["heroBackground", "headline", "accentWord", "cta"]],
+  [/hero|value proposition|above the fold/i, ["heroBackground", "interaction", "headline", "accentWord", "cta"]],
   [/logo|trusted|social proof|partners?|clients?/i, ["marquee"]],
   [/testimonial|reviews?|quotes?/i, ["marquee"]],
   [/\bstats?\b|statistics|metric|numbers?|kpi|results|impact/i, ["stats", "reveal"]],
@@ -137,13 +187,25 @@ const INTENSITY_ROLES = {
   none: [],
   subtle: ["reveal", "stats", "cardHover"],
   balanced: ["heroBackground", "headline", "accentWord", "reveal", "stats", "cardHover", "cta", "marquee", "showcase", "gallery"],
-  expressive: ["heroBackground", "headline", "accentWord", "reveal", "stats", "cardHover", "cta", "marquee", "showcase", "gallery", "ctaBackground"],
+  expressive: ["heroBackground", "interaction", "headline", "accentWord", "reveal", "stats", "cardHover", "cta", "marquee", "showcase", "gallery", "ctaBackground"],
 };
 
 function hash(text) {
   let h = 2166136261;
   for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return h >>> 0;
+}
+
+// Alternates Aceternity and React Bits so a shortlist shows both libraries.
+function mixLibraries(items) {
+  const [a, r] = [items.filter((item) => item.library === A), items.filter((item) => item.library === R)];
+  return Array.from({ length: Math.max(a.length, r.length) }, (_, i) => [a[i], r[i]]).flat().filter(Boolean);
+}
+
+// Text that says what the site is: the user's context answers weigh as much as the request.
+function contextText(request, preferences = {}) {
+  const context = preferences.context ?? {};
+  return [request, context.summary, context.offer, context.differentiator, context.references, preferences.audience, preferences.siteTypeDetails].filter(Boolean).join(" ");
 }
 
 export function detectMood(request, visualDirection = "") {
@@ -174,8 +236,9 @@ export function useThemeColor(token = "--primary") {
  * Plan of Aceternity UI / React Bits effects per layout section. Deterministic per
  * request (same brief, same picks), different across requests and moods.
  */
-export function buildEffectsPlan({ request, layout, pageKind, preferences = {} }) {
-  const mood = MOODS.includes(preferences.effectsMood) ? preferences.effectsMood : detectMood(request, preferences.visualDirection);
+export function buildEffectsPlan({ request, layout, pageKind, preferences = {}, variation = 0, avoid = [] }) {
+  const described = contextText(request, preferences);
+  const mood = MOODS.includes(preferences.effectsMood) ? preferences.effectsMood : detectMood(described, preferences.visualDirection);
   const intensity = preferences.effects && preferences.effects !== "auto"
     ? preferences.effects
     : pageKind === "app" ? "subtle" : mood === "trust" ? "balanced" : "expressive";
@@ -183,7 +246,8 @@ export function buildEffectsPlan({ request, layout, pageKind, preferences = {} }
 
   const allowedRoles = new Set(INTENSITY_ROLES[intensity]);
   const allowHeavy = intensity === "expressive" && pageKind !== "app";
-  const used = new Set();
+  // avoid takes effect names too, so a second page or a retry gets a different backdrop.
+  const used = new Set(avoid);
   let heavyUsed = false;
 
   const pick = (role, section) => {
@@ -193,17 +257,19 @@ export function buildEffectsPlan({ request, layout, pageKind, preferences = {} }
       && (allowHeavy || !item.heavy)
       && !used.has(item.name));
     if (!options.length) return null;
-    const start = hash(`${request}|${role}|${section}`) % options.length;
+    const start = (hash(`${described}|${role}|${section}`) + variation) % options.length;
     const ordered = [...options.slice(start), ...options.slice(0, start)];
     const choice = ordered.find((item) => !(item.heavy && heavyUsed));
     if (!choice) return null;
+    const heavyTaken = heavyUsed;
     used.add(choice.name);
     if (choice.heavy) heavyUsed = true;
     return {
       role,
       use: ROLE_USE[role],
       pick: { library: choice.library, component: choice.name, install: choice.install, ...(choice.heavy ? { heavy: "WebGL/canvas: lazy-load, one per page, static token gradient on mobile and reduced motion" } : {}) },
-      alternatives: ordered.filter((item) => item !== choice && !(item.heavy && heavyUsed)).slice(0, 2).map((item) => `${item.library}/${item.name}`),
+      // The hero backdrop and interaction set the page's character, so offer a real shortlist from both libraries.
+      alternatives: mixLibraries(ordered.filter((item) => item !== choice && !(item.heavy && heavyTaken))).slice(0, role === "heroBackground" || role === "interaction" ? 6 : 2).map((item) => `${item.library}/${item.name}`),
     };
   };
 

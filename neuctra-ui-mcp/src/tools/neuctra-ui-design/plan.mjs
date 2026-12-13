@@ -204,6 +204,8 @@ export function buildDesignFromPrompt(data, {
   sourcePolicy = "neuctra-first",
   output = "brief",
   projectContext = {},
+  variation = 0,
+  avoid = [],
 } = {}) {
   // Stage 1: UX rules are resolved first. Their hint terms feed stages 2-3.
   const matchedSignals = matchUxSignals(request);
@@ -236,6 +238,8 @@ export function buildDesignFromPrompt(data, {
     pageType: layout.id,
     framework,
     preferences,
+    variation: variation ?? 0,
+    avoid: avoid ?? [],
   });
 
   const implementationContract = buildImplementationContract({

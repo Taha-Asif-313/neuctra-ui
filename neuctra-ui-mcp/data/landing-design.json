@@ -445,19 +445,12 @@
         "waves-cta"
       ],
       "bestFor": [
-        "animated",
-        "effects",
         "aurora",
         "waves",
         "glow",
-        "premium",
-        "pro",
-        "modern",
-        "sleek",
-        "interactive",
-        "ai",
-        "agent",
-        "developer tool"
+        "living background",
+        "animated background",
+        "effects"
       ]
     }
   ],
@@ -1741,21 +1734,13 @@
       "job": "Open with a short promise over living, theme-tinted light.",
       "description": "Centred hero: badge, a headline of six words or fewer with a shimmering accent, one-sentence subtext, a CTA wrapped in an animated border next to an install command, an icon stat row, and a product image that floats and tilts toward the pointer. Behind it, aurora shades and pointer-reactive waves.",
       "bestFor": [
-        "animated",
         "aurora",
         "waves",
         "glow",
-        "premium",
-        "pro",
-        "sleek",
-        "modern",
-        "technical",
-        "ai",
-        "developer",
-        "launch",
-        "interactive"
+        "living background",
+        "animated background"
       ],
-      "adapt": "Keep the headline to six words or fewer and the subtext to one sentence. Stats must be true counts. Swap next/image and next/link for <img> and <a> outside Next.js.",
+      "adapt": "Keep the headline to six words or fewer and the subtext to one sentence. Stats must be true counts. Swap next/image and next/link for <img> and <a> outside Next.js. The aurora + Waves backdrop is only the default layer: swap it for the hero background chosen from effectsPlan (heroBackground options) when the site story calls for another one.",
       "techniques": [
         "pointer-spring",
         "css-loop"
@@ -1764,7 +1749,8 @@
         "@react-bits/Waves-TS-TW",
         "@react-bits/ShinyText-TS-TW",
         "@react-bits/ElectricBorder-TS-TW"
-      ]
+      ],
+      "requiresMatch": true
     },
     {
       "id": "stack-loop",
@@ -1890,9 +1876,7 @@
         "try",
         "aurora",
         "waves",
-        "animated",
-        "glow",
-        "interactive"
+        "glow"
       ],
       "adapt": "One action plus the command. The button label never wraps.",
       "techniques": [],

@@ -6,6 +6,7 @@ import { siteTypeBrief, SITE_TYPES } from "../neuctra-ui-page-builder/discovery.
 import { buildDesignFromPrompt } from "./plan.mjs";
 import { getLandingGuidance, getLandingSignatures, getLandingTechniques } from "./landing.mjs";
 import { buildVisualPlan } from "./visuals.mjs";
+import { DESIGN_THINKING } from "../../utils/craft-rules.mjs";
 import { applyDesignBudget, applyPlanBudget, BUDGETS, defaultBudget } from "../../utils/context-budget.mjs";
 
 // Site types that get a story-led landing plan on top of the page plan.
@@ -45,7 +46,7 @@ export function designPage(data, input) {
     const badTechniques = unknownIds(techniques, (data.landingDesign.techniques ?? []).map(({ id }) => id));
     if (badTechniques.length) return { error: `Unknown techniques: ${badTechniques.join(", ")}. Known: ${data.landingDesign.techniques.map(({ id }) => id).join(", ")}` };
     return signatures?.length
-      ? getLandingSignatures(data.landingDesign, data.landingPatterns, signatures, { includeFoundation: includeFoundation ?? true, techniques: techniques ?? [] })
+      ? { useAs: `Reference code, not the answer: ${DESIGN_THINKING.principle} Rebuild it around your design note.`, ...getLandingSignatures(data.landingDesign, data.landingPatterns, signatures, { includeFoundation: includeFoundation ?? true, techniques: techniques ?? [] }) }
       : { techniques: getLandingTechniques(data.landingDesign, techniques) };
   }
   if (!request || request.trim().length < 8) {
@@ -57,7 +58,7 @@ export function designPage(data, input) {
 
   // The lighter page plan (formerly neuctra-ui-page-builder): no UX-rule stage, gaps, landing plan or code.
   if (input.output === "plan") {
-    const brief = withVisuals(data, buildPageBrief(data, { request, pageType, framework: input.framework ?? "auto", preferences }), preferences);
+    const brief = withThinking(data, buildPageBrief(data, { request, pageType, framework: input.framework ?? "auto", preferences, variation: variation ?? 0, avoid: avoid ?? [] }), preferences);
     return applyPlanBudget(brief, { budget, registry: data.registry, sharedRules: input.sharedRules });
   }
 
@@ -76,8 +77,14 @@ export function designPage(data, input) {
     // The chosen plan and its rules only: the full catalogs stay out of an already large response.
     result.landingPlan = Object.fromEntries(LANDING_PLAN_KEYS.filter((key) => guidance[key] !== undefined).map((key) => [key, guidance[key]]));
   }
-  const full = withVisuals(data, result, preferences);
+  const full = withThinking(data, result, preferences);
   return input.output === "minimal" ? full : applyDesignBudget(full, { budget, registry: data.registry, sharedRules: input.sharedRules });
+}
+
+/** Adds visuals, then the design-thinking step every plan must start from. */
+function withThinking(data, result, preferences) {
+  const withVis = withVisuals(data, result, preferences);
+  return withVis.error ? withVis : { designThinking: DESIGN_THINKING, ...withVis };
 }
 
 /** Adds the visuals block (image slots and prompts, or workflow diagrams) to non-app pages once the user chose visuals. */
@@ -102,7 +109,7 @@ export function registerNeuctraUiDesignTool(server, data) {
     {
       title: "Design a website or page with Neuctra UI",
       description:
-        "Design any website, landing page or app screen with Neuctra UI. Asks before it plans, in steps: 1 context (open questions; pass answers as preferences.context), 2 website type (preferences.siteType), 3 style, animation, visuals, main action, audience, brand colour (and, for image placeholders, whether to write image prompts). Pass every answer on each later call. Then returns the plan: layout, @neuctra/ui components with props, design rules, effects plan (Aceternity UI / React Bits in the Neuctra theme), SEO notes, contract and gaps; landing sites also get landingPlan (section signature ids; call again with signatures for their code) and visuals (image files, sizes and prompts, or workflow diagrams). Show image prompts to the user with their file paths. output=code adds a JSX skeleton; output=plan is lighter. budget=small for low-context models; sharedRules=false for later pages.",
+        "Design any website, landing page or app screen with Neuctra UI. Asks before it plans, in steps: 1 context (open questions; pass answers as preferences.context), 2 website type (preferences.siteType), 3 style, animation, visuals, main action, audience, brand colour (and, for image placeholders, whether to write image prompts). Pass every answer on each later call. Then returns the plan: layout, @neuctra/ui components with props, design rules, effects plan (Aceternity UI / React Bits in the Neuctra theme), SEO notes, contract and gaps; landing sites also get landingPlan (section signature ids; call again with signatures for their code) and visuals (image files, sizes and prompts, or workflow diagrams). Show image prompts to the user with their file paths. output=code adds a JSX skeleton; output=plan is lighter. budget=small for low-context models; sharedRules=false for later pages. Every plan includes designThinking: write that design note (your own patterns, interactions and UI elements from the site context) before building; picks are references, not a template.",
       inputSchema: {
         request: z.string().optional().describe("What to design: the product or business, who it is for, and what the page should achieve. Required unless you only ask for signatures or techniques."),
         pageType: z.string().default("auto").describe("auto, or a layout id to force (e.g. landing-page, pricing-page, dashboard); an unknown id returns the list."),
@@ -138,8 +145,8 @@ export function registerNeuctraUiDesignTool(server, data) {
         budget: z.enum(BUDGETS).optional().describe("normal (default, ~15k tokens), small (low-context models, ~7k), full (~40k, everything)."),
         sharedRules: z.boolean().optional().describe("false for later pages in a session: theme and anti-AI rules are not resent."),
         skipQuestions: z.boolean().default(false).describe("Only when the user explicitly asked to skip questions or to just build it. Otherwise the first calls return questions for the user."),
-        variation: z.number().int().min(0).max(50).optional().describe("Landing plan: 0 gives the best match; any other number gives a different archetype, direction and sections."),
-        avoid: z.array(z.string()).optional().describe("Landing plan: archetype, direction or signature ids to avoid, usually the usedIds of earlier pages."),
+        variation: z.number().int().min(0).max(50).optional().describe("0 gives the best match; any other number gives a different archetype, direction, sections and hero background/interaction."),
+        avoid: z.array(z.string()).optional().describe("Archetype, direction, signature or effect ids to avoid (e.g. aurora-waves-hero, aurora-background, Aurora), usually the usedIds of earlier pages."),
         signatures: z.array(z.string()).optional().describe("Follow-up: signature ids from landingPlan or visuals. Returns their code and motion techniques instead of a plan."),
         techniques: z.array(z.string()).optional().describe("Follow-up: motion technique ids. Returns their Framer Motion snippets."),
         includeFoundation: z.boolean().optional().describe("With signatures, also return the shared motion code and CSS. Defaults to true; set false if the project already has them."),

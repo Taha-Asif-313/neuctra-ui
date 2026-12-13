@@ -133,7 +133,7 @@ export function getComponentGuidance(registry, request, layout) {
   return [...candidates.values()];
 }
 
-export function buildPageBrief(data, { request, pageType = "auto", framework = "auto", preferences: answers = {} } = {}) {
+export function buildPageBrief(data, { request, pageType = "auto", framework = "auto", preferences: answers = {}, variation = 0, avoid = [] } = {}) {
   const preferences = withSiteTypeDefaults(answers);
   const site = siteTypeBrief(preferences);
   const { layout, confidence, evidence } = resolveLayout(request, pageTypeForSite(pageType, preferences), data.layouts);
@@ -152,7 +152,7 @@ export function buildPageBrief(data, { request, pageType = "auto", framework = "
     framework,
     ruleIds: layout.seoRuleIds,
   });
-  const effectsPlan = buildEffectsPlan({ request, layout, pageKind, preferences });
+  const effectsPlan = buildEffectsPlan({ request, layout, pageKind, preferences, variation, avoid });
   const signals = detectTaskSignals(request);
   const designVariants = selectDesignVariants(data.variants, { request, layoutId: layout.id, preferences });
   const preferencesToClarify = [];
