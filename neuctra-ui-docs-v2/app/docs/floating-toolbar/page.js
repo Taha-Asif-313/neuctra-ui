@@ -73,10 +73,10 @@ const FloatingToolbarDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             FloatingToolbar Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A compact bar of icon actions. By default it floats at the bottom center of the viewport through a portal, which suits bulk actions on a selection; pass position for custom coordinates or inline to place it in the page, like a text formatting bar. It is a proper ARIA toolbar with a single tab stop and arrow-key navigation.
           </p>
         </header>
@@ -85,7 +85,7 @@ const FloatingToolbarDocs = () => {
         <section aria-labelledby="FloatingToolbar-import">
           <h2
             id="FloatingToolbar-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -96,11 +96,11 @@ const FloatingToolbarDocs = () => {
         <section aria-labelledby="FloatingToolbar-example-0">
           <h2
             id="FloatingToolbar-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Inline Formatting Bar
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             inline renders the bar in normal flow. active marks toggle buttons as pressed, separatorBefore adds a divider and disabled actions are skipped by the arrow keys.
           </p>
           <CodePreviewBlock
@@ -135,11 +135,11 @@ const FloatingToolbarDocs = () => {
         <section aria-labelledby="FloatingToolbar-example-1">
           <h2
             id="FloatingToolbar-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Sizes
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             size sets the button size: sm, md (default) or lg.
           </p>
           <CodePreviewBlock
@@ -209,11 +209,11 @@ const FloatingToolbarDocs = () => {
         <section aria-labelledby="FloatingToolbar-example-2">
           <h2
             id="FloatingToolbar-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Bulk Actions on Selection
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Without inline the bar is fixed to the bottom of the viewport. open shows and hides it with a short animation, here tied to the selection. Children render after the items.
           </p>
           <CodePreviewBlock
@@ -264,21 +264,21 @@ const FloatingToolbarDocs = () => {
         <section aria-labelledby="FloatingToolbar-props">
           <h2
             id="FloatingToolbar-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the FloatingToolbar components.
           </p>
 
 
-          <h3 className="text-lg font-semibold text-white mb-3">
+          <h3 className="text-lg font-semibold text-foreground mb-3">
             FloatingToolbar
           </h3>
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -294,127 +294,127 @@ const FloatingToolbarDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     items
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     FloatingToolbarItemProps[]
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Ordered actions shown in the bar (required).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     open
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">true</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">true</td>
                   <td className="p-3">Shows or hides the bar with a short fade and slide.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     position
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     &#123; top?: number; left?: number &#125;
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Fixed viewport coordinates; omit for a bottom-centered bar. Ignored when inline.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     inline
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">false</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">false</td>
                   <td className="p-3">Renders in normal document flow, without a portal or fixed positioning.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "sm" | "md" | "lg"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">"md"</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">"md"</td>
                   <td className="p-3">Button size.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     ariaLabel
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">"Floating toolbar"</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">"Floating toolbar"</td>
                   <td className="p-3">Accessible name of the toolbar.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     children
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Extra content after the items, such as a selection count.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     className
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the bar.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     style
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     CSSProperties
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Inline styles for the bar.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     itemClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Applied to every item button.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     separatorClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Applied to every divider.</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <h3 className="text-lg font-semibold text-white mt-8 mb-3">
+          <h3 className="text-lg font-semibold text-foreground mt-8 mb-3">
             FloatingToolbarItem
           </h3>
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -430,115 +430,115 @@ const FloatingToolbarDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     icon
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Icon rendered inside the button (required).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     label
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Accessible label and native tooltip (required).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     onSelect
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     () =&gt; void
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Runs when the item is activated (required).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     disabled
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">false</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">false</td>
                   <td className="p-3">Disables the action.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     active
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Marks a toggle action as on and sets aria-pressed.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     danger
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">false</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">false</td>
                   <td className="p-3">Styles the action as destructive.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     separatorBefore
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">false</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">false</td>
                   <td className="p-3">Draws a vertical divider before the item (inside FloatingToolbar).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "sm" | "md" | "lg"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">"md"</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">"md"</td>
                   <td className="p-3">Button size; the toolbar passes its own size down.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     tabIndex
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Tab index; the toolbar manages it for roving focus.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     className
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the item button.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     style
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     CSSProperties
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Inline styles for the item button.</td>
                 </tr>
               </tbody>
@@ -550,12 +550,12 @@ const FloatingToolbarDocs = () => {
         <section aria-labelledby="FloatingToolbar-a11y">
           <h2
             id="FloatingToolbar-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>The bar is role="toolbar" with an accessible name from ariaLabel and aria-orientation="horizontal".</li>
             <li>Only one button is in the tab order. Arrow Left and Right move between enabled buttons and wrap, Home and End jump to the ends.</li>
             <li>Icon buttons get aria-label and a native title from label. Toggle actions expose aria-pressed through active.</li>

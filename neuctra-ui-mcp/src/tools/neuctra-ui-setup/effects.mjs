@@ -1,3 +1,4 @@
+import { patchInstalledEffects } from "./patch-effects.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -163,6 +164,9 @@ export async function setupEffects({ projectPath, framework, language, libraries
     await fs.writeFile(globalCss.file, updated);
     changes.push(`Imported effects.css in ${rel(globalCss.file)}`);
   }
+
+  // Fix Aceternity files already installed (re-running setup after `shadcn add` lands here).
+  changes.push(...(await patchInstalledEffects({ baseDir, alias, effectsCss, rel })));
 
   // 2. components.json: registries only. An existing file keeps everything else.
   const registries = Object.fromEntries(libraries.map((id) => [EFFECT_LIBRARIES[id].registry, EFFECT_LIBRARIES[id].url]));

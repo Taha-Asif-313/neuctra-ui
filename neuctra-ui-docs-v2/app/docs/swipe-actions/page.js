@@ -112,9 +112,9 @@ function ControlledRow() {
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">
               Prop
@@ -130,14 +130,14 @@ function PropsTable({ rows }) {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([name, type, def, desc]) => (
             <tr key={name}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">
                 {name}
               </td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{desc}</td>
             </tr>
           ))}
@@ -153,10 +153,10 @@ const SwipeActionsDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             SwipeActions Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Reveal contextual actions behind a row with a horizontal swipe,
             like a mobile inbox. SwipeActions works with touch, pen and
             mouse, never blocks vertical scrolling, and keeps every action
@@ -168,7 +168,7 @@ const SwipeActionsDocs = () => {
         <section aria-labelledby="SwipeActions-import">
           <h2
             id="SwipeActions-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -179,11 +179,11 @@ const SwipeActionsDocs = () => {
         <section aria-labelledby="SwipeActions-example-0">
           <h2
             id="SwipeActions-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Inbox Rows
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Swipe right for the left rail and left for the right rail. Drag
             past threshold to snap open; tap the row or click outside to
             close.
@@ -225,11 +225,11 @@ const SwipeActionsDocs = () => {
         <section aria-labelledby="SwipeActions-example-1">
           <h2
             id="SwipeActions-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Controlled State and Colors
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass open and onOpenChange to drive the row from outside, for
             example to close other rows when one opens. color picks the fill
             of each action.
@@ -268,11 +268,11 @@ const SwipeActionsDocs = () => {
         <section aria-labelledby="SwipeActions-example-2">
           <h2
             id="SwipeActions-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Disabled
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             disabled turns off swiping and removes the actions, for rows the
             user cannot change.
           </p>
@@ -309,15 +309,15 @@ const SwipeActionsDocs = () => {
         <section aria-labelledby="SwipeActions-props">
           <h2
             id="SwipeActions-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the SwipeActions component.
           </p>
           <PropsTable rows={swipeActionsProps} />
-          <h3 className="text-lg font-semibold mt-8 mb-3 text-white">
+          <h3 className="text-lg font-semibold mt-8 mb-3 text-foreground">
             SwipeAction
           </h3>
           <PropsTable rows={actionProps} />
@@ -327,12 +327,12 @@ const SwipeActionsDocs = () => {
         <section aria-labelledby="SwipeActions-a11y">
           <h2
             id="SwipeActions-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Actions are Neuctra Buttons in the tab order. Focusing one opens
               its rail, so keyboard users never need to swipe. Closed rails are

@@ -36,7 +36,7 @@ const AccordionDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             Accordion Component
           </h1>
 
@@ -48,14 +48,14 @@ const AccordionDocs = () => {
             content-heavy interfaces.
           </p>
 
-          <p className="text-sm text-gray-300 mt-3 leading-relaxed">
+          <p className="text-sm text-secondary mt-3 leading-relaxed">
             It supports single or multiple open sections via{" "}
             <code>allowMultiple</code>, controlled default state using{" "}
             <code>defaultOpen</code>, and customization hooks for the item,
             header, title, icon, content wrapper, and content areas.
           </p>
 
-          <p className="text-sm text-gray-300 mt-3 leading-relaxed">
+          <p className="text-sm text-secondary mt-3 leading-relaxed">
             Use <code>iconOpen</code> and <code>iconClose</code> to customize
             expand/collapse indicators, and <code>renderItem</code> for full
             control over each accordion item layout and behavior.
@@ -64,7 +64,7 @@ const AccordionDocs = () => {
 
         {/* Import */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Import Component From Library
           </h2>
           <CodeBlock
@@ -75,10 +75,10 @@ const AccordionDocs = () => {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Start with a simple accordion. The component supports collapsible
             content sections with customizable headers and icons.
           </p>
@@ -107,7 +107,7 @@ function BasicExample() {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Example
           </h2>
           <CodePreviewBlock
@@ -119,7 +119,7 @@ function BasicExample() {
 
         {/* Advanced Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Advanced Usage
           </h2>
 
@@ -172,13 +172,13 @@ function BasicExample() {
 
         {/* Props Table */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Props Table
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="text-left p-3">Prop</th>
                   <th className="text-left p-3">Type</th>
@@ -186,7 +186,7 @@ function BasicExample() {
                   <th className="text-left p-3">Description</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3">AccordionItem</td>
                   <td className="p-3">
@@ -374,16 +374,16 @@ function BasicExample() {
 
         {/* Common Mistakes */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Common Mistakes
           </h2>
 
-          <div className="space-y-4 text-sm text-gray-300">
+          <div className="space-y-4 text-sm text-secondary">
             <div className="flex items-start gap-2 text-red-500">
               <X size={16} className="mt-1" />
               <div>
                 <code>{"<Accordion defaultOpen={1} />"}</code>
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   defaultOpen must be an array of indexes.
                 </p>
               </div>
@@ -393,7 +393,7 @@ function BasicExample() {
               <X size={16} className="mt-1" />
               <div>
                 <code>{"<Accordion items={[]} />"}</code>
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Ensure items array is not empty.
                 </p>
               </div>
@@ -403,7 +403,7 @@ function BasicExample() {
               <Check size={16} className="mt-1" />
               <div>
                 <code>{'<Accordion className="max-w-lg" />'}</code>
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Use className for layout control.
                 </p>
               </div>
@@ -413,9 +413,9 @@ function BasicExample() {
 
         {/* Pro Tips */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-3">Pro Tips</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-3">Pro Tips</h2>
 
-          <ul className="list-disc list-inside text-gray-200 space-y-1">
+          <ul className="list-disc list-inside text-foreground space-y-1">
             <li>
               Use <code>allowMultiple</code> for FAQ-style layouts.
             </li>

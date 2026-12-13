@@ -18,7 +18,7 @@ export const mcpFaq = [
   {
     question: "Why does the assistant ask me questions before building a page?",
     answer:
-      "The page planning tools return questions about style, animation, the main action, the audience and brand colour before they return a plan, so the site matches what you want instead of a default template. Say \"just build it\" to skip them; the assistant then states the assumptions it made.",
+      "The page planning tools first ask what kind of website you are building (product landing page, services, business, WordPress-style, classic, e-commerce store or product page, web app, or custom), then about style, animation, the main action, the audience and brand colour, before they return a plan, so the site matches what you want instead of a default template. Say \"just build it\" to skip them; the assistant then states the assumptions it made.",
   },
   {
     question: "Will Aceternity UI or React Bits change my Neuctra theme?",

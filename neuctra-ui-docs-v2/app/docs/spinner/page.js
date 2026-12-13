@@ -23,10 +23,10 @@ const SpinnerDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Spinner Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Accessible React spinner component with five sizes, theme-aware
             colors and a screen-reader label - built with Tailwind CSS.
           </p>
@@ -36,7 +36,7 @@ const SpinnerDocs = () => {
         <section aria-labelledby="Spinner-import">
           <h2
             id="Spinner-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -47,7 +47,7 @@ const SpinnerDocs = () => {
         <section aria-labelledby="Spinner-example-0">
           <h2
             id="Spinner-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Sizes
           </h2>
@@ -74,11 +74,11 @@ const SpinnerDocs = () => {
         <section aria-labelledby="Spinner-example-1">
           <h2
             id="Spinner-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Custom Color & Label
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             colorClassName accepts any text-* class; label is announced to
             screen readers.
           </p>
@@ -102,17 +102,17 @@ const SpinnerDocs = () => {
         <section aria-labelledby="Spinner-props">
           <h2
             id="Spinner-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Spinner component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -128,15 +128,15 @@ const SpinnerDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "xs" | "sm" | "md" | "lg" | "xl"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "md"
                   </td>
                   <td className="p-3">
@@ -148,10 +148,10 @@ const SpinnerDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     label
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "Loading…"
                   </td>
                   <td className="p-3">Screen-reader-only status text</td>
@@ -161,10 +161,10 @@ const SpinnerDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     colorClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "text-primary"
                   </td>
                   <td className="p-3">
@@ -176,10 +176,10 @@ const SpinnerDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     labelClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the visually-hidden (sr-only) accessible label.
                   </td>
@@ -193,12 +193,12 @@ const SpinnerDocs = () => {
         <section aria-labelledby="Spinner-a11y">
           <h2
             id="Spinner-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Renders role="status" with a visually hidden label, so loading
               is announced.

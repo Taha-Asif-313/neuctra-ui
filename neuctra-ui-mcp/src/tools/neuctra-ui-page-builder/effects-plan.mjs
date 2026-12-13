@@ -1,3 +1,5 @@
+import { CRAFT_RULES, EFFECTS_POST_INSTALL } from "../../utils/craft-rules.mjs";
+
 // Effects layer for page briefs: Aceternity UI + React Bits on top of Neuctra UI.
 // Names were checked against https://ui.aceternity.com/registry/{name}.json and
 // https://reactbits.dev/r/{Name}-TS-TW.json (Dec 2026).
@@ -33,6 +35,7 @@ const CATALOG = [
   [R, "Iridescence", ["heroBackground"], ["playful", "elegant"], "w"],
   [R, "Orb", ["heroBackground"], ["modern", "technical"], "w"],
   [R, "Particles", ["heroBackground", "ctaBackground"], ["technical", "playful"], "w"],
+  [R, "Waves", ["heroBackground", "ctaBackground"], ["technical", "modern", "elegant", "trust"], "w"],
   [A, "background-boxes", ["ctaBackground"], ["playful", "technical", "modern"]],
   [A, "sparkles", ["ctaBackground"], ["playful", "elegant"]],
   [A, "meteors", ["ctaBackground"], ["technical", "playful"]],
@@ -81,7 +84,6 @@ const CATALOG = [
   [A, "tracing-beam", ["showcase"], ["technical", "trust", "modern"]],
   [A, "container-scroll-animation", ["showcase"], ["modern", "technical", "playful"]],
   [R, "ScrollStack", ["showcase"], ["modern", "playful", "elegant"]],
-  [A, "compare", ["showcase"], ["*"]],
   [A, "lens", ["showcase", "gallery"], ["elegant", "playful"]],
   // Galleries
   [R, "CircularGallery", ["gallery"], ["playful", "elegant"], "w"],
@@ -106,7 +108,7 @@ const ROLE_USE = {
   cta: "Wrap the primary Neuctra Button only. Never more than one decorated button per view.",
   marquee: "Logo strip or real testimonials. Pause on hover, and render a static row under reduced motion.",
   stats: "Count up real numbers once when the stat enters the viewport; the final value is the rendered text.",
-  showcase: "Product, workflow or before/after proof. Screens and text inside stay Neuctra components or real screenshots.",
+  showcase: "Product, workflow or before/after proof. Screens and text inside stay Neuctra components or real screenshots. For before/after, use the before-after-wipe signature of neuctra-ui-landing-design (keyboard accessible); Aceternity compare is not.",
   gallery: "Image or project gallery. Images keep alt text and dimensions.",
 };
 
@@ -224,6 +226,7 @@ export function buildEffectsPlan({ request, layout, pageKind, preferences = {} }
   return {
     source: "Aceternity UI (@aceternity) and React Bits (@react-bits) via the shadcn MCP server; Aceternity files install into @/components/ui, React Bits files into @/components",
     requires: "neuctra-ui-setup with the effects layer (components.json registries). If the registries are missing, run neuctra-ui-setup first.",
+    postInstall: EFFECTS_POST_INSTALL,
     intensity,
     mood,
     signatureMoment: pageKind === "app"
@@ -235,12 +238,14 @@ export function buildEffectsPlan({ request, layout, pageKind, preferences = {} }
       "Neuctra UI renders every real control and surface (Button, Card, Input, Form fields, Dialog, Tabs, Accordion, Navbar, Toast, onboarding tours). Effects only wrap, decorate or sit behind them.",
       "Before installing, confirm the name with the shadcn MCP search (registry @aceternity or @react-bits); use an alternative if a pick is unavailable. In JavaScript projects use the -JS-TW React Bits variant.",
       "Colour every effect with Neuctra tokens: Tailwind classes such as bg-primary, text-foreground, border-border, or var(--primary). For WebGL/canvas colour props, use the useThemeColor helper below so effects follow light and dark mode. Replace demo hex colours and neutral-* classes.",
-      "Budget: at most one WebGL/canvas effect per page, at most two full backgrounds, one decorated CTA per view, no effects on forms, navigation, tables, FAQs or legal text.",
+      "Budget: at most one WebGL/canvas effect animating at a time (pause it off-screen; the same backdrop may return behind the closing CTA), at most two full backgrounds, one decorated CTA per view, no effects on forms, navigation, tables, FAQs or legal text.",
       "Responsive: below md swap WebGL backgrounds for a static token gradient (bg-gradient-to-b from-primary/15 to-background), shorten text animations, and give hover effects a tap or focus equivalent. Nothing important may appear only on hover.",
       "Accessibility: honour prefers-reduced-motion (render the final state, no loops), keep decorative layers aria-hidden and pointer-events-none, keep text contrast against animated backgrounds at AA or better.",
       "Performance: effects are client components (\"use client\"); lazy-load below-the-fold and canvas effects (next/dynamic with ssr: false in Next.js, React.lazy elsewhere), pause loops offscreen, animate transform and opacity only.",
       "Human, not template: one idea per section, varied section shapes, real copy and numbers. Do not stack two effects on one element or repeat the same effect in two sections.",
     ],
+    craftRules: CRAFT_RULES,
+    helpers: "useThemeColor, useIsDark, useLiteEffects, WavesBackdrop (aurora + waves) and FadeRule ship as foundation files of neuctra-ui-landing-design: call it with signatures such as aurora-waves-hero or waves-cta.",
     themeColorHelper: { file: "lib/use-theme-color.ts", code: THEME_COLOR_HELPER },
   };
 }

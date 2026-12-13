@@ -167,7 +167,10 @@
             "blog listing page",
             "blog archive",
             "articles page",
-            "blog home"
+            "blog home",
+            "article listing",
+            "article list",
+            "blog listing"
           ],
           "keywords": [
             "blog index",
@@ -649,16 +652,13 @@
             "dashboard page",
             "dashboard",
             "admin panel",
-            "analytics dashboard",
             "workspace",
             "control panel"
           ],
           "keywords": [
             "dashboard",
-            "analytics",
             "admin",
             "workspace",
-            "metrics",
             "activity",
             "manage"
           ],
@@ -1341,9 +1341,7 @@
           "name": "Marketing Landing Page",
           "aliases": [
             "landing page",
-            "homepage",
             "marketing page",
-            "product page",
             "campaign page"
           ],
           "keywords": [
@@ -3073,7 +3071,11 @@
           "keywords": [
             "member directory",
             "people directory",
-            "community members"
+            "community members",
+            "community",
+            "member",
+            "members",
+            "directory"
           ],
           "purpose": "Help users discover people by relevant expertise, role, or shared interest.",
           "outline": [

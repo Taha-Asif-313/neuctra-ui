@@ -128,9 +128,9 @@ const dateTimeProps = [
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -138,12 +138,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([prop, type, def, description]) => (
             <tr key={prop}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{prop}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{description}</td>
             </tr>
           ))}
@@ -158,10 +158,10 @@ const DateTimePickerDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             DateTimePicker Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Pick a date and a time in one field. The panel combines the
             Neuctra Calendar with a Neuctra TimePicker, supports 12 or 24
             hour clocks, date bounds and a configurable minute step, and
@@ -170,17 +170,17 @@ const DateTimePickerDocs = () => {
         </header>
 
         <section aria-labelledby="DateTimePicker-import">
-          <h2 id="DateTimePicker-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="DateTimePicker-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { DateTimePicker } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="DateTimePicker-example-0">
-          <h2 id="DateTimePicker-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateTimePicker-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Picking a day keeps the chosen time (09:00 for a new value).
             Changes apply immediately; Done closes the panel.
           </p>
@@ -201,10 +201,10 @@ const DateTimePickerDocs = () => {
         </section>
 
         <section aria-labelledby="DateTimePicker-example-1">
-          <h2 id="DateTimePicker-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateTimePicker-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             12-Hour Clock and Minute Step
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             hour12 switches the time list and the trigger to a 12-hour clock.
             minuteStep sets the gap between times in the list.
           </p>
@@ -222,10 +222,10 @@ const DateTimePickerDocs = () => {
         </section>
 
         <section aria-labelledby="DateTimePicker-example-2">
-          <h2 id="DateTimePicker-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateTimePicker-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Sizes
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             The trigger follows the Select and Input size scale.
           </p>
           <CodePreviewBlock
@@ -246,10 +246,10 @@ const DateTimePickerDocs = () => {
         </section>
 
         <section aria-labelledby="DateTimePicker-example-3">
-          <h2 id="DateTimePicker-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateTimePicker-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Controlled and Clearable
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Own the value with value and onChange. clearable adds a button
             that resets it to null.
           </p>
@@ -278,10 +278,10 @@ const DateTimePickerDocs = () => {
         </section>
 
         <section aria-labelledby="DateTimePicker-example-4">
-          <h2 id="DateTimePicker-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateTimePicker-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             States
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Required and error states use the same tokens as every other Neuctra field. Disabled pickers keep their value visible.
           </p>
           <CodePreviewBlock
@@ -302,10 +302,10 @@ const DateTimePickerDocs = () => {
         </section>
 
         <section aria-labelledby="DateTimePicker-example-5">
-          <h2 id="DateTimePicker-example-5" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateTimePicker-example-5" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Webinar Scheduling
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A bounded, 30-minute, 12-hour picker next to a Select with the same
             label and height.
           </p>
@@ -356,21 +356,21 @@ const DateTimePickerDocs = () => {
         </section>
 
         <section aria-labelledby="DateTimePicker-props">
-          <h2 id="DateTimePicker-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateTimePicker-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the DateTimePicker component.
           </p>
           <PropsTable rows={dateTimeProps} />
         </section>
 
         <section aria-labelledby="DateTimePicker-a11y">
-          <h2 id="DateTimePicker-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="DateTimePicker-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               The trigger exposes aria-haspopup="dialog", aria-expanded and
               aria-controls, and is linked to its label and helper text.

@@ -146,9 +146,9 @@ const PROPS = [
 ];
 
 const PropsTable = ({ rows }) => (
-  <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+  <div className="border border-border rounded-xl overflow-x-auto">
     <table className="w-full min-w-[640px] text-sm">
-      <thead className="bg-zinc-900 text-gray-200">
+      <thead className="bg-card text-foreground">
         <tr>
           <th scope="col" className="text-left p-3">Prop</th>
           <th scope="col" className="text-left p-3">Type</th>
@@ -156,12 +156,12 @@ const PropsTable = ({ rows }) => (
           <th scope="col" className="text-left p-3">Description</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-zinc-800 text-gray-300">
+      <tbody className="divide-y divide-border text-secondary">
         {rows.map(([name, type, def, description]) => (
           <tr key={name}>
             <td className="p-3 font-medium text-primary whitespace-nowrap">{name}</td>
-            <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-            <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+            <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+            <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
             <td className="p-3">{description}</td>
           </tr>
         ))}
@@ -176,10 +176,10 @@ const AppShellDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             AppShell Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Responsive React app shell with a desktop sidebar, sticky header,
             mobile navigation drawer, and a main landmark for accessible
             dashboards. Use contained mode to embed it inside any bounded
@@ -189,7 +189,7 @@ const AppShellDocs = () => {
 
         {/* Import */}
         <section aria-labelledby="AppShell-import">
-          <h2 id="AppShell-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="AppShell-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { AppShell } from "@neuctra/ui";`} />
@@ -197,10 +197,10 @@ const AppShellDocs = () => {
 
         {/* Example: Basic */}
         <section aria-labelledby="AppShell-example-0">
-          <h2 id="AppShell-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AppShell-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass a Sidebar as sidebar and your page title as header. The
             preview uses contained so the shell stays inside its frame; omit
             it for a full-page layout.
@@ -251,10 +251,10 @@ const AppShellDocs = () => {
 
         {/* Example: Header actions + footer */}
         <section aria-labelledby="AppShell-example-1">
-          <h2 id="AppShell-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AppShell-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Header Actions and Footer
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             The header slot is a flex row, so a title plus ml-auto actions
             lays out naturally. footer pins content below the main region.
           </p>
@@ -321,10 +321,10 @@ const AppShellDocs = () => {
 
         {/* Example: Controlled */}
         <section aria-labelledby="AppShell-example-2">
-          <h2 id="AppShell-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AppShell-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Controlled Mobile Navigation
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Drive the mobile panel with mobileSidebarOpen and
             onMobileSidebarOpenChange. The panel only renders below 1024px, so
             narrow your browser to see it slide in. It closes automatically
@@ -369,10 +369,10 @@ const AppShellDocs = () => {
 
         {/* Example: Skip link */}
         <section aria-labelledby="AppShell-example-3">
-          <h2 id="AppShell-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AppShell-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             With a Skip Link
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Point a SkipLink at mainId so keyboard users can jump past the
             navigation. Click inside the frame, then press Tab to reveal it.
           </p>
@@ -419,10 +419,10 @@ const AppShellDocs = () => {
 
         {/* Props */}
         <section aria-labelledby="AppShell-props">
-          <h2 id="AppShell-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AppShell-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the AppShell component. Other HTML
             attributes are forwarded to the root element.
           </p>
@@ -431,11 +431,11 @@ const AppShellDocs = () => {
 
         {/* Accessibility */}
         <section aria-labelledby="AppShell-a11y">
-          <h2 id="AppShell-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="AppShell-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>Page content lives in a main landmark with a stable id and tabIndex -1, ready to receive focus from a SkipLink.</li>
             <li>The mobile menu button exposes aria-haspopup="dialog", aria-expanded and aria-controls.</li>
             <li>The mobile panel is a modal dialog labelled by its heading, with a focus trap and Escape to close. Focus returns to the menu button on close.</li>

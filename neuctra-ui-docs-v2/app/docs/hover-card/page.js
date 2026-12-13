@@ -52,10 +52,10 @@ const HoverCardDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             HoverCard Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Reveals a richer preview when someone hovers or focuses a trigger, like a profile or repository card. Open and close delays prevent flicker, the panel flips when there is no room, stays clamped inside the viewport and follows the trigger while the page scrolls.
           </p>
         </header>
@@ -64,7 +64,7 @@ const HoverCardDocs = () => {
         <section aria-labelledby="HoverCard-import">
           <h2
             id="HoverCard-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -75,11 +75,11 @@ const HoverCardDocs = () => {
         <section aria-labelledby="HoverCard-example-0">
           <h2
             id="HoverCard-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass a trigger and the preview as children. Moving the pointer from the trigger into the card keeps it open.
           </p>
           <CodePreviewBlock
@@ -133,11 +133,11 @@ const HoverCardDocs = () => {
         <section aria-labelledby="HoverCard-example-1">
           <h2
             id="HoverCard-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Placement, Delays and Disabled
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             side picks the preferred side and align the edge along it. Top and bottom flip automatically near the viewport edge. openDelay and closeDelay are in milliseconds.
           </p>
           <CodePreviewBlock
@@ -183,11 +183,11 @@ const HoverCardDocs = () => {
         <section aria-labelledby="HoverCard-example-2">
           <h2
             id="HoverCard-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Controlled
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass open and onOpenChange to track or drive the state. contentClassName widens the panel for denser content.
           </p>
           <CodePreviewBlock
@@ -236,17 +236,17 @@ const HoverCardDocs = () => {
         <section aria-labelledby="HoverCard-props">
           <h2
             id="HoverCard-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the HoverCard component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -262,175 +262,175 @@ const HoverCardDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     trigger
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Element that reveals the panel on hover or focus (required).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     content
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Panel content; takes precedence over children.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     children
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Panel content used when content is omitted.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     openDelay
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">300</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">300</td>
                   <td className="p-3">Delay before opening, in milliseconds.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     closeDelay
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">150</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">150</td>
                   <td className="p-3">Delay before closing, in milliseconds.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     side
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "top" | "bottom" | "left" | "right"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">"bottom"</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">"bottom"</td>
                   <td className="p-3">Preferred side; top and bottom flip when there is no room.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     align
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "start" | "center" | "end"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">"center"</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">"center"</td>
                   <td className="p-3">Alignment of the panel along that side.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     open
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Controlled open state.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     defaultOpen
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">false</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">false</td>
                   <td className="p-3">Initial open state in uncontrolled mode.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     onOpenChange
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     (open: boolean) =&gt; void
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Fired whenever the open state changes.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     disabled
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">false</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">false</td>
                   <td className="p-3">Prevents the card from opening.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     className
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the root wrapper.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     style
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     CSSProperties
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Inline styles for the root wrapper.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     triggerClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the wrapper around the trigger.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     contentClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the floating panel.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     contentStyle
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     CSSProperties
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Inline styles for the panel, merged with its position.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     ...rest
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     HTMLAttributes&lt;HTMLDivElement&gt;
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Other attributes and handlers are spread on the root wrapper.</td>
                 </tr>
               </tbody>
@@ -442,12 +442,12 @@ const HoverCardDocs = () => {
         <section aria-labelledby="HoverCard-a11y">
           <h2
             id="HoverCard-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>A plain trigger (text, an avatar) is wrapped in a focusable role="button" with aria-haspopup="dialog", aria-expanded and aria-controls and a visible focus ring. When the trigger is already focusable (a Button or link), the wrapper adds no extra tab stop or role.</li>
             <li>Keyboard focus opens the card immediately; moving focus out of the trigger and card closes it after closeDelay.</li>
             <li>Escape closes the card wherever focus is.</li>

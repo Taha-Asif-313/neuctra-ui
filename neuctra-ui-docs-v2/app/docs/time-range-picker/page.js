@@ -115,9 +115,9 @@ const timeRangeProps = [
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -125,12 +125,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([prop, type, def, description]) => (
             <tr key={prop}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{prop}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{description}</td>
             </tr>
           ))}
@@ -145,10 +145,10 @@ const TimeRangePickerDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             TimeRangePicker Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Pick a start and end time with two TimePicker fields side by side.
             Times that would create an invalid range are disabled in each list
             up front, steps and bounds are configurable, and values are plain
@@ -157,17 +157,17 @@ const TimeRangePickerDocs = () => {
         </header>
 
         <section aria-labelledby="TimeRangePicker-import">
-          <h2 id="TimeRangePicker-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="TimeRangePicker-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { TimeRangePicker } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="TimeRangePicker-example-0">
-          <h2 id="TimeRangePicker-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TimeRangePicker-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Once a start is chosen, earlier end times are disabled, and vice
             versa.
           </p>
@@ -188,10 +188,10 @@ const TimeRangePickerDocs = () => {
         </section>
 
         <section aria-labelledby="TimeRangePicker-example-1">
-          <h2 id="TimeRangePicker-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TimeRangePicker-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Sizes
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Both fields use the TimePicker size scale, which matches Select and
             Input heights.
           </p>
@@ -213,10 +213,10 @@ const TimeRangePickerDocs = () => {
         </section>
 
         <section aria-labelledby="TimeRangePicker-example-2">
-          <h2 id="TimeRangePicker-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TimeRangePicker-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Controlled
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Own the range with value and onChange and derive totals from it.
           </p>
           <CodePreviewBlock
@@ -242,10 +242,10 @@ const hours =
         </section>
 
         <section aria-labelledby="TimeRangePicker-example-3">
-          <h2 id="TimeRangePicker-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TimeRangePicker-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             States
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             An error paints both fields and shows one message below the pair.
             Disabled ranges keep their value visible.
           </p>
@@ -271,10 +271,10 @@ const hours =
         </section>
 
         <section aria-labelledby="TimeRangePicker-example-4">
-          <h2 id="TimeRangePicker-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TimeRangePicker-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Opening Hours
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Bounded, 12-hour pickers per weekday in a settings card. Each row
             gets its own accessible start and end labels.
           </p>
@@ -322,21 +322,21 @@ const hours =
         </section>
 
         <section aria-labelledby="TimeRangePicker-props">
-          <h2 id="TimeRangePicker-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TimeRangePicker-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the TimeRangePicker component.
           </p>
           <PropsTable rows={timeRangeProps} />
         </section>
 
         <section aria-labelledby="TimeRangePicker-a11y">
-          <h2 id="TimeRangePicker-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="TimeRangePicker-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Each field is a TimePicker: a button with aria-haspopup="listbox"
               and aria-expanded that opens a labelled listbox of times. Arrow

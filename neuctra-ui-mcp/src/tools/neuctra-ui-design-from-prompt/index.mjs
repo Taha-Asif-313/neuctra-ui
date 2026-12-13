@@ -11,6 +11,9 @@ import {
 } from "../../utils/ui-policy.mjs";
 import { getDesignRulesContext } from "../get-design-rules/index.mjs";
 import { buildPageBrief, getDiscovery, getLayouts, resolveLayout } from "../neuctra-ui-page-builder/index.mjs";
+import { pageTypeForSite, SITE_TYPES } from "../neuctra-ui-page-builder/discovery.mjs";
+
+const SITE_TYPE_IDS = Object.keys(SITE_TYPES);
 
 // Rules that apply to every generated interface. They are loaded before the
 // prompt is interpreted so layout and component choices are constrained by
@@ -217,7 +220,7 @@ export function buildDesignFromPrompt(data, {
   const neuctraGaps = detectNeuctraGaps(data, matchedSignals);
 
   // Stage 2: choose the real-world page layout using prompt + UX hints.
-  const selection = resolveLayout(ruledRequest, pageType, data.layouts);
+  const selection = resolveLayout(ruledRequest, pageTypeForSite(pageType, preferences), data.layouts);
   if (!selection.layout) {
     return { error: "No layouts are configured. Add layout recipes to data/layouts.json." };
   }
@@ -338,12 +341,14 @@ export function registerNeuctraUiDesignFromPromptTool(server, data) {
     {
       title: "Design a UI screen from a prompt with Neuctra UI first",
       description:
-        "One-call universal UI planning tool with Neuctra UI as the default priority. It resolves UX rules first, uses them to choose the page layout, retrieves real @neuctra/ui components, then returns an implementation contract, gaps, an optional code skeleton, and the full design brief. sourcePolicy=neuctra-first is the default: use Neuctra everywhere it has a component and only fill explicit gaps. Use neuctra-only to forbid other UI sources, or universal to allow other libraries while still preferring Neuctra. output=code returns a starting JSX skeleton; then run validate-ui-code. The first call returns needs-user-input questions about the user's desired style; ask the user, then call again with the answers in preferences.",
+        "One-call universal UI planning tool with Neuctra UI as the default priority. It resolves UX rules first, uses them to choose the page layout, retrieves real @neuctra/ui components, then returns an implementation contract, gaps, an optional code skeleton, and the full design brief. sourcePolicy=neuctra-first is the default: use Neuctra everywhere it has a component and only fill explicit gaps. Use neuctra-only to forbid other UI sources, or universal to allow other libraries while still preferring Neuctra. output=code returns a starting JSX skeleton; then run validate-ui-code. The first call returns the website type question (product landing, services, business landing, WordPress-style, classic non-modern, e-commerce store, e-commerce product page, web app or dashboard, or custom); ask it, then call again with preferences.siteType. The second call asks about style; ask the user, then call again with all answers in preferences.",
       inputSchema: {
         request: z.string().min(8).describe("Describe the screen to create and the main user task."),
         pageType: z.enum(pageTypeOptions).default("auto").describe("Layout ID to force, or auto to infer it from the prompt and UX rules."),
         framework: z.enum(["auto", ...FRAMEWORKS, "remix"]).default("auto").describe("Framework and router for framework-specific SEO guidance."),
         preferences: z.object({
+          siteType: z.enum(SITE_TYPE_IDS).optional().describe("The user's answer to the website type question (asked first): product-landing, services, business-landing, content-site (WordPress-style), classic (traditional, not modern), ecommerce, ecommerce-product, web-app, or custom."),
+          siteTypeDetails: z.string().optional().describe("For siteType custom: the user's own description of the site."),
           visualDirection: z.string().optional(),
           density: z.enum(["compact", "balanced", "spacious"]).optional(),
           primaryAction: z.string().optional(),

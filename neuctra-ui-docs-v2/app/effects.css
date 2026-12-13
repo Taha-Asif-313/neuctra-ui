@@ -1,0 +1,43 @@
+/* Styles added by Aceternity UI / React Bits installs (keyframes, utilities).
+   Imported before the Neuctra theme block, so Neuctra colour tokens always win.
+   Do not add :root or .dark colour tokens here. */
+
+/* Aceternity Aurora, recoloured from the theme. The stripes use the page
+   background, so the same layer works in light and dark. It moves with a
+   transform only (no blur filter, no fixed background), so it stays on the
+   compositor and costs almost nothing on low-end machines. */
+.aurora-layer {
+  --aurora-stripes: repeating-linear-gradient(100deg, var(--background) 0%, var(--background) 7%, transparent 10%, transparent 12%, var(--background) 16%);
+  --aurora-colors: repeating-linear-gradient(100deg, var(--primary) 10%, color-mix(in oklab, var(--primary) 55%, #22d3ee) 15%, color-mix(in oklab, var(--primary) 50%, #a3e635) 20%, color-mix(in oklab, var(--primary) 60%, #14b8a6) 25%, var(--primary) 30%);
+  position: absolute;
+  inset: -40px 0 0;
+  overflow: hidden;
+  opacity: 0.3;
+}
+.dark .aurora-layer {
+  opacity: 0.45;
+}
+.aurora-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 300%;
+  background-image: var(--aurora-stripes), var(--aurora-colors);
+  /* Tiles of 2x and 1x the hero width; moving two widths loops seamlessly. */
+  background-size: 66.666% 100%, 33.333% 100%;
+  /* The blur softens the stripe edges into glow. It sits on the moving layer
+     itself, so the browser blurs once and then only slides the result. */
+  filter: blur(18px);
+  animation: aurora 60s linear infinite;
+  will-change: transform;
+}
+@keyframes aurora {
+  from { transform: translateX(0); }
+  to { transform: translateX(-66.666%); }
+}
+[data-motion="paused"] .aurora-layer::after {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-layer::after { animation: none; }
+}

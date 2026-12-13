@@ -37,10 +37,10 @@ const PaginationDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Pagination Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Accessible React pagination with smart ellipsis, sibling count
             control, three sizes and full keyboard support - built with
             Tailwind CSS.
@@ -51,7 +51,7 @@ const PaginationDocs = () => {
         <section aria-labelledby="Pagination-import">
           <h2
             id="Pagination-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -62,11 +62,11 @@ const PaginationDocs = () => {
         <section aria-labelledby="Pagination-example-0">
           <h2
             id="Pagination-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Controlled by page + onPageChange. Ellipses appear automatically
             for long ranges.
           </p>
@@ -87,11 +87,11 @@ const PaginationDocs = () => {
         <section aria-labelledby="Pagination-example-1">
           <h2
             id="Pagination-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Sibling Count
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             siblingCount controls how many pages flank the current one.
           </p>
           <CodePreviewBlock
@@ -109,7 +109,7 @@ const PaginationDocs = () => {
         <section aria-labelledby="Pagination-example-2">
           <h2
             id="Pagination-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Sizes
           </h2>
@@ -130,17 +130,17 @@ const PaginationDocs = () => {
         <section aria-labelledby="Pagination-props">
           <h2
             id="Pagination-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Pagination component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -156,7 +156,7 @@ const PaginationDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 {[
                   ["page", "number", "-", "Current page, 1-based (required)"],
                   ["totalPages", "number", "-", "Total number of pages (required)"],
@@ -174,10 +174,10 @@ const PaginationDocs = () => {
                     <td className="p-3 font-medium text-primary whitespace-nowrap">
                       {prop}
                     </td>
-                    <td className="p-3 font-mono text-xs text-gray-300">
+                    <td className="p-3 font-mono text-xs text-secondary">
                       {type}
                     </td>
-                    <td className="p-3 text-gray-400 whitespace-nowrap">
+                    <td className="p-3 text-muted-foreground whitespace-nowrap">
                       {def}
                     </td>
                     <td className="p-3">{desc}</td>
@@ -192,12 +192,12 @@ const PaginationDocs = () => {
         <section aria-labelledby="Pagination-a11y">
           <h2
             id="Pagination-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Wrapped in {'<nav aria-label="Pagination">'}; every button has
               an aria-label.

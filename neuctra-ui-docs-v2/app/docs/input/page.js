@@ -23,10 +23,10 @@ const InputDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             Input Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed">
+          <p className="text-sm text-foreground leading-relaxed">
             The <span className="text-primary font-semibold">Input</span>{" "}
             component is a flexible, modern form input designed for SaaS
             applications. Perfect for React authentication UI, form builders,
@@ -40,7 +40,7 @@ const InputDocs = () => {
 
         {/* Import */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Import Component From Library
           </h2>
           <CodeBlock code={`import { Input } from "@neuctra/ui";`} />
@@ -48,10 +48,10 @@ const InputDocs = () => {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Start with a simple input field. The component supports various
             input types including text, password, email, number, and textarea.
           </p>
@@ -73,7 +73,7 @@ function BasicExample() {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Example
           </h2>
           <CodePreviewBlock
@@ -87,7 +87,7 @@ function BasicExample() {
 
         {/* Input Types */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Input Types
           </h2>
 
@@ -170,7 +170,7 @@ function BasicExample() {
 
         {/* States & Validation */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             States & Validation
           </h2>
 
@@ -229,7 +229,7 @@ function BasicExample() {
 
         {/* Sizes */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">Sizes</h2>
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">Sizes</h2>
           <div className="space-y-6">
             <CodePreviewBlock
               language="jsx"
@@ -259,16 +259,16 @@ function BasicExample() {
 
         {/* Props Table */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Props Table
           </h2>
-          <p className="text-gray-400 mb-3">
+          <p className="text-muted-foreground mb-3">
             All available props for the Input component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="text-left p-3">Prop</th>
                   <th className="text-left p-3">Type</th>
@@ -277,7 +277,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3">label</td>
                   <td className="p-3">string</td>
@@ -548,16 +548,16 @@ function BasicExample() {
 
         {/* Common Mistakes */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Common Mistakes
           </h2>
 
-          <div className="space-y-4 text-sm text-gray-300">
+          <div className="space-y-4 text-sm text-secondary">
             <div className="flex items-start gap-2 text-red-500">
               <X size={16} className="mt-1" />
               <div>
                 <code>{'<Input type="textarea" rows={0} />'}</code>
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   rows must be {">="} 1 for textarea rendering.
                 </p>
               </div>
@@ -567,7 +567,7 @@ function BasicExample() {
               <X size={16} className="mt-1" />
               <div>
                 <code>{'<Input type="number" min={10} max={5} />'}</code>
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   min should always be less than max.
                 </p>
               </div>
@@ -577,7 +577,7 @@ function BasicExample() {
               <Check size={16} className="mt-1" />
               <div>
                 <code>{'<Input id="email" label="Email" />'}</code>
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Always use label + id for accessibility.
                 </p>
               </div>
@@ -587,8 +587,8 @@ function BasicExample() {
 
         {/* Pro Tips */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-3">Pro Tips</h2>
-          <div className="text-gray-200 space-y-3">
+          <h2 className="text-2xl font-semibold text-foreground mb-3">Pro Tips</h2>
+          <div className="text-foreground space-y-3">
             <ul className="list-disc list-inside space-y-1">
               <li>
                 Use <code className="text-primary">size</code> prop for

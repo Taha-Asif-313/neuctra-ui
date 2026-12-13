@@ -43,9 +43,9 @@ export default function CodePreviewBlock({
   return (
     <div
       className="
-        border border-zinc-800
-        bg-zinc-900 text-white
-        rounded-xl shadow-lg
+        border border-border
+        bg-card text-foreground
+        rounded-xl
         relative overflow-visible
       "
     >
@@ -54,8 +54,8 @@ export default function CodePreviewBlock({
         className="
           flex items-center justify-between px-3 py-2
           rounded-t-xl
-          border-b border-zinc-800
-          bg-zinc-900
+          border-b border-border
+          bg-card
           max-md:flex-col max-md:items-start max-md:gap-2
         "
       >
@@ -69,13 +69,13 @@ export default function CodePreviewBlock({
         {/* Controls */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* Tabs */}
-          <div className="flex rounded-md overflow-hidden border border-zinc-800">
+          <div className="flex rounded-md overflow-hidden border border-border">
             <button
               onClick={() => setView("preview")}
               className={`flex items-center gap-1 px-3 py-1.5 text-xs font-medium transition ${
                 view === "preview"
-                  ? "bg-zinc-800 text-white"
-                  : "text-zinc-400 hover:bg-zinc-800"
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:bg-muted"
               }`}
             >
               <Eye size={12} /> Preview
@@ -85,8 +85,8 @@ export default function CodePreviewBlock({
               onClick={() => setView("code")}
               className={`flex items-center gap-1 px-3 py-1.5 text-xs font-medium transition ${
                 view === "code"
-                  ? "bg-zinc-800 text-white"
-                  : "text-zinc-400 hover:bg-zinc-800"
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:bg-muted"
               }`}
             >
               <FileCode size={12} /> Code
@@ -102,8 +102,8 @@ export default function CodePreviewBlock({
     rounded-md transition
     ${
       view !== "code"
-        ? "text-zinc-600 cursor-not-allowed"
-        : "text-zinc-200 hover:text-white hover:bg-zinc-800"
+        ? "text-muted-foreground/50 cursor-not-allowed"
+        : "text-secondary hover:text-foreground hover:bg-muted"
     }
   `}
           >
@@ -123,17 +123,17 @@ export default function CodePreviewBlock({
       </div>
 
       {/* Content */}
-      <div className="relative bg-zinc-950 text-zinc-200 font-poppins rounded-b-xl">
+      <div className="relative bg-background text-foreground font-poppins rounded-b-xl">
         {view === "preview" ? (
           <div className="p-4">
             {previewContent || (
-              <div className="text-center text-zinc-500 py-10">
+              <div className="text-center text-muted-foreground py-10">
                 🧩 No preview available
               </div>
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-md bg-black border border-zinc-800">
+          <div className="overflow-x-auto rounded-b-xl bg-black">
             <SyntaxHighlighter
               language={language}
               style={nightOwl}

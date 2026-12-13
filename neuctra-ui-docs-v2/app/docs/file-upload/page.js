@@ -21,10 +21,10 @@ const FileUploadDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             FileUpload Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             React file upload component with drag-and-drop, click-to-browse,
             accept filters, size and count limits, per-file errors and a
             removable file list.
@@ -35,7 +35,7 @@ const FileUploadDocs = () => {
         <section aria-labelledby="FileUpload-import">
           <h2
             id="FileUpload-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -46,11 +46,11 @@ const FileUploadDocs = () => {
         <section aria-labelledby="FileUpload-example-0">
           <h2
             id="FileUpload-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Click or drop files; the built-in list shows name, size and a
             remove button.
           </p>
@@ -74,11 +74,11 @@ const FileUploadDocs = () => {
         <section aria-labelledby="FileUpload-example-1">
           <h2
             id="FileUpload-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Restrictions
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             accept, maxSizeMB and maxFiles reject invalid files with an
             inline message and an onError callback.
           </p>
@@ -112,7 +112,7 @@ const FileUploadDocs = () => {
         <section aria-labelledby="FileUpload-example-2">
           <h2
             id="FileUpload-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Single File
           </h2>
@@ -138,17 +138,17 @@ const FileUploadDocs = () => {
         <section aria-labelledby="FileUpload-props">
           <h2
             id="FileUpload-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the FileUpload component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -164,15 +164,15 @@ const FileUploadDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     onFilesChange
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     (files: File[]) =&gt; void
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Fired with the full current list on every change
                   </td>
@@ -182,10 +182,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     onError
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     (message, file) =&gt; void
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Fired for each rejected file</td>
                 </tr>
 
@@ -193,10 +193,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     multiple
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Allow multiple files</td>
@@ -206,10 +206,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     accept
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Native accept filter, e.g. "image/*,.pdf"
                   </td>
@@ -219,10 +219,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     maxSizeMB
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Per-file size limit</td>
                 </tr>
 
@@ -230,10 +230,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     maxFiles
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Total file count limit</td>
                 </tr>
 
@@ -241,10 +241,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     label
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "Click to upload or drag and drop"
                   </td>
                   <td className="p-3">Headline inside the drop zone</td>
@@ -254,10 +254,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     description
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     auto
                   </td>
                   <td className="p-3">
@@ -269,10 +269,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     hideFileList
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Hide the built-in selected-files list</td>
@@ -282,10 +282,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     disabled
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Lock the drop zone</td>
@@ -295,10 +295,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     dropzoneClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the drop zone label/container.
                   </td>
@@ -308,10 +308,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     iconClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the upload icon wrapper.</td>
                 </tr>
 
@@ -319,10 +319,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     labelClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the headline text inside the drop zone.
                   </td>
@@ -332,10 +332,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     descriptionClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the sub-line description text.</td>
                 </tr>
 
@@ -343,10 +343,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     errorClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the inline rejection message.</td>
                 </tr>
 
@@ -354,10 +354,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     listClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the selected-files list container.
                   </td>
@@ -367,10 +367,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     fileItemClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles each file row in the list.</td>
                 </tr>
 
@@ -378,10 +378,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     fileIconClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the file icon in each row.</td>
                 </tr>
 
@@ -389,10 +389,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     fileNameClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the file name text.</td>
                 </tr>
 
@@ -400,10 +400,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     fileSizeClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the file size text.</td>
                 </tr>
 
@@ -411,10 +411,10 @@ const FileUploadDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     removeButtonClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the per-file remove button.</td>
                 </tr>
               </tbody>
@@ -426,12 +426,12 @@ const FileUploadDocs = () => {
         <section aria-labelledby="FileUpload-a11y">
           <h2
             id="FileUpload-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               The drop zone is a real &lt;label&gt; wrapping a visually
               hidden file input - clicking and keyboard activation both open

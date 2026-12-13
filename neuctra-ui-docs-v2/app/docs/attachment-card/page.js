@@ -70,9 +70,9 @@ function UploadQueueDemo() {
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -80,12 +80,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([name, type, def, desc]) => (
             <tr key={name}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{name}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{desc}</td>
             </tr>
           ))}
@@ -122,10 +122,10 @@ const AttachmentCardDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             AttachmentCard Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A compact file row for upload queues, message composers and
             document lists. Shows a type icon or thumbnail, upload progress,
             ready and error states, and retry or remove actions. It is built
@@ -134,17 +134,17 @@ const AttachmentCardDocs = () => {
         </header>
 
         <section aria-labelledby="AttachmentCard-import">
-          <h2 id="AttachmentCard-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="AttachmentCard-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { AttachmentCard } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="AttachmentCard-example-0">
-          <h2 id="AttachmentCard-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AttachmentCard-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A ready file with its size. Pass href to make the name a link.
           </p>
           <CodePreviewBlock
@@ -159,10 +159,10 @@ const AttachmentCardDocs = () => {
         </section>
 
         <section aria-labelledby="AttachmentCard-example-1">
-          <h2 id="AttachmentCard-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AttachmentCard-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             States
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Uploading shows a progress bar, error shows a message and an
             optional retry button.
           </p>
@@ -188,10 +188,10 @@ const AttachmentCardDocs = () => {
         </section>
 
         <section aria-labelledby="AttachmentCard-example-2">
-          <h2 id="AttachmentCard-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AttachmentCard-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Sizes and Thumbnails
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             cardSize="sm" fits chat composers. thumbnail replaces the icon with
             an image preview.
           </p>
@@ -219,10 +219,10 @@ const AttachmentCardDocs = () => {
         </section>
 
         <section aria-labelledby="AttachmentCard-example-3">
-          <h2 id="AttachmentCard-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AttachmentCard-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Upload Queue
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A live queue: progress advances, failed uploads can be retried and
             any file can be removed.
           </p>
@@ -284,19 +284,19 @@ const remove = (id) => setFiles((current) => current.filter((file) => file.id !=
         </section>
 
         <section aria-labelledby="AttachmentCard-props">
-          <h2 id="AttachmentCard-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AttachmentCard-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">All available props for the AttachmentCard component.</p>
+          <p className="text-sm text-muted-foreground mb-4">All available props for the AttachmentCard component.</p>
           <PropsTable rows={attachmentProps} />
         </section>
 
         <section aria-labelledby="AttachmentCard-a11y">
-          <h2 id="AttachmentCard-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="AttachmentCard-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               The progress bar is a role="progressbar" with aria-valuenow and an
               "Uploading file name" label.

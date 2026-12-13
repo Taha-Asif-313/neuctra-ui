@@ -55,10 +55,10 @@ const SelectDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             Select Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed">
+          <p className="text-sm text-foreground leading-relaxed">
             The <span className="text-primary font-semibold">Select</span>{" "}
             component provides a modern, accessible dropdown input with
             support for single or multiple selection, icons, enhanced keyboard
@@ -69,11 +69,11 @@ const SelectDocs = () => {
 
         {/* Overview */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">Overview</h2>
-          <p className="text-gray-300 mb-4">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">Overview</h2>
+          <p className="text-secondary mb-4">
             The Select component offers modern UX patterns with:
           </p>
-          <ul className="list-disc list-inside text-gray-300 space-y-1 mb-6">
+          <ul className="list-disc list-inside text-secondary space-y-1 mb-6">
             <li>
               Keyboard navigation with Arrow keys, Home, End, Enter, and
               Escape
@@ -91,11 +91,11 @@ const SelectDocs = () => {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Option Structure
           </h2>
 
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Each option in the Select component follows a structured format.
             You can enhance options with icons, descriptions, and even attach
             custom click handlers for advanced behaviors.
@@ -112,9 +112,9 @@ const SelectDocs = () => {
 };`}
           />
 
-          <div className="mt-4 text-sm text-gray-400 space-y-2">
+          <div className="mt-4 text-sm text-muted-foreground space-y-2">
             <p>
-              <strong className="text-white">onClick:</strong> Trigger custom
+              <strong className="text-foreground">onClick:</strong> Trigger custom
               logic when an option is clicked (e.g., navigation, analytics,
               actions).
             </p>
@@ -127,7 +127,7 @@ const SelectDocs = () => {
 
         {/* Import */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Import Component From Library
           </h2>
           <CodeBlock
@@ -138,10 +138,10 @@ const SelectDocs = () => {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Single Select Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Use a string value for standard single selection. The component
             supports both controlled and uncontrolled modes.
           </p>
@@ -172,10 +172,10 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Multiple Select Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Add <code>multiple</code> when the value should be an array of
             selected option values.
           </p>
@@ -209,10 +209,10 @@ function MultipleSelectExample() {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Start with a simple select dropdown. The component supports both
             controlled and uncontrolled modes.
           </p>
@@ -252,10 +252,10 @@ function BasicExample() {
 
         {/* Multi-Select */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Multi-Select Mode
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Enable multiple selection by setting the <code>multiple</code>{" "}
             prop to <code>true</code>. The component handles arrays of values
             automatically.
@@ -303,11 +303,11 @@ function MultiSelectExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Option Click Actions
           </h2>
 
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             You can attach custom click handlers to individual options for
             advanced behaviors like logging, navigation, or triggering modals.
           </p>
@@ -349,11 +349,11 @@ function MultiSelectExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Hide Selection Indicator
           </h2>
 
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Disable the check icon for a cleaner or menu-like appearance.
           </p>
 
@@ -376,10 +376,10 @@ function MultiSelectExample() {
 
         {/* Rich Content Support */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Rich Content Support
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Add icons to options for better visual hierarchy and user
             experience. Icons can be any React node, such as a Lucide icon or
             custom element.
@@ -433,10 +433,10 @@ function IconExample() {
 
         {/* Validation */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Labels, Helper Text & Validation
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Use <code>label</code>, <code>helperText</code>,{" "}
             <code>required</code>, <code>error</code>, and{" "}
             <code>success</code> for form-ready states.
@@ -489,10 +489,10 @@ function IconExample() {
 
         {/* Sizes */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Size Variants
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Choose from three size variants: <code>sm</code>, <code>md</code>{" "}
             (default), and <code>lg</code>.
           </p>
@@ -545,16 +545,16 @@ function SizeExample() {
 
         {/* Props Table */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Props Table
           </h2>
-          <p className="text-gray-400 mb-3">
+          <p className="text-muted-foreground mb-3">
             All available props for the Select component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="text-left p-3">Prop</th>
                   <th className="text-left p-3">Type</th>
@@ -563,7 +563,7 @@ function SizeExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 {/* Basic */}
                 <tr>
                   <td className="p-3">label</td>
@@ -924,17 +924,17 @@ function SizeExample() {
 
         {/* Common Mistakes */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Common Mistakes
           </h2>
 
-          <div className="space-y-4 text-sm text-gray-300">
+          <div className="space-y-4 text-sm text-secondary">
             {/* Wrong value type */}
             <div className="flex items-start gap-2 text-red-500">
               <X size={16} className="mt-1" />
               <div className="min-w-0 flex-1">
                 <code>{"<Select value={123} />"}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Value must be string or string[] - never number or object.
                 </p>
               </div>
@@ -945,7 +945,7 @@ function SizeExample() {
               <X size={16} className="mt-1" />
               <div className="min-w-0 flex-1">
                 <code>{'<Select options={[ "Apple", "Banana" ]} />'}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Options must be objects with label and value keys.
                 </p>
               </div>
@@ -956,7 +956,7 @@ function SizeExample() {
               <X size={16} className="mt-1" />
               <div className="min-w-0 flex-1">
                 <code>{'<Select value="a" defaultValue="b" />'}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Do not mix controlled (value) and uncontrolled
                   (defaultValue).
                 </p>
@@ -968,7 +968,7 @@ function SizeExample() {
               <X size={16} className="mt-1" />
               <div className="min-w-0 flex-1">
                 <code>{'<Select multiple value="single" />'}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   When multiple is true, value must be an array of strings.
                 </p>
               </div>
@@ -979,7 +979,7 @@ function SizeExample() {
               <Check size={16} className="mt-1" />
               <div className="min-w-0 flex-1">
                 <code>{'<Select options={[{label:"A", value:"a"}]} />'}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Always pass structured options with label and value.
                 </p>
               </div>
@@ -990,7 +990,7 @@ function SizeExample() {
               <X size={16} className="mt-1" />
               <div className="min-w-0 flex-1">
                 <code>{"options.filter(...).map(...) inside render"}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Large option lists without memoization can cause lag.
                 </p>
               </div>
@@ -1000,7 +1000,7 @@ function SizeExample() {
 
         {/* Pro Tips */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">Pro Tips</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-4">Pro Tips</h2>
 
           <div className="space-y-4 text-sm">
             <div className="flex gap-3">
@@ -1012,7 +1012,7 @@ function SizeExample() {
                 <span className="text-yellow-400">
                   Use controlled components for forms
                 </span>
-                <p className="text-gray-300 mt-1">
+                <p className="text-secondary mt-1">
                   Always use controlled Select components in forms for better
                   validation and state management. This ensures form data is
                   always in sync and validation works correctly.
@@ -1040,7 +1040,7 @@ const [formData, setFormData] = useState({ category: '', priority: 'medium' });
                 <span className="text-yellow-400">
                   Leverage rich content options
                 </span>
-                <p className="text-gray-300 mt-1">
+                <p className="text-secondary mt-1">
                   Use icons, descriptions, and custom styling to make your
                   selects more informative and visually appealing. This
                   improves user experience and reduces cognitive load.
@@ -1081,7 +1081,7 @@ const userOptions = [
                 <span className="text-yellow-400">
                   Optimize performance with large datasets
                 </span>
-                <p className="text-gray-300 mt-1">
+                <p className="text-secondary mt-1">
                   For selects with many options, consider virtualization or
                   search functionality. Use the built-in search feature or
                   implement custom filtering for better performance.
@@ -1108,7 +1108,7 @@ const userOptions = [
                 <span className="text-yellow-400">
                   Use size variants strategically
                 </span>
-                <p className="text-gray-300 mt-1">
+                <p className="text-secondary mt-1">
                   Choose appropriate sizes based on context. Use 'sm' for
                   compact spaces, 'lg' for important selections, and 'md'
                   (default) for most cases.
@@ -1137,7 +1137,7 @@ const userOptions = [
                 <span className="text-yellow-400">
                   Combine with other form components
                 </span>
-                <p className="text-gray-300 mt-1">
+                <p className="text-secondary mt-1">
                   Select works great with other Neuctra UI components. Use
                   consistent theming and spacing for cohesive form designs.
                 </p>
@@ -1167,7 +1167,7 @@ import { Select, Input, Button } from '@neuctra/ui';
                 <span className="text-yellow-400">
                   Handle loading and disabled states
                 </span>
-                <p className="text-gray-300 mt-1">
+                <p className="text-secondary mt-1">
                   Provide appropriate feedback during loading states and
                   disable selects when actions are unavailable. This improves
                   perceived performance and prevents user confusion.

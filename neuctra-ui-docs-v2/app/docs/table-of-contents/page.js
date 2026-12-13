@@ -78,9 +78,9 @@ const HEADING_PROPS = [
 ];
 
 const PropsTable = ({ rows }) => (
-  <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+  <div className="border border-border rounded-xl overflow-x-auto">
     <table className="w-full min-w-[640px] text-sm">
-      <thead className="bg-zinc-900 text-gray-200">
+      <thead className="bg-card text-foreground">
         <tr>
           <th scope="col" className="text-left p-3">Prop</th>
           <th scope="col" className="text-left p-3">Type</th>
@@ -88,12 +88,12 @@ const PropsTable = ({ rows }) => (
           <th scope="col" className="text-left p-3">Description</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-zinc-800 text-gray-300">
+      <tbody className="divide-y divide-border text-secondary">
         {rows.map(([name, type, def, description]) => (
           <tr key={name}>
             <td className="p-3 font-medium text-primary whitespace-nowrap">{name}</td>
-            <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-            <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+            <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+            <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
             <td className="p-3">{description}</td>
           </tr>
         ))}
@@ -107,10 +107,10 @@ const TableOfContentsDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             TableOfContents Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A lightweight sticky table of contents with built-in scroll spy,
             indentation by heading level and smooth, offset-aware scrolling
             that also moves keyboard focus.
@@ -118,17 +118,17 @@ const TableOfContentsDocs = () => {
         </header>
 
         <section aria-labelledby="TableOfContents-import">
-          <h2 id="TableOfContents-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="TableOfContents-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { TableOfContents } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="TableOfContents-example-0">
-          <h2 id="TableOfContents-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TableOfContents-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass headings that match ids on the page. Without activeId the
             component tracks the scroll position itself. Scroll this page to
             watch the highlight move, or click an entry to jump to it. On small
@@ -204,10 +204,10 @@ const TableOfContentsDocs = () => {
         </section>
 
         <section aria-labelledby="TableOfContents-example-1">
-          <h2 id="TableOfContents-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TableOfContents-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Controlled Active Heading
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass activeId to drive the highlight yourself, for example from
             your own IntersectionObserver or a router. Scroll spy is turned
             off in controlled mode.
@@ -254,10 +254,10 @@ const [active, setActive] = useState("toc-settings-security");
         </section>
 
         <section aria-labelledby="TableOfContents-example-2">
-          <h2 id="TableOfContents-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TableOfContents-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Sizes
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             size="sm" tightens the list for narrow rails. title={"{null}"} hides
             the heading when your layout already labels the column.
           </p>
@@ -291,24 +291,24 @@ const [active, setActive] = useState("toc-settings-security");
         </section>
 
         <section aria-labelledby="TableOfContents-props">
-          <h2 id="TableOfContents-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TableOfContents-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the TableOfContents component. Other HTML
             attributes are forwarded to the nav element.
           </p>
           <PropsTable rows={PROPS} />
-          <h3 className="text-lg font-semibold mt-8 mb-3 text-white">TocHeading</h3>
+          <h3 className="text-lg font-semibold mt-8 mb-3 text-foreground">TocHeading</h3>
           <PropsTable rows={HEADING_PROPS} />
         </section>
 
         <section aria-labelledby="TableOfContents-a11y">
-          <h2 id="TableOfContents-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="TableOfContents-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>Renders a nav landmark named by ariaLabel containing a list of real anchor links.</li>
             <li>The active entry gets aria-current="location".</li>
             <li>Clicking an entry scrolls to the heading, updates the URL hash, and moves focus to the heading so screen readers continue from there.</li>

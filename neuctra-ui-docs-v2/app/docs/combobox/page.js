@@ -172,9 +172,9 @@ const comboboxProps = [
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -182,12 +182,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([prop, type, def, description]) => (
             <tr key={prop}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{prop}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{description}</td>
             </tr>
           ))}
@@ -202,10 +202,10 @@ const ComboboxDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Combobox Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A searchable select that combines a text input with a filtered
             option list. It supports single and multiple selection, async
             results, grouped options and creating values on the fly, and it
@@ -215,17 +215,17 @@ const ComboboxDocs = () => {
         </header>
 
         <section aria-labelledby="Combobox-import">
-          <h2 id="Combobox-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="Combobox-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { Combobox } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="Combobox-example-0">
-          <h2 id="Combobox-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Combobox-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Click or press Arrow Down to open, type to filter, and press Enter
             to pick. Options can carry a description and can be disabled.
           </p>
@@ -261,10 +261,10 @@ const ComboboxDocs = () => {
         </section>
 
         <section aria-labelledby="Combobox-example-1">
-          <h2 id="Combobox-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Combobox-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Sizes
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             The size scale matches Select and Input exactly, so mixed fields in
             one row share the same height.
           </p>
@@ -286,10 +286,10 @@ const ComboboxDocs = () => {
         </section>
 
         <section aria-labelledby="Combobox-example-2">
-          <h2 id="Combobox-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Combobox-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Multiple and Creatable
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             In multiple mode selections render as removable chips inside the
             field. Backspace on an empty query removes the last chip. With
             creatable, unknown queries offer a Create row.
@@ -321,10 +321,10 @@ const ComboboxDocs = () => {
         </section>
 
         <section aria-labelledby="Combobox-example-3">
-          <h2 id="Combobox-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Combobox-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Grouped and Async Options
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Options with a group field are grouped automatically. Pass
             loadOptions to fetch results as the user types. Calls are
             debounced and stale responses are ignored.
@@ -364,10 +364,10 @@ const ComboboxDocs = () => {
         </section>
 
         <section aria-labelledby="Combobox-example-4">
-          <h2 id="Combobox-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Combobox-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             States
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Required, error and disabled states use the same tokens as every
             other Neuctra field.
           </p>
@@ -396,10 +396,10 @@ const ComboboxDocs = () => {
         </section>
 
         <section aria-labelledby="Combobox-example-5">
-          <h2 id="Combobox-example-5" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Combobox-example-5" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             In a Form
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A new issue form where Combobox sits next to Input with identical
             label, height and spacing.
           </p>
@@ -444,10 +444,10 @@ const ComboboxDocs = () => {
         </section>
 
         <section aria-labelledby="Combobox-props">
-          <h2 id="Combobox-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Combobox-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Combobox component. Other div
             attributes are forwarded to the root element.
           </p>
@@ -455,11 +455,11 @@ const ComboboxDocs = () => {
         </section>
 
         <section aria-labelledby="Combobox-a11y">
-          <h2 id="Combobox-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="Combobox-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               The input has role="combobox" with aria-expanded, aria-controls,
               aria-autocomplete="list" and aria-activedescendant pointing at

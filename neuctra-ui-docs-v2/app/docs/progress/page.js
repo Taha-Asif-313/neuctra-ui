@@ -24,10 +24,10 @@ const ProgressDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Progress Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             React progress component with linear and circular variants,
             determinate and indeterminate modes, value labels and full ARIA
             progressbar semantics.
@@ -38,7 +38,7 @@ const ProgressDocs = () => {
         <section aria-labelledby="Progress-import">
           <h2
             id="Progress-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -49,7 +49,7 @@ const ProgressDocs = () => {
         <section aria-labelledby="Progress-example-0">
           <h2
             id="Progress-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Linear
           </h2>
@@ -78,7 +78,7 @@ const ProgressDocs = () => {
         <section aria-labelledby="Progress-example-1">
           <h2
             id="Progress-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Circular
           </h2>
@@ -101,11 +101,11 @@ const ProgressDocs = () => {
         <section aria-labelledby="Progress-example-2">
           <h2
             id="Progress-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Indeterminate
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Omit value while the duration is unknown.
           </p>
           <CodePreviewBlock
@@ -127,17 +127,17 @@ const ProgressDocs = () => {
         <section aria-labelledby="Progress-props">
           <h2
             id="Progress-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Progress component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -153,15 +153,15 @@ const ProgressDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     value
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Current value; omit for indeterminate
                   </td>
@@ -171,10 +171,10 @@ const ProgressDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     max
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">100</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">100</td>
                   <td className="p-3">Maximum value</td>
                 </tr>
 
@@ -182,10 +182,10 @@ const ProgressDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     variant
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "linear" | "circular"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "linear"
                   </td>
                   <td className="p-3">Bar or ring</td>
@@ -195,10 +195,10 @@ const ProgressDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "sm" | "md" | "lg"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "md"
                   </td>
                   <td className="p-3">Track thickness / ring diameter</td>
@@ -208,10 +208,10 @@ const ProgressDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     showValue
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Show the percentage</td>
@@ -221,10 +221,10 @@ const ProgressDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     label
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Accessible name for the progressbar
                   </td>
@@ -234,10 +234,10 @@ const ProgressDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     colorClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     bg-primary / stroke-primary
                   </td>
                   <td className="p-3">Fill color class</td>
@@ -247,10 +247,10 @@ const ProgressDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     trackClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the track behind the fill (the muted background).
                   </td>
@@ -260,10 +260,10 @@ const ProgressDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     fillClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the filled portion - the linear bar or circular
                     arc.
@@ -274,10 +274,10 @@ const ProgressDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     valueClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the percentage text shown when showValue is set.
                   </td>
@@ -291,12 +291,12 @@ const ProgressDocs = () => {
         <section aria-labelledby="Progress-a11y">
           <h2
             id="Progress-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Renders role="progressbar" with aria-valuemin / aria-valuemax /
               aria-valuenow.

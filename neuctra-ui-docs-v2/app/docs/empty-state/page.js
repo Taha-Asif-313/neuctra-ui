@@ -23,10 +23,10 @@ const EmptyStateDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             EmptyState Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             React empty state component with icon, title, description and
             call-to-action slot for no-results and empty-list screens - built
             with Tailwind CSS.
@@ -37,7 +37,7 @@ const EmptyStateDocs = () => {
         <section aria-labelledby="EmptyState-import">
           <h2
             id="EmptyState-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -48,7 +48,7 @@ const EmptyStateDocs = () => {
         <section aria-labelledby="EmptyState-example-0">
           <h2
             id="EmptyState-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
@@ -73,7 +73,7 @@ const EmptyStateDocs = () => {
         <section aria-labelledby="EmptyState-example-1">
           <h2
             id="EmptyState-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             With Icon & Action
           </h2>
@@ -106,7 +106,7 @@ const EmptyStateDocs = () => {
         <section aria-labelledby="EmptyState-example-2">
           <h2
             id="EmptyState-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Search Results
           </h2>
@@ -135,17 +135,17 @@ const EmptyStateDocs = () => {
         <section aria-labelledby="EmptyState-props">
           <h2
             id="EmptyState-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the EmptyState component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -162,15 +162,15 @@ const EmptyStateDocs = () => {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     title
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Headline (required)</td>
                 </tr>
 
@@ -178,10 +178,10 @@ const EmptyStateDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     description
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Supporting copy under the title</td>
                 </tr>
 
@@ -189,10 +189,10 @@ const EmptyStateDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     icon
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     Inbox icon
                   </td>
                   <td className="p-3">Icon shown in the muted circle</td>
@@ -202,10 +202,10 @@ const EmptyStateDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     action
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Call-to-action slot (usually a Button)
                   </td>
@@ -215,10 +215,10 @@ const EmptyStateDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "sm" | "md" | "lg"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "md"
                   </td>
                   <td className="p-3">
@@ -230,10 +230,10 @@ const EmptyStateDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     iconClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the icon wrapper circle.</td>
                 </tr>
 
@@ -241,10 +241,10 @@ const EmptyStateDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     titleClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the title heading.</td>
                 </tr>
 
@@ -252,10 +252,10 @@ const EmptyStateDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     descriptionClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the description text.</td>
                 </tr>
 
@@ -263,10 +263,10 @@ const EmptyStateDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     actionClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the wrapper around the action slot.
                   </td>
@@ -280,12 +280,12 @@ const EmptyStateDocs = () => {
         <section aria-labelledby="EmptyState-a11y">
           <h2
             id="EmptyState-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               The title renders as a semantic &lt;h3&gt;; the icon is
               decorative (aria-hidden).

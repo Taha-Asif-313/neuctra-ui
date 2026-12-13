@@ -36,7 +36,7 @@ Disclaimer: https://ui.neuctra.com/disclaimer
 
 - [AI Assistant Overview](https://ui.neuctra.com/docs/ai-assistant)
 - [Neuctra UI MCP](https://ui.neuctra.com/docs/mcp)
-- [Effects (Aceternity + React Bits)](https://ui.neuctra.com/docs/effects)
+- [Effects Layer](https://ui.neuctra.com/docs/effects)
 - [Remote MCP (HTTP)](https://ui.neuctra.com/docs/mcp-http)
 - [Neuctra UI CLI](https://ui.neuctra.com/docs/cli)
 

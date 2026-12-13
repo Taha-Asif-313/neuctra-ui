@@ -182,10 +182,10 @@ const DataTableDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             DataTable Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A dependency free React data table built on semantic table
             markup. DataTable handles sortable headers, row selection with
             select all, skeleton loading, empty states, sticky headers,
@@ -197,7 +197,7 @@ const DataTableDocs = () => {
         <section aria-labelledby="DataTable-import">
           <h2
             id="DataTable-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -208,11 +208,11 @@ const DataTableDocs = () => {
         <section aria-labelledby="DataTable-example-0">
           <h2
             id="DataTable-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Sortable Invoices
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             sortable turns every header into a sort button. Strings sort
             naturally, numbers numerically, and empty values sink to the end.
             Use align="right" for money.
@@ -255,11 +255,11 @@ const DataTableDocs = () => {
         <section aria-labelledby="DataTable-example-1">
           <h2
             id="DataTable-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Controlled Selection
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             selectable adds checkboxes. The header checkbox shows a mixed
             state when some rows are selected, and only toggles the visible
             rows so selections on other pages survive.
@@ -305,11 +305,11 @@ const DataTableDocs = () => {
         <section aria-labelledby="DataTable-example-2">
           <h2
             id="DataTable-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Pagination, Density and Row Clicks
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass pagination to render a footer. size="sm" and striped fit
             dense dashboards, and onRowClick makes each row a keyboard
             reachable target.
@@ -344,11 +344,11 @@ const rows = invoices.slice((page - 1) * pageSize, page * pageSize);
         <section aria-labelledby="DataTable-example-3">
           <h2
             id="DataTable-example-3"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Loading and Empty States
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             loading swaps the body for skeleton rows and sets aria-busy.
             emptyState accepts any node, including a call to action.
           </p>
@@ -384,11 +384,11 @@ const rows = invoices.slice((page - 1) * pageSize, page * pageSize);
         <section aria-labelledby="DataTable-example-4">
           <h2
             id="DataTable-example-4"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Sticky Header
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             stickyHeader with maxHeight keeps column labels visible while a
             long table scrolls inside its card.
           </p>
@@ -420,17 +420,17 @@ const rows = invoices.slice((page - 1) * pageSize, page * pageSize);
         <section aria-labelledby="DataTable-props">
           <h2
             id="DataTable-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the DataTable component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -446,16 +446,16 @@ const rows = invoices.slice((page - 1) * pageSize, page * pageSize);
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 {dataTableProps.map(([name, type, def, desc]) => (
                   <tr key={name}>
                     <td className="p-3 font-medium text-primary whitespace-nowrap">
                       {name}
                     </td>
-                    <td className="p-3 font-mono text-xs text-gray-300">
+                    <td className="p-3 font-mono text-xs text-secondary">
                       {type}
                     </td>
-                    <td className="p-3 text-gray-400 whitespace-nowrap">
+                    <td className="p-3 text-muted-foreground whitespace-nowrap">
                       {def}
                     </td>
                     <td className="p-3">{desc}</td>
@@ -465,12 +465,12 @@ const rows = invoices.slice((page - 1) * pageSize, page * pageSize);
             </table>
           </div>
 
-          <h3 className="text-lg font-semibold mt-8 mb-3 text-white">
+          <h3 className="text-lg font-semibold mt-8 mb-3 text-foreground">
             DataTableColumn
           </h3>
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -486,16 +486,16 @@ const rows = invoices.slice((page - 1) * pageSize, page * pageSize);
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 {columnProps.map(([name, type, def, desc]) => (
                   <tr key={name}>
                     <td className="p-3 font-medium text-primary whitespace-nowrap">
                       {name}
                     </td>
-                    <td className="p-3 font-mono text-xs text-gray-300">
+                    <td className="p-3 font-mono text-xs text-secondary">
                       {type}
                     </td>
-                    <td className="p-3 text-gray-400 whitespace-nowrap">
+                    <td className="p-3 text-muted-foreground whitespace-nowrap">
                       {def}
                     </td>
                     <td className="p-3">{desc}</td>
@@ -510,12 +510,12 @@ const rows = invoices.slice((page - 1) * pageSize, page * pageSize);
         <section aria-labelledby="DataTable-a11y">
           <h2
             id="DataTable-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Uses real table, thead, th scope="col" and td elements, with an
               optional visually hidden caption.

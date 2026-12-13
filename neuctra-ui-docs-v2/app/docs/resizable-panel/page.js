@@ -89,9 +89,9 @@ const HANDLE_PROPS = [
 ];
 
 const PropsTable = ({ rows }) => (
-  <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+  <div className="border border-border rounded-xl overflow-x-auto">
     <table className="w-full min-w-[640px] text-sm">
-      <thead className="bg-zinc-900 text-gray-200">
+      <thead className="bg-card text-foreground">
         <tr>
           <th scope="col" className="text-left p-3">Prop</th>
           <th scope="col" className="text-left p-3">Type</th>
@@ -99,12 +99,12 @@ const PropsTable = ({ rows }) => (
           <th scope="col" className="text-left p-3">Description</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-zinc-800 text-gray-300">
+      <tbody className="divide-y divide-border text-secondary">
         {rows.map(([name, type, def, description]) => (
           <tr key={name}>
             <td className="p-3 font-medium text-primary whitespace-nowrap">{name}</td>
-            <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-            <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+            <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+            <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
             <td className="p-3">{description}</td>
           </tr>
         ))}
@@ -118,10 +118,10 @@ const ResizablePanelDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             ResizablePanel Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Create draggable split-pane layouts with percentage-based sizing,
             min and max constraints, collapsible panels, keyboard resizing,
             and horizontal or vertical directions.
@@ -129,7 +129,7 @@ const ResizablePanelDocs = () => {
         </header>
 
         <section aria-labelledby="ResizablePanel-import">
-          <h2 id="ResizablePanel-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="ResizablePanel-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock
@@ -138,10 +138,10 @@ const ResizablePanelDocs = () => {
         </section>
 
         <section aria-labelledby="ResizablePanel-example-0">
-          <h2 id="ResizablePanel-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ResizablePanel-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Put panels and handles inside a group with a fixed height. Drag
             the handle, or focus it and use the arrow keys. stackBelow stacks
             the panels vertically when the group is narrower than 480px, so the
@@ -209,10 +209,10 @@ const ResizablePanelDocs = () => {
         </section>
 
         <section aria-labelledby="ResizablePanel-example-1">
-          <h2 id="ResizablePanel-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ResizablePanel-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Vertical and Nested
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Set direction="vertical" to stack panels. Groups can be nested to
             build editor-style layouts. On narrow screens the file list moves
             above the editor thanks to stackBelow.
@@ -287,10 +287,10 @@ const ResizablePanelDocs = () => {
         </section>
 
         <section aria-labelledby="ResizablePanel-example-2">
-          <h2 id="ResizablePanel-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ResizablePanel-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Collapsible Panels and onLayout
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A collapsible panel snaps shut when dragged below half of its
             minSize; press Enter on the focused handle to toggle it. onLayout
             reports the new sizes, handy for saving them.
@@ -335,27 +335,27 @@ const ResizablePanelDocs = () => {
         </section>
 
         <section aria-labelledby="ResizablePanel-props">
-          <h2 id="ResizablePanel-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ResizablePanel-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             Props for each part. Other HTML attributes are forwarded to the
             underlying div.
           </p>
-          <h3 className="text-lg font-semibold mb-3 text-white">ResizablePanelGroup</h3>
+          <h3 className="text-lg font-semibold mb-3 text-foreground">ResizablePanelGroup</h3>
           <PropsTable rows={GROUP_PROPS} />
-          <h3 className="text-lg font-semibold mt-8 mb-3 text-white">ResizablePanel</h3>
+          <h3 className="text-lg font-semibold mt-8 mb-3 text-foreground">ResizablePanel</h3>
           <PropsTable rows={PANEL_PROPS} />
-          <h3 className="text-lg font-semibold mt-8 mb-3 text-white">ResizableHandle</h3>
+          <h3 className="text-lg font-semibold mt-8 mb-3 text-foreground">ResizableHandle</h3>
           <PropsTable rows={HANDLE_PROPS} />
         </section>
 
         <section aria-labelledby="ResizablePanel-a11y">
-          <h2 id="ResizablePanel-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="ResizablePanel-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>Each handle is a focusable role="separator" with aria-orientation, aria-controls pointing at the preceding panel, and aria-valuenow, aria-valuemin and aria-valuemax in percent.</li>
             <li>Arrow keys resize by step (Shift for 4x), Home and End jump to the limits, and Enter toggles a collapsible panel.</li>
             <li>Collapsed panels are marked aria-hidden and inert, so their content is skipped by screen readers and by Tab.</li>

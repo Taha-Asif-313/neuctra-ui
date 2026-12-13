@@ -32,7 +32,7 @@ const SwitchDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             Switch Component
           </h1>
 
@@ -50,7 +50,7 @@ const SwitchDocs = () => {
             navigation.
           </p>
 
-          <p className="text-sm text-gray-200 mt-3 leading-relaxed">
+          <p className="text-sm text-foreground mt-3 leading-relaxed">
             Use <code>mode="single"</code> for simple on/off toggles like
             settings or preferences, and <code>mode="group"</code> for
             multi-select options like permissions or filters. Control state
@@ -82,10 +82,10 @@ const SwitchDocs = () => {
 
         {/* Option Structure */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Option Structure
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Group mode receives an <code>options</code> array. Each option
             needs a display <code>label</code> and a string <code>value</code>
             .
@@ -101,13 +101,13 @@ const SwitchDocs = () => {
 
         {/* Import */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Import Component From Library
           </h2>
 
           <CodeBlock code={`import { Switch } from "@neuctra/ui";`} />
 
-          <p className="text-sm text-gray-400 mt-3 leading-relaxed">
+          <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
             The Switch component supports both single and group modes. No
             extra setup is required - just import and start using it.
           </p>
@@ -115,10 +115,10 @@ const SwitchDocs = () => {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Start with a simple switch. The component supports both single
             toggle and group multi-select modes with full customization.
           </p>
@@ -143,10 +143,10 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Group Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Use <code>mode="group"</code> when several independent switches
             should be controlled as a string array.
           </p>
@@ -179,11 +179,11 @@ function SwitchGroupExample() {
 
         {/* Single Mode */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Single Mode
           </h2>
 
-          <p className="text-gray-200 mb-4">
+          <p className="text-foreground mb-4">
             Default mode for simple on/off toggles.
           </p>
 
@@ -208,11 +208,11 @@ function SwitchGroupExample() {
 
         {/* Group Mode */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Group Mode
           </h2>
 
-          <p className="text-gray-200 mb-4">
+          <p className="text-foreground mb-4">
             Multi-select switch group using <code>mode="group"</code>.
           </p>
 
@@ -241,11 +241,11 @@ function SwitchGroupExample() {
 
         {/* Disabled & ReadOnly */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Disabled & ReadOnly
           </h2>
 
-          <p className="text-sm text-gray-200 mb-4 leading-relaxed">
+          <p className="text-sm text-foreground mb-4 leading-relaxed">
             Use <code>disabled</code> to completely block interaction and dim
             the UI. Use <code>readOnly</code> when you want to display the
             current state but prevent any changes.
@@ -278,11 +278,11 @@ function SwitchGroupExample() {
 
         {/* Error State */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Error State
           </h2>
 
-          <p className="text-sm text-gray-200 mb-4 leading-relaxed">
+          <p className="text-sm text-foreground mb-4 leading-relaxed">
             Display validation feedback using the <code>error</code> prop.
             This is useful in forms when a required toggle has not been
             enabled.
@@ -307,11 +307,11 @@ function SwitchGroupExample() {
 
         {/* Sizes */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Sizes (iconSize)
           </h2>
 
-          <p className="text-sm text-gray-200 mb-4 leading-relaxed">
+          <p className="text-sm text-foreground mb-4 leading-relaxed">
             Control the overall size of the switch using <code>iconSize</code>
             . This adjusts both the track and thumb proportionally.
           </p>
@@ -333,11 +333,11 @@ function SwitchGroupExample() {
 
         {/* Styling */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Styling & Customization
           </h2>
 
-          <p className="text-gray-200 mb-4 text-sm leading-relaxed">
+          <p className="text-foreground mb-4 text-sm leading-relaxed">
             The Switch component exposes multiple styling layers. You can
             customize the track, thumb, label, and layout using Tailwind
             classes or inline styles.
@@ -360,7 +360,7 @@ function SwitchGroupExample() {
                 label="Custom styled switch"
                 checked={styledDemo}
                 onCheckedChange={setStyledDemo}
-                className="bg-zinc-900 p-4 rounded-xl border border-zinc-700"
+                className="bg-card p-4 rounded-xl border border-border"
                 labelClassName="hover:bg-zinc-800 p-3 rounded transition"
                 textClassName="text-sm font-semibold text-blue-300"
                 switchClassName="bg-blue-600"
@@ -372,17 +372,17 @@ function SwitchGroupExample() {
 
         {/* Props Table */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Props Table
           </h2>
 
-          <p className="text-gray-400 mb-3">
+          <p className="text-muted-foreground mb-3">
             All available props for the Switch component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="text-left p-3">Prop</th>
                   <th className="text-left p-3">Type</th>
@@ -391,7 +391,7 @@ function SwitchGroupExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-200">
+              <tbody className="divide-y divide-border text-foreground">
                 {/* Mode */}
                 <tr>
                   <td className="p-3">mode</td>
@@ -610,17 +610,17 @@ function SwitchGroupExample() {
 
         {/* Common Mistakes */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Common Mistakes
           </h2>
 
-          <div className="space-y-4 text-sm text-gray-200">
+          <div className="space-y-4 text-sm text-foreground">
             {/* wrong group type */}
             <div className="flex items-start gap-2 text-red-500">
               <X size={16} className="mt-1" />
               <div>
                 <code>selectedValues="react"</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Must be an array: string[]
                 </p>
               </div>
@@ -631,7 +631,7 @@ function SwitchGroupExample() {
               <X size={16} className="mt-1" />
               <div>
                 <code>mode="group" + checked</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Do not mix single-mode props with group mode
                 </p>
               </div>
@@ -642,7 +642,7 @@ function SwitchGroupExample() {
               <X size={16} className="mt-1" />
               <div>
                 <code>group without onChange</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Group mode requires onChange to update state
                 </p>
               </div>
@@ -653,7 +653,7 @@ function SwitchGroupExample() {
               <Check size={16} className="mt-1" />
               <div>
                 <code>controlled usage</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Always control state for predictable UI behavior
                 </p>
               </div>
@@ -663,9 +663,9 @@ function SwitchGroupExample() {
 
         {/* Pro Tips */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">Pro Tips</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-4">Pro Tips</h2>
 
-          <ul className="space-y-3 text-gray-200 list-disc list-inside">
+          <ul className="space-y-3 text-foreground list-disc list-inside">
             <li>
               Use <code>mode="group"</code> for settings panels, permissions,
               filters.

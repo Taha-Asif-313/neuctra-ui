@@ -60,10 +60,10 @@ const FormSectionDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             FormSection Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Group related form controls under a semantic fieldset and legend.
             FormSection adds a title, an optional description and actions slot,
             a disabled state that locks every control at once, and card or
@@ -75,7 +75,7 @@ const FormSectionDocs = () => {
         <section aria-labelledby="FormSection-import">
           <h2
             id="FormSection-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -86,11 +86,11 @@ const FormSectionDocs = () => {
         <section aria-labelledby="FormSection-example-0">
           <h2
             id="FormSection-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Give the section a title and description, then place any inputs
             inside. The legend is announced when focus enters the group.
           </p>
@@ -126,11 +126,11 @@ const FormSectionDocs = () => {
         <section aria-labelledby="FormSection-example-1">
           <h2
             id="FormSection-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Header Actions
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Use actions for section level commands such as resetting values
             or opening documentation.
           </p>
@@ -175,11 +175,11 @@ const FormSectionDocs = () => {
         <section aria-labelledby="FormSection-example-2">
           <h2
             id="FormSection-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Sizes
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             size scales the padding, title and spacing between controls: sm,
             md (default) and lg.
           </p>
@@ -218,11 +218,11 @@ const FormSectionDocs = () => {
         <section aria-labelledby="FormSection-example-3">
           <h2
             id="FormSection-example-3"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Disabled State
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             disabled is forwarded to the native fieldset, so every input,
             select and button inside becomes non-interactive in one place.
           </p>
@@ -256,11 +256,11 @@ const FormSectionDocs = () => {
         <section aria-labelledby="FormSection-example-4">
           <h2
             id="FormSection-example-4"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Plain Sections in a Settings Card
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             variant="plain" removes the surface so several sections can share
             one card, separated by dividers.
           </p>
@@ -330,17 +330,17 @@ const FormSectionDocs = () => {
         <section aria-labelledby="FormSection-props">
           <h2
             id="FormSection-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the FormSection component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -356,16 +356,16 @@ const FormSectionDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 {formSectionProps.map(([name, type, def, desc]) => (
                   <tr key={name}>
                     <td className="p-3 font-medium text-primary whitespace-nowrap">
                       {name}
                     </td>
-                    <td className="p-3 font-mono text-xs text-gray-300">
+                    <td className="p-3 font-mono text-xs text-secondary">
                       {type}
                     </td>
-                    <td className="p-3 text-gray-400 whitespace-nowrap">
+                    <td className="p-3 text-muted-foreground whitespace-nowrap">
                       {def}
                     </td>
                     <td className="p-3">{desc}</td>
@@ -380,12 +380,12 @@ const FormSectionDocs = () => {
         <section aria-labelledby="FormSection-a11y">
           <h2
             id="FormSection-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Renders a native fieldset with a legend, so screen readers
               announce the section title when focus enters any control

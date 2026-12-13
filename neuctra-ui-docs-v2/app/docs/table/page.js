@@ -20,10 +20,10 @@ const TableDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             Table Component
           </h1>
-          <p className="text-sm leading-relaxed text-gray-300">
+          <p className="text-sm leading-relaxed text-secondary">
             The <span className="text-primary font-semibold">Table</span>{" "}
             component provides a fully responsive and highly customizable data
             table system. Optimized for dark mode, with inline styles,
@@ -34,7 +34,7 @@ const TableDocs = () => {
 
         {/* Import */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Import Component From Library
           </h2>
           <CodeBlock
@@ -44,10 +44,10 @@ const TableDocs = () => {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Start with a simple table. The component provides responsive and
             customizable data tables with striped rows, borders, and styling.
           </p>
@@ -82,7 +82,7 @@ function BasicExample() {
 
         {/* Basic Example */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Example
           </h2>
           <CodePreviewBlock
@@ -133,7 +133,7 @@ function BasicExample() {
 
         {/* Responsive Example */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Responsive Table
           </h2>
           <CodePreviewBlock
@@ -198,7 +198,7 @@ function BasicExample() {
 
         {/* Custom Styling */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Custom Styling
           </h2>
           <CodePreviewBlock
@@ -252,16 +252,16 @@ function BasicExample() {
 
         {/* Table Component Props */}
         <section>
-          <h3 className="text-xl font-semibold mb-3 text-white">
+          <h3 className="text-xl font-semibold mb-3 text-foreground">
             Props Reference
           </h3>
 
           <div className="space-y-8">
             <div>
-              <h4 className="text-lg font-semibold mb-2 text-white">Table</h4>
-              <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+              <h4 className="text-lg font-semibold mb-2 text-foreground">Table</h4>
+              <div className="border border-border rounded-xl overflow-x-auto">
                 <table className="w-full min-w-[560px] text-sm">
-                  <thead className="bg-zinc-900 text-gray-200">
+                  <thead className="bg-card text-foreground">
                     <tr>
                       <th className="text-left p-3">Prop</th>
                       <th className="text-left p-3">Type</th>
@@ -269,7 +269,7 @@ function BasicExample() {
                       <th className="text-left p-3">Description</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-800 text-gray-300">
+                  <tbody className="divide-y divide-border text-secondary">
                     <tr>
                       <td className="p-3">responsive</td>
                       <td className="p-3">boolean</td>
@@ -345,10 +345,10 @@ function BasicExample() {
             </div>
 
             <div>
-              <h4 className="text-lg font-semibold mb-2 text-white">THead</h4>
-              <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+              <h4 className="text-lg font-semibold mb-2 text-foreground">THead</h4>
+              <div className="border border-border rounded-xl overflow-x-auto">
                 <table className="w-full min-w-[560px] text-sm">
-                  <thead className="bg-zinc-900 text-gray-200">
+                  <thead className="bg-card text-foreground">
                     <tr>
                       <th className="text-left p-3">Prop</th>
                       <th className="text-left p-3">Type</th>
@@ -356,7 +356,7 @@ function BasicExample() {
                       <th className="text-left p-3">Description</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-800 text-gray-300">
+                  <tbody className="divide-y divide-border text-secondary">
                     <tr>
                       <td className="p-3">children</td>
                       <td className="p-3">ReactNode</td>
@@ -393,10 +393,10 @@ function BasicExample() {
             </div>
 
             <div>
-              <h4 className="text-lg font-semibold mb-2 text-white">TBody</h4>
-              <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+              <h4 className="text-lg font-semibold mb-2 text-foreground">TBody</h4>
+              <div className="border border-border rounded-xl overflow-x-auto">
                 <table className="w-full min-w-[560px] text-sm">
-                  <thead className="bg-zinc-900 text-gray-200">
+                  <thead className="bg-card text-foreground">
                     <tr>
                       <th className="text-left p-3">Prop</th>
                       <th className="text-left p-3">Type</th>
@@ -404,7 +404,7 @@ function BasicExample() {
                       <th className="text-left p-3">Description</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-800 text-gray-300">
+                  <tbody className="divide-y divide-border text-secondary">
                     <tr>
                       <td className="p-3">children</td>
                       <td className="p-3">ReactNode</td>
@@ -457,10 +457,10 @@ function BasicExample() {
             </div>
 
             <div>
-              <h4 className="text-lg font-semibold mb-2 text-white">TRow</h4>
-              <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+              <h4 className="text-lg font-semibold mb-2 text-foreground">TRow</h4>
+              <div className="border border-border rounded-xl overflow-x-auto">
                 <table className="w-full min-w-[560px] text-sm">
-                  <thead className="bg-zinc-900 text-gray-200">
+                  <thead className="bg-card text-foreground">
                     <tr>
                       <th className="text-left p-3">Prop</th>
                       <th className="text-left p-3">Type</th>
@@ -468,7 +468,7 @@ function BasicExample() {
                       <th className="text-left p-3">Description</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-800 text-gray-300">
+                  <tbody className="divide-y divide-border text-secondary">
                     <tr>
                       <td className="p-3">children</td>
                       <td className="p-3">ReactNode</td>
@@ -529,10 +529,10 @@ function BasicExample() {
             </div>
 
             <div>
-              <h4 className="text-lg font-semibold mb-2 text-white">TH</h4>
-              <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+              <h4 className="text-lg font-semibold mb-2 text-foreground">TH</h4>
+              <div className="border border-border rounded-xl overflow-x-auto">
                 <table className="w-full min-w-[560px] text-sm">
-                  <thead className="bg-zinc-900 text-gray-200">
+                  <thead className="bg-card text-foreground">
                     <tr>
                       <th className="text-left p-3">Prop</th>
                       <th className="text-left p-3">Type</th>
@@ -540,7 +540,7 @@ function BasicExample() {
                       <th className="text-left p-3">Description</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-800 text-gray-300">
+                  <tbody className="divide-y divide-border text-secondary">
                     <tr>
                       <td className="p-3">children</td>
                       <td className="p-3">ReactNode</td>
@@ -585,10 +585,10 @@ function BasicExample() {
             </div>
 
             <div>
-              <h4 className="text-lg font-semibold mb-2 text-white">TD</h4>
-              <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+              <h4 className="text-lg font-semibold mb-2 text-foreground">TD</h4>
+              <div className="border border-border rounded-xl overflow-x-auto">
                 <table className="w-full min-w-[560px] text-sm">
-                  <thead className="bg-zinc-900 text-gray-200">
+                  <thead className="bg-card text-foreground">
                     <tr>
                       <th className="text-left p-3">Prop</th>
                       <th className="text-left p-3">Type</th>
@@ -596,7 +596,7 @@ function BasicExample() {
                       <th className="text-left p-3">Description</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-800 text-gray-300">
+                  <tbody className="divide-y divide-border text-secondary">
                     <tr>
                       <td className="p-3">children</td>
                       <td className="p-3">ReactNode</td>
@@ -634,8 +634,8 @@ function BasicExample() {
 
         {/* Tips */}
         <section>
-          <h2 className="text-2xl font-semibold mb-3 text-white">Pro Tips</h2>
-          <ul className="list-disc list-inside space-y-1 text-gray-300">
+          <h2 className="text-2xl font-semibold mb-3 text-foreground">Pro Tips</h2>
+          <ul className="list-disc list-inside space-y-1 text-secondary">
             <li>
               Use <code>responsive</code> to enable horizontal scrolling on
               small screens.

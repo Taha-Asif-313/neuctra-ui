@@ -21,10 +21,10 @@ const BreadcrumbDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Breadcrumb Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Accessible React breadcrumb navigation with icons, custom
             separators, SPA click handlers and automatic ellipsis collapsing
             for deep paths - built with Tailwind CSS.
@@ -35,7 +35,7 @@ const BreadcrumbDocs = () => {
         <section aria-labelledby="Breadcrumb-import">
           <h2
             id="Breadcrumb-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -46,7 +46,7 @@ const BreadcrumbDocs = () => {
         <section aria-labelledby="Breadcrumb-example-0">
           <h2
             id="Breadcrumb-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
@@ -77,11 +77,11 @@ const BreadcrumbDocs = () => {
         <section aria-labelledby="Breadcrumb-example-1">
           <h2
             id="Breadcrumb-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Collapsed Deep Paths
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             maxItems keeps long paths short: the first crumb stays, the
             middle collapses into an ellipsis.
           </p>
@@ -118,11 +118,11 @@ const BreadcrumbDocs = () => {
         <section aria-labelledby="Breadcrumb-example-2">
           <h2
             id="Breadcrumb-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             SPA Navigation
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Omit href and pass onClick to integrate with react-router or
             Next.js without full page loads.
           </p>
@@ -156,17 +156,17 @@ const BreadcrumbDocs = () => {
         <section aria-labelledby="Breadcrumb-props">
           <h2
             id="Breadcrumb-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Breadcrumb component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -182,7 +182,7 @@ const BreadcrumbDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 {[
                   ["items", "BreadcrumbItem[]", "-", "Trail entries (required); last item is the current page"],
                   ["items[].label", "ReactNode", "-", "Crumb text"],
@@ -205,10 +205,10 @@ const BreadcrumbDocs = () => {
                     <td className="p-3 font-medium text-primary whitespace-nowrap">
                       {prop}
                     </td>
-                    <td className="p-3 font-mono text-xs text-gray-300">
+                    <td className="p-3 font-mono text-xs text-secondary">
                       {type}
                     </td>
-                    <td className="p-3 text-gray-400 whitespace-nowrap">
+                    <td className="p-3 text-muted-foreground whitespace-nowrap">
                       {def}
                     </td>
                     <td className="p-3">{desc}</td>
@@ -223,12 +223,12 @@ const BreadcrumbDocs = () => {
         <section aria-labelledby="Breadcrumb-a11y">
           <h2
             id="Breadcrumb-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Wrapped in {'<nav aria-label="Breadcrumb">'} with an ordered
               list.

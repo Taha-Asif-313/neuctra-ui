@@ -96,10 +96,10 @@ const VirtualListDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             VirtualList Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Render thousands of rows smoothly by mounting only the rows near
             the viewport. VirtualList supports fixed or per row heights,
             overscan, measured string heights, infinite loading and empty
@@ -111,7 +111,7 @@ const VirtualListDocs = () => {
         <section aria-labelledby="VirtualList-import">
           <h2
             id="VirtualList-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -122,11 +122,11 @@ const VirtualListDocs = () => {
         <section aria-labelledby="VirtualList-example-0">
           <h2
             id="VirtualList-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             10,000 Contacts
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Give it a height, a row size and a renderItem. Always spread the
             provided style onto the row root so it is positioned correctly.
           </p>
@@ -189,11 +189,11 @@ const VirtualListDocs = () => {
         <section aria-labelledby="VirtualList-example-1">
           <h2
             id="VirtualList-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Variable Row Heights
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass a function to estimateSize when rows differ, such as a log
             viewer where long messages wrap onto two lines.
           </p>
@@ -246,11 +246,11 @@ const VirtualListDocs = () => {
         <section aria-labelledby="VirtualList-example-2">
           <h2
             id="VirtualList-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Infinite Loading
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             onEndReached fires once when the user nears the bottom and is
             re-armed whenever items grows, so appending a page just works.
           </p>
@@ -295,11 +295,11 @@ const loadMore = () => {
         <section aria-labelledby="VirtualList-example-3">
           <h2
             id="VirtualList-example-3"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Empty State
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             emptyState replaces the rows when items is empty, for example
             after a search with no matches.
           </p>
@@ -348,17 +348,17 @@ const loadMore = () => {
         <section aria-labelledby="VirtualList-props">
           <h2
             id="VirtualList-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the VirtualList component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -374,16 +374,16 @@ const loadMore = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 {virtualListProps.map(([name, type, def, desc]) => (
                   <tr key={name}>
                     <td className="p-3 font-medium text-primary whitespace-nowrap">
                       {name}
                     </td>
-                    <td className="p-3 font-mono text-xs text-gray-300">
+                    <td className="p-3 font-mono text-xs text-secondary">
                       {type}
                     </td>
-                    <td className="p-3 text-gray-400 whitespace-nowrap">
+                    <td className="p-3 text-muted-foreground whitespace-nowrap">
                       {def}
                     </td>
                     <td className="p-3">{desc}</td>
@@ -398,12 +398,12 @@ const loadMore = () => {
         <section aria-labelledby="VirtualList-a11y">
           <h2
             id="VirtualList-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               The scroll container is a focusable region named by ariaLabel,
               so keyboard users can scroll it with the arrow keys, Page Up,

@@ -3,12 +3,26 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, X, ExternalLink, ArrowRight } from "lucide-react";
+import { Menu, Moon, Sun, X, ExternalLink, ArrowRight } from "lucide-react";
+import { useTheme } from "@/contexts/ThemeContext";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const router = useRouter();
+  const { isDark, toggleTheme } = useTheme();
+
+  const themeButton = (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      title={isDark ? "Light theme" : "Dark theme"}
+      className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-secondary transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      {isDark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+    </button>
+  );
 
   const navLinks = [
     { label: "Home", href: "/" },
@@ -34,15 +48,15 @@ const Navbar = () => {
   return (
     <nav
       className={`fixed top-0 rounded-b-lg left-1/2 -translate-x-1/2 w-full z-50 transition-colors duration-300 ${
-        isOpen || isScrolled ? "bg-zinc-950" : "bg-transparent"
-      } text-white border-b border-transparent`}
+        isOpen || isScrolled ? "bg-background/85 backdrop-blur-md border-border" : "bg-transparent border-transparent"
+      } text-foreground border-b`}
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between lg:px-0 md:px-8 px-4 py-3 lg:py-3">
         {/* Logo */}
         <Link className="flex items-center gap-2 cursor-pointer" href="/">
-          <img src="/logo.png" className="w-10 h-10" alt="logo" />
+          <img src="/logo.png" className="w-10 h-10 invert hue-rotate-180 dark:invert-0 dark:hue-rotate-0" alt="logo" />
           <h2 className="text-base font-bold tracking-tight">
-            Neuctra <span className="text-[#00c214]">UI</span>
+            Neuctra <span className="text-primary">UI</span>
           </h2>
         </Link>
 
@@ -60,22 +74,26 @@ const Navbar = () => {
 
           <button
             onClick={() => router.push("/docs")}
-            className="flex items-center gap-2 px-4 py-1.5 rounded text-sm bg-primary hover:bg-primary/80 hover:border-primary font-semibold transition duration-300"
+            className="flex items-center gap-2 px-4 py-1.5 rounded text-sm bg-primary text-primary-foreground hover:bg-primary/80 font-semibold transition duration-300"
           >
             Get started <ArrowRight size={18} />
           </button>
+          {themeButton}
         </div>
 
         {/* Mobile Toggle */}
+        <div className="flex items-center gap-3 xl:hidden">
+        {themeButton}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="xl:hidden text-2xl focus:outline-none"
+          className="text-2xl focus:outline-none"
           aria-label="Toggle menu"
           aria-expanded={isOpen}
           aria-controls="mobile-navigation"
         >
           {isOpen ? <X size={28} /> : <Menu size={28} />}
         </button>
+        </div>
       </div>
 
       {/* Mobile Drawer Nav */}
@@ -93,7 +111,7 @@ const Navbar = () => {
               key={href}
               href={href}
               onClick={() => setIsOpen(false)}
-              className="rounded-lg border border-zinc-800 px-3 py-3 text-center text-sm transition hover:border-primary/40 hover:text-primary"
+              className="rounded-lg border border-border px-3 py-3 text-center text-sm transition hover:border-primary/40 hover:text-primary"
             >
               {label}
             </Link>
@@ -103,7 +121,7 @@ const Navbar = () => {
               setIsOpen(false);
               router.push("/docs");
             }}
-            className="col-span-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/80"
+            className="col-span-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/80"
           >
             Get started <ExternalLink size={14} />
           </button>

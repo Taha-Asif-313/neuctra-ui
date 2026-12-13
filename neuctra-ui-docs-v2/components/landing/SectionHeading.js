@@ -8,12 +8,12 @@ export default function SectionHeading({ eyebrow, title, text, id, center = true
       )}
       <h2
         id={id}
-        className="mt-3 text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-5xl"
+        className="mt-3 text-balance text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-5xl"
       >
         {title}
       </h2>
       {text && (
-        <p className="mt-4 text-base leading-7 text-secondary sm:text-lg">{text}</p>
+        <p className="mt-4 text-pretty text-base leading-7 text-secondary sm:text-lg">{text}</p>
       )}
     </div>
   );

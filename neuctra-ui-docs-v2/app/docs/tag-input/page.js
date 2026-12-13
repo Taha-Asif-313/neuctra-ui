@@ -39,10 +39,10 @@ const TagInputDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             TagInput Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             React tag input with Enter/comma commit, Backspace removal,
             duplicate filtering, max-tag limits, validation hook and error
             states - built with Tailwind CSS.
@@ -53,7 +53,7 @@ const TagInputDocs = () => {
         <section aria-labelledby="TagInput-import">
           <h2
             id="TagInput-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -64,11 +64,11 @@ const TagInputDocs = () => {
         <section aria-labelledby="TagInput-example-0">
           <h2
             id="TagInput-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Enter or comma commits a tag; Backspace on an empty field removes
             the last one.
           </p>
@@ -95,11 +95,11 @@ const TagInputDocs = () => {
         <section aria-labelledby="TagInput-example-1">
           <h2
             id="TagInput-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Validation
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Reject entries before they are added with validate.
           </p>
           <CodePreviewBlock
@@ -129,7 +129,7 @@ const TagInputDocs = () => {
         <section aria-labelledby="TagInput-example-2">
           <h2
             id="TagInput-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Sizes & Error
           </h2>
@@ -157,17 +157,17 @@ const TagInputDocs = () => {
         <section aria-labelledby="TagInput-props">
           <h2
             id="TagInput-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the TagInput component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -183,15 +183,15 @@ const TagInputDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     value / defaultValue
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string[]
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">[]</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">[]</td>
                   <td className="p-3">Controlled / uncontrolled tag list</td>
                 </tr>
 
@@ -199,10 +199,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     onChange
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     (tags: string[]) =&gt; void
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Fired with the full next list</td>
                 </tr>
 
@@ -210,10 +210,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     label
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Label above the field</td>
                 </tr>
 
@@ -221,10 +221,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     placeholder
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "Add a tag…"
                   </td>
                   <td className="p-3">Inline input placeholder</td>
@@ -234,10 +234,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     maxTags
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Hard limit; shows a live counter</td>
                 </tr>
 
@@ -245,10 +245,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     validate
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     (tag: string) =&gt; boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Return false to reject a tag</td>
                 </tr>
 
@@ -256,10 +256,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     addOnBlur
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     true
                   </td>
                   <td className="p-3">Commit the pending text on blur</td>
@@ -269,10 +269,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     error / helperText
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Feedback line under the field</td>
                 </tr>
 
@@ -280,10 +280,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "sm" | "md" | "lg"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "md"
                   </td>
                   <td className="p-3">Field and chip scale</td>
@@ -293,10 +293,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     disabled
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Lock the field</td>
@@ -306,10 +306,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     wrapperClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the outermost wrapper.</td>
                 </tr>
 
@@ -317,10 +317,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     labelClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the field label.</td>
                 </tr>
 
@@ -328,10 +328,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     chipClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles each tag chip wrapper.</td>
                 </tr>
 
@@ -339,10 +339,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     chipRemoveClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the remove ("x") button inside a chip.
                   </td>
@@ -352,10 +352,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     inputClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the inline text input.</td>
                 </tr>
 
@@ -363,10 +363,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     helperClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the helper text / error message.
                   </td>
@@ -376,10 +376,10 @@ const TagInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     countClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the tag count indicator (e.g. "2/5").
                   </td>
@@ -393,12 +393,12 @@ const TagInputDocs = () => {
         <section aria-labelledby="TagInput-a11y">
           <h2
             id="TagInput-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               {'Every chip\'s remove button has an explicit aria-label ("Remove {tag}").'}
             </li>

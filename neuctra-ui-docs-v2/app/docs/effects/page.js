@@ -97,11 +97,11 @@ export default function EffectsPage() {
   return (
     <div className="min-h-screen space-y-10">
       <header className="space-y-4">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/50 px-3 py-1 text-xs text-zinc-300">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/50 px-3 py-1 text-xs text-secondary">
           <Sparkles size={14} className="text-primary" /> Motion and effects
         </div>
         <h1 className="text-4xl font-bold">Effects with Aceternity UI and React Bits</h1>
-        <p className="max-w-3xl leading-7 text-zinc-300">
+        <p className="max-w-3xl leading-7 text-secondary">
           Neuctra UI builds the page: forms, buttons, cards, navigation and the theme. Aceternity UI and React Bits add the
           motion around it: animated backgrounds, text effects, hover effects and scroll reveals. The Neuctra UI MCP sets
           both up in one step and keeps your Neuctra theme exactly as it is.
@@ -113,14 +113,14 @@ export default function EffectsPage() {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-primary/30 bg-primary/5 p-5">
             <h3 className="mb-3 flex items-center gap-2 font-semibold"><Layers size={17} className="text-primary" /> Neuctra UI owns</h3>
-            <ul className="space-y-2 text-sm text-zinc-300">{neuctraOwns.map((t) => <li key={t} className="flex gap-2"><CheckCircle2 size={15} className="mt-0.5 shrink-0 text-primary" />{t}</li>)}</ul>
+            <ul className="space-y-2 text-sm text-secondary">{neuctraOwns.map((t) => <li key={t} className="flex gap-2"><CheckCircle2 size={15} className="mt-0.5 shrink-0 text-primary" />{t}</li>)}</ul>
           </div>
           <div className="rounded-xl border border-border p-5">
             <h3 className="mb-3 flex items-center gap-2 font-semibold"><Sparkles size={17} className="text-primary" /> Aceternity UI and React Bits add</h3>
-            <ul className="space-y-2 text-sm text-zinc-300">{effectsAdd.map((t) => <li key={t} className="flex gap-2"><CheckCircle2 size={15} className="mt-0.5 shrink-0 text-primary" />{t}</li>)}</ul>
+            <ul className="space-y-2 text-sm text-secondary">{effectsAdd.map((t) => <li key={t} className="flex gap-2"><CheckCircle2 size={15} className="mt-0.5 shrink-0 text-primary" />{t}</li>)}</ul>
           </div>
         </div>
-        <p className="text-sm leading-6 text-zinc-400">
+        <p className="text-sm leading-6 text-muted-foreground">
           Never rebuild a Neuctra component from an effect library. If a Neuctra component exists for the job, use it and
           decorate it.
         </p>
@@ -128,12 +128,12 @@ export default function EffectsPage() {
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Set it up with the MCP</h2>
-        <p className="text-sm leading-6 text-zinc-300">
+        <p className="text-sm leading-6 text-secondary">
           Connect the <Link href="/docs/mcp" className="text-primary underline">Neuctra UI MCP</Link> as a local server, open
           your project, and ask your assistant:
         </p>
         <CodeBlock language="text" code={`Set up this project with Neuctra UI.`} />
-        <p className="text-sm leading-6 text-zinc-300">
+        <p className="text-sm leading-6 text-secondary">
           The assistant runs <code className="text-primary">neuctra-ui-setup</code>. It sets up Neuctra UI with the CLI
           first, then adds the effects layer. Both effect libraries are added by default; you can also call the tool
           directly:
@@ -145,20 +145,20 @@ export default function EffectsPage() {
   "effects": ["aceternity", "react-bits"],
   "mcpClient": "claude"
 }`} />
-        <p className="text-sm leading-6 text-zinc-400">
+        <p className="text-sm leading-6 text-muted-foreground">
           Pass <code className="text-primary">&quot;effects&quot;: []</code> for Neuctra UI only. <code className="text-primary">mcpClient</code> can
           be claude, cursor, vscode, codex (returns the config.toml snippet) or none. Setup changes files on your
           computer, so it needs the local MCP server, not the hosted one.
         </p>
 
         <h3 className="pt-2 text-sm font-semibold text-primary">What it changes</h3>
-        <div className="overflow-x-auto rounded-xl border border-zinc-800">
+        <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full min-w-[560px] text-sm">
-            <thead className="bg-zinc-900 text-gray-200"><tr><th scope="col" className="p-3 text-left">File</th><th scope="col" className="p-3 text-left">Change</th></tr></thead>
-            <tbody className="divide-y divide-zinc-800 text-gray-300">{changes.map(([file, change]) => <tr key={file}><td className="whitespace-nowrap p-3 font-mono text-xs text-primary">{file}</td><td className="p-3">{change}</td></tr>)}</tbody>
+            <thead className="bg-card text-foreground"><tr><th scope="col" className="p-3 text-left">File</th><th scope="col" className="p-3 text-left">Change</th></tr></thead>
+            <tbody className="divide-y divide-border text-secondary">{changes.map(([file, change]) => <tr key={file}><td className="whitespace-nowrap p-3 font-mono text-xs text-primary">{file}</td><td className="p-3">{change}</td></tr>)}</tbody>
           </table>
         </div>
-        <p className="text-sm text-zinc-400">Your global stylesheet ends up in this order:</p>
+        <p className="text-sm text-muted-foreground">Your global stylesheet ends up in this order:</p>
         <CodeBlock language="css" code={`@import "tailwindcss";
 @import "./effects.css";
 @source "../../node_modules/@neuctra/ui";
@@ -170,7 +170,7 @@ export default function EffectsPage() {
 /* NEUCTRA_THEME_START */
 /* ...Neuctra tokens, managed by the CLI... */
 /* NEUCTRA_THEME_END */`} />
-        <p className="text-sm text-zinc-400">And components.json looks like this:</p>
+        <p className="text-sm text-muted-foreground">And components.json looks like this:</p>
         <CodeBlock language="json" code={`{
   "$schema": "https://ui.shadcn.com/schema.json",
   "style": "new-york",
@@ -192,7 +192,7 @@ export default function EffectsPage() {
 }`} />
         <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-5">
           <h3 className="mb-2 flex items-center gap-2 font-semibold"><ShieldCheck size={17} className="text-destructive" /> Do not run npx shadcn init</h3>
-          <p className="text-sm leading-6 text-zinc-300">
+          <p className="text-sm leading-6 text-secondary">
             shadcn uses the same token names as Neuctra UI (<code className="text-primary">--background</code>,{" "}
             <code className="text-primary">--primary</code>, <code className="text-primary">--card</code> and more), so{" "}
             <code className="text-primary">shadcn init</code> would replace your theme. The setup writes components.json
@@ -205,7 +205,7 @@ export default function EffectsPage() {
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Install effects</h2>
-        <p className="text-sm leading-6 text-zinc-300">
+        <p className="text-sm leading-6 text-secondary">
           Ask your assistant for an effect in plain words, for example <em>&quot;Add the Background Beams effect from Aceternity
           behind the hero&quot;</em>. It searches the registry through the shadcn MCP server and installs it. Or run the
           command yourself:
@@ -218,23 +218,28 @@ npx shadcn@latest add @react-bits/SplitText-TS-TW
 
 # Browse before installing
 npx shadcn@latest search @aceternity -q "background"`} />
-        <p className="text-sm leading-6 text-zinc-400">
+        <p className="text-sm leading-6 text-muted-foreground">
           React Bits names end in the variant: <code className="text-primary">-TS-TW</code> for TypeScript with Tailwind,{" "}
           <code className="text-primary">-JS-TW</code> for JavaScript. Pick the Tailwind variants so they use your theme.
           On pnpm, yarn or bun, replace <code className="text-primary">npx</code> with{" "}
           <code className="text-primary">pnpm dlx</code>, <code className="text-primary">yarn</code> or{" "}
           <code className="text-primary">bun x --bun</code>.
         </p>
+        <p className="text-sm leading-6 text-secondary">
+          After installing, run <code className="text-primary">neuctra-ui-setup</code> again (or ask your assistant to). It
+          keeps your theme and fixes known problems in Aceternity files: imports of files the registry does not ship, missing
+          animation keyframes, and demo colours, which it swaps for your theme tokens. Running it twice is safe.
+        </p>
       </section>
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Combine effects with Neuctra components</h2>
-        <p className="text-sm leading-6 text-zinc-300">
+        <p className="text-sm leading-6 text-secondary">
           Backgrounds sit in an <code className="text-primary">aria-hidden</code> layer behind a Neuctra Container. Border
           and hover effects wrap the Neuctra component instead of replacing it:
         </p>
         <CodeBlock language="jsx" code={heroExample} />
-        <p className="text-sm leading-6 text-zinc-400">
+        <p className="text-sm leading-6 text-muted-foreground">
           Demo colours come hardcoded. In <code className="text-primary">background-beams.tsx</code>, for example, replace
           each <code className="text-primary">stopColor=&quot;#18CCFC&quot;</code> with{" "}
           <code className="text-primary">{`style={{ stopColor: "var(--primary)" }}`}</code>. SVG attributes do not accept{" "}
@@ -242,7 +247,7 @@ npx shadcn@latest search @aceternity -q "background"`} />
           colour and dark mode.
         </p>
         <h3 className="pt-2 text-sm font-semibold text-primary">Theme colours for WebGL and canvas effects</h3>
-        <p className="text-sm leading-6 text-zinc-300">
+        <p className="text-sm leading-6 text-secondary">
           Effects drawn on a canvas take colour strings as props. Read the Neuctra token with this hook and pass it in:
         </p>
         <CodeBlock language="jsx" code={themeColorHook} />
@@ -258,15 +263,15 @@ export function HeroParticles() {
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">How the page builder picks effects</h2>
-        <p className="text-sm leading-6 text-zinc-300">
+        <p className="text-sm leading-6 text-secondary">
           <code className="text-primary">neuctra-ui-page-builder</code> returns an <code className="text-primary">effectsPlan</code>:
           for each section of the page, one effect with its install command and two alternatives. Picks follow the
           brand mood (technical, elegant, playful, trust, modern) and an intensity level:
         </p>
-        <div className="overflow-x-auto rounded-xl border border-zinc-800">
+        <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full min-w-[560px] text-sm">
-            <thead className="bg-zinc-900 text-gray-200"><tr><th scope="col" className="p-3 text-left">Intensity</th><th scope="col" className="p-3 text-left">Used for</th><th scope="col" className="p-3 text-left">Effects</th></tr></thead>
-            <tbody className="divide-y divide-zinc-800 text-gray-300">
+            <thead className="bg-card text-foreground"><tr><th scope="col" className="p-3 text-left">Intensity</th><th scope="col" className="p-3 text-left">Used for</th><th scope="col" className="p-3 text-left">Effects</th></tr></thead>
+            <tbody className="divide-y divide-border text-secondary">
               <tr><td className="p-3 font-mono text-xs text-primary">expressive</td><td className="p-3">Marketing pages (default)</td><td className="p-3">Hero background (WebGL allowed, one per page), text effects, hover cards, CTA borders, marquees, closing background</td></tr>
               <tr><td className="p-3 font-mono text-xs text-primary">balanced</td><td className="p-3">Law, health, finance, education</td><td className="p-3">Light background, one text effect, hover and reveals. No WebGL.</td></tr>
               <tr><td className="p-3 font-mono text-xs text-primary">subtle</td><td className="p-3">Dashboards and app screens</td><td className="p-3">Fades, count-ups and card hover only</td></tr>
@@ -295,7 +300,7 @@ export function HeroParticles() {
     }
   ]
 }`} />
-        <p className="text-sm leading-6 text-zinc-400">
+        <p className="text-sm leading-6 text-muted-foreground">
           The same request always gets the same picks, different products get different ones, and no effect is used twice
           on a page. Set <code className="text-primary">preferences.effects</code> and{" "}
           <code className="text-primary">preferences.effectsMood</code> to override the defaults.
@@ -304,10 +309,10 @@ export function HeroParticles() {
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Rules that keep it professional</h2>
-        <ul className="space-y-3 text-sm text-zinc-300">{rules.map((t) => <li key={t} className="flex gap-3"><CheckCircle2 size={17} className="mt-0.5 shrink-0 text-primary" />{t}</li>)}</ul>
+        <ul className="space-y-3 text-sm text-secondary">{rules.map((t) => <li key={t} className="flex gap-3"><CheckCircle2 size={17} className="mt-0.5 shrink-0 text-primary" />{t}</li>)}</ul>
         <div className="rounded-xl border border-border p-5">
           <h3 className="mb-2 flex items-center gap-2 font-semibold"><Smartphone size={17} className="text-primary" /> Check every page</h3>
-          <p className="text-sm leading-6 text-zinc-400">
+          <p className="text-sm leading-6 text-muted-foreground">
             Toggle light and dark mode, view it at 375px wide, and turn on reduced motion in your browser&apos;s developer
             tools (Rendering, then emulate prefers-reduced-motion). Text must stay readable over every animated background.
           </p>
@@ -316,12 +321,12 @@ export function HeroParticles() {
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Aceternity Pro blocks and pages</h2>
-        <p className="text-sm leading-6 text-zinc-300">
+        <p className="text-sm leading-6 text-secondary">
           The free registry works without an account. With an Aceternity All-Access key, add it to{" "}
           <code className="text-primary">.env.local</code> (keep that file out of git) and run setup again:
         </p>
         <CodeBlock language="bash" code={`ACETERNITY_PRO_TOKEN=your-api-key`} />
-        <p className="text-sm leading-6 text-zinc-300">The registry entry then sends the key from your environment. The key itself is never written to components.json:</p>
+        <p className="text-sm leading-6 text-secondary">The registry entry then sends the key from your environment. The key itself is never written to components.json:</p>
         <CodeBlock language="json" code={`"@aceternity": {
   "url": "https://ui.aceternity.com/registry/{name}.json",
   "headers": { "Authorization": "Bearer \${ACETERNITY_PRO_TOKEN}" }
@@ -330,7 +335,7 @@ export function HeroParticles() {
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Vite projects</h2>
-        <p className="text-sm leading-6 text-zinc-300">
+        <p className="text-sm leading-6 text-secondary">
           shadcn needs an import alias, and the Vite templates ship without one. The setup adds it for you:{" "}
           <code className="text-primary">&quot;@/*&quot;: [&quot;./src/*&quot;]</code> in tsconfig.json and tsconfig.app.json
           (jsconfig.json in JavaScript projects), and this in vite.config:
@@ -341,7 +346,7 @@ export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   plugins: [react(), tailwindcss()],
 });`} />
-        <p className="text-sm leading-6 text-zinc-400">
+        <p className="text-sm leading-6 text-muted-foreground">
           If your config already has its own <code className="text-primary">paths</code> or{" "}
           <code className="text-primary">resolve</code> section, setup leaves it alone and tells you the exact lines to add.
           Next.js (<code className="text-primary">@/*</code>) and React Router or Remix (<code className="text-primary">~/*</code>)
@@ -351,7 +356,7 @@ export default defineConfig({
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Set it up without the MCP</h2>
-        <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-zinc-300">
+        <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-secondary">
           <li>Set up Neuctra UI: <code className="text-primary">npx @neuctra/ui-cli@latest init</code>.</li>
           <li>Create <code className="text-primary">effects.css</code> next to your global stylesheet and add <code className="text-primary">@import &quot;./effects.css&quot;;</code> right after <code className="text-primary">@import &quot;tailwindcss&quot;;</code>.</li>
           <li>Create components.json as shown above, with <code className="text-primary">tailwind.css</code> pointing at effects.css.</li>
@@ -362,26 +367,26 @@ export default defineConfig({
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">React Bits web tools</h2>
-        <p className="text-sm leading-6 text-zinc-300">
+        <p className="text-sm leading-6 text-secondary">
           reactbits.dev also has web tools that export assets rather than registry components. Use them for the result,
           then bring it into your Neuctra project:
         </p>
-        <ul className="grid gap-3 text-sm text-zinc-300 sm:grid-cols-2">
-          <li className="rounded-lg border border-border p-4"><strong className="text-white">Background Studio</strong>: tune a background preset and export its code, then swap its colours for Neuctra tokens.</li>
-          <li className="rounded-lg border border-border p-4"><strong className="text-white">Shape Magic</strong>: a logo mark, favicons or a React logo. Put the exports in <code className="text-primary">public/</code>.</li>
-          <li className="rounded-lg border border-border p-4"><strong className="text-white">Center Stage</strong>: product shots and launch videos from screenshots.</li>
-          <li className="rounded-lg border border-border p-4"><strong className="text-white">Texture Lab</strong>: stylised images, videos and GIFs.</li>
+        <ul className="grid gap-3 text-sm text-secondary sm:grid-cols-2">
+          <li className="rounded-lg border border-border p-4"><strong className="text-foreground">Background Studio</strong>: tune a background preset and export its code, then swap its colours for Neuctra tokens.</li>
+          <li className="rounded-lg border border-border p-4"><strong className="text-foreground">Shape Magic</strong>: a logo mark, favicons or a React logo. Put the exports in <code className="text-primary">public/</code>.</li>
+          <li className="rounded-lg border border-border p-4"><strong className="text-foreground">Center Stage</strong>: product shots and launch videos from screenshots.</li>
+          <li className="rounded-lg border border-border p-4"><strong className="text-foreground">Texture Lab</strong>: stylised images, videos and GIFs.</li>
         </ul>
       </section>
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Troubleshooting</h2>
         <div className="space-y-4 text-sm leading-6">
-          <div><h3 className="font-semibold">My colours changed after installing a component</h3><p className="text-zinc-400">Something ran shadcn init or added tokens. Remove any <code className="text-primary">:root</code> or <code className="text-primary">.dark</code> blocks from effects.css and globals.css outside the Neuctra markers, then run the CLI again.</p></div>
-          <div><h3 className="font-semibold">The assistant cannot find @aceternity or @react-bits</h3><p className="text-zinc-400">Restart your assistant after setup so it loads the shadcn MCP server, and check that components.json has both registries.</p></div>
-          <div><h3 className="flex items-center gap-2 font-semibold"><KeyRound size={15} className="text-primary" /> 401 Unauthorized when installing</h3><p className="text-zinc-400">The item is a Pro component. Set ACETERNITY_PRO_TOKEN in the shell that runs the command, or pick a free component.</p></div>
-          <div><h3 className="font-semibold">Cannot find module framer-motion</h3><p className="text-zinc-400">Aceternity components use <code className="text-primary">motion</code>, the new name of Framer Motion, and import from <code className="text-primary">motion/react</code>. Run <code className="text-primary">npm install motion</code>.</p></div>
-          <div><h3 className="font-semibold">An effect has no styles</h3><p className="text-zinc-400">Check that globals.css starts with <code className="text-primary">@import &quot;tailwindcss&quot;;</code> followed by <code className="text-primary">@import &quot;./effects.css&quot;;</code>, and that the app imports globals.css.</p></div>
+          <div><h3 className="font-semibold">My colours changed after installing a component</h3><p className="text-muted-foreground">Something ran shadcn init or added tokens. Remove any <code className="text-primary">:root</code> or <code className="text-primary">.dark</code> blocks from effects.css and globals.css outside the Neuctra markers, then run the CLI again.</p></div>
+          <div><h3 className="font-semibold">The assistant cannot find @aceternity or @react-bits</h3><p className="text-muted-foreground">Restart your assistant after setup so it loads the shadcn MCP server, and check that components.json has both registries.</p></div>
+          <div><h3 className="flex items-center gap-2 font-semibold"><KeyRound size={15} className="text-primary" /> 401 Unauthorized when installing</h3><p className="text-muted-foreground">The item is a Pro component. Set ACETERNITY_PRO_TOKEN in the shell that runs the command, or pick a free component.</p></div>
+          <div><h3 className="font-semibold">Cannot find module framer-motion</h3><p className="text-muted-foreground">Aceternity components use <code className="text-primary">motion</code>, the new name of Framer Motion, and import from <code className="text-primary">motion/react</code>. Run <code className="text-primary">npm install motion</code>.</p></div>
+          <div><h3 className="font-semibold">An effect has no styles</h3><p className="text-muted-foreground">Check that globals.css starts with <code className="text-primary">@import &quot;tailwindcss&quot;;</code> followed by <code className="text-primary">@import &quot;./effects.css&quot;;</code>, and that the app imports globals.css.</p></div>
         </div>
       </section>
 

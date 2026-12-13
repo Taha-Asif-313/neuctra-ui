@@ -86,9 +86,9 @@ function StreamingChatDemo() {
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -96,12 +96,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([name, type, def, desc]) => (
             <tr key={name}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{name}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{desc}</td>
             </tr>
           ))}
@@ -146,10 +146,10 @@ const ChatMessageDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             ChatMessage Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Role-aware chat bubbles for support widgets and AI assistants, with
             thinking and streaming states, copy actions, and a MessageList that
             keeps the newest message in view.
@@ -157,17 +157,17 @@ const ChatMessageDocs = () => {
         </header>
 
         <section aria-labelledby="ChatMessage-import">
-          <h2 id="ChatMessage-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="ChatMessage-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { ChatMessage, MessageList } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="ChatMessage-example-0">
-          <h2 id="ChatMessage-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ChatMessage-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Roles
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             user messages align right in the primary color, assistant messages
             sit on a card surface, and system messages render as a centered
             note. avatarSrc shows a photo in the built-in Avatar; without it
@@ -197,10 +197,10 @@ const ChatMessageDocs = () => {
         </section>
 
         <section aria-labelledby="ChatMessage-example-1">
-          <h2 id="ChatMessage-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ChatMessage-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Thinking, Streaming and Actions
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             thinking shows a status line before the first token, streaming adds
             a caret while text arrives, and actions adds custom header controls.
           </p>
@@ -248,10 +248,10 @@ const ChatMessageDocs = () => {
         </section>
 
         <section aria-labelledby="ChatMessage-example-2">
-          <h2 id="ChatMessage-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ChatMessage-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Support Chat with Streaming
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A complete widget. MessageList follows new tokens while you are at
             the bottom, and stops following if you scroll up to read history.
           </p>
@@ -328,10 +328,10 @@ const send = (event) => {
         </section>
 
         <section aria-labelledby="ChatMessage-example-3">
-          <h2 id="ChatMessage-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ChatMessage-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Empty Conversation
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             MessageList shows emptyState when it has no children.
           </p>
           <CodePreviewBlock
@@ -366,27 +366,27 @@ const send = (event) => {
         </section>
 
         <section aria-labelledby="ChatMessage-props">
-          <h2 id="ChatMessage-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ChatMessage-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             ChatMessage Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">All available props for the ChatMessage component.</p>
+          <p className="text-sm text-muted-foreground mb-4">All available props for the ChatMessage component.</p>
           <PropsTable rows={chatMessageProps} />
         </section>
 
         <section aria-labelledby="MessageList-props">
-          <h2 id="MessageList-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="MessageList-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             MessageList Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">All available props for the MessageList component.</p>
+          <p className="text-sm text-muted-foreground mb-4">All available props for the MessageList component.</p>
           <PropsTable rows={messageListProps} />
         </section>
 
         <section aria-labelledby="ChatMessage-a11y">
-          <h2 id="ChatMessage-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="ChatMessage-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>Each message is a role="article" labelled "Sara message", "Assistant message" and so on.</li>
             <li>MessageList is a role="log" (polite live region) named by ariaLabel, and is focusable so it can be scrolled from the keyboard.</li>
             <li>Messages are aria-busy while thinking or streaming; the thinking line is a role="status".</li>

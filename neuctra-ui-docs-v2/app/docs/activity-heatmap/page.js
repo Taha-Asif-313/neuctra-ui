@@ -60,9 +60,9 @@ function ClickableHeatmapDemo() {
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -70,12 +70,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([name, type, def, desc]) => (
             <tr key={name}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{name}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{desc}</td>
             </tr>
           ))}
@@ -124,10 +124,10 @@ const ActivityHeatmapDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             ActivityHeatmap Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A calendar-aligned contribution grid for commits, deploys, logins or
             any daily metric. Every column is one week, every row is one
             weekday, and the intensity ramp is built from your theme tokens.
@@ -136,7 +136,7 @@ const ActivityHeatmapDocs = () => {
 
         {/* Import */}
         <section aria-labelledby="ActivityHeatmap-import">
-          <h2 id="ActivityHeatmap-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="ActivityHeatmap-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { ActivityHeatmap, HeatmapDay } from "@neuctra/ui";`} />
@@ -144,10 +144,10 @@ const ActivityHeatmapDocs = () => {
 
         {/* Basic */}
         <section aria-labelledby="ActivityHeatmap-example-0">
-          <h2 id="ActivityHeatmap-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ActivityHeatmap-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass daily records. Dates can be ISO strings or Date objects, and
             days without a record render as empty cells.
           </p>
@@ -171,10 +171,10 @@ const ActivityHeatmapDocs = () => {
 
         {/* Sizes and scales */}
         <section aria-labelledby="ActivityHeatmap-example-1">
-          <h2 id="ActivityHeatmap-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ActivityHeatmap-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Sizes and Color Scales
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             size scales the cells; colorScale picks the primary, success or info
             token for the ramp.
           </p>
@@ -195,10 +195,10 @@ const ActivityHeatmapDocs = () => {
 
         {/* Profile card */}
         <section aria-labelledby="ActivityHeatmap-example-2">
-          <h2 id="ActivityHeatmap-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ActivityHeatmap-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Contributor Profile
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Inside a card with weekday and month labels and a custom tooltip
             via formatLabel. On narrow screens the grid scrolls horizontally
             and starts scrolled to the most recent weeks.
@@ -254,10 +254,10 @@ const ActivityHeatmapDocs = () => {
 
         {/* Clickable */}
         <section aria-labelledby="ActivityHeatmap-example-3">
-          <h2 id="ActivityHeatmap-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ActivityHeatmap-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Clickable Days
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             With onDayClick every cell becomes a focusable button. Without it,
             cells are static labelled images.
           </p>
@@ -299,10 +299,10 @@ const ActivityHeatmapDocs = () => {
 
         {/* Empty */}
         <section aria-labelledby="ActivityHeatmap-example-4">
-          <h2 id="ActivityHeatmap-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ActivityHeatmap-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Empty Range
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Set endDate and weeks to render a fixed window even when there is
             no activity yet.
           </p>
@@ -319,28 +319,28 @@ const ActivityHeatmapDocs = () => {
 
         {/* Props */}
         <section aria-labelledby="ActivityHeatmap-props">
-          <h2 id="ActivityHeatmap-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ActivityHeatmap-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">All available props for the ActivityHeatmap component.</p>
+          <p className="text-sm text-muted-foreground mb-4">All available props for the ActivityHeatmap component.</p>
           <PropsTable rows={heatmapProps} />
         </section>
 
         <section aria-labelledby="HeatmapDay-props">
-          <h2 id="HeatmapDay-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="HeatmapDay-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             HeatmapDay Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">A single cell, exported for custom layouts.</p>
+          <p className="text-sm text-muted-foreground mb-4">A single cell, exported for custom layouts.</p>
           <PropsTable rows={dayProps} />
         </section>
 
         {/* Accessibility */}
         <section aria-labelledby="ActivityHeatmap-a11y">
-          <h2 id="ActivityHeatmap-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="ActivityHeatmap-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>The root is a role="group" named by ariaLabel.</li>
             <li>
               Each in-range day has an aria-label and tooltip such as "6

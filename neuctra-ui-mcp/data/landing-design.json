@@ -177,6 +177,22 @@
     {
       "problem": "Form boxes are invisible on a card",
       "fix": "Check whether --input matches --card in the project's theme. If so, override the border with a border-border class."
+    },
+    {
+      "problem": "Aceternity compare fails to build: '@/components/ui/sparkles' not found",
+      "fix": "Re-run neuctra-ui-setup to patch it, or use the before-after-wipe signature, which is also keyboard accessible."
+    },
+    {
+      "problem": "Aceternity aurora or meteors do not move",
+      "fix": "Their registry items ship no keyframes. Use WavesBackdrop (aurora CSS is in the foundation) and re-run neuctra-ui-setup after installing."
+    },
+    {
+      "problem": "A glowing-effect card shows a black outline in light mode",
+      "fix": "Tailwind v4 borders default to currentColor. The setup patch adds border-border."
+    },
+    {
+      "problem": "The last letters of a shimmering headline lose their tails",
+      "fix": "bg-clip-text only paints inside the box. Add pb-[0.2em] -mb-[0.2em] to the text span."
     }
   ],
   "accessibilityRules": [
@@ -404,6 +420,44 @@
         "plans",
         "cost",
         "budget"
+      ]
+    },
+    {
+      "id": "living-surface",
+      "name": "Living surface",
+      "story": "A short promise over moving, theme-tinted light, then each section proves one thing: what it plugs into, the difference it makes, how it works, what you get.",
+      "sequence": [
+        "hero",
+        "overview",
+        "explain",
+        "showcase",
+        "overview",
+        "faq",
+        "close"
+      ],
+      "prefer": [
+        "aurora-waves-hero",
+        "stack-loop",
+        "before-after-wipe",
+        "agent-scroll-showcase",
+        "glow-bento",
+        "split-faq",
+        "waves-cta"
+      ],
+      "bestFor": [
+        "animated",
+        "effects",
+        "aurora",
+        "waves",
+        "glow",
+        "premium",
+        "pro",
+        "modern",
+        "sleek",
+        "interactive",
+        "ai",
+        "agent",
+        "developer tool"
       ]
     }
   ],
@@ -1675,6 +1729,177 @@
         "css-loop"
       ],
       "requiresMatch": true
+    },
+    {
+      "id": "aurora-waves-hero",
+      "slots": [
+        "hero"
+      ],
+      "name": "Aurora and waves hero",
+      "pinned": false,
+      "hasCode": true,
+      "job": "Open with a short promise over living, theme-tinted light.",
+      "description": "Centred hero: badge, a headline of six words or fewer with a shimmering accent, one-sentence subtext, a CTA wrapped in an animated border next to an install command, an icon stat row, and a product image that floats and tilts toward the pointer. Behind it, aurora shades and pointer-reactive waves.",
+      "bestFor": [
+        "animated",
+        "aurora",
+        "waves",
+        "glow",
+        "premium",
+        "pro",
+        "sleek",
+        "modern",
+        "technical",
+        "ai",
+        "developer",
+        "launch",
+        "interactive"
+      ],
+      "adapt": "Keep the headline to six words or fewer and the subtext to one sentence. Stats must be true counts. Swap next/image and next/link for <img> and <a> outside Next.js.",
+      "techniques": [
+        "pointer-spring",
+        "css-loop"
+      ],
+      "installEffects": [
+        "@react-bits/Waves-TS-TW",
+        "@react-bits/ShinyText-TS-TW",
+        "@react-bits/ElectricBorder-TS-TW"
+      ]
+    },
+    {
+      "id": "stack-loop",
+      "slots": [
+        "overview"
+      ],
+      "name": "Works-with loop",
+      "pinned": false,
+      "hasCode": true,
+      "job": "Show what the product plugs into, without pretending to be social proof.",
+      "description": "A slow marquee of the tools and frameworks the product works with, between two fading hairlines. Becomes a wrapped static list on low-end devices or with motion paused.",
+      "bestFor": [
+        "integrations",
+        "works with",
+        "stack",
+        "compatible",
+        "frameworks",
+        "plugins",
+        "ecosystem"
+      ],
+      "adapt": "List real integrations only. Never title it 'trusted by' unless those companies agreed.",
+      "techniques": [
+        "css-loop"
+      ],
+      "installEffects": [
+        "@react-bits/LogoLoop-TS-TW"
+      ]
+    },
+    {
+      "id": "agent-scroll-showcase",
+      "slots": [
+        "showcase",
+        "process"
+      ],
+      "name": "Tilting agent run",
+      "pinned": false,
+      "hasCode": true,
+      "job": "Show the product's real workflow as one honest run, revealed by scroll.",
+      "description": "A framed panel tilts flat as the visitor scrolls, showing a transcript of real steps as cards with icons and checklists. Phones and low-end devices get the flat panel.",
+      "bestFor": [
+        "ai",
+        "agent",
+        "assistant",
+        "workflow",
+        "steps",
+        "automation",
+        "pipeline",
+        "mcp",
+        "copilot"
+      ],
+      "adapt": "Use the product's real step names and outputs. Four steps at most.",
+      "techniques": [],
+      "installEffects": [
+        "@aceternity/container-scroll-animation"
+      ]
+    },
+    {
+      "id": "glow-bento",
+      "slots": [
+        "overview"
+      ],
+      "name": "Glow bento",
+      "pinned": false,
+      "hasCode": true,
+      "job": "List what the product gives you in an asymmetric grid that reacts to the pointer.",
+      "description": "Six linked cards in a 3-column grid where two of each row span two columns. A border glow follows the pointer, and the grid fades in once on scroll.",
+      "bestFor": [
+        "features",
+        "capabilities",
+        "benefits",
+        "what you get",
+        "bento",
+        "overview",
+        "everything"
+      ],
+      "adapt": "Each card links to a real page. Vary the spans so no two rows share a shape.",
+      "techniques": [
+        "orchestrated-stagger"
+      ],
+      "installEffects": [
+        "@aceternity/glowing-effect",
+        "@react-bits/FadeContent-TS-TW"
+      ]
+    },
+    {
+      "id": "split-faq",
+      "slots": [
+        "faq"
+      ],
+      "name": "Split FAQ",
+      "pinned": false,
+      "hasCode": true,
+      "job": "Answer objections, with a way out for anything the list misses.",
+      "description": "Two columns on wide screens: a sticky heading with a 'still stuck?' card linking to docs and contact, beside themed @neuctra/ui Accordion cards with Plus/Minus icons. The first answer starts open.",
+      "bestFor": [
+        "faq",
+        "questions",
+        "support",
+        "help",
+        "objections"
+      ],
+      "adapt": "Six to eight real questions. Answers are two sentences at most.",
+      "techniques": [],
+      "installEffects": []
+    },
+    {
+      "id": "waves-cta",
+      "slots": [
+        "close"
+      ],
+      "name": "Waves close",
+      "pinned": false,
+      "hasCode": true,
+      "job": "End on one action, over the same living light as the hero.",
+      "description": "A rounded panel with aurora shades and pointer-reactive waves, a short heading, a gradient-border button and the install command side by side.",
+      "bestFor": [
+        "cta",
+        "get started",
+        "install",
+        "sign up",
+        "start",
+        "download",
+        "try",
+        "aurora",
+        "waves",
+        "animated",
+        "glow",
+        "interactive"
+      ],
+      "adapt": "One action plus the command. The button label never wraps.",
+      "techniques": [],
+      "installEffects": [
+        "@aceternity/hover-border-gradient",
+        "@react-bits/Waves-TS-TW"
+      ]
     }
   ],
   "evidenceSlots": [

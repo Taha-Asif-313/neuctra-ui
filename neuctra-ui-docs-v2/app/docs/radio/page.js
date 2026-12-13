@@ -66,7 +66,7 @@ const RadioGroupDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             RadioGroup Component
           </h1>
 
@@ -78,7 +78,7 @@ const RadioGroupDocs = () => {
             rich content support, and complete styling flexibility.
           </p>
 
-          <p className="text-sm text-gray-200 mt-3 leading-relaxed">
+          <p className="text-sm text-foreground mt-3 leading-relaxed">
             Use <code>selectedValue</code> and <code>onChange</code> for
             controlled state, <code>orientation</code> for layout direction,
             and <code>size</code> for consistent scaling. You can also enhance
@@ -89,10 +89,10 @@ const RadioGroupDocs = () => {
 
         {/* Option Structure */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Option Structure
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Pass an <code>options</code> array with string labels and values.
             Descriptions, icons, and per-option disabled states are optional.
           </p>
@@ -110,7 +110,7 @@ const RadioGroupDocs = () => {
 
         {/* Import */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Import Component From Library
           </h2>
           <CodeBlock code={`import { RadioGroup } from "@neuctra/ui";`} />
@@ -118,10 +118,10 @@ const RadioGroupDocs = () => {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Start with a simple radio group. The component supports single
             selection with keyboard navigation, icons, and descriptions.
           </p>
@@ -153,11 +153,11 @@ function BasicExample() {
 
         {/* Overview */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             What It Does
           </h2>
 
-          <div className=" text-sm text-gray-200 space-y-3">
+          <div className=" text-sm text-foreground space-y-3">
             <div className="flex gap-3">
               <Check size={15} className={"text-primary"} />
               <div>
@@ -205,18 +205,18 @@ function BasicExample() {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
 
-          <p className="text-gray-200 text-sm mb-4">
+          <p className="text-foreground text-sm mb-4">
             Create a simple radio group with options array. Each option needs
             a{" "}
-            <code className="bg-zinc-900 px-2 py-1 rounded text-xs">
+            <code className="bg-card px-2 py-1 rounded text-xs">
               label
             </code>{" "}
             and{" "}
-            <code className="bg-zinc-900 px-2 py-1 rounded text-xs">
+            <code className="bg-card px-2 py-1 rounded text-xs">
               value
             </code>
             .
@@ -249,11 +249,11 @@ function BasicExample() {
 
         {/* Rich Content */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Rich Content Support
           </h2>
 
-          <p className="text-gray-200 text-sm mb-4">
+          <p className="text-foreground text-sm mb-4">
             Add icons and descriptions to make options more informative and
             visually appealing.
           </p>
@@ -300,14 +300,14 @@ function BasicExample() {
 
         {/* Sizes */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">Sizes</h2>
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">Sizes</h2>
 
-          <p className="text-gray-200 text-sm mb-4">
+          <p className="text-foreground text-sm mb-4">
             Choose from three size variants:{" "}
-            <code className="bg-zinc-900 px-2 py-1 rounded text-xs">sm</code>,{" "}
-            <code className="bg-zinc-900 px-2 py-1 rounded text-xs">md</code>{" "}
+            <code className="bg-card px-2 py-1 rounded text-xs">sm</code>,{" "}
+            <code className="bg-card px-2 py-1 rounded text-xs">md</code>{" "}
             (default), and{" "}
-            <code className="bg-zinc-900 px-2 py-1 rounded text-xs">lg</code>.
+            <code className="bg-card px-2 py-1 rounded text-xs">lg</code>.
           </p>
 
           <CodePreviewBlock
@@ -318,7 +318,7 @@ function BasicExample() {
             previewContent={
               <div className="space-y-6">
                 <div>
-                  <p className="text-sm text-gray-400 mb-2">Small (sm)</p>
+                  <p className="text-sm text-muted-foreground mb-2">Small (sm)</p>
                   <RadioGroup
                     size="sm"
                     options={options}
@@ -327,7 +327,7 @@ function BasicExample() {
                   />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-400 mb-2">
+                  <p className="text-sm text-muted-foreground mb-2">
                     Medium (md) - Default
                   </p>
                   <RadioGroup
@@ -338,7 +338,7 @@ function BasicExample() {
                   />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-400 mb-2">Large (lg)</p>
+                  <p className="text-sm text-muted-foreground mb-2">Large (lg)</p>
                   <RadioGroup
                     size="lg"
                     options={options}
@@ -353,13 +353,13 @@ function BasicExample() {
 
         {/* Orientation */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Orientation
           </h2>
 
-          <p className="text-gray-200 text-sm mb-4">
+          <p className="text-foreground text-sm mb-4">
             Display options vertically (default) or horizontally using the{" "}
-            <code className="bg-zinc-900 px-2 py-1 rounded text-xs">
+            <code className="bg-card px-2 py-1 rounded text-xs">
               orientation
             </code>{" "}
             prop.
@@ -385,7 +385,7 @@ function BasicExample() {
             previewContent={
               <div className="space-y-6">
                 <div>
-                  <p className="text-sm text-gray-400 mb-2">
+                  <p className="text-sm text-muted-foreground mb-2">
                     Vertical (default)
                   </p>
                   <RadioGroup
@@ -396,7 +396,7 @@ function BasicExample() {
                   />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-400 mb-2">Horizontal</p>
+                  <p className="text-sm text-muted-foreground mb-2">Horizontal</p>
                   <RadioGroup
                     orientation="horizontal"
                     options={options.slice(0, 3)}
@@ -411,11 +411,11 @@ function BasicExample() {
 
         {/* States */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             States &amp; Validation
           </h2>
 
-          <p className="text-gray-200 text-sm mb-4">
+          <p className="text-foreground text-sm mb-4">
             Handle disabled options, read-only mode, required fields, and
             error states.
           </p>
@@ -461,45 +461,45 @@ function BasicExample() {
 
         {/* Keyboard Navigation */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Keyboard Navigation
           </h2>
 
-          <p className="text-gray-200 text-sm mb-4">
+          <p className="text-foreground text-sm mb-4">
             Full keyboard support for accessibility and power users.
           </p>
 
-          <div className="bg-zinc-900 p-4 rounded-lg border border-zinc-800 text-sm text-gray-200 mb-4">
+          <div className="bg-card p-4 rounded-lg border border-border text-sm text-foreground mb-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <strong className="">Navigation:</strong>
                 <ul className="mt-2 space-y-1">
                   <li>
-                    <kbd className="bg-zinc-800 px-2 py-1 rounded text-xs">
+                    <kbd className="bg-muted px-2 py-1 rounded text-xs">
                       ↑
                     </kbd>{" "}
-                    <kbd className="bg-zinc-800 px-2 py-1 rounded text-xs">
+                    <kbd className="bg-muted px-2 py-1 rounded text-xs">
                       ↓
                     </kbd>{" "}
                     Move up/down
                   </li>
                   <li>
-                    <kbd className="bg-zinc-800 px-2 py-1 rounded text-xs">
+                    <kbd className="bg-muted px-2 py-1 rounded text-xs">
                       ←
                     </kbd>{" "}
-                    <kbd className="bg-zinc-800 px-2 py-1 rounded text-xs">
+                    <kbd className="bg-muted px-2 py-1 rounded text-xs">
                       →
                     </kbd>{" "}
                     Move left/right
                   </li>
                   <li>
-                    <kbd className="bg-zinc-800 px-2 py-1 rounded text-xs">
+                    <kbd className="bg-muted px-2 py-1 rounded text-xs">
                       Home
                     </kbd>{" "}
                     First option
                   </li>
                   <li>
-                    <kbd className="bg-zinc-800 px-2 py-1 rounded text-xs">
+                    <kbd className="bg-muted px-2 py-1 rounded text-xs">
                       End
                     </kbd>{" "}
                     Last option
@@ -510,19 +510,19 @@ function BasicExample() {
                 <strong className="">Selection:</strong>
                 <ul className="mt-2 space-y-1">
                   <li>
-                    <kbd className="bg-zinc-800 px-2 py-1 rounded text-xs">
+                    <kbd className="bg-muted px-2 py-1 rounded text-xs">
                       Space
                     </kbd>{" "}
                     Select focused option
                   </li>
                   <li>
-                    <kbd className="bg-zinc-800 px-2 py-1 rounded text-xs">
+                    <kbd className="bg-muted px-2 py-1 rounded text-xs">
                       Enter
                     </kbd>{" "}
                     Select focused option
                   </li>
                   <li>
-                    <kbd className="bg-zinc-800 px-2 py-1 rounded text-xs">
+                    <kbd className="bg-muted px-2 py-1 rounded text-xs">
                       Tab
                     </kbd>{" "}
                     Move to next focusable element
@@ -554,11 +554,11 @@ function BasicExample() {
 
         {/* Styling & Customization */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Styling &amp; Customization
           </h2>
 
-          <p className="text-gray-200 text-sm mb-4">
+          <p className="text-foreground text-sm mb-4">
             RadioGroup supports multiple styling layers so you can fully
             customize layout, structure, and selection state using Tailwind
             CSS classes.
@@ -589,7 +589,7 @@ function BasicExample() {
                 options={options}
                 selectedValue={value}
                 onChange={setValue}
-                className="p-5 rounded-2xl bg-gradient-to-br from-zinc-950 to-zinc-900 border border-zinc-800"
+                className="p-5 rounded-2xl bg-gradient-to-br from-background to-card border border-border"
                 itemClassName="bg-zinc-900/60 border !border-zinc-800 rounded-xl px-4 py-3 hover:bg-zinc-800 transition-all duration-200"
                 labelClassName="text-white font-medium"
                 descriptionClassName="text-zinc-400 text-xs"
@@ -603,17 +603,17 @@ function BasicExample() {
 
         {/* Props Table */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Props Table
           </h2>
 
-          <p className="text-gray-400 mb-3">
+          <p className="text-muted-foreground mb-3">
             All available props for the RadioGroup component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="text-left p-3">Prop</th>
                   <th className="text-left p-3">Type</th>
@@ -622,7 +622,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-200">
+              <tbody className="divide-y divide-border text-foreground">
                 {/* Core */}
                 <tr>
                   <td className="p-3">name</td>
@@ -830,17 +830,17 @@ function BasicExample() {
 
         {/* Common Mistakes */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Common Mistakes
           </h2>
 
-          <div className="space-y-4 text-sm text-gray-200">
+          <div className="space-y-4 text-sm text-foreground">
             {/* Missing options */}
             <div className="flex items-start gap-2 text-red-500">
               <X size={16} className="mt-1" />
               <div>
                 <code>{'<RadioGroup selectedValue="one" />'}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   options array is required.
                 </p>
               </div>
@@ -851,7 +851,7 @@ function BasicExample() {
               <X size={16} className="mt-1" />
               <div>
                 <code>{'<RadioGroup selectedValue="one" />'}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Without onChange, selection will not update.
                 </p>
               </div>
@@ -861,7 +861,7 @@ function BasicExample() {
               <X size={16} className="mt-1" />
               <div>
                 <code>{'<RadioGroup label="Choose one" />'}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   RadioGroup does not have a group label prop. Render your own
                   label text above the component when needed.
                 </p>
@@ -877,7 +877,7 @@ function BasicExample() {
                     "<RadioGroup options={options} selectedValue={value} onChange={setValue} />"
                   }
                 </code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Proper controlled usage.
                 </p>
               </div>
@@ -887,9 +887,9 @@ function BasicExample() {
 
         {/* Pro Tips */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-3">Pro Tips</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-3">Pro Tips</h2>
 
-          <div className="text-gray-200 space-y-3">
+          <div className="text-foreground space-y-3">
             <ul className="list-disc list-inside space-y-2">
               <li>
                 Use <code>orientation="horizontal"</code> for ratings,

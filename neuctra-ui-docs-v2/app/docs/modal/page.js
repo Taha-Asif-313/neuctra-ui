@@ -78,7 +78,7 @@ const ModalDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             Modal Component
           </h1>
 
@@ -92,7 +92,7 @@ const ModalDocs = () => {
             accessible layouts.
           </p>
 
-          <p className="text-sm text-gray-300 mt-3 leading-relaxed">
+          <p className="text-sm text-secondary mt-3 leading-relaxed">
             Use <code>ModalTriggerButton</code> for quick integration,{" "}
             <code>disableOverlayClose</code> to control dismiss behavior, and{" "}
             <code>ModalButton</code> for built-in actions with optional async
@@ -104,7 +104,7 @@ const ModalDocs = () => {
 
         {/* Import */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Import Component From Library
           </h2>
           <CodeBlock
@@ -123,10 +123,10 @@ const ModalDocs = () => {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Start with a simple modal. The component provides overlay dialogs
             with structured layouts, animations, and full customization.
           </p>
@@ -227,13 +227,13 @@ function BasicExample() {
 
         {/* Modal Props */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Modal Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -241,7 +241,7 @@ function BasicExample() {
                   <th className="p-3 text-left">Description</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">isOpen</td>
                   <td className="p-3">boolean</td>
@@ -303,13 +303,13 @@ function BasicExample() {
 
         {/* ModalButton Props */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             ModalButton Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -318,7 +318,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">onClick</td>
                   <td className="p-3">() =&gt; void</td>
@@ -360,13 +360,13 @@ function BasicExample() {
 
         {/* ModalContent Props */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             ModalContent Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -375,7 +375,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">children</td>
                   <td className="p-3">ReactNode</td>
@@ -438,13 +438,13 @@ function BasicExample() {
 
         {/* ModalHeader */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             ModalHeader Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -453,7 +453,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">title</td>
                   <td className="p-3">string</td>
@@ -523,13 +523,13 @@ function BasicExample() {
 
         {/* ModalBody */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             ModalBody Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -538,7 +538,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">children</td>
                   <td className="p-3">ReactNode</td>
@@ -566,13 +566,13 @@ function BasicExample() {
 
         {/* ModalFooter */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             ModalFooter Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -581,7 +581,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">children</td>
                   <td className="p-3">ReactNode</td>
@@ -609,13 +609,13 @@ function BasicExample() {
 
         {/* ModalTriggerButton */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             ModalTriggerButton Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -624,7 +624,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">children</td>
                   <td className="p-3">ReactNode</td>
@@ -654,11 +654,11 @@ function BasicExample() {
 
         {/* Notes */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Usage Notes
           </h2>
 
-          <ul className="list-disc list-inside text-gray-200 space-y-1">
+          <ul className="list-disc list-inside text-foreground space-y-1">
             <li>Modal automatically locks scroll when open.</li>
             <li>Supports ESC key to close.</li>
             <li>Traps keyboard focus inside the dialog while it's open.</li>

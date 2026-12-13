@@ -21,10 +21,10 @@ const TooltipDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Tooltip Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Accessible React tooltip shown on hover and keyboard focus. Four
             positions, show delay, Escape dismissal and WCAG-friendly
             behavior - built with Tailwind CSS.
@@ -35,7 +35,7 @@ const TooltipDocs = () => {
         <section aria-labelledby="Tooltip-import">
           <h2
             id="Tooltip-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -46,11 +46,11 @@ const TooltipDocs = () => {
         <section aria-labelledby="Tooltip-example-0">
           <h2
             id="Tooltip-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Wraps its child; appears on hover and on keyboard focus.
           </p>
           <CodePreviewBlock
@@ -72,7 +72,7 @@ const TooltipDocs = () => {
         <section aria-labelledby="Tooltip-example-1">
           <h2
             id="Tooltip-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Positions
           </h2>
@@ -113,7 +113,7 @@ const TooltipDocs = () => {
         <section aria-labelledby="Tooltip-example-2">
           <h2
             id="Tooltip-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Rich Content & Delay
           </h2>
@@ -148,17 +148,17 @@ const TooltipDocs = () => {
         <section aria-labelledby="Tooltip-props">
           <h2
             id="Tooltip-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Tooltip component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -174,35 +174,35 @@ const TooltipDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     content
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Tooltip content (required)</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     children
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Trigger element (required)</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     position
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "top" | "bottom" | "left" | "right"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "top"
                   </td>
                   <td className="p-3">Placement relative to the trigger</td>
@@ -211,20 +211,20 @@ const TooltipDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     delay
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">150</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">150</td>
                   <td className="p-3">Show delay in milliseconds</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     disabled
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Never show the tooltip</td>
@@ -233,30 +233,30 @@ const TooltipDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     className
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Extra classes for the trigger wrapper</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     contentClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Extra classes for the bubble</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     arrowClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Extra classes for the triangular pointer
                   </td>
@@ -270,12 +270,12 @@ const TooltipDocs = () => {
         <section aria-labelledby="Tooltip-a11y">
           <h2
             id="Tooltip-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Uses role="tooltip" linked to the trigger with
               aria-describedby while visible.

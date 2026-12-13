@@ -31,18 +31,18 @@ const McpDocPage = () => {
 
         <div className="space-y-4">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/50 px-3 py-1 text-xs text-zinc-300">
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/50 px-3 py-1 text-xs text-secondary">
               <Sparkles size={13} className="text-primary" />
               AI Integration
             </span>
           </div>
 
           <div>
-            <h1 className="text-4xl font-bold text-white">
+            <h1 className="text-4xl font-bold text-foreground">
               Neuctra UI <code className="text-primary">MCP</code>
             </h1>
 
-            <p className="text-zinc-200 mt-3 max-w-3xl leading-7">
+            <p className="text-foreground mt-3 max-w-3xl leading-7">
               Turn your AI coding assistant into a design agent for Neuctra UI.
               It sets up your project, asks what you want, plans complete
               animated and responsive pages with real components and design
@@ -68,12 +68,12 @@ const McpDocPage = () => {
                   className="text-primary"
                 />
 
-                <h3 className="text-base font-semibold text-white">
+                <h3 className="text-base font-semibold text-foreground">
                   Remote MCP - Recommended
                 </h3>
               </div>
 
-              <p className="text-zinc-300 text-sm leading-6">
+              <p className="text-secondary text-sm leading-6">
                 If your AI tool supports remote MCP servers or MCP
                 connectors, use the URL below. No package installation
                 is required.
@@ -85,7 +85,7 @@ const McpDocPage = () => {
               code={REMOTE_MCP_URL}
             />
 
-            <p className="text-zinc-300 text-sm leading-6">
+            <p className="text-secondary text-sm leading-6">
               Add this URL as a remote MCP server in your AI coding
               assistant. Once connected, the assistant can query Neuctra UI
               whenever it needs component or design-system information.
@@ -102,13 +102,13 @@ const McpDocPage = () => {
           title="What Is Neuctra UI MCP?"
           description="MCP connects your AI coding assistant to Neuctra UI's structured component knowledge."
         >
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             AI coding assistants can generate React interfaces very quickly,
             but they may sometimes guess component names, props, or styling
             when they don't know a library.
           </p>
 
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             Neuctra UI MCP gives the AI a direct way to ask Neuctra UI for
             the information it needs.
           </p>
@@ -136,7 +136,7 @@ AI generates Neuctra UI code`}
           />
 
           <div className="border border-border rounded-lg p-4 bg-background/40">
-            <p className="text-sm text-zinc-200 leading-6">
+            <p className="text-sm text-foreground leading-6">
               <span className="text-primary font-semibold">
                 Think of MCP as a knowledge bridge.
               </span>{" "}
@@ -187,7 +187,7 @@ AI generates Neuctra UI code`}
           title="Remote MCP"
           description="Use the hosted Neuctra UI MCP server without installing anything."
         >
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             The remote MCP server is already hosted by Neuctra. Your AI
             application connects directly to it over the MCP protocol.
           </p>
@@ -197,17 +197,17 @@ AI generates Neuctra UI code`}
             value={REMOTE_MCP_URL}
           />
 
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             This is the recommended option for MCP clients that support
             remote HTTP-based MCP servers.
           </p>
 
           <div className="border border-border rounded-lg p-4 space-y-3">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-sm font-semibold text-foreground">
               You don't need to:
             </h3>
 
-            <ul className="list-disc pl-5 space-y-2 text-zinc-300 text-sm">
+            <ul className="list-disc pl-5 space-y-2 text-secondary text-sm">
               <li>Install Node.js packages for the MCP server.</li>
               <li>Run the MCP server manually.</li>
               <li>Clone the Neuctra UI MCP repository.</li>
@@ -225,7 +225,7 @@ AI generates Neuctra UI code`}
           title="Claude Code"
           description="Connect Claude Code to the hosted Neuctra UI MCP server."
         >
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             If your Claude Code version supports remote MCP servers, add the
             Neuctra UI MCP endpoint as a remote server.
           </p>
@@ -235,7 +235,7 @@ AI generates Neuctra UI code`}
             code={`claude mcp add --scope user neuctra-ui --transport http ${REMOTE_MCP_URL}`}
           />
 
-          <p className="text-zinc-300 text-sm leading-6">
+          <p className="text-secondary text-sm leading-6">
             The{" "}
             <code className="text-primary">--scope user</code>{" "}
             option makes the MCP server available across your projects for
@@ -243,8 +243,8 @@ AI generates Neuctra UI code`}
           </p>
 
           <div className="border border-border rounded-lg p-4 bg-background/40">
-            <p className="text-sm text-zinc-300 leading-6">
-              <span className="text-white font-semibold">
+            <p className="text-sm text-secondary leading-6">
+              <span className="text-foreground font-semibold">
                 Prefer local MCP?
               </span>{" "}
               You can also run the Neuctra UI MCP package locally. See{" "}
@@ -259,7 +259,7 @@ AI generates Neuctra UI code`}
           title="Run a Local AI Assistant Connection"
           description="The local package starts an MCP server on your machine using stdio. Add it to an MCP-compatible coding assistant to make Neuctra UI knowledge available while it works in your project."
         >
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             From your assistant&apos;s MCP settings, add a local server entry. The assistant launches the process with Node and communicates over standard input and output.
           </p>
           <CodeBlock language="json" code={`{
@@ -270,11 +270,11 @@ AI generates Neuctra UI code`}
     }
   }
 }`} />
-          <p className="text-zinc-300 text-sm leading-6">
+          <p className="text-secondary text-sm leading-6">
             This runs the Neuctra MCP server locally. The AI assistant itself may run locally or as a hosted product depending on the client you choose; MCP does not require Neuctra UI components to be installed in the assistant.
           </p>
           <CodeBlock language="bash" code={`npx -y @neuctra/ui-mcp`} />
-          <p className="text-zinc-300 text-sm leading-6">
+          <p className="text-secondary text-sm leading-6">
             Local stdio setup is useful for clients that launch MCP processes on your computer. For a server connection without a local process, use <a className="text-primary underline" href="/docs/mcp-http">Remote MCP over HTTP</a>.
           </p>
         </DocSection>
@@ -289,7 +289,7 @@ AI generates Neuctra UI code`}
           title="Cursor"
           description="Add Neuctra UI MCP to Cursor using the remote server URL."
         >
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             Open Cursor's MCP settings and add a new remote MCP server.
           </p>
 
@@ -303,7 +303,7 @@ AI generates Neuctra UI code`}
             value={REMOTE_MCP_URL}
           />
 
-          <p className="text-zinc-300 text-sm leading-6">
+          <p className="text-secondary text-sm leading-6">
             Once connected, Cursor can use Neuctra UI MCP tools while
             generating and modifying your application.
           </p>
@@ -318,7 +318,7 @@ AI generates Neuctra UI code`}
           title="Antigravity"
           description="Connect Antigravity to the hosted Neuctra UI MCP server."
         >
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             Open the MCP configuration in Antigravity and add the remote
             Neuctra UI MCP endpoint.
           </p>
@@ -333,7 +333,7 @@ AI generates Neuctra UI code`}
             value={REMOTE_MCP_URL}
           />
 
-          <p className="text-zinc-300 text-sm leading-6">
+          <p className="text-secondary text-sm leading-6">
             After connecting, the AI can query Neuctra UI information while
             building your application.
           </p>
@@ -348,7 +348,7 @@ AI generates Neuctra UI code`}
           title="AI Apps With MCP Connectors"
           description="Some AI applications allow you to connect remote MCP servers as connectors or integrations."
         >
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             If your AI application provides a remote MCP or connector
             interface, use the Neuctra UI MCP URL:
           </p>
@@ -358,24 +358,24 @@ AI generates Neuctra UI code`}
             code={REMOTE_MCP_URL}
           />
 
-          <p className="text-zinc-300 text-sm leading-6">
+          <p className="text-secondary text-sm leading-6">
             Look for an option such as{" "}
-            <span className="text-white font-medium">
+            <span className="text-foreground font-medium">
               Connect MCP
             </span>
             ,{" "}
-            <span className="text-white font-medium">
+            <span className="text-foreground font-medium">
               Remote MCP
             </span>
             , or{" "}
-            <span className="text-white font-medium">
+            <span className="text-foreground font-medium">
               MCP Connector
             </span>
             .
           </p>
 
           <div className="border border-border rounded-lg p-4">
-            <p className="text-sm text-zinc-300 leading-6">
+            <p className="text-sm text-secondary leading-6">
               The exact UI and setup process depends on the AI application
               and its current MCP support.
             </p>
@@ -398,7 +398,7 @@ AI generates Neuctra UI code`}
             />
             <Benefit
               title="Ask Before Designing"
-              description="Ask you about style, animation, the main action, the audience and brand colour before any code is written."
+              description="Ask what kind of website you are building first, then style, animation, the main action, the audience and brand colour, before any code is written."
             />
             <Benefit
               title="Plan Whole Pages"
@@ -428,43 +428,52 @@ AI generates Neuctra UI code`}
           title="Questions Before Design"
           description="The page planning tools ask what you want before they return a plan, so the site matches your taste instead of a default template."
         >
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             The first call to{" "}
-            <code className="text-primary">neuctra-ui-page-builder</code> or{" "}
-            <code className="text-primary">neuctra-ui-design-from-prompt</code>{" "}
-            returns questions instead of a plan. Your assistant asks you, then
-            calls the tool again with your answers.
+            <code className="text-primary">neuctra-ui-page-builder</code>,{" "}
+            <code className="text-primary">neuctra-ui-design-from-prompt</code> or{" "}
+            <code className="text-primary">neuctra-ui-landing-design</code>{" "}
+            returns one question instead of a plan: what kind of website this is.
+            Your assistant shows you every option, then calls the tool again with
+            your answer and gets the remaining design questions.
           </p>
 
           <CodeBlock
             language="json"
             code={`{
   "status": "needs-user-input",
-  "instruction": "STOP. Do not plan, design or write any code yet. Ask the user these questions...",
-  "layoutPreview": { "id": "landing-page", "name": "Marketing Landing Page" },
+  "step": "1 of 2: website type",
+  "instruction": "STOP. Do not plan, design or write any code yet. First ask the user only this question...",
   "questions": [
     {
-      "id": "style",
-      "question": "Which look should the site have? Name any websites you like as well.",
+      "id": "siteType",
+      "question": "What kind of website are we designing?",
       "options": [
-        { "label": "Calm & trustworthy (suggested)", "value": "trust" },
-        { "label": "Sleek & technical", "value": "technical" },
-        { "label": "Elegant & premium", "value": "elegant" },
-        { "label": "Bold & playful", "value": "playful" }
+        { "label": "Product landing page", "value": "product-landing" },
+        { "label": "Services website (suggested)", "value": "services" },
+        { "label": "Business landing page", "value": "business-landing" },
+        { "label": "WordPress-style content site", "value": "content-site" },
+        { "label": "Classic, traditional design", "value": "classic" },
+        { "label": "E-commerce store", "value": "ecommerce" },
+        { "label": "E-commerce product landing page", "value": "ecommerce-product" },
+        { "label": "Web app or dashboard", "value": "web-app" },
+        { "label": "Something else (describe it)", "value": "custom" }
       ]
-    },
-    { "id": "effects", "question": "How much animation and effects should the site have?" },
-    { "id": "primaryAction", "question": "What is the one thing a visitor should do on this page?" },
-    { "id": "audience", "question": "Who is the site for?" },
-    { "id": "brandColor", "question": "Which brand color should the theme use?" }
+    }
   ]
 }`}
           />
 
-          <ul className="list-disc pl-5 space-y-2 text-zinc-300 text-sm">
+          <ul className="list-disc pl-5 space-y-2 text-secondary text-sm">
             <li>
-              Marketing pages ask about style, animation, main action, audience
-              and brand colour. App screens ask only about style and density.
+              The website type picks the page layout and how modern it looks. A
+              classic site is built plain on purpose, with no effects; a
+              WordPress-style site gets posts, categories and a sidebar.
+            </li>
+            <li>
+              The second step asks about style, animation, main action, audience
+              and brand colour on marketing pages, and style and density on app
+              screens.
             </li>
             <li>
               The suggested option comes first, based on your request. A law firm
@@ -632,7 +641,7 @@ AI generates Neuctra UI code`}
           title="Effects with Aceternity UI and React Bits"
           description="Neuctra UI builds the page; Aceternity UI and React Bits add the motion around it."
         >
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             Setup connects both libraries through the shadcn registry without
             replacing your theme. The page builder then picks animated
             backgrounds, text effects, hover effects and scroll reveals for each
@@ -642,7 +651,7 @@ AI generates Neuctra UI code`}
           </p>
 
           <div className="border border-border rounded-lg p-4 bg-background/40">
-            <p className="text-sm text-zinc-300 leading-6">
+            <p className="text-sm text-secondary leading-6">
               Read the{" "}
               <a className="text-primary underline" href="/docs/effects">
                 Effects guide
@@ -661,7 +670,7 @@ AI generates Neuctra UI code`}
           title="Theme & Design System"
           description="Help AI-generated interfaces follow the Neuctra UI visual system."
         >
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             The{" "}
             <code className="text-primary">neuctra-ui-theme-setup</code> tool
             returns the theme tokens, and every planning tool includes the
@@ -689,7 +698,7 @@ bg-warning
 bg-info`}
           />
 
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             Semantic tokens let the AI work with your application&apos;s theme
             instead of choosing colours from a Tailwind palette, so pages follow
             your brand colour and dark mode automatically. Effects are coloured
@@ -729,7 +738,7 @@ AI builds the page        installs the planned effects, uses
 validate-ui-code          checks the result`}
           />
 
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             You don&apos;t have to paste Neuctra UI documentation into your
             prompts. The server also tells your assistant this workflow when it
             connects, so it uses Neuctra UI for website and page requests even if
@@ -775,7 +784,7 @@ Check this page with validate-ui-code.`}
           title="Advanced: Local MCP"
           description="Run the MCP server locally when you need a local development setup."
         >
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             Use the local server when you want your assistant to set up your
             project: <code className="text-primary">neuctra-ui-setup</code>{" "}
             installs packages and edits files, which only works on your own
@@ -787,7 +796,7 @@ Check this page with validate-ui-code.`}
             code={`npx -y @neuctra/ui-mcp`}
           />
 
-          <p className="text-zinc-300 text-sm leading-6">
+          <p className="text-secondary text-sm leading-6">
             MCP clients can launch the package automatically, so you normally
             don't need to install it globally.
           </p>
@@ -824,7 +833,7 @@ Check this page with validate-ui-code.`}
 npm start`}
           />
 
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             An MCP server normally waits for an MCP client to communicate
             with it. Seeing little or no output in the terminal can therefore
             be normal.
@@ -858,7 +867,7 @@ npm start`}
           title="Component Registry"
           description="Neuctra UI MCP uses structured component information to provide reliable answers."
         >
-          <p className="text-zinc-200 text-sm leading-6">
+          <p className="text-foreground text-sm leading-6">
             Neuctra UI component information is maintained in a structured
             registry. The MCP server uses this data when responding to AI
             requests.
@@ -878,7 +887,7 @@ Neuctra UI MCP
 AI assistant`}
           />
 
-          <p className="text-zinc-300 text-sm leading-6">
+          <p className="text-secondary text-sm leading-6">
             This allows the AI to query structured component knowledge rather
             than trying to reverse-engineer the library from scratch.
           </p>
@@ -1012,12 +1021,12 @@ const DocSection = ({
         size: 18,
       })}
 
-      <h2 className="text-lg font-semibold text-white">
+      <h2 className="text-lg font-semibold text-foreground">
         {title}
       </h2>
     </div>
 
-    <p className="text-zinc-200 text-sm leading-6">
+    <p className="text-foreground text-sm leading-6">
       {description}
     </p>
 
@@ -1038,11 +1047,11 @@ const Benefit = ({
   description,
 }) => (
   <div className="border border-border rounded-lg p-4 space-y-2">
-    <h3 className="text-sm font-semibold text-white">
+    <h3 className="text-sm font-semibold text-foreground">
       {title}
     </h3>
 
-    <p className="text-zinc-200 text-sm leading-6">
+    <p className="text-foreground text-sm leading-6">
       {description}
     </p>
   </div>
@@ -1053,7 +1062,7 @@ const InfoRow = ({
   value,
 }) => (
   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border border-border rounded-lg px-4 py-3">
-    <span className="text-sm text-zinc-200">
+    <span className="text-sm text-foreground">
       {title}
     </span>
 
@@ -1075,7 +1084,7 @@ const ToolCard = ({
         <code>{name}</code>
       </h3>
 
-      <p className="text-zinc-200 text-sm mt-2 leading-6">
+      <p className="text-foreground text-sm mt-2 leading-6">
         {description}
       </p>
     </div>
@@ -1085,8 +1094,8 @@ const ToolCard = ({
       code={input}
     />
 
-    <p className="text-zinc-300 text-sm leading-6">
-      <span className="font-semibold text-white">
+    <p className="text-secondary text-sm leading-6">
+      <span className="font-semibold text-foreground">
         When to use:
       </span>{" "}
       {useCase}

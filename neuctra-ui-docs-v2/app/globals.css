@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./effects.css";
 @source "../node_modules/@neuctra/ui";
 
 /* Tailwind v4's default `dark:` variant keys off prefers-color-scheme, but the
@@ -30,7 +31,7 @@ button {
 }
 
 ::-webkit-scrollbar-track {
-  background-color: #000;
+  background-color: var(--background);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -50,6 +51,47 @@ button {
    LIGHT THEME
 ========================= */
 :root {
+  /* Darker green than dark mode so text-primary keeps 4.7:1 on white. */
+  --primary: #00870f;
+  --primary-foreground: #ffffff;
+
+  --background: #ffffff;
+  --foreground: #09090b;
+  --secondary: #3f3f46;
+
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+
+  --accent: #f4f4f5;
+  --accent-foreground: #09090b;
+
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #a1a1aa;
+
+  --destructive: #d40000;
+  --destructive-foreground: #fafafa;
+
+  --card: #fafafa;
+  --card-foreground: #09090b;
+
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+
+  --success: #16a34a;
+  --success-foreground: #ffffff;
+
+  --warning: #d97706;
+  --warning-foreground: #ffffff;
+
+  --info: #2563eb;
+  --info-foreground: #eff6ff;
+}
+
+/* =========================
+   DARK THEME (pure black)
+========================= */
+.dark {
   --primary: #00c214;
   --primary-foreground: #ffffff;
 
@@ -70,7 +112,7 @@ button {
   --destructive: #d40000;
   --destructive-foreground: #fafafa;
 
-  --card: #18181b;
+  --card: #09090b;
   --card-foreground: #fafafa;
 
   --popover: #18181b;

@@ -134,10 +134,10 @@ const TimePickerDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             TimePicker Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A field-style trigger that opens a scrollable, keyboard friendly
             list of times. Values are plain Date objects, so pairing it with a
             DatePicker is just two fields writing into the same Date. Steps,
@@ -147,17 +147,17 @@ const TimePickerDocs = () => {
         </header>
 
         <section aria-labelledby="TimePicker-import">
-          <h2 id="TimePicker-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="TimePicker-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { TimePicker } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="TimePicker-example-0">
-          <h2 id="TimePicker-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TimePicker-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Own the value with value and onChange. clearable adds a button that
             resets it to null.
           </p>
@@ -185,10 +185,10 @@ const TimePickerDocs = () => {
         </section>
 
         <section aria-labelledby="TimePicker-example-1">
-          <h2 id="TimePicker-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TimePicker-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Sizes
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             The size scale matches Select and Input, so mixed fields in one
             row share the same height.
           </p>
@@ -210,10 +210,10 @@ const TimePickerDocs = () => {
         </section>
 
         <section aria-labelledby="TimePicker-example-2">
-          <h2 id="TimePicker-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TimePicker-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Steps, Bounds and 12-Hour Clock
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             step sets the gap between options. minTime and maxTime (or
             minHour and maxHour) limit the list, and hour12 switches the
             display to AM and PM.
@@ -246,10 +246,10 @@ const TimePickerDocs = () => {
         </section>
 
         <section aria-labelledby="TimePicker-example-3">
-          <h2 id="TimePicker-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TimePicker-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             States
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Required and error states use the same tokens as every other
             Neuctra field. Disabled fields keep their value visible.
           </p>
@@ -272,10 +272,10 @@ const TimePickerDocs = () => {
         </section>
 
         <section aria-labelledby="TimePicker-example-4">
-          <h2 id="TimePicker-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TimePicker-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Disabled Times in a Booking Form
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             isTimeDisabled keeps booked slots visible but unselectable. The
             field sits next to a Select with the same label and height.
           </p>
@@ -336,15 +336,15 @@ const [length, setLength] = useState("30");
         </section>
 
         <section aria-labelledby="TimePicker-props">
-          <h2 id="TimePicker-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TimePicker-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the TimePicker component.
           </p>
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">Prop</th>
                   <th scope="col" className="text-left p-3">Type</th>
@@ -352,12 +352,12 @@ const [length, setLength] = useState("30");
                   <th scope="col" className="text-left p-3">Description</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 {timePickerProps.map(([prop, type, def, desc]) => (
                   <tr key={prop}>
                     <td className="p-3 font-medium text-primary whitespace-nowrap">{prop}</td>
-                    <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-                    <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+                    <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+                    <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
                     <td className="p-3">{desc}</td>
                   </tr>
                 ))}
@@ -367,11 +367,11 @@ const [length, setLength] = useState("30");
         </section>
 
         <section aria-labelledby="TimePicker-a11y">
-          <h2 id="TimePicker-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="TimePicker-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               The trigger is a button with aria-haspopup="listbox",
               aria-expanded and aria-controls, linked to its label (or

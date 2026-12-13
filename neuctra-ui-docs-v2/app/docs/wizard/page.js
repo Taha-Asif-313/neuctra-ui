@@ -151,10 +151,10 @@ const WizardDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Wizard Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Guide users through multi step flows such as onboarding, imports
             and checkout. Wizard combines a Stepper with paged content,
             async validation gates, a loading state on the forward button and
@@ -166,7 +166,7 @@ const WizardDocs = () => {
         <section aria-labelledby="Wizard-import">
           <h2
             id="Wizard-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -177,11 +177,11 @@ const WizardDocs = () => {
         <section aria-labelledby="Wizard-example-0">
           <h2
             id="Wizard-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Onboarding with Async Validation
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             validate can return a promise. While it runs, the Next button
             shows a spinner and further clicks are ignored. Leave the name
             empty and press Next to see the gate.
@@ -253,11 +253,11 @@ const [plan, setPlan] = useState("team");
         <section aria-labelledby="Wizard-example-1">
           <h2
             id="Wizard-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Vertical Orientation
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             orientation="vertical" moves the stepper into a sidebar from the
             md breakpoint and stacks it above the content on mobile.
           </p>
@@ -327,11 +327,11 @@ const [plan, setPlan] = useState("team");
         <section aria-labelledby="Wizard-example-2">
           <h2
             id="Wizard-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Controlled and Compact
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass activeStep and onStepChange to own the index, for example to
             sync it with the URL. size="sm" tightens the layout for drawers.
           </p>
@@ -362,17 +362,17 @@ const [plan, setPlan] = useState("team");
         <section aria-labelledby="Wizard-props">
           <h2
             id="Wizard-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Wizard component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -388,16 +388,16 @@ const [plan, setPlan] = useState("team");
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 {wizardProps.map(([name, type, def, desc]) => (
                   <tr key={name}>
                     <td className="p-3 font-medium text-primary whitespace-nowrap">
                       {name}
                     </td>
-                    <td className="p-3 font-mono text-xs text-gray-300">
+                    <td className="p-3 font-mono text-xs text-secondary">
                       {type}
                     </td>
-                    <td className="p-3 text-gray-400 whitespace-nowrap">
+                    <td className="p-3 text-muted-foreground whitespace-nowrap">
                       {def}
                     </td>
                     <td className="p-3">{desc}</td>
@@ -407,12 +407,12 @@ const [plan, setPlan] = useState("team");
             </table>
           </div>
 
-          <h3 className="text-lg font-semibold mt-8 mb-3 text-white">
+          <h3 className="text-lg font-semibold mt-8 mb-3 text-foreground">
             WizardStep
           </h3>
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -428,16 +428,16 @@ const [plan, setPlan] = useState("team");
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 {wizardStepProps.map(([name, type, def, desc]) => (
                   <tr key={name}>
                     <td className="p-3 font-medium text-primary whitespace-nowrap">
                       {name}
                     </td>
-                    <td className="p-3 font-mono text-xs text-gray-300">
+                    <td className="p-3 font-mono text-xs text-secondary">
                       {type}
                     </td>
-                    <td className="p-3 text-gray-400 whitespace-nowrap">
+                    <td className="p-3 text-muted-foreground whitespace-nowrap">
                       {def}
                     </td>
                     <td className="p-3">{desc}</td>
@@ -452,12 +452,12 @@ const [plan, setPlan] = useState("team");
         <section aria-labelledby="Wizard-a11y">
           <h2
             id="Wizard-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               After every step change, focus moves to the new step heading
               (tabIndex -1), so keyboard and screen reader users land on the

@@ -23,10 +23,10 @@ const TimelineDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Timeline Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             React timeline component for activity feeds, order tracking and
             changelogs. Done/active/pending statuses, custom icons and
             timestamps - built with Tailwind CSS.
@@ -37,7 +37,7 @@ const TimelineDocs = () => {
         <section aria-labelledby="Timeline-import">
           <h2
             id="Timeline-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -48,11 +48,11 @@ const TimelineDocs = () => {
         <section aria-labelledby="Timeline-example-0">
           <h2
             id="Timeline-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Each item carries a status: done, active or pending.
           </p>
           <CodePreviewBlock
@@ -95,7 +95,7 @@ const TimelineDocs = () => {
         <section aria-labelledby="Timeline-example-1">
           <h2
             id="Timeline-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Custom Icons & Compact Size
           </h2>
@@ -139,17 +139,17 @@ const TimelineDocs = () => {
         <section aria-labelledby="Timeline-props">
           <h2
             id="Timeline-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Timeline component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -165,15 +165,15 @@ const TimelineDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     items
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     TimelineItem[]
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Entries to render (required)</td>
                 </tr>
 
@@ -181,10 +181,10 @@ const TimelineDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     items[].title
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Entry heading</td>
                 </tr>
 
@@ -192,10 +192,10 @@ const TimelineDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     items[].description
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Muted body text</td>
                 </tr>
 
@@ -203,10 +203,10 @@ const TimelineDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     items[].time
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Timestamp shown at the right edge</td>
                 </tr>
 
@@ -214,10 +214,10 @@ const TimelineDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     items[].icon
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     check / dot
                   </td>
                   <td className="p-3">Custom marker icon</td>
@@ -227,10 +227,10 @@ const TimelineDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     items[].status
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "done" | "active" | "pending"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "pending"
                   </td>
                   <td className="p-3">Controls marker and text emphasis</td>
@@ -240,10 +240,10 @@ const TimelineDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "sm" | "md"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "md"
                   </td>
                   <td className="p-3">Density of the list</td>
@@ -253,10 +253,10 @@ const TimelineDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     itemClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles each entry's row</td>
                 </tr>
 
@@ -264,10 +264,10 @@ const TimelineDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     connectorClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the vertical connector line</td>
                 </tr>
 
@@ -275,10 +275,10 @@ const TimelineDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     dotClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the status marker/dot</td>
                 </tr>
 
@@ -286,10 +286,10 @@ const TimelineDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     contentClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the title/time/description wrapper
                   </td>
@@ -299,10 +299,10 @@ const TimelineDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     titleClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the entry title</td>
                 </tr>
 
@@ -310,10 +310,10 @@ const TimelineDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     timeClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the timestamp text</td>
                 </tr>
 
@@ -321,10 +321,10 @@ const TimelineDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     descriptionClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the entry description</td>
                 </tr>
               </tbody>
@@ -336,12 +336,12 @@ const TimelineDocs = () => {
         <section aria-labelledby="Timeline-a11y">
           <h2
             id="Timeline-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Renders an ordered list (&lt;ol&gt;), so sequence is conveyed to
               screen readers.

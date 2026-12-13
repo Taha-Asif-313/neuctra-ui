@@ -23,7 +23,7 @@ const ControlledDemo = () => {
   return (
     <div className="flex items-center gap-3">
       <Rating value={value} onChange={setValue} showValue />
-      <span className="text-xs text-gray-400">
+      <span className="text-xs text-muted-foreground">
         click a star (again to clear)
       </span>
     </div>
@@ -36,10 +36,10 @@ const RatingDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Rating Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             React star rating component with keyboard-accessible radio
             semantics, hover preview, clearable selection and fractional
             read-only display (e.g. 4.3).
@@ -50,7 +50,7 @@ const RatingDocs = () => {
         <section aria-labelledby="Rating-import">
           <h2
             id="Rating-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -61,11 +61,11 @@ const RatingDocs = () => {
         <section aria-labelledby="Rating-example-0">
           <h2
             id="Rating-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Interactive mode is a radiogroup of stars with hover preview.
           </p>
           <CodePreviewBlock
@@ -84,11 +84,11 @@ const RatingDocs = () => {
         <section aria-labelledby="Rating-example-1">
           <h2
             id="Rating-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Read-Only with Fractions
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Read-only mode supports fractional values via a clipped overlay.
           </p>
           <CodePreviewBlock
@@ -109,7 +109,7 @@ const RatingDocs = () => {
         <section aria-labelledby="Rating-example-2">
           <h2
             id="Rating-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Sizes & Custom Max
           </h2>
@@ -134,17 +134,17 @@ const RatingDocs = () => {
         <section aria-labelledby="Rating-props">
           <h2
             id="Rating-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Rating component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -160,15 +160,15 @@ const RatingDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     value / defaultValue
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">0</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">0</td>
                   <td className="p-3">Controlled / uncontrolled rating</td>
                 </tr>
 
@@ -176,10 +176,10 @@ const RatingDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     onChange
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     (value: number) =&gt; void
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Fired with the selected star (or 0 on clear)
                   </td>
@@ -189,10 +189,10 @@ const RatingDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     max
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">5</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">5</td>
                   <td className="p-3">Number of stars</td>
                 </tr>
 
@@ -200,10 +200,10 @@ const RatingDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "sm" | "md" | "lg"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "md"
                   </td>
                   <td className="p-3">Star size</td>
@@ -213,10 +213,10 @@ const RatingDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     readOnly
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">
@@ -228,10 +228,10 @@ const RatingDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     allowClear
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     true
                   </td>
                   <td className="p-3">
@@ -243,10 +243,10 @@ const RatingDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     disabled
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Dim and lock the control</td>
@@ -256,10 +256,10 @@ const RatingDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     label
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "Rating"
                   </td>
                   <td className="p-3">Accessible group label</td>
@@ -269,10 +269,10 @@ const RatingDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     showValue
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Numeric value next to the stars</td>
@@ -282,10 +282,10 @@ const RatingDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     colorClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "text-warning"
                   </td>
                   <td className="p-3">Color class applied to filled stars</td>
@@ -295,10 +295,10 @@ const RatingDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     starClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles every star icon, in addition to size/color/state
                     classes.
@@ -309,10 +309,10 @@ const RatingDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     emptyStarClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the unfilled star color/class.</td>
                 </tr>
 
@@ -320,10 +320,10 @@ const RatingDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     starWrapperClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the clickable wrapper around each star in
                     interactive mode.
@@ -334,10 +334,10 @@ const RatingDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     valueClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the numeric value shown when showValue is set.
                   </td>
@@ -351,12 +351,12 @@ const RatingDocs = () => {
         <section aria-labelledby="Rating-a11y">
           <h2
             id="Rating-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Interactive stars are real radio inputs (sr-only) inside a
               radiogroup - keyboard and screen-reader selection work

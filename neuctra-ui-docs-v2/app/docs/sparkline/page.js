@@ -21,9 +21,9 @@ const metrics = [
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -31,12 +31,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([name, type, def, desc]) => (
             <tr key={name}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{name}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{desc}</td>
             </tr>
           ))}
@@ -71,10 +71,10 @@ const SparklineDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Sparkline Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A dependency-free SVG trend line for KPI tiles, tables and lists.
             Colors come from semantic theme tokens, with an optional area fill,
             end point and responsive width.
@@ -82,17 +82,17 @@ const SparklineDocs = () => {
         </header>
 
         <section aria-labelledby="Sparkline-import">
-          <h2 id="Sparkline-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="Sparkline-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { Sparkline } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="Sparkline-example-0">
-          <h2 id="Sparkline-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Sparkline-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass an array of numbers and a descriptive ariaLabel.
           </p>
           <CodePreviewBlock
@@ -109,10 +109,10 @@ const SparklineDocs = () => {
         </section>
 
         <section aria-labelledby="Sparkline-example-1">
-          <h2 id="Sparkline-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Sparkline-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Tones, Fill and End Point
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             tone maps to a theme token. fill adds a soft area and showLastPoint
             marks the latest value.
           </p>
@@ -136,10 +136,10 @@ const SparklineDocs = () => {
         </section>
 
         <section aria-labelledby="Sparkline-example-2">
-          <h2 id="Sparkline-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Sparkline-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             KPI Tiles
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A realistic dashboard row. The responsive prop stretches each line
             to the width of its card.
           </p>
@@ -199,10 +199,10 @@ const SparklineDocs = () => {
         </section>
 
         <section aria-labelledby="Sparkline-example-3">
-          <h2 id="Sparkline-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Sparkline-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Fixed Axis and Edge Cases
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Set min and max to compare several lines on the same scale. A flat
             series sits in the middle, and a single value draws a flat line.
           </p>
@@ -222,19 +222,19 @@ const SparklineDocs = () => {
         </section>
 
         <section aria-labelledby="Sparkline-props">
-          <h2 id="Sparkline-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Sparkline-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">All available props for the Sparkline component.</p>
+          <p className="text-sm text-muted-foreground mb-4">All available props for the Sparkline component.</p>
           <PropsTable rows={sparklineProps} />
         </section>
 
         <section aria-labelledby="Sparkline-a11y">
-          <h2 id="Sparkline-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="Sparkline-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>The SVG has role="img" and an aria-label, so it is read as a single image.</li>
             <li>
               Describe the trend in ariaLabel (for example "Revenue up 12% over

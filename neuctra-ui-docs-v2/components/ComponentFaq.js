@@ -9,16 +9,16 @@ export default function ComponentFaq({ qa }) {
 
   return (
     <section>
-      <h2 className="text-2xl font-semibold text-white mb-4">
+      <h2 className="text-2xl font-semibold text-foreground mb-4">
         Frequently Asked Questions
       </h2>
       <div className="space-y-5">
         {qa.map((item) => (
           <div key={item.question}>
-            <h3 className="text-base font-medium text-white mb-1.5">
+            <h3 className="text-base font-medium text-foreground mb-1.5">
               {item.question}
             </h3>
-            <p className="text-sm text-gray-300 leading-relaxed">
+            <p className="text-sm text-secondary leading-relaxed">
               {item.answer}
             </p>
           </div>

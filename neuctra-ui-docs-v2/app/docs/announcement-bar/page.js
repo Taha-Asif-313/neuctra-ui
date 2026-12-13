@@ -39,9 +39,9 @@ function ControlledBarDemo() {
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -49,12 +49,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([name, type, def, desc]) => (
             <tr key={name}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{name}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{desc}</td>
             </tr>
           ))}
@@ -90,10 +90,10 @@ const AnnouncementBarDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             AnnouncementBar Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A full-width strip for launches, maintenance windows and billing
             notices. Four semantic tones, solid or soft styling, an optional
             action and a dismissal that can be remembered across visits.
@@ -101,17 +101,17 @@ const AnnouncementBarDocs = () => {
         </header>
 
         <section aria-labelledby="AnnouncementBar-import">
-          <h2 id="AnnouncementBar-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="AnnouncementBar-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { AnnouncementBar } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="AnnouncementBar-example-0">
-          <h2 id="AnnouncementBar-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AnnouncementBar-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Place it at the very top of your layout, above the navbar.
           </p>
           <CodePreviewBlock
@@ -133,10 +133,10 @@ const AnnouncementBarDocs = () => {
         </section>
 
         <section aria-labelledby="AnnouncementBar-example-1">
-          <h2 id="AnnouncementBar-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AnnouncementBar-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Tones and Variants
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Solid bars grab attention; soft bars are calmer and keep regular
             text color with a tinted icon. The action slot takes a link or a
             small Button. On phones the icon stays beside left-aligned text;
@@ -172,7 +172,7 @@ const AnnouncementBarDocs = () => {
         </section>
 
         <section aria-labelledby="AnnouncementBar-example-2">
-          <h2 id="AnnouncementBar-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AnnouncementBar-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Sizes
           </h2>
           <CodePreviewBlock
@@ -189,10 +189,10 @@ const AnnouncementBarDocs = () => {
         </section>
 
         <section aria-labelledby="AnnouncementBar-example-3">
-          <h2 id="AnnouncementBar-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AnnouncementBar-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Dismissible and Persisted
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             With storageKey, a dismissed bar stays hidden on future visits. Use
             a new key when the message changes.
           </p>
@@ -222,10 +222,10 @@ const AnnouncementBarDocs = () => {
         </section>
 
         <section aria-labelledby="AnnouncementBar-example-4">
-          <h2 id="AnnouncementBar-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AnnouncementBar-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Controlled Visibility
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass open to own the visibility, for example to show the bar again
             when a status changes.
           </p>
@@ -253,19 +253,19 @@ const AnnouncementBarDocs = () => {
         </section>
 
         <section aria-labelledby="AnnouncementBar-props">
-          <h2 id="AnnouncementBar-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="AnnouncementBar-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">All available props for the AnnouncementBar component.</p>
+          <p className="text-sm text-muted-foreground mb-4">All available props for the AnnouncementBar component.</p>
           <PropsTable rows={barProps} />
         </section>
 
         <section aria-labelledby="AnnouncementBar-a11y">
-          <h2 id="AnnouncementBar-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="AnnouncementBar-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>The bar is a labelled role="region" landmark ("Announcement" by default).</li>
             <li>The tone icon is aria-hidden; meaning is always carried by the text.</li>
             <li>The dismiss control is a Neuctra IconButton (a native button) labelled "Dismiss announcement" with a visible focus ring.</li>

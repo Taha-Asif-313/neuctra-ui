@@ -1,20 +1,27 @@
-import Sidebar from "@/components/Sidebar";
+import DocsChrome from "@/components/docs/DocsChrome";
+import { DocsBreadcrumb, DocsPager } from "@/components/docs/DocsPageNav";
+import DocsToc from "@/components/docs/DocsToc";
 
-// Persistent shell for every /docs/* route - mirrors the old DocsLayout.jsx.
-// Individual component/guide pages nest their own layout.js (metadata +
-// JsonLd) inside this one.
+// Persistent shell for every /docs/* route. Individual component/guide pages
+// nest their own layout.js (metadata + JsonLd) inside this one.
 export default function DocsLayout({ children }) {
   return (
-    <div className="bg-black text-white w-full min-h-screen">
-      <Sidebar />
+    <div className="min-h-screen bg-background text-foreground">
+      <DocsChrome />
 
-      {/* - The sidebar is only visible from lg up, so the margin must be
-            lg-only too (ml-64 at tablet widths left a 256px dead gutter).
-          - Below lg the top navbar is fixed, so the content needs extra top
-            padding to clear it. */}
-      <main className="ml-0 lg:ml-64 px-4 sm:px-5 lg:px-9 pt-24 lg:pt-9 pb-9">
-        <div className="mx-auto w-full max-w-5xl">{children}</div>
-      </main>
+      {/* Header is fixed at 3.5rem; the sidebar is fixed at 16rem from lg up. */}
+      <div className="pt-14 lg:pl-64">
+        <div className="mx-auto flex max-w-[88rem] gap-10 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+          <main id="docs-content" tabIndex={-1} className="min-w-0 flex-1 outline-none">
+            <DocsBreadcrumb />
+            {children}
+            <DocsPager />
+          </main>
+          <aside className="hidden w-56 shrink-0 xl:block">
+            <DocsToc />
+          </aside>
+        </div>
+      </div>
     </div>
   );
 }

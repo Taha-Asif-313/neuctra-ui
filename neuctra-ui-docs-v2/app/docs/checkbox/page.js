@@ -658,9 +658,9 @@ function CheckboxGroupExample() {
 
         {/* Pro Tips */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-3">Pro Tips</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-3">Pro Tips</h2>
 
-          <div className="text-gray-300 space-y-3">
+          <div className="text-secondary space-y-3">
             <ul className="list-disc list-inside space-y-2">
               <li>
                 Use <code>mode="group"</code> when handling multiple

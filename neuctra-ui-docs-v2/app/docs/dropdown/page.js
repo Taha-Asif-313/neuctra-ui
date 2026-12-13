@@ -81,7 +81,7 @@ const DropdownDocs = () => {
           <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Start with a simple dropdown menu. The component supports icons,
             separators, danger states, and flexible positioning.
           </p>
@@ -273,7 +273,7 @@ function BasicExample() {
 
                 <button
                   onClick={() => setControlledOpen((value) => !value)}
-                  className="rounded-lg bg-primary px-4 py-2 text-white hover:bg-primary/90 transition"
+                  className="rounded-lg bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90 transition"
                 >
                   Toggle controlled dropdown
                 </button>

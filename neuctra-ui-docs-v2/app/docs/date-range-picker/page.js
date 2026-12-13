@@ -138,9 +138,9 @@ const dateRangeProps = [
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -148,12 +148,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([prop, type, def, description]) => (
             <tr key={prop}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{prop}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{description}</td>
             </tr>
           ))}
@@ -168,10 +168,10 @@ const DateRangePickerDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             DateRangePicker Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A dependency-free date range field with one or more month grids,
             a live range preview while picking, quick presets, min and max
             bounds and full keyboard navigation. It shares the label, helper
@@ -180,17 +180,17 @@ const DateRangePickerDocs = () => {
         </header>
 
         <section aria-labelledby="DateRangePicker-import">
-          <h2 id="DateRangePicker-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="DateRangePicker-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { DateRangePicker } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="DateRangePicker-example-0">
-          <h2 id="DateRangePicker-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateRangePicker-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Click a start day, then an end day. Hovering previews the range,
             and the panel closes once both ends are set.
           </p>
@@ -214,10 +214,10 @@ const DateRangePickerDocs = () => {
         </section>
 
         <section aria-labelledby="DateRangePicker-example-1">
-          <h2 id="DateRangePicker-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateRangePicker-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Presets and Two Months
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Presets appear in a side column on wider screens and above the
             grids on mobile. months=2 shows two grids that stack when space
             runs out.
@@ -253,10 +253,10 @@ const DateRangePickerDocs = () => {
         </section>
 
         <section aria-labelledby="DateRangePicker-example-2">
-          <h2 id="DateRangePicker-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateRangePicker-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Sizes
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Same height scale as Select and Input.
           </p>
           <CodePreviewBlock
@@ -277,10 +277,10 @@ const DateRangePickerDocs = () => {
         </section>
 
         <section aria-labelledby="DateRangePicker-example-3">
-          <h2 id="DateRangePicker-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateRangePicker-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Controlled with Bounds
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Own the range with value and onChange. minDate blocks past days
             for a booking flow.
           </p>
@@ -311,10 +311,10 @@ const nights =
         </section>
 
         <section aria-labelledby="DateRangePicker-example-4">
-          <h2 id="DateRangePicker-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateRangePicker-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             States
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Required and error states use the same tokens as every other Neuctra field. Disabled pickers keep their range visible.
           </p>
           <CodePreviewBlock
@@ -339,10 +339,10 @@ const nights =
         </section>
 
         <section aria-labelledby="DateRangePicker-example-5">
-          <h2 id="DateRangePicker-example-5" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateRangePicker-example-5" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Report Export
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A realistic export form where the range field lines up with a
             Select of the same height.
           </p>
@@ -392,10 +392,10 @@ const nights =
         </section>
 
         <section aria-labelledby="DateRangePicker-props">
-          <h2 id="DateRangePicker-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="DateRangePicker-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the DateRangePicker component. Other div
             attributes are forwarded to the root element.
           </p>
@@ -403,11 +403,11 @@ const nights =
         </section>
 
         <section aria-labelledby="DateRangePicker-a11y">
-          <h2 id="DateRangePicker-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="DateRangePicker-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               The trigger exposes aria-haspopup="dialog", aria-expanded and
               aria-controls, and is linked to its label and helper text.

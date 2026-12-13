@@ -38,7 +38,7 @@ const ControlledDrawerPreview = () => {
           <DrawerHeader title="Manual Drawer" onClose={() => setOpen(false)} />
 
           <DrawerBody>
-            <p className="text-zinc-300">
+            <p className="text-secondary">
               This is a controlled drawer example 👋
             </p>
           </DrawerBody>
@@ -76,7 +76,7 @@ const HeadlessDrawerExample = () => {
 
             <button
               onClick={close}
-              className="px-4 py-2 rounded bg-primary text-white hover:opacity-90"
+              className="px-4 py-2 rounded bg-primary text-primary-foreground hover:opacity-90"
             >
               Close Drawer
             </button>
@@ -93,10 +93,10 @@ const DrawerDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             Drawer Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed">
+          <p className="text-sm text-foreground leading-relaxed">
             The <span className="text-primary font-semibold">Drawer</span>{" "}
             component creates sliding panels that appear from any screen edge.
             Perfect for sidebars, mobile menus, settings panels, and more.
@@ -107,7 +107,7 @@ const DrawerDocs = () => {
 
         {/* Import */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Import Component From Library
           </h2>
           <CodeBlock
@@ -125,10 +125,10 @@ const DrawerDocs = () => {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Start with a simple drawer. The component provides sliding panels
             from any screen edge with customizable content and positioning.
           </p>
@@ -174,7 +174,7 @@ function BasicExample() {
 
         {/* ---------------- Basic Usage ---------------- */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Example
           </h2>
 
@@ -234,7 +234,7 @@ const [open, setOpen] = useState(false);
 
         {/* ---------------- Headless Mode ----------------  */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Headless Mode (renderContent)
           </h2>
 
@@ -273,10 +273,10 @@ const [open, setOpen] = useState(false);
 
         {/* ---------------- Sub-Components ---------------- */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Sub-Components
           </h2>
-          <p className="text-gray-200 mb-4">
+          <p className="text-foreground mb-4">
             Use these helper components to build structured drawer layouts:
           </p>
 
@@ -338,13 +338,13 @@ const [open, setOpen] = useState(false);
 
         {/* Props Table - Drawer */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Drawer Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -353,7 +353,7 @@ const [open, setOpen] = useState(false);
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">isOpen</td>
                   <td className="p-3">boolean</td>
@@ -446,13 +446,13 @@ const [open, setOpen] = useState(false);
 
         {/* Props Table - DrawerButton */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             DrawerButton Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -461,7 +461,7 @@ const [open, setOpen] = useState(false);
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">label</td>
                   <td className="p-3">string</td>
@@ -524,17 +524,17 @@ const [open, setOpen] = useState(false);
 
         {/* Props Table - DrawerTriggerButton */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             DrawerTriggerButton Props
           </h2>
 
-          <p className="text-sm text-gray-400 mb-3">
+          <p className="text-sm text-muted-foreground mb-3">
             Extends <code>ButtonProps</code>
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -543,7 +543,7 @@ const [open, setOpen] = useState(false);
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">drawerContent</td>
                   <td className="p-3">(close) =&gt; ReactNode</td>
@@ -575,13 +575,13 @@ const [open, setOpen] = useState(false);
 
         {/* Props Table - DrawerHeader */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             DrawerHeader Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">title</td>
                   <td className="p-3">string</td>
@@ -642,16 +642,16 @@ const [open, setOpen] = useState(false);
 
         {/* Props Table - DrawerContent */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             DrawerContent Props
           </h2>
-          <p className="text-gray-200 mb-4">
+          <p className="text-foreground mb-4">
             Wrapper for full-height layout inside Drawer.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -660,7 +660,7 @@ const [open, setOpen] = useState(false);
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">children</td>
                   <td className="p-3">ReactNode</td>
@@ -686,16 +686,16 @@ const [open, setOpen] = useState(false);
 
         {/* Props Table - DrawerBody */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             DrawerBody Props
           </h2>
-          <p className="text-gray-200 mb-4">
+          <p className="text-foreground mb-4">
             Scrollable content area with padding.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -704,7 +704,7 @@ const [open, setOpen] = useState(false);
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">children</td>
                   <td className="p-3">ReactNode</td>
@@ -730,16 +730,16 @@ const [open, setOpen] = useState(false);
 
         {/* Props Table - DrawerFooter */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             DrawerFooter Props
           </h2>
-          <p className="text-gray-200 mb-4">
+          <p className="text-foreground mb-4">
             Footer actions container (buttons, etc).
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -748,7 +748,7 @@ const [open, setOpen] = useState(false);
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">children</td>
                   <td className="p-3">ReactNode</td>
@@ -774,15 +774,15 @@ const [open, setOpen] = useState(false);
 
         {/* Common Mistakes */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Common Mistakes
           </h2>
-          <div className="space-y-4 text-sm text-gray-300">
+          <div className="space-y-4 text-sm text-secondary">
             <div className="flex gap-2 items-start text-red-500">
               <X size={16} className="mt-0.5 shrink-0" />
               <div>
                 <code className="text-red-500">{`<Drawer isOpen />`}</code>
-                <p className="text-gray-500 text-xs mt-0.5">
+                <p className="text-muted-foreground text-xs mt-0.5">
                   Always bind isOpen to a state variable and provide onClose.
                 </p>
               </div>
@@ -791,7 +791,7 @@ const [open, setOpen] = useState(false);
               <X size={16} className="mt-0.5 shrink-0" />
               <div>
                 <code className="text-red-500">{`<Drawer isOpen={open} />`}</code>
-                <p className="text-gray-500 text-xs mt-0.5">
+                <p className="text-muted-foreground text-xs mt-0.5">
                   Missing onClose means overlay clicks won't close the drawer.
                 </p>
               </div>
@@ -800,7 +800,7 @@ const [open, setOpen] = useState(false);
               <X size={16} className="mt-0.5 shrink-0" />
               <div>
                 <code className="text-red-500">{`<Drawer isOpen={open} onClose={...} />`}</code>
-                <p className="text-gray-500 text-xs mt-0.5">
+                <p className="text-muted-foreground text-xs mt-0.5">
                   Missing position prop - defaults to "right". Be explicit
                   when using other positions.
                 </p>
@@ -810,7 +810,7 @@ const [open, setOpen] = useState(false);
               <Check size={16} className="mt-0.5 shrink-0" />
               <div>
                 <code className="text-green-500">{`<Drawer isOpen={open} onClose={() => setOpen(false)} position="left" />`}</code>
-                <p className="text-gray-500 text-xs mt-0.5">
+                <p className="text-muted-foreground text-xs mt-0.5">
                   Correct - state, close handler, and position all explicit.
                 </p>
               </div>
@@ -819,7 +819,7 @@ const [open, setOpen] = useState(false);
               <Check size={16} className="mt-0.5 shrink-0" />
               <div>
                 <code className="text-green-500">{`use disableOverlayClose for modals`}</code>
-                <p className="text-gray-500 text-xs mt-0.5">
+                <p className="text-muted-foreground text-xs mt-0.5">
                   Prevent accidental closes in critical flows.
                 </p>
               </div>
@@ -829,8 +829,8 @@ const [open, setOpen] = useState(false);
 
         {/* Pro Tips */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-3">Pro Tips</h2>
-          <ul className="list-disc list-inside text-gray-200 space-y-1">
+          <h2 className="text-2xl font-semibold text-foreground mb-3">Pro Tips</h2>
+          <ul className="list-disc list-inside text-foreground space-y-1">
             <li>
               Use <code className="text-primary">renderContent</code> for full
               control - forms, menus, dashboards.

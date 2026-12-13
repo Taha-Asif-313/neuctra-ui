@@ -90,9 +90,9 @@ function ControlledDemo() {
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -100,12 +100,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([name, type, def, desc]) => (
             <tr key={name}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{name}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{desc}</td>
             </tr>
           ))}
@@ -156,10 +156,10 @@ const NotificationCenterDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             NotificationCenter Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A bell button with an unread badge that opens a grouped inbox
             panel. Supports mark-read callbacks, custom triggers, footers,
             empty states and keyboard navigation between rows.
@@ -167,17 +167,17 @@ const NotificationCenterDocs = () => {
         </header>
 
         <section aria-labelledby="NotificationCenter-import">
-          <h2 id="NotificationCenter-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="NotificationCenter-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { NotificationCenter } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="NotificationCenter-example-0">
-          <h2 id="NotificationCenter-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="NotificationCenter-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Product Inbox
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             An app header with the inbox on the right. Keep read state in your
             store and update it from onMarkRead and onMarkAllRead. The unread
             Badge counts automatically, and rows with avatarSrc or avatarName
@@ -216,10 +216,10 @@ const NotificationCenterDocs = () => {
         </section>
 
         <section aria-labelledby="NotificationCenter-example-1">
-          <h2 id="NotificationCenter-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="NotificationCenter-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Empty State
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             With no items the panel shows an "all caught up" message, or your
             own emptyState.
           </p>
@@ -257,10 +257,10 @@ const NotificationCenterDocs = () => {
         </section>
 
         <section aria-labelledby="NotificationCenter-example-2">
-          <h2 id="NotificationCenter-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="NotificationCenter-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Custom Trigger
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             trigger replaces the bell. Pass non-interactive content (a span),
             since the wrapper is already the focusable button.
           </p>
@@ -296,10 +296,10 @@ const NotificationCenterDocs = () => {
         </section>
 
         <section aria-labelledby="NotificationCenter-example-3">
-          <h2 id="NotificationCenter-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="NotificationCenter-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Controlled
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Own the open state, and close the panel when a row is picked with
             closeOnSelect.
           </p>
@@ -320,27 +320,27 @@ const NotificationCenterDocs = () => {
         </section>
 
         <section aria-labelledby="NotificationCenter-props">
-          <h2 id="NotificationCenter-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="NotificationCenter-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">All available props for the NotificationCenter component.</p>
+          <p className="text-sm text-muted-foreground mb-4">All available props for the NotificationCenter component.</p>
           <PropsTable rows={centerProps} />
         </section>
 
         <section aria-labelledby="NotificationItemData-props">
-          <h2 id="NotificationItemData-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="NotificationItemData-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             NotificationItemData
           </h2>
-          <p className="text-sm text-gray-400 mb-4">Shape of each entry in items.</p>
+          <p className="text-sm text-muted-foreground mb-4">Shape of each entry in items.</p>
           <PropsTable rows={itemProps} />
         </section>
 
         <section aria-labelledby="NotificationCenter-a11y">
-          <h2 id="NotificationCenter-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="NotificationCenter-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               The trigger is a single focusable button with aria-haspopup,
               aria-expanded and a name such as "Notifications, 2 unread".

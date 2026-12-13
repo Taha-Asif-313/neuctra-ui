@@ -31,10 +31,10 @@ const AvatarGroupDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             AvatarGroup Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             React avatar group with overlapping stack, background rings and
             an automatic +N overflow counter - built with Tailwind CSS.
           </p>
@@ -44,7 +44,7 @@ const AvatarGroupDocs = () => {
         <section aria-labelledby="AvatarGroup-import">
           <h2
             id="AvatarGroup-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -55,11 +55,11 @@ const AvatarGroupDocs = () => {
         <section aria-labelledby="AvatarGroup-example-0">
           <h2
             id="AvatarGroup-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Wrap any avatars; max collapses the rest into a +N counter.
           </p>
           <CodePreviewBlock
@@ -92,7 +92,7 @@ const AvatarGroupDocs = () => {
         <section aria-labelledby="AvatarGroup-example-1">
           <h2
             id="AvatarGroup-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Spacing
           </h2>
@@ -120,17 +120,17 @@ const AvatarGroupDocs = () => {
         <section aria-labelledby="AvatarGroup-props">
           <h2
             id="AvatarGroup-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the AvatarGroup component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -146,15 +146,15 @@ const AvatarGroupDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     children
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Avatar elements (required)</td>
                 </tr>
 
@@ -162,10 +162,10 @@ const AvatarGroupDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     max
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Visible limit; the rest becomes “+N”
                   </td>
@@ -175,10 +175,10 @@ const AvatarGroupDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "sm" | "md" | "lg"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "md"
                   </td>
                   <td className="p-3">
@@ -190,10 +190,10 @@ const AvatarGroupDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     spacing
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "tight" | "normal"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "normal"
                   </td>
                   <td className="p-3">Overlap amount</td>
@@ -203,10 +203,10 @@ const AvatarGroupDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     itemClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the wrapper span around each visible avatar item.
                   </td>
@@ -216,10 +216,10 @@ const AvatarGroupDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     counterClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the "+N" overflow counter.
                   </td>
@@ -233,12 +233,12 @@ const AvatarGroupDocs = () => {
         <section aria-labelledby="AvatarGroup-a11y">
           <h2
             id="AvatarGroup-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Each avatar keeps its own alt text; the overflow counter is
               labelled “N more”.

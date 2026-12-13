@@ -1,5 +1,5 @@
 // Single source of truth for site structure: every real route + the docs
-// sidebar's section grouping. Consumed by components/Sidebar.js (nav UI),
+// sidebar's section grouping. Consumed by components/docs/DocsChrome.js (nav UI),
 // next-sitemap (route discovery/priority) and scripts/generate-llms-txt.js.
 // CommonJS on purpose — next-sitemap.config.js and the prebuild script load
 // this via plain `require()` outside of Next's bundler.
@@ -37,7 +37,7 @@ const sidebarSections = [
     links: [
       { label: "AI Assistant Overview", href: "/docs/ai-assistant" },
       { label: "Neuctra UI MCP", href: "/docs/mcp" },
-      { label: "Effects (Aceternity + React Bits)", href: "/docs/effects" },
+      { label: "Effects Layer", href: "/docs/effects" },
       { label: "Remote MCP (HTTP)", href: "/docs/mcp-http" },
       { label: "Neuctra UI CLI", href: "/docs/cli" },
     ],

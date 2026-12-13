@@ -6,7 +6,7 @@ import Footer from "./Footer";
 // app/docs/layout.js (Sidebar) instead, never this.
 export default function SiteShell({ children }) {
   return (
-    <div className="min-h-screen flex flex-col bg-black text-white font-primary">
+    <div className="min-h-screen flex flex-col bg-background text-foreground font-primary">
       <Navbar />
       <main className="flex-grow">{children}</main>
       <Footer />

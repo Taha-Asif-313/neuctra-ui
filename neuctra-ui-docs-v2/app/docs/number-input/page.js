@@ -39,10 +39,10 @@ const NumberInputDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             NumberInput Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             React number input with increment/decrement steppers, min/max
             clamping, arrow-key support, decimal input and spinbutton
             semantics - built with Tailwind CSS.
@@ -53,7 +53,7 @@ const NumberInputDocs = () => {
         <section aria-labelledby="NumberInput-import">
           <h2
             id="NumberInput-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -64,11 +64,11 @@ const NumberInputDocs = () => {
         <section aria-labelledby="NumberInput-example-0">
           <h2
             id="NumberInput-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             onChange receives the parsed number, or null while the field is
             empty.
           </p>
@@ -89,7 +89,7 @@ const NumberInputDocs = () => {
         <section aria-labelledby="NumberInput-example-1">
           <h2
             id="NumberInput-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Step & Decimals
           </h2>
@@ -129,7 +129,7 @@ const NumberInputDocs = () => {
         <section aria-labelledby="NumberInput-example-2">
           <h2
             id="NumberInput-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Sizes & Error
           </h2>
@@ -163,17 +163,17 @@ const NumberInputDocs = () => {
         <section aria-labelledby="NumberInput-props">
           <h2
             id="NumberInput-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the NumberInput component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -189,15 +189,15 @@ const NumberInputDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     value / defaultValue
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number | null / number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Controlled / uncontrolled value</td>
                 </tr>
 
@@ -205,10 +205,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     onChange
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     (value: number | null) =&gt; void
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Parsed number, null when empty</td>
                 </tr>
 
@@ -216,10 +216,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     min / max
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Clamped on blur and by the steppers</td>
                 </tr>
 
@@ -227,10 +227,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     step
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">1</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">1</td>
                   <td className="p-3">Stepper and arrow-key increment</td>
                 </tr>
 
@@ -238,10 +238,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     label
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Label above the field</td>
                 </tr>
 
@@ -249,10 +249,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     error
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Error message; paints the border and announces via
                     role=alert
@@ -263,10 +263,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     helperText
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Muted helper line</td>
                 </tr>
 
@@ -274,10 +274,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "sm" | "md" | "lg"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "md"
                   </td>
                   <td className="p-3">Field height and button scale</td>
@@ -287,10 +287,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     disabled
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Disable the field and steppers</td>
@@ -300,10 +300,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     wrapperClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the outermost wrapper.</td>
                 </tr>
 
@@ -311,10 +311,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     labelClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the label above the field.</td>
                 </tr>
 
@@ -322,10 +322,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     inputWrapperClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the bordered control wrapping the decrement
                     button, input, and increment button.
@@ -336,10 +336,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     decrementButtonClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the decrement (minus) button.</td>
                 </tr>
 
@@ -347,10 +347,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     incrementButtonClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the increment (plus) button.</td>
                 </tr>
 
@@ -358,10 +358,10 @@ const NumberInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     helperTextClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the helper/error text below the field.
                   </td>
@@ -375,12 +375,12 @@ const NumberInputDocs = () => {
         <section aria-labelledby="NumberInput-a11y">
           <h2
             id="NumberInput-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               The input exposes role="spinbutton" with aria-valuenow / min /
               max.

@@ -42,10 +42,10 @@ const SliderDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Slider Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             {DESCRIPTION}
           </p>
         </header>
@@ -54,7 +54,7 @@ const SliderDocs = () => {
         <section aria-labelledby="Slider-import">
           <h2
             id="Slider-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -65,11 +65,11 @@ const SliderDocs = () => {
         <section aria-labelledby="Slider-example-0">
           <h2
             id="Slider-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Controlled with value + onChange, or uncontrolled with
             defaultValue.
           </p>
@@ -96,7 +96,7 @@ const SliderDocs = () => {
         <section aria-labelledby="Slider-example-1">
           <h2
             id="Slider-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Steps, Range & Marks
           </h2>
@@ -143,7 +143,7 @@ const SliderDocs = () => {
         <section aria-labelledby="Slider-example-2">
           <h2
             id="Slider-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Sizes & Disabled
           </h2>
@@ -168,17 +168,17 @@ const SliderDocs = () => {
         <section aria-labelledby="Slider-props">
           <h2
             id="Slider-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Slider component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -195,15 +195,15 @@ const SliderDocs = () => {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     value / defaultValue
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">min</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">min</td>
                   <td className="p-3">Controlled / uncontrolled value</td>
                 </tr>
 
@@ -211,10 +211,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     onChange
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     (value: number) =&gt; void
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Fired with the numeric value</td>
                 </tr>
 
@@ -222,10 +222,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     min / max
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     0 / 100
                   </td>
                   <td className="p-3">Range bounds</td>
@@ -235,10 +235,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     step
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">1</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">1</td>
                   <td className="p-3">Increment size</td>
                 </tr>
 
@@ -246,10 +246,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     label
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Label above the track, linked with htmlFor
                   </td>
@@ -259,10 +259,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     showValue
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Show the live value beside the label</td>
@@ -272,10 +272,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     formatValue
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     (v: number) =&gt; ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Format the displayed value</td>
                 </tr>
 
@@ -283,10 +283,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     marks
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     {"{ value, label? }[]"}
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Tick labels under the track</td>
                 </tr>
 
@@ -294,10 +294,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "sm" | "md" | "lg"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "md"
                   </td>
                   <td className="p-3">Track and thumb scale</td>
@@ -307,10 +307,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     disabled
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Disable interaction</td>
@@ -320,10 +320,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     wrapperClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the outermost wrapper.</td>
                 </tr>
 
@@ -331,10 +331,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     labelRowClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the row wrapping the label and the current-value
                     text.
@@ -345,10 +345,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     labelClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the label text above the track.</td>
                 </tr>
 
@@ -356,10 +356,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     valueClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the live value text shown when showValue is set.
                   </td>
@@ -369,10 +369,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     marksClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the wrapper around the tick marks rendered under
                     the track.
@@ -383,10 +383,10 @@ const SliderDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     markClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles each individual tick mark.</td>
                 </tr>
               </tbody>
@@ -398,12 +398,12 @@ const SliderDocs = () => {
         <section aria-labelledby="Slider-a11y">
           <h2
             id="Slider-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Built on the native {'<input type="range">'}, so arrow keys,
               Home/End and screen-reader value announcements work out of the

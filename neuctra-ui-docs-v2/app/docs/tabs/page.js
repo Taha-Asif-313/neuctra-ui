@@ -71,7 +71,7 @@ const TabsDocs = () => {
       <div className="space-y-12">
         {/* Header */}
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             Tabs Component
           </h1>
 
@@ -84,7 +84,7 @@ const TabsDocs = () => {
             navigation.
           </p>
 
-          <p className="text-sm text-gray-300 mt-3 leading-relaxed">
+          <p className="text-sm text-secondary mt-3 leading-relaxed">
             Use <code>variant</code> and <code>position</code> to control
             layout and styling, <code>mobileVariant</code> for responsive
             behavior, and <code>TabList</code> + <code>TabPanels</code> for
@@ -96,7 +96,7 @@ const TabsDocs = () => {
 
         {/* Import */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Import Component From Library
           </h2>
           <CodeBlock
@@ -106,10 +106,10 @@ const TabsDocs = () => {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Start with a simple tab system. The component provides flexible
             tab navigation with multiple layouts and responsive behavior.
           </p>
@@ -144,7 +144,7 @@ function BasicExample() {
 
         {/* ── Basic Usage ─────────────────────────────────────────────── */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Basic Usage
           </h2>
           <CodePreviewBlock
@@ -169,13 +169,13 @@ function BasicExample() {
 
         {/* Props Table - Tabs */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Tabs Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -184,7 +184,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">children</td>
                   <td className="p-3">ReactNode</td>
@@ -363,13 +363,13 @@ function BasicExample() {
 
         {/* Props Table - TabList */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             TabList Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -378,7 +378,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">gap</td>
                   <td className="p-3">number</td>
@@ -445,13 +445,13 @@ function BasicExample() {
 
         {/* Props Table - Tab */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Tab Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -460,7 +460,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">children</td>
                   <td className="p-3">ReactNode</td>
@@ -552,13 +552,13 @@ function BasicExample() {
 
         {/* Props Table - TabPanels */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             TabPanels Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -567,7 +567,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">children</td>
                   <td className="p-3">ReactNode</td>
@@ -603,13 +603,13 @@ function BasicExample() {
 
         {/* Props Table - TabPanel */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             TabPanel Props
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -618,7 +618,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-mono">children</td>
                   <td className="p-3">ReactNode</td>
@@ -659,17 +659,17 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Common Mistakes
           </h2>
 
-          <div className="space-y-4 text-sm text-gray-300">
+          <div className="space-y-4 text-sm text-secondary">
             {/* Missing TabPanel index */}
             <div className="flex items-start gap-2 text-red-500">
               <X size={16} className="mt-1" />
               <div>
                 <code>{"<TabPanel>Content</TabPanel>"}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Each TabPanel must have a matching <code>index</code>
                 </p>
               </div>
@@ -682,7 +682,7 @@ function BasicExample() {
                 <code>
                   {"<TabList><Tab /> x3</TabList> + <TabPanel /> x2"}
                 </code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Number of Tabs and TabPanels should match
                 </p>
               </div>
@@ -693,7 +693,7 @@ function BasicExample() {
               <X size={16} className="mt-1" />
               <div>
                 <code>{"<Tab index={5} />"}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Avoid manually setting index unless necessary - auto
                   indexing is handled internally
                 </p>
@@ -705,7 +705,7 @@ function BasicExample() {
               <X size={16} className="mt-1" />
               <div>
                 <code>{"<TabPanel outside <Tabs> />"}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   All components must be inside <code>&lt;Tabs&gt;</code>{" "}
                   provider
                 </p>
@@ -717,7 +717,7 @@ function BasicExample() {
               <X size={16} className="mt-1" />
               <div>
                 <code>{"<Tab disabled /> + expecting click"}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Disabled tabs do not trigger <code>setActive</code>
                 </p>
               </div>
@@ -728,7 +728,7 @@ function BasicExample() {
               <Check size={16} className="mt-1" />
               <div>
                 <code>{"<Tabs><TabList /><TabPanels /></Tabs>"}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Always follow the correct structure hierarchy
                 </p>
               </div>
@@ -737,9 +737,9 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-3">Pro Tips</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-3">Pro Tips</h2>
 
-          <div className="text-gray-300 space-y-3">
+          <div className="text-secondary space-y-3">
             <ul className="list-disc list-inside space-y-2">
               <li>
                 Use <code>variant="underline"</code> for clean

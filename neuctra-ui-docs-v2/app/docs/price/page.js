@@ -13,9 +13,9 @@ const priceFaq = buildComponentFaq("Price", { sizes: ["sm", "md", "lg"] });
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -23,12 +23,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([name, type, def, desc]) => (
             <tr key={name}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{name}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{desc}</td>
             </tr>
           ))}
@@ -72,10 +72,10 @@ const PriceDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Price Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Locale-aware price display for product pages, carts and pricing
             tables. Handles currencies, comparison prices, savings badges,
             billing periods and installment text.
@@ -83,17 +83,17 @@ const PriceDocs = () => {
         </header>
 
         <section aria-labelledby="Price-import">
-          <h2 id="Price-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="Price-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { Price, PriceTag } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="Price-example-0">
-          <h2 id="Price-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Price-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             The amount is formatted with Intl.NumberFormat for the given
             currency and locale.
           </p>
@@ -113,7 +113,7 @@ const PriceDocs = () => {
         </section>
 
         <section aria-labelledby="Price-example-1">
-          <h2 id="Price-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Price-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Sizes
           </h2>
           <CodePreviewBlock
@@ -132,10 +132,10 @@ const PriceDocs = () => {
         </section>
 
         <section aria-labelledby="Price-example-2">
-          <h2 id="Price-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Price-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Sale Price and Savings
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             compareAt renders the original price struck through. showSavings
             adds a success badge with the amount or percent saved.
           </p>
@@ -159,10 +159,10 @@ const PriceDocs = () => {
         </section>
 
         <section aria-labelledby="Price-example-3">
-          <h2 id="Price-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Price-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Pricing Card
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A plan card composed with Card, Badge and Button.
           </p>
           <CodePreviewBlock
@@ -207,10 +207,10 @@ const PriceDocs = () => {
         </section>
 
         <section aria-labelledby="Price-example-4">
-          <h2 id="Price-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Price-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             PriceTag
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A Price inside a compact Neuctra Card with a caption, for product
             listings and checkout summaries.
           </p>
@@ -228,27 +228,27 @@ const PriceDocs = () => {
         </section>
 
         <section aria-labelledby="Price-props">
-          <h2 id="Price-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="Price-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">All available props for the Price component.</p>
+          <p className="text-sm text-muted-foreground mb-4">All available props for the Price component.</p>
           <PropsTable rows={priceProps} />
         </section>
 
         <section aria-labelledby="PriceTag-props">
-          <h2 id="PriceTag-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="PriceTag-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             PriceTag Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">Extra props accepted by PriceTag.</p>
+          <p className="text-sm text-muted-foreground mb-4">Extra props accepted by PriceTag.</p>
           <PropsTable rows={priceTagProps} />
         </section>
 
         <section aria-labelledby="Price-a11y">
-          <h2 id="Price-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="Price-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               When a comparison price is shown, screen readers hear "Current
               price" and "Original price" labels, since strikethrough styling is

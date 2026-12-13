@@ -183,10 +183,10 @@ const FullSetupDocPage = () => {
       <div className="space-y-10">
         {/* Header */}
         <div>
-          <h1 className="text-4xl font-bold text-white">
+          <h1 className="text-4xl font-bold text-foreground">
             Full Setup For <code className="text-primary">@neuctra/ui</code>
           </h1>
-          <p className="text-zinc-200 mt-2 max-w-2xl">
+          <p className="text-foreground mt-2 max-w-2xl">
             Set up Neuctra UI in Next.js, Vite, React Router or Remix with
             Tailwind CSS v4. Run the CLI for a one-command setup, or follow the
             manual steps to wire every piece yourself.
@@ -199,7 +199,7 @@ const FullSetupDocPage = () => {
           title="Requirements"
           description="Check these before you start."
         >
-          <ul className="text-zinc-200 text-sm list-disc ml-5 space-y-1">
+          <ul className="text-foreground text-sm list-disc ml-5 space-y-1">
             <li>
               An existing React project with a <code>package.json</code>:
               Next.js App Router, Vite, React Router (framework mode) or Remix.
@@ -215,7 +215,7 @@ const FullSetupDocPage = () => {
             </li>
           </ul>
 
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             Starting from scratch? Create a project first:
           </p>
           <CodeBlock
@@ -239,7 +239,7 @@ npx create-react-router@latest my-app`}
         >
           <CodeBlock language="bash" code={`npx @neuctra/ui-cli@latest init`} />
 
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             Run it from the project root. It detects your framework and package
             manager, installs <code>@neuctra/ui</code> and{" "}
             <code>lucide-react</code>, sets up Tailwind CSS v4 for your bundler,
@@ -257,7 +257,7 @@ npx create-react-router@latest my-app`}
 npx @neuctra/ui-cli@latest init --yes --primary-color=#2563eb`}
           />
 
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             See the{" "}
             <Link href="/docs/cli" className="text-primary underline">
               CLI reference
@@ -290,7 +290,7 @@ npx @neuctra/ui-cli@latest init --yes --primary-color=#2563eb`}
             code={`npm install -D tailwindcss @tailwindcss/postcss`}
           />
 
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             <code>lucide-react</code> is installed directly so its icons can be
             imported in strict package managers such as pnpm. With pnpm, yarn
             or bun, use <code>pnpm add</code>, <code>yarn add</code> or{" "}
@@ -354,7 +354,7 @@ export default defineConfig({
 export default config;`}
           />
 
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             If your Next.js project already loads Tailwind v4 another way (for
             example a <code>next.config</code> that uses{" "}
             <code>@tailwindcss/turbopack</code>), keep that setup and skip the
@@ -371,11 +371,11 @@ export default config;`}
           title="Manual Step 3 - Global CSS and Theme Tokens"
           description="Add Tailwind, the Neuctra UI source path, the dark variant and the theme tokens to the global stylesheet your app imports."
         >
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             Use the CSS file your root already imports, and keep your own
             styles in it:
           </p>
-          <ul className="text-zinc-200 text-sm list-disc ml-5 space-y-1">
+          <ul className="text-foreground text-sm list-disc ml-5 space-y-1">
             <li>
               Next.js: <code>app/globals.css</code>, imported in{" "}
               <code>app/layout.tsx</code>
@@ -391,13 +391,13 @@ export default config;`}
             </li>
           </ul>
 
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             Put these lines at the top of the file, after any other{" "}
             <code>@import</code> rules:
           </p>
           <CodeBlock language="css" code={cssHeader("../node_modules/@neuctra/ui")} />
 
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             The <code>@source</code> path is relative to the CSS file and must
             point at <code>node_modules/@neuctra/ui</code> so Tailwind generates
             the classes the components use. It is{" "}
@@ -408,7 +408,7 @@ export default config;`}
             <code>src/app/globals.css</code>.
           </p>
 
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             Then add the theme block at the end of the file. These are the
             exact values the CLI writes with the default primary color{" "}
             <code>#00c214</code>; change <code>--primary</code> and{" "}
@@ -417,7 +417,7 @@ export default config;`}
           </p>
           <CodeBlock language="css" code={THEME_BLOCK} />
 
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             <code>:root</code> holds the light tokens, <code>.dark</code> the
             dark ones, and <code>@theme</code> maps them to Tailwind utilities
             such as <code>bg-primary</code> and <code>text-foreground</code>.
@@ -433,7 +433,7 @@ export default config;`}
           title="Manual Step 4 - Providers and No-Flash Script"
           description="Wrap the app in ThemeProvider and ToastProvider, and apply the saved theme before the first paint."
         >
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             <code>ThemeProvider</code> toggles the <code>dark</code> class on{" "}
             <code>&lt;html&gt;</code>, saves the choice under the{" "}
             <code>neuctra-theme</code> storage key and follows the OS setting
@@ -442,7 +442,7 @@ export default config;`}
           </p>
 
           <FrameworkTitle>Next.js App Router</FrameworkTitle>
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             Create a client <code>app/providers.tsx</code>:
           </p>
           <CodeBlock
@@ -481,7 +481,7 @@ export function Providers({ children }) {
             ]}
           />
 
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             Then use it in <code>app/layout.tsx</code>, with the script in{" "}
             <code>&lt;head&gt;</code> and <code>suppressHydrationWarning</code>{" "}
             on <code>&lt;html&gt;</code>:
@@ -541,7 +541,7 @@ export default function RootLayout({ children }) {
           />
 
           <FrameworkTitle>Vite</FrameworkTitle>
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             Wrap <code>&lt;App /&gt;</code> in <code>src/main.tsx</code>:
           </p>
           <CodeBlock
@@ -587,7 +587,7 @@ createRoot(document.getElementById("root")).render(
             ]}
           />
 
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             And paste the script as the first element of{" "}
             <code>&lt;head&gt;</code> in <code>index.html</code>:
           </p>
@@ -609,7 +609,7 @@ createRoot(document.getElementById("root")).render(
           />
 
           <FrameworkTitle>React Router or Remix</FrameworkTitle>
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             In <code>app/root.tsx</code>, render <code>&lt;ThemeScript /&gt;</code>{" "}
             in <code>&lt;head&gt;</code>, add{" "}
             <code>suppressHydrationWarning</code> to <code>&lt;html&gt;</code>{" "}
@@ -694,7 +694,7 @@ export default function App() {
             ]}
           />
 
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             If your template loads the stylesheet through a{" "}
             <code>links</code> export (<code>import stylesheet from
             &quot;./app.css?url&quot;</code>), keep that instead of the plain
@@ -726,7 +726,7 @@ export default function Home() {
 }`}
           />
 
-          <ul className="text-zinc-200 text-sm list-disc ml-5 space-y-1">
+          <ul className="text-foreground text-sm list-disc ml-5 space-y-1">
             <li>
               The button uses your primary color and the input has a border:
               Tailwind and the tokens are loaded.
@@ -749,7 +749,7 @@ export default function Home() {
           title="Coming From an Older Setup"
           description="Projects set up with earlier CLI versions have a generated contexts/ThemeContext file."
         >
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             You no longer need a hand-written theme context. Existing generated{" "}
             <code>ThemeContext</code> files keep working, and{" "}
             <code>&lt;ThemeToggleButton context=&#123;theme&#125; /&gt;</code>{" "}
@@ -772,7 +772,7 @@ export function ThemeProvider(props: ThemeProviderProps) {
 
 export { useTheme };`}
           />
-          <p className="text-zinc-200 text-sm">
+          <p className="text-foreground text-sm">
             <code>storageKey=&quot;theme&quot;</code> keeps the preference
             visitors saved with the old file. A customized context file is left
             as is; make sure it toggles the <code>dark</code> class on{" "}
@@ -888,10 +888,10 @@ const Step = ({ icon: Icon, title, description, children }) => (
   <div className=" space-y-4">
     <div className="flex items-center gap-3">
       {createElement(Icon, { className: "text-primary", size: 18 })}
-      <h2 className="text-lg font-semibold text-white">{title}</h2>
+      <h2 className="text-lg font-semibold text-foreground">{title}</h2>
     </div>
 
-    <p className="text-zinc-200 text-sm">{description}</p>
+    <p className="text-foreground text-sm">{description}</p>
 
     <div className="space-y-3">{children}</div>
   </div>

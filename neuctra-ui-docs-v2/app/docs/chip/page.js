@@ -122,10 +122,10 @@ const ChipDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Chip Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             React chip component for tags and filters. Solid, soft and
             outline variants, four colors, three sizes, icons and removable
             state - built with Tailwind CSS.
@@ -136,7 +136,7 @@ const ChipDocs = () => {
         <section aria-labelledby="Chip-import">
           <h2
             id="Chip-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -147,7 +147,7 @@ const ChipDocs = () => {
         <section aria-labelledby="Chip-example-0">
           <h2
             id="Chip-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
@@ -170,7 +170,7 @@ const ChipDocs = () => {
         <section aria-labelledby="Chip-example-1">
           <h2
             id="Chip-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Colors & Sizes
           </h2>
@@ -199,11 +199,11 @@ const ChipDocs = () => {
         <section aria-labelledby="Chip-example-2">
           <h2
             id="Chip-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Removable
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass onRemove to render an accessible remove button.
           </p>
           <CodePreviewBlock
@@ -229,17 +229,17 @@ const ChipDocs = () => {
         <section aria-labelledby="Chip-props">
           <h2
             id="Chip-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Chip component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -255,16 +255,16 @@ const ChipDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 {propsTable.map((row) => (
                   <tr key={row.prop}>
                     <td className="p-3 font-medium text-primary whitespace-nowrap">
                       {row.prop}
                     </td>
-                    <td className="p-3 font-mono text-xs text-gray-300">
+                    <td className="p-3 font-mono text-xs text-secondary">
                       {row.type}
                     </td>
-                    <td className="p-3 text-gray-400 whitespace-nowrap">
+                    <td className="p-3 text-muted-foreground whitespace-nowrap">
                       {row.default ?? "-"}
                     </td>
                     <td className="p-3">{row.description}</td>
@@ -279,12 +279,12 @@ const ChipDocs = () => {
         <section aria-labelledby="Chip-a11y">
           <h2
             id="Chip-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             {a11yNotes.map((note, i) => (
               <li key={i}>{note}</li>
             ))}

@@ -86,9 +86,9 @@ function ControlledDemo() {
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -96,12 +96,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([name, type, def, desc]) => (
             <tr key={name}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{name}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{desc}</td>
             </tr>
           ))}
@@ -151,10 +151,10 @@ const ThemeProviderDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             ThemeProvider Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Light, dark and system theming for your whole app. Persists the
             choice, follows OS changes, syncs across tabs, and exposes a
             useTheme hook for toggles and settings screens.
@@ -162,7 +162,7 @@ const ThemeProviderDocs = () => {
         </header>
 
         <section aria-labelledby="ThemeProvider-import">
-          <h2 id="ThemeProvider-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="ThemeProvider-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock
@@ -178,10 +178,10 @@ const ThemeProviderDocs = () => {
         </section>
 
         <section aria-labelledby="ThemeProvider-example-0">
-          <h2 id="ThemeProvider-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ThemeProvider-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             App Setup
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Wrap your app once. The provider toggles the dark class on html,
             which your theme tokens (and Tailwind dark variants) key off, and
             saves the choice under the neuctra-theme storage key
@@ -204,10 +204,10 @@ export default function Providers({ children }) {
         </section>
 
         <section aria-labelledby="ThemeProvider-no-flash">
-          <h2 id="ThemeProvider-no-flash" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ThemeProvider-no-flash" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             No-Flash Script
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             The provider runs after hydration, so on its own a returning
             dark-mode visitor would briefly see the light theme.
             getThemeScript() returns a tiny inline script that reads the saved
@@ -281,7 +281,7 @@ export function Layout({ children }: { children: ReactNode }) {
               },
             ]}
           />
-          <p className="text-sm text-gray-300 mt-4 max-w-3xl">
+          <p className="text-sm text-secondary mt-4 max-w-3xl">
             The script changes html before React hydrates, so add
             suppressHydrationWarning to the html tag. In a Next.js root layout,
             write the script string inline as shown (the layout is a Server
@@ -296,10 +296,10 @@ export function Layout({ children }: { children: ReactNode }) {
         </section>
 
         <section aria-labelledby="ThemeProvider-example-1">
-          <h2 id="ThemeProvider-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ThemeProvider-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Theme Toggle in a Header
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             ThemeToggleButton reads the nearest provider, so it needs no props.
             useTheme gives you the current theme for everything else. This
             preview is scoped with applyTo="wrapper" and in-memory storage so it
@@ -336,10 +336,10 @@ export function Layout({ children }: { children: ReactNode }) {
         </section>
 
         <section aria-labelledby="ThemeProvider-example-2">
-          <h2 id="ThemeProvider-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ThemeProvider-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Appearance Settings
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A settings panel with Light, Dark and System, built on the Neuctra
             ToggleGroup segmented control. In System mode, resolvedMode follows
             the OS preference live.
@@ -388,10 +388,10 @@ export function Layout({ children }: { children: ReactNode }) {
         </section>
 
         <section aria-labelledby="ThemeProvider-example-3">
-          <h2 id="ThemeProvider-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ThemeProvider-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Controlled Mode
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass mode and onModeChange to keep the theme in your own state, for
             example when it is stored on the user profile.
           </p>
@@ -414,18 +414,18 @@ export function Layout({ children }: { children: ReactNode }) {
         </section>
 
         <section aria-labelledby="ThemeProvider-props">
-          <h2 id="ThemeProvider-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ThemeProvider-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">All available props for the ThemeProvider component.</p>
+          <p className="text-sm text-muted-foreground mb-4">All available props for the ThemeProvider component.</p>
           <PropsTable rows={providerProps} />
         </section>
 
         <section aria-labelledby="useTheme-props">
-          <h2 id="useTheme-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="useTheme-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             useTheme Return Value
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             useTheme() throws if called outside a ThemeProvider. useOptionalTheme()
             returns the same value, or null when there is no provider, which is
             useful for components that should also work without one.
@@ -434,10 +434,10 @@ export function Layout({ children }: { children: ReactNode }) {
         </section>
 
         <section aria-labelledby="ThemeScript-props">
-          <h2 id="ThemeScript-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="ThemeScript-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             getThemeScript / ThemeScript Options
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             getThemeScript(options) returns the script as a string; ThemeScript
             renders it as a script element.
           </p>
@@ -445,11 +445,11 @@ export function Layout({ children }: { children: ReactNode }) {
         </section>
 
         <section aria-labelledby="ThemeProvider-a11y">
-          <h2 id="ThemeProvider-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="ThemeProvider-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>defaultMode="system" respects the user's OS color scheme and follows changes live.</li>
             <li>The provider sets color-scheme, so native controls and scrollbars match the theme.</li>
             <li>The provider only writes the theme after the saved choice is read, and the no-flash script applies it before first paint, so there is no light and dark flicker on load.</li>

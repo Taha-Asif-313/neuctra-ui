@@ -81,10 +81,10 @@ const SettingRowDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             SettingRow Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Lay out preferences pages with a label, helper description and a
             right aligned control. SettingRow handles label association,
             optional icons, dividers between rows and a disabled state.
@@ -95,7 +95,7 @@ const SettingRowDocs = () => {
         <section aria-labelledby="SettingRow-import">
           <h2
             id="SettingRow-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -106,11 +106,11 @@ const SettingRowDocs = () => {
         <section aria-labelledby="SettingRow-example-0">
           <h2
             id="SettingRow-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Pass any control. Without htmlFor, the control is wrapped in a
             group that takes its accessible name from the label.
           </p>
@@ -149,11 +149,11 @@ const SettingRowDocs = () => {
         <section aria-labelledby="SettingRow-example-1">
           <h2
             id="SettingRow-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Notification Preferences
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Stack rows with divider and icon inside a card. The last row
             drops its border automatically.
           </p>
@@ -210,11 +210,11 @@ const [digest, setDigest] = useState("weekly");
         <section aria-labelledby="SettingRow-example-2">
           <h2
             id="SettingRow-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Sizes
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             sm suits dense drawers, md is the default and lg fits full page
             settings.
           </p>
@@ -253,11 +253,11 @@ const [digest, setDigest] = useState("weekly");
         <section aria-labelledby="SettingRow-example-3">
           <h2
             id="SettingRow-example-3"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Disabled and Plan Gated
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             disabled dims the row and blocks the control. Pair it with a
             badge in the label to explain why.
           </p>
@@ -298,11 +298,11 @@ const [digest, setDigest] = useState("weekly");
         <section aria-labelledby="SettingRow-example-4">
           <h2
             id="SettingRow-example-4"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Wide Controls on Mobile
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             stackOnMobile moves wide controls such as selects under the text
             on narrow screens.
           </p>
@@ -352,17 +352,17 @@ const [digest, setDigest] = useState("weekly");
         <section aria-labelledby="SettingRow-props">
           <h2
             id="SettingRow-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the SettingRow component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -378,16 +378,16 @@ const [digest, setDigest] = useState("weekly");
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 {settingRowProps.map(([name, type, def, desc]) => (
                   <tr key={name}>
                     <td className="p-3 font-medium text-primary whitespace-nowrap">
                       {name}
                     </td>
-                    <td className="p-3 font-mono text-xs text-gray-300">
+                    <td className="p-3 font-mono text-xs text-secondary">
                       {type}
                     </td>
-                    <td className="p-3 text-gray-400 whitespace-nowrap">
+                    <td className="p-3 text-muted-foreground whitespace-nowrap">
                       {def}
                     </td>
                     <td className="p-3">{desc}</td>
@@ -402,12 +402,12 @@ const [digest, setDigest] = useState("weekly");
         <section aria-labelledby="SettingRow-a11y">
           <h2
             id="SettingRow-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               With htmlFor, the label is a native label element pointing at
               the control id, so clicking the text focuses or toggles it.

@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { setupEffects, manualEffectsSteps, MCP_CLIENTS } from "./effects.mjs";
 
 const FRAMEWORKS = ["nextjs", "vite", "remix", "react-router"];
-const ignored = new Set(["node_modules", ".git", ".next", "dist", "build"]);
+const ignored = new Set(["node_modules", ".git", ".next", "dist", "build", "out", "coverage"]);
 
 async function walk(dir, depth = 0) {
   if (depth > 4) return [];
@@ -227,11 +227,23 @@ export async function setupNeuctraUi(input, { theme } = {}) {
   const scaffolded = !report.framework || replaceProject;
   if (scaffolded) await createFramework(projectPath, framework, language);
 
+  // A project that already has Neuctra UI and its theme block keeps them: re-running
+  // the CLI would reset customised token values and rewire the providers. Only the
+  // effects layer is added, unless the caller asks to re-initialize or change the colour.
+  let hasThemeBlock = false;
+  for (const file of (await walk(projectPath)).filter((f) => f.endsWith(".css"))) {
+    if ((await fs.readFile(path.join(projectPath, file), "utf8").catch(() => "")).includes("NEUCTRA_THEME_START")) { hasThemeBlock = true; break; }
+  }
+  const keepExisting = !scaffolded && report.hasNeuctraUi && hasThemeBlock && !primaryColor && !input.reinitialize;
+
   // The CLI installs @neuctra/ui and lucide-react, configures Tailwind v4,
   // merges the theme tokens into the global CSS and wires the providers.
-  const cliArgs = ["-y", "@neuctra/ui-cli@latest", "init", "--yes", `--framework=${CLI_FRAMEWORK[framework]}`, `--language=${language}`];
-  if (primaryColor) cliArgs.push(`--primary-color=${primaryColor}`);
-  const cliOutput = await run("npx", cliArgs, projectPath);
+  let cliOutput = "";
+  if (!keepExisting) {
+    const cliArgs = ["-y", "@neuctra/ui-cli@latest", "init", "--yes", `--framework=${CLI_FRAMEWORK[framework]}`, `--language=${language}`];
+    if (primaryColor) cliArgs.push(`--primary-color=${primaryColor}`);
+    cliOutput = await run("npx", cliArgs, projectPath);
+  }
 
   let staticExport = null;
   if (framework === "nextjs" && input.staticExport) staticExport = await enableStaticExport(projectPath);
@@ -245,8 +257,10 @@ export async function setupNeuctraUi(input, { theme } = {}) {
     setupMode,
     setupComplete: true,
     scaffolded,
-    themeInitializedBy: "@neuctra/ui-cli init",
-    cliSummary: summary,
+    themeInitializedBy: keepExisting
+      ? "kept: Neuctra UI was already set up, so its theme and providers were not touched (pass reinitialize: true to re-run the CLI)"
+      : "@neuctra/ui-cli init",
+    ...(keepExisting ? {} : { cliSummary: summary }),
     ...(staticExport ? { staticExport } : {}),
     effects: effectsResult,
     nextSteps: [

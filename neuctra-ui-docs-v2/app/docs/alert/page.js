@@ -23,10 +23,10 @@ const AlertDocsContent = () => {
     <>
       {/* Import */}
       <section>
-        <h2 className="text-2xl font-semibold mb-2 text-white">
+        <h2 className="text-2xl font-semibold mb-2 text-foreground">
           Import Component From Library
         </h2>
-        <p className="text-gray-300 mb-4">
+        <p className="text-secondary mb-4">
           <code>toast</code> is a standalone function - import it and call it
           from anywhere: event handlers, API clients, utility files. No hook,
           no component wrapper required at the call site (only{" "}
@@ -38,10 +38,10 @@ const AlertDocsContent = () => {
 
       {/* Basic Usage */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">
           Basic Usage Code
         </h2>
-        <p className="text-gray-300 mb-4">
+        <p className="text-secondary mb-4">
           Call <code>toast()</code> directly - this is the whole API for the
           simple case.
         </p>
@@ -61,8 +61,8 @@ function BasicExample() {
 
       {/* Setup */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">Setup</h2>
-        <p className="text-gray-200 mb-3">
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">Setup</h2>
+        <p className="text-foreground mb-3">
           <code>ToastProvider</code> renders the toast viewport - mount it{" "}
           <strong>once</strong> near your app root, the same way you'd mount
           a single <code>{"<Toaster />"}</code> in react-hot-toast. It
@@ -88,8 +88,8 @@ export default function App({ Component, pageProps }) {
 
       {/* How it Works */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">How it Works</h2>
-        <p className="text-gray-200 mb-3">
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">How it Works</h2>
+        <p className="text-foreground mb-3">
           Toasts live in a small module-level store, not React context -
           the same architecture react-hot-toast uses internally. That's
           what makes <code>toast()</code> callable from anywhere:{" "}
@@ -97,7 +97,7 @@ export default function App({ Component, pageProps }) {
           renders whatever's in it.
         </p>
 
-        <ul className="list-disc pl-5 space-y-2 text-gray-200">
+        <ul className="list-disc pl-5 space-y-2 text-foreground">
           <li>
             <code>toast()</code> accepts either a simple string or a
             structured object, and always returns the toast's{" "}
@@ -133,11 +133,11 @@ export default function App({ Component, pageProps }) {
 
       {/* Template Buttons */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">
           Template Buttons
         </h2>
 
-        <p className="text-gray-200 mb-3">
+        <p className="text-foreground mb-3">
           Pre-built button examples for quickly triggering different toast
           types. These are useful for testing, prototyping, or copying into
           real UI flows.
@@ -216,11 +216,11 @@ export default function App({ Component, pageProps }) {
 
       {/* Loading & Promises */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">
           Loading & Promises
         </h2>
 
-        <p className="text-gray-200 mb-3">
+        <p className="text-foreground mb-3">
           The signature react-hot-toast pattern: show a spinner toast for an
           async action, then let it morph into success or error automatically
           - no manual dismiss-and-replace bookkeeping.
@@ -251,14 +251,14 @@ export default function App({ Component, pageProps }) {
                   },
                 )
               }
-              className="px-4 py-2 bg-primary text-white rounded-lg hover:opacity-90 transition"
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition"
             >
               Simulate Save
             </button>
           }
         />
 
-        <p className="text-gray-400 text-sm mt-4 mb-3">
+        <p className="text-muted-foreground text-sm mt-4 mb-3">
           For finer control, drive the same in-place update manually with{" "}
           <code>toast.loading()</code> and a matched <code>id</code>:
         </p>
@@ -278,16 +278,16 @@ try {
 
       {/* String Shortcut */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">
           String Shortcut
         </h2>
-        <p className="text-gray-200 mb-3">
+        <p className="text-foreground mb-3">
           Passing a string is the quickest way to display a toast. The string
           is automatically used as the description, making it perfect for
           simple, one-line notifications.
         </p>
 
-        <p className="text-gray-400 mb-3 text-sm">
+        <p className="text-muted-foreground mb-3 text-sm">
           Use this when you don't need titles, types, or advanced
           customization.
         </p>
@@ -300,10 +300,10 @@ try {
 
       {/* Shorthand Methods */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">
           Shorthand Methods
         </h2>
-        <p className="text-gray-200 mb-3">
+        <p className="text-foreground mb-3">
           Use built-in helper methods for common notification types. These
           methods automatically apply styling, icons, and semantic meaning.
         </p>
@@ -320,9 +320,9 @@ toast.loading("Working on it...");`}
 
       {/* Position */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">Position</h2>
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">Position</h2>
 
-        <p className="text-gray-200 mb-3">
+        <p className="text-foreground mb-3">
           Set where the toast stack anchors on <code>ToastProvider</code>.
           Defaults to <code>"bottom-right"</code>.
         </p>
@@ -334,7 +334,7 @@ toast.loading("Working on it...");`}
 </ToastProvider>`}
         />
 
-        <p className="text-gray-400 text-sm mt-3">
+        <p className="text-muted-foreground text-sm mt-3">
           Options: <code>top-left</code>, <code>top-center</code>,{" "}
           <code>top-right</code>, <code>bottom-left</code>,{" "}
           <code>bottom-center</code>, <code>bottom-right</code>.
@@ -343,9 +343,9 @@ toast.loading("Working on it...");`}
 
       {/* Variants */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">Variants</h2>
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">Variants</h2>
 
-        <p className="text-gray-200 mb-3">
+        <p className="text-foreground mb-3">
           <code>variant</code> controls surface emphasis, independent of{" "}
           <code>type</code> (success/error/warning/info/loading). The
           default, <code>"light"</code>, is a clean neutral card with only
@@ -391,7 +391,7 @@ toast.success("Dark variant", {
                     description: "Tinted background style",
                   })
                 }
-                className="px-4 py-2 bg-zinc-800 text-white rounded-lg"
+                className="px-4 py-2 bg-muted text-foreground rounded-lg"
               >
                 Soft
               </button>
@@ -403,7 +403,7 @@ toast.success("Dark variant", {
                     description: "Strong visual emphasis",
                   })
                 }
-                className="px-4 py-2 bg-black text-white rounded-lg"
+                className="px-4 py-2 bg-background text-foreground rounded-lg"
               >
                 Dark
               </button>
@@ -414,11 +414,11 @@ toast.success("Dark variant", {
 
       {/* Customization */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">
           Customization
         </h2>
 
-        <p className="text-gray-200 mb-3">
+        <p className="text-foreground mb-3">
           Toasts are fully customizable using className and style overrides,
           down to individual sections like title, description, and icon -
           and <code>icon</code> lets you swap in any custom node in place of
@@ -466,11 +466,11 @@ toast.success("Dark variant", {
 
       {/* Variant Guidelines */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">
           When to Use Each Variant
         </h2>
 
-        <ul className="list-disc pl-5 space-y-2 text-gray-200">
+        <ul className="list-disc pl-5 space-y-2 text-foreground">
           <li>
             <strong>light (default):</strong> Everyday feedback - the clean,
             neutral look that fits most apps out of the box.
@@ -488,10 +488,10 @@ toast.success("Dark variant", {
 
       {/* Advanced Usage */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">
           Advanced Usage
         </h2>
-        <p className="text-gray-200 mb-3">
+        <p className="text-foreground mb-3">
           For full control, pass an object to <code>toast()</code>. This
           allows you to define title, description, type, and duration for
           each notification.
@@ -510,10 +510,10 @@ toast.success("Dark variant", {
 
       {/* Dismiss Control */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">
           Dismiss Control
         </h2>
-        <p className="text-gray-200 mb-3">
+        <p className="text-foreground mb-3">
           Every <code>toast()</code> call returns the toast's <code>id</code>{" "}
           - capture it to dismiss that specific toast later, or call{" "}
           <code>toast.dismiss()</code> with no arguments to clear everything.
@@ -532,7 +532,7 @@ toast.dismiss(id);
 toast.dismiss();`}
         />
 
-        <p className="text-gray-400 mt-3 text-sm">
+        <p className="text-muted-foreground mt-3 text-sm">
           If you're using the hook instead, <code>useToast()</code> exposes
           the identical function as <code>dismiss</code>:{" "}
           <code>{"const { toast, dismiss } = useToast();"}</code>
@@ -541,10 +541,10 @@ toast.dismiss();`}
 
       {/* Shorthand with Options */}
       <section>
-        <h2 className="text-2xl font-semibold mb-4 text-white">
+        <h2 className="text-2xl font-semibold mb-4 text-foreground">
           Shorthand with Options
         </h2>
-        <p className="text-gray-200 mb-3">
+        <p className="text-foreground mb-3">
           Combine shorthand methods with additional options for more
           expressive notifications while keeping your code clean.
         </p>
@@ -567,7 +567,7 @@ const AlertDocs = () => {
       <div className="font-primary min-h-screen">
         <div className="space-y-10">
           <header>
-            <h1 className="text-4xl font-extrabold mb-3 text-white">
+            <h1 className="text-4xl font-extrabold mb-3 text-foreground">
               Toast Component
             </h1>
 
@@ -581,7 +581,7 @@ const AlertDocs = () => {
               styling and icons for clear visual communication.
             </p>
 
-            <p className="text-sm text-gray-300 mt-3 leading-relaxed">
+            <p className="text-sm text-secondary mt-3 leading-relaxed">
               Built around a global store rather than React context, so{" "}
               <code>toast()</code> works from event handlers, API clients,
               and utility files alike. Includes auto-dismiss, manual
@@ -593,11 +593,11 @@ const AlertDocs = () => {
 
           {/* Overview */}
           <section>
-            <h2 className="text-2xl font-semibold mb-2 text-white">
+            <h2 className="text-2xl font-semibold mb-2 text-foreground">
               What It Does
             </h2>
 
-            <div className="text-sm text-gray-200 space-y-3">
+            <div className="text-sm text-foreground space-y-3">
               <div className="flex gap-3">
                 <Check size={15} className="text-primary" />
                 <div>
@@ -660,7 +660,7 @@ const AlertDocs = () => {
 
           {/* Import */}
           <section>
-            <h2 className="text-2xl font-semibold mb-4 text-white">
+            <h2 className="text-2xl font-semibold mb-4 text-foreground">
               Import Component From Library
             </h2>
 
@@ -676,17 +676,17 @@ const AlertDocs = () => {
 
           {/* Common Mistakes */}
           <section>
-            <h2 className="text-2xl font-semibold text-white mb-4">
+            <h2 className="text-2xl font-semibold text-foreground mb-4">
               Common Mistakes
             </h2>
 
-            <div className="space-y-4 text-sm text-gray-200">
+            <div className="space-y-4 text-sm text-foreground">
               <div className="flex items-start gap-2 text-red-500">
                 <X size={16} className="mt-1" />
                 <div>
                   <code>{"toast('Hello')"}</code> with no{" "}
                   <code>{"<ToastProvider>"}</code> mounted anywhere
-                  <p className="text-gray-200 text-xs mt-1">
+                  <p className="text-foreground text-xs mt-1">
                     This no longer throws - the call succeeds, but nothing
                     renders. Mount <code>ToastProvider</code> once near
                     your app root so there's somewhere for toasts to show
@@ -699,7 +699,7 @@ const AlertDocs = () => {
                 <X size={16} className="mt-1" />
                 <div>
                   <code>{`<ToastProvider>`}</code> mounted more than once
-                  <p className="text-gray-200 text-xs mt-1">
+                  <p className="text-foreground text-xs mt-1">
                     Every provider renders the same global toast list -
                     mounting two shows every toast twice, the same caveat
                     react-hot-toast's <code>{"<Toaster />"}</code> has.
@@ -711,7 +711,7 @@ const AlertDocs = () => {
                 <X size={16} className="mt-1" />
                 <div>
                   <code>{`toast({ duration: "5000" })`}</code>
-                  <p className="text-gray-200 text-xs mt-1">
+                  <p className="text-foreground text-xs mt-1">
                     Duration must be a number (milliseconds), not a string.
                   </p>
                 </div>
@@ -721,7 +721,7 @@ const AlertDocs = () => {
                 <Check size={16} className="mt-1" />
                 <div>
                   <code>{`<ToastProvider><App /></ToastProvider>`}</code>
-                  <p className="text-gray-200 text-xs mt-1">
+                  <p className="text-foreground text-xs mt-1">
                     Mounted once, near the root - correct setup.
                   </p>
                 </div>
@@ -731,11 +731,11 @@ const AlertDocs = () => {
 
           {/* Pro Tips */}
           <section>
-            <h2 className="text-2xl font-semibold text-white mb-3">
+            <h2 className="text-2xl font-semibold text-foreground mb-3">
               Pro Tips
             </h2>
 
-            <div className="text-gray-200 space-y-3">
+            <div className="text-foreground space-y-3">
               <ul className="list-disc list-inside space-y-2">
                 <li>
                   Reach for <code>toast.promise()</code> for any async

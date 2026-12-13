@@ -1,21 +1,34 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import AudienceMap from "@/components/landing/AudienceMap";
-import ClosingSection from "@/components/landing/ClosingSection";
-import LiveShowcase from "@/components/landing/LiveShowcase";
-import PipelineSection from "@/components/landing/PipelineSection";
-import ProductHero from "@/components/landing/ProductHero";
-import ScrollRail from "@/components/landing/ScrollRail";
+import AgentShowcase from "@/components/home/AgentShowcase";
+import Capabilities from "@/components/home/Capabilities";
+import FinalCta from "@/components/home/FinalCta";
+import HomeFaq from "@/components/home/HomeFaq";
+import WorksWith from "@/components/home/WorksWith";
+import HomeHero from "@/components/home/HomeHero";
+import UntangleCompare from "@/components/home/UntangleCompare";
+import SceneScroll from "@/components/home/SceneScroll";
 import SectionHeading from "@/components/landing/SectionHeading";
-import UntangleSection from "@/components/landing/UntangleSection";
 import { MotionPreferenceProvider } from "@/components/patterns/MotionPreference";
 import { blogPosts } from "@/lib/blogPosts";
+import { sidebarSections } from "@/lib/docsNav";
+
+// Component pages = every docs sidebar entry outside the guide sections.
+const GUIDE_SECTIONS = new Set(["Getting Started", "AI & Integrations", "Resources"]);
+const FACTS = {
+  components: sidebarSections
+    .filter((section) => !GUIDE_SECTIONS.has(section.title))
+    .reduce((total, section) => total + section.links.length, 0),
+  layouts: 48,
+  tools: 10,
+  frameworks: 4,
+};
 
 const FAQS = [
   {
     question: "What is Neuctra UI?",
     answer:
-      "Neuctra UI is a React component library and design system with reusable UI components, semantic theme tokens, setup guidance, and AI-assisted development tools.",
+      "Neuctra UI is a React component library and design system: reusable components, semantic theme tokens, a setup CLI, and an MCP server that lets AI assistants design pages with those components.",
   },
   {
     question: "Is Neuctra UI free to use?",
@@ -39,6 +52,16 @@ const FAQS = [
       "Tailwind must scan the installed component package. Tailwind v4 uses an @source directive in the global stylesheet; Tailwind v3 uses the content configuration. The path depends on your stylesheet location.",
   },
   {
+    question: "What does the Neuctra UI MCP do?",
+    answer:
+      "It connects to Claude Code, Cursor, VS Code or Codex and acts as a design agent. It sets up the project, asks about style, animation and the main action before designing, plans each section with real component props, and validates the code it writes.",
+  },
+  {
+    question: "Will Aceternity UI or React Bits change my theme?",
+    answer:
+      "No. The setup tool adds them as an effects layer for backgrounds, hover and motion. It never runs shadcn init, so Neuctra keeps your colour tokens and stays the source of forms, cards, buttons and other reusable components.",
+  },
+  {
     question:
       "Can the Neuctra UI assistant help with a project using another UI library?",
     answer:
@@ -49,59 +72,23 @@ const FAQS = [
 export default function LandingPage() {
   return (
     <MotionPreferenceProvider>
-      {/* Framer Motion renders entrance states as hidden in the static HTML,
-          and the sideways track needs its own scrolling without JavaScript. */}
+      {/* Reveal effects start hidden until JavaScript runs. */}
       <noscript>
-        <style>{`[data-reveal]{opacity:1!important;transform:none!important}[data-draw]{stroke-dasharray:none!important}[data-track]{overflow-x:auto}`}</style>
+        <style>{`[data-fade]{visibility:visible!important}[data-lazy-img] img{opacity:1!important}`}</style>
       </noscript>
 
-      <ScrollRail />
-
-      <div className="relative bg-background text-foreground">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[60rem] opacity-[0.05] [mask-image:linear-gradient(to_bottom,#000,transparent)]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
-
-        <ProductHero />
-        <UntangleSection />
-        <PipelineSection />
-        <LiveShowcase />
-        <AudienceMap />
-
-        <section
-          aria-labelledby="neuctra-faq-heading"
-          className="relative z-10 mx-auto max-w-4xl px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8"
-        >
-          <SectionHeading id="neuctra-faq-heading" title="Questions" />
-          <div className="mt-10 divide-y divide-border border-y border-border">
-            {FAQS.map((faq) => (
-              <details key={faq.question} className="group py-5">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-left font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-primary">
-                  {faq.question}
-                  <span
-                    aria-hidden="true"
-                    className="text-xl font-normal text-primary transition-transform duration-200 group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="max-w-3xl pb-2 pr-8 text-sm leading-7 text-secondary sm:text-base">
-                  {faq.answer}
-                </p>
-              </details>
-            ))}
-          </div>
-        </section>
+      <div className="bg-background text-foreground">
+        <HomeHero facts={FACTS} />
+        <WorksWith />
+        <UntangleCompare />
+        <SceneScroll />
+        <AgentShowcase />
+        <Capabilities componentCount={FACTS.components} />
+        <HomeFaq faqs={FAQS} />
 
         <section
           aria-labelledby="react-ui-guides-heading"
-          className="relative z-10 mx-auto max-w-7xl px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8"
+          className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8"
         >
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <SectionHeading
@@ -121,28 +108,23 @@ export default function LandingPage() {
             {blogPosts.slice(0, 3).map((post) => (
               <article
                 key={post.slug}
-                className="rounded-2xl border border-border bg-card p-5"
+                className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/50"
               >
                 <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                   {post.category}
                 </p>
                 <h3 className="mt-3 text-lg font-semibold leading-snug text-foreground">
-                  <Link
-                    href={`/blog/${post.slug}`}
-                    className="hover:text-primary"
-                  >
+                  <Link href={`/blog/${post.slug}`} className="hover:text-primary">
                     {post.title}
                   </Link>
                 </h3>
-                <p className="mt-3 text-sm leading-6 text-secondary">
-                  {post.summary}
-                </p>
+                <p className="mt-3 text-sm leading-6 text-secondary">{post.summary}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <ClosingSection />
+        <FinalCta />
       </div>
     </MotionPreferenceProvider>
   );

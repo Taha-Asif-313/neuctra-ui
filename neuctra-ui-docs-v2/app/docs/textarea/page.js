@@ -24,10 +24,10 @@ const TextareaDocs = () => {
       <div className="space-y-12">
         {/* Header */}
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             Textarea Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed">
+          <p className="text-sm text-foreground leading-relaxed">
             The <span className="text-primary font-semibold">Textarea</span>{" "}
             component is a modern, flexible multiline input built for
             real-world applications. It supports{" "}
@@ -41,7 +41,7 @@ const TextareaDocs = () => {
 
         {/* Import */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Import Component From Library
           </h2>
           <CodeBlock
@@ -52,7 +52,7 @@ const TextareaDocs = () => {
 
         {/* Basic */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
 
@@ -67,7 +67,7 @@ const TextareaDocs = () => {
 
         {/* Basic */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage
           </h2>
 
@@ -85,11 +85,11 @@ const TextareaDocs = () => {
 
         {/* Auto Resize */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Auto Resize (Core Feature)
           </h2>
 
-          <p className="text-gray-400 mb-4">
+          <p className="text-muted-foreground mb-4">
             Automatically grows with content like modern chat apps. Stops at a
             max height and becomes scrollable.
           </p>
@@ -115,11 +115,11 @@ const TextareaDocs = () => {
 
         {/* Chat Example */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Chat-style Input (Enter to Send)
           </h2>
 
-          <p className="text-gray-400 mb-4">
+          <p className="text-muted-foreground mb-4">
             Behaves like ChatGPT: press Enter to submit, Shift + Enter for new
             line.
           </p>
@@ -157,7 +157,7 @@ const TextareaDocs = () => {
 
         {/* Validation */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Validation States
           </h2>
 
@@ -197,7 +197,7 @@ const TextareaDocs = () => {
 
         {/* Character Count */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Character Limit
           </h2>
 
@@ -215,7 +215,7 @@ const TextareaDocs = () => {
 
         {/* Custom Styling */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Custom Styling
           </h2>
 
@@ -240,13 +240,13 @@ const TextareaDocs = () => {
 
         {/* Props */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Props Table
           </h2>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="p-3 text-left">Prop</th>
                   <th className="p-3 text-left">Type</th>
@@ -255,7 +255,7 @@ const TextareaDocs = () => {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3">label</td>
                   <td className="p-3">string</td>
@@ -457,7 +457,7 @@ const TextareaDocs = () => {
 
         {/* Mistakes */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Common Mistakes
           </h2>
 
@@ -466,7 +466,7 @@ const TextareaDocs = () => {
               <X size={16} />
               <div>
                 <code>{'<Textarea rows="5" />'}</code>
-                <p className="text-gray-500 text-xs">
+                <p className="text-muted-foreground text-xs">
                   Avoid rows when using autoResize.
                 </p>
               </div>
@@ -476,7 +476,7 @@ const TextareaDocs = () => {
               <Check size={16} />
               <div>
                 <code>{"<Textarea maxRows={6} />"}</code>
-                <p className="text-gray-500 text-xs">
+                <p className="text-muted-foreground text-xs">
                   Use minRows / maxRows instead.
                 </p>
               </div>

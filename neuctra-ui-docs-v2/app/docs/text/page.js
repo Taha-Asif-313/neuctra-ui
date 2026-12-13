@@ -21,11 +21,11 @@ const TextDocs = () => {
       <div className="space-y-12">
         {/* ---------------- Header ---------------- */}
         <header>
-          <Text as="h1" className="text-4xl mb-3 font-extrabold text-white">
+          <Text as="h1" className="text-4xl mb-3 font-extrabold text-foreground">
             Text Component
           </Text>
 
-          <Text as="p" className="leading-relaxed text-gray-300">
+          <Text as="p" className="leading-relaxed text-secondary">
             The{" "}
             <span className="font-semibold text-primary">Text</span>{" "}
             component is a lightweight and modern typography primitive for
@@ -37,7 +37,7 @@ const TextDocs = () => {
 
         {/* ---------------- Import ---------------- */}
         <section>
-          <h2 className="text-2xl font-semibold mb-3 text-white">
+          <h2 className="text-2xl font-semibold mb-3 text-foreground">
             Import Component From Library
           </h2>
 
@@ -46,7 +46,7 @@ const TextDocs = () => {
 
         {/* ---------------- Basic Code ---------------- */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
 
@@ -60,7 +60,7 @@ const TextDocs = () => {
 
         {/* ---------------- Basic Preview ---------------- */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage
           </h2>
 
@@ -79,7 +79,7 @@ const TextDocs = () => {
 
         {/* ---------------- Transform ---------------- */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Text Transform
           </h2>
 
@@ -94,7 +94,7 @@ const TextDocs = () => {
 
         {/* ---------------- Decorations ---------------- */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Text Decorations
           </h2>
 
@@ -117,7 +117,7 @@ const TextDocs = () => {
 
         {/* ---------------- Colors ---------------- */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Text Colors
           </h2>
 
@@ -140,7 +140,7 @@ const TextDocs = () => {
 
         {/* ---------------- Truncate ---------------- */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Truncate Text
           </h2>
 
@@ -163,7 +163,7 @@ const TextDocs = () => {
 
         {/* ---------------- Anchor ---------------- */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Links (Anchor Mode)
           </h2>
 
@@ -186,18 +186,18 @@ const TextDocs = () => {
 
         {/* ---------------- Props Table ---------------- */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Props Table
           </h2>
 
-          <p className="text-gray-400 mb-3">
+          <p className="text-muted-foreground mb-3">
             Complete list of available props for the <code>Text</code>{" "}
             component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="text-left p-3">Prop</th>
                   <th className="text-left p-3">Type</th>
@@ -206,7 +206,7 @@ const TextDocs = () => {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3">as</td>
                   <td className="p-3">HTMLElementTag</td>
@@ -295,18 +295,18 @@ const TextDocs = () => {
 
         {/* ---------------- Mistakes ---------------- */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Common Mistakes
           </h2>
 
-          <div className="space-y-4 text-sm text-gray-300">
+          <div className="space-y-4 text-sm text-secondary">
             <div className="flex items-start gap-2 text-red-500">
               <X size={16} className="mt-1" />
 
               <div>
                 <code>{"<Text truncate={3} />"}</code>
 
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   truncate only accepts boolean values.
                 </p>
               </div>
@@ -318,7 +318,7 @@ const TextDocs = () => {
               <div>
                 <code>{'<Text as="a" color="muted" />'}</code>
 
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Anchor elements automatically receive link styling.
                 </p>
               </div>
@@ -330,7 +330,7 @@ const TextDocs = () => {
               <div>
                 <code>{'<Text className="font-bold text-xl" />'}</code>
 
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Use Tailwind utility classes for typography customization.
                 </p>
               </div>
@@ -340,9 +340,9 @@ const TextDocs = () => {
 
         {/* ---------------- Pro Tips ---------------- */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-3">Pro Tips</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-3">Pro Tips</h2>
 
-          <ul className="text-gray-200 space-y-2 list-disc list-inside">
+          <ul className="text-foreground space-y-2 list-disc list-inside">
             <li>
               Use <code>as</code> for semantic HTML structure.
             </li>

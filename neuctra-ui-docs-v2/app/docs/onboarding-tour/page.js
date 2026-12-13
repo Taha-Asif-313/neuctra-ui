@@ -113,9 +113,9 @@ function ControlledStepDemo() {
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -123,12 +123,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([name, type, def, desc]) => (
             <tr key={name}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{name}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{desc}</td>
             </tr>
           ))}
@@ -172,10 +172,10 @@ const OnboardingTourDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             OnboardingTour Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A guided product walkthrough that anchors a tooltip card to real
             elements, dims the rest of the page with a spotlight, and supports
             keyboard navigation, controlled steps and custom labels.
@@ -183,17 +183,17 @@ const OnboardingTourDocs = () => {
         </header>
 
         <section aria-labelledby="OnboardingTour-import">
-          <h2 id="OnboardingTour-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="OnboardingTour-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { OnboardingTour } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="OnboardingTour-example-0">
-          <h2 id="OnboardingTour-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="OnboardingTour-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Mark targets with a data attribute and reference them by selector.
             The target is scrolled into view and the card flips to stay on screen.
           </p>
@@ -234,10 +234,10 @@ const [finished, setFinished] = useState(false);
         </section>
 
         <section aria-labelledby="OnboardingTour-example-1">
-          <h2 id="OnboardingTour-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="OnboardingTour-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Controlled Steps and Custom Labels
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Control step to resume a tour or jump to a section. labels renames
             the buttons; closeOnOverlayClick lets users dismiss by clicking the
             backdrop.
@@ -271,10 +271,10 @@ const [step, setStep] = useState(0);
         </section>
 
         <section aria-labelledby="OnboardingTour-example-2">
-          <h2 id="OnboardingTour-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="OnboardingTour-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Show Once Per User
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A common pattern: open the tour on first visit and remember
             completion. Read storage in an effect so server rendering stays safe.
           </p>
@@ -299,27 +299,27 @@ const markDone = () => localStorage.setItem("tour-done", "1");
         </section>
 
         <section aria-labelledby="OnboardingTour-props">
-          <h2 id="OnboardingTour-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="OnboardingTour-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">All available props for the OnboardingTour component.</p>
+          <p className="text-sm text-muted-foreground mb-4">All available props for the OnboardingTour component.</p>
           <PropsTable rows={tourProps} />
         </section>
 
         <section aria-labelledby="TourStep-props">
-          <h2 id="TourStep-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="TourStep-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             TourStep
           </h2>
-          <p className="text-sm text-gray-400 mb-4">Shape of each entry in steps.</p>
+          <p className="text-sm text-muted-foreground mb-4">Shape of each entry in steps.</p>
           <PropsTable rows={stepProps} />
         </section>
 
         <section aria-labelledby="OnboardingTour-a11y">
-          <h2 id="OnboardingTour-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="OnboardingTour-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>The card is a role="dialog" with aria-modal, labelled by the step title and described by its content.</li>
             <li>Focus is trapped in the card while open and returns to the element that opened the tour.</li>
             <li>Escape closes the tour; Arrow Right and Arrow Left move to the next and previous step.</li>

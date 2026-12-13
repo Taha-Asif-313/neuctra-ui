@@ -21,7 +21,7 @@ const ImageDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             Image Component
           </h1>
           <p className="text-sm leading-relaxed">
@@ -35,7 +35,7 @@ const ImageDocs = () => {
 
         {/* Import */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Import Component From Library
           </h2>
           <CodeBlock code={`import { Image } from "@neuctra/ui";`} />
@@ -43,10 +43,10 @@ const ImageDocs = () => {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Start with a simple image. The component provides responsive and
             stylable image support with overlays, aspect ratios, and
             interactions.
@@ -71,7 +71,7 @@ function BasicExample() {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Example
           </h2>
           <CodePreviewBlock
@@ -90,7 +90,7 @@ function BasicExample() {
 
         {/* Advanced Examples */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Advanced Usage
           </h2>
 
@@ -113,12 +113,12 @@ function BasicExample() {
                   height={250}
                   className="rounded-2xl overflow-hidden"
                   overlay={
-                    <Container className="h-full flex flex-col justify-end p-5 gap-1 text-white transition-all duration-500">
+                    <Container className="h-full flex flex-col justify-end p-5 gap-1 text-foreground transition-all duration-500">
                       <Text className="text-lg font-semibold tracking-tight">
                         Hello Developer!
                       </Text>
 
-                      <Text className="text-sm text-gray-300">
+                      <Text className="text-sm text-secondary">
                         I am container
                       </Text>
 
@@ -183,16 +183,16 @@ function BasicExample() {
 
         {/* Props Table */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Props Table
           </h2>
-          <p className="text-gray-400 mb-3">
+          <p className="text-muted-foreground mb-3">
             All available props for the Image component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="text-left p-3">Prop</th>
                   <th className="text-left p-3">Type</th>
@@ -201,7 +201,7 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3">src</td>
                   <td className="p-3">string</td>
@@ -411,15 +411,15 @@ function BasicExample() {
 
         {/* Common Mistakes */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Common Mistakes
           </h2>
-          <div className="space-y-4 text-sm text-gray-300">
+          <div className="space-y-4 text-sm text-secondary">
             <div className="flex items-start gap-2 text-red-500">
               <X size={16} className="mt-1" />
               <div>
                 <code>{'<Image width="50px" height="50px" />'}</code>
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Use responsive numbers or percentages, not raw CSS strings
                   for better consistency.
                 </p>
@@ -429,7 +429,7 @@ function BasicExample() {
               <X size={16} className="mt-1" />
               <div>
                 <code>{'<Image src="" />'}</code>
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Always provide src or a fallback to avoid empty
                   placeholders.
                 </p>
@@ -439,7 +439,7 @@ function BasicExample() {
               <Check size={16} className="mt-1" />
               <div>
                 <code>{'<Image className="rounded shadow" />'}</code>
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Use className or style for visual adjustments.
                 </p>
               </div>
@@ -449,8 +449,8 @@ function BasicExample() {
 
         {/* Pro Tips */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-3">Pro Tips</h2>
-          <div className="text-gray-200 space-y-3">
+          <h2 className="text-2xl font-semibold text-foreground mb-3">Pro Tips</h2>
+          <div className="text-foreground space-y-3">
             <ul className="list-disc list-inside space-y-1">
               <li>Use aspectRatio to maintain consistent layouts.</li>
               <li>Apply radius and shadow for card-like styling.</li>

@@ -18,6 +18,7 @@ export function registerNeuctraUiSetupTool(server, data = {}) {
         confirmClear: z.boolean().optional().describe("Explicit confirmation to remove files from a populated unrecognized directory before scaffolding."),
         effects: z.array(z.enum(["aceternity", "react-bits"])).optional().describe("Effect libraries to add on top of Neuctra UI. Defaults to both; pass [] for Neuctra UI only."),
         mcpClient: z.enum(["claude", "cursor", "vscode", "codex", "none"]).optional().describe("Agent to register the shadcn MCP server for (search/install Aceternity and React Bits). Defaults to claude (.mcp.json); codex returns the config.toml snippet."),
+        reinitialize: z.boolean().optional().describe("Re-run the Neuctra CLI on a project that already has Neuctra UI. Off by default: existing projects keep their customised theme and providers and only get the effects layer. Passing primaryColor also re-runs it."),
         confirmReplace: z.boolean().optional().describe("Explicit confirmation to replace an existing detected framework with a different one."),
       },
     },

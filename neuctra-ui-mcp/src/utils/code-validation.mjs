@@ -43,24 +43,29 @@ function extractImportSources(code) {
   return [...code.matchAll(/(?:from\s+|import\s*)["']([^"']+)["']/g)].map((match) => match[1]);
 }
 
-function extractNeuctraImports(code) {
+// Names bound by every import, split into @neuctra/ui and everything else.
+function extractImports(code) {
   const sources = [];
   const names = new Set();
-  const pattern = /import\s+([\s\S]*?)\s+from\s+["'](@neuctra\/ui[^"']*)["']/g;
+  const otherNames = new Set();
+  // The clause cannot contain a quote, so one match never spans two imports.
+  const pattern = /import\s+([^"';]*?)\s+from\s+["']([^"']+)["']/g;
   for (const match of code.matchAll(pattern)) {
-    const clause = match[1];
-    sources.push(match[2]);
+    const [, clause, source] = match;
+    const isNeuctra = /^@neuctra\/ui(?:\/|$)/.test(source);
+    if (isNeuctra) sources.push(source);
+    const target = isNeuctra ? names : otherNames;
     const named = clause.match(/\{([^}]*)\}/);
     if (named) {
       for (const part of named[1].split(",")) {
         const name = part.trim().split(/\s+as\s+/).pop()?.trim();
-        if (name) names.add(name);
+        if (name) target.add(name);
       }
     }
     const defaultName = clause.match(/^\s*([A-Za-z_][\w]*)\s*(?:,|$)/);
-    if (defaultName) names.add(defaultName[1]);
+    if (defaultName) target.add(defaultName[1]);
   }
-  return { sources: unique(sources), names };
+  return { sources: unique(sources), names, otherNames };
 }
 
 // Skip a quoted string or template literal starting at `i`; returns the index
@@ -154,7 +159,7 @@ export function validateUiCode(code, {
   };
 
   const importSources = extractImportSources(text);
-  const neuctraImports = extractNeuctraImports(text);
+  const neuctraImports = extractImports(text);
   const tags = extractTags(text);
   const usedNames = unique(tags.map((tag) => tag.name));
   const usedNeuctraComponents = usedNames.filter((name) => neuctraImports.names.has(name));
@@ -177,7 +182,8 @@ export function validateUiCode(code, {
 
   for (const name of usedNames) {
     const component = byName.get(name);
-    if (!component) continue;
+    // A same-named component from another package (next/image's Image) is not a Neuctra one.
+    if (!component || neuctraImports.otherNames.has(name)) continue;
     if (!neuctraImports.names.has(name)) {
       add("warning", `${name} looks like a Neuctra component but was not imported from @neuctra/ui.`, {
         component: name,

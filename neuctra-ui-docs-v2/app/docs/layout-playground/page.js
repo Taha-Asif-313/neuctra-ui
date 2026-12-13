@@ -135,7 +135,7 @@ const LayoutPlayground = () => {
     .map(
       (_, index) => `<div className="${itemClassName}">
     <h3 className="font-semibold">Block ${index + 1}</h3>
-    <p className="text-sm text-zinc-300 mt-1">Reusable layout item.</p>
+    <p className="text-sm text-secondary mt-1">Reusable layout item.</p>
   </div>`,
     )
     .join("\n  ")}
@@ -153,10 +153,10 @@ const LayoutPlayground = () => {
   return (
     <div className="space-y-8 min-h-screen">
       <header className="space-y-3">
-        <h1 className="text-4xl font-extrabold text-white">
+        <h1 className="text-4xl font-extrabold text-foreground">
           Layout Playground
         </h1>
-        <p className="text-gray-300 max-w-3xl text-sm leading-relaxed">
+        <p className="text-secondary max-w-3xl text-sm leading-relaxed">
           Build modern flex and grid layouts with live controls, preview the
           result instantly, then copy production-ready JSX for your app.
         </p>
@@ -164,10 +164,10 @@ const LayoutPlayground = () => {
 
       <section className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-1">
-          <Container className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
+          <Container className="rounded-2xl border border-border bg-card/70 p-5">
             <div className="flex items-center gap-2 mb-4">
               <Wand2 size={18} className="text-primary" />
-              <h2 className="text-lg font-semibold text-white">Builder</h2>
+              <h2 className="text-lg font-semibold text-foreground">Builder</h2>
             </div>
 
             <div className="space-y-4">
@@ -179,7 +179,7 @@ const LayoutPlayground = () => {
                   onValueChange={setMode}
                   placeholder="Select layout mode"
                 />
-                <p className="text-xs text-zinc-400 mt-2">
+                <p className="text-xs text-muted-foreground mt-2">
                   {MODE_OPTIONS.find((option) => option.value === mode)
                     ?.description || "Choose your layout style"}
                 </p>
@@ -199,7 +199,7 @@ const LayoutPlayground = () => {
 
               {mode !== "sidebar" && (
                 <div>
-                  <label className="block text-xs uppercase tracking-wide text-zinc-400 mb-2">
+                  <label className="block text-xs uppercase tracking-wide text-muted-foreground mb-2">
                     Number of Items
                   </label>
                   <input
@@ -212,7 +212,7 @@ const LayoutPlayground = () => {
                     }
                     className="w-full accent-primary"
                   />
-                  <p className="text-xs text-zinc-400 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     {itemCount} items
                   </p>
                 </div>
@@ -253,7 +253,7 @@ const LayoutPlayground = () => {
               )}
 
               <div className="pt-1">
-                <p className="text-xs uppercase tracking-wide text-zinc-400 mb-2">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
                   Quick Presets
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -290,12 +290,12 @@ const LayoutPlayground = () => {
             language="jsx"
             code={generatedCode}
             previewContent={
-              <Container className="rounded-2xl border border-zinc-800 bg-gradient-to-b from-zinc-900 to-zinc-950 p-5">
+              <Container className="rounded-2xl border border-border bg-gradient-to-b from-card to-background p-5">
                 <div className="flex items-center justify-between mb-4">
-                  <p className="text-sm text-zinc-400">
+                  <p className="text-sm text-muted-foreground">
                     Live canvas for your generated layout
                   </p>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/90 px-3 py-1 text-xs text-zinc-300">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3 py-1 text-xs text-secondary">
                     <LayoutGrid size={14} />
                     {mode}
                   </span>
@@ -305,20 +305,20 @@ const LayoutPlayground = () => {
                   {mode === "sidebar" ? (
                     <>
                       <aside className={itemClassName}>
-                        <h3 className="text-base font-semibold text-white">
+                        <h3 className="text-base font-semibold text-foreground">
                           Sidebar
                         </h3>
-                        <ul className="text-sm text-zinc-300 mt-2 space-y-1">
+                        <ul className="text-sm text-secondary mt-2 space-y-1">
                           <li>Overview</li>
                           <li>Analytics</li>
                           <li>Settings</li>
                         </ul>
                       </aside>
                       <main className={itemClassName}>
-                        <h3 className="text-base font-semibold text-white">
+                        <h3 className="text-base font-semibold text-foreground">
                           Content Area
                         </h3>
-                        <p className="text-sm text-zinc-300 mt-2">
+                        <p className="text-sm text-secondary mt-2">
                           Add cards, forms, charts, or tables here.
                         </p>
                       </main>
@@ -326,10 +326,10 @@ const LayoutPlayground = () => {
                   ) : (
                     items.map((item) => (
                       <div key={item} className={itemClassName}>
-                        <h3 className="font-semibold text-white">
+                        <h3 className="font-semibold text-foreground">
                           Block {item}
                         </h3>
-                        <p className="text-sm text-zinc-300 mt-1">
+                        <p className="text-sm text-secondary mt-1">
                           Clean reusable section for your UI.
                         </p>
                       </div>
@@ -351,14 +351,14 @@ const layoutClassName = "${wrapperClassName}";
 </Container>`}
           />
 
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+          <div className="rounded-2xl border border-border bg-card/60 p-5">
             <div className="flex items-center gap-2 mb-2">
               <Sparkles size={16} className="text-primary" />
-              <h3 className="text-white text-base font-semibold">
+              <h3 className="text-foreground text-base font-semibold">
                 Quick usage tips
               </h3>
             </div>
-            <ul className="text-sm text-zinc-300 space-y-1.5">
+            <ul className="text-sm text-secondary space-y-1.5">
               <li>Use Grid mode for card listings and dashboard sections.</li>
               <li>Use Sidebar mode to build modern app shells instantly.</li>
               <li>Switch to Flex Row for navigation and action bars.</li>

@@ -299,9 +299,9 @@ const PropTable = ({
   rows,
   columns = ["Prop", "Type", "Default", "Description"],
 }) => (
-  <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+  <div className="border border-border rounded-xl overflow-x-auto">
     <table className="w-full min-w-[560px] text-sm">
-      <thead className="bg-zinc-900 text-gray-200">
+      <thead className="bg-card text-foreground">
         <tr>
           {columns.map((column) => (
             <th key={column} className="text-left p-3">
@@ -310,7 +310,7 @@ const PropTable = ({
           ))}
         </tr>
       </thead>
-      <tbody className="divide-y divide-zinc-800 text-gray-300">
+      <tbody className="divide-y divide-border text-secondary">
         {rows.map((row) => (
           <tr key={row.join("-")}>
             {row.map((cell, index) => (
@@ -330,11 +330,11 @@ const ListDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             List Component
           </h1>
 
-          <p className="text-sm leading-relaxed text-gray-200">
+          <p className="text-sm leading-relaxed text-foreground">
             The <span className="text-primary font-semibold">List</span>{" "}
             component is a flexible UI primitive for simple lists, icon lists,
             drawer navigation, dropdown menus, nested submenus, and tree-style
@@ -342,7 +342,7 @@ const ListDocs = () => {
             with optional leading and trailing content.
           </p>
 
-          <p className="text-sm text-gray-400 mt-3 leading-relaxed">
+          <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
             Use <code>variant</code>, <code>density</code>, and{" "}
             <code>size</code> for visual tone, <code>href</code> or{" "}
             <code>onClick</code> for actions, and <code>subItems</code> with{" "}
@@ -353,17 +353,17 @@ const ListDocs = () => {
         </header>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Import Component From Library
           </h2>
           <CodeBlock code={`import { List } from "@neuctra/ui";`} />
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Start with a normal content list. Static rows render as content,
             while rows with links, clicks, or children become interactive.
           </p>
@@ -390,7 +390,7 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Example
           </h2>
 
@@ -414,7 +414,7 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Navigation Drawer
           </h2>
 
@@ -460,7 +460,7 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Dropdown Menu List
           </h2>
 
@@ -488,7 +488,7 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             List Types And Markers
           </h2>
 
@@ -548,7 +548,7 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Cards And Icon Lists
           </h2>
 
@@ -600,7 +600,7 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Tree View
           </h2>
 
@@ -626,11 +626,11 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Item Structure
           </h2>
 
-          <p className="text-sm text-gray-300 mb-3 leading-relaxed">
+          <p className="text-sm text-secondary mb-3 leading-relaxed">
             Each item supports static content, link rows, button rows,
             separators, metadata, and nested submenus.
           </p>
@@ -664,21 +664,21 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             List Props
           </h2>
           <PropTable rows={propRows} />
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             ListItemType Props
           </h2>
           <PropTable rows={itemRows} />
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Styling Hooks
           </h2>
           <PropTable
@@ -688,16 +688,16 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Common Mistakes
           </h2>
 
-          <div className="space-y-4 text-sm text-gray-300">
+          <div className="space-y-4 text-sm text-secondary">
             <div className="flex gap-2 text-red-500">
               <X size={16} />
               <div>
                 <code>{'<List primaryColor="#f00" />'}</code>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-muted-foreground">
                   This prop does not exist. Use semantic theme classes or the
                   class/style hooks.
                 </p>
@@ -708,7 +708,7 @@ function BasicExample() {
               <X size={16} />
               <div>
                 <code>{"{ text: 'Team', subItems: [...] }"}</code>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-muted-foreground">
                   In collapse mode, nested items start collapsed unless you
                   use <code>defaultExpanded</code>,{" "}
                   <code>defaultExpandedIds</code>, or{" "}
@@ -723,7 +723,7 @@ function BasicExample() {
                 <code>
                   {'<List variant="nav" defaultExpandedIds={["team"]} />'}
                 </code>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-muted-foreground">
                   Use stable item ids for active and expanded navigation
                   state.
                 </p>
@@ -733,9 +733,9 @@ function BasicExample() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-3">Pro Tips</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-3">Pro Tips</h2>
 
-          <ul className="list-disc list-inside text-gray-300 space-y-2">
+          <ul className="list-disc list-inside text-secondary space-y-2">
             <li>
               Use <code>variant="nav"</code> inside drawers and sidebars.
             </li>

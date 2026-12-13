@@ -43,9 +43,9 @@ function ControlledTabsDemo() {
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -53,12 +53,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([name, type, def, desc]) => (
             <tr key={name}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{name}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{desc}</td>
             </tr>
           ))}
@@ -96,10 +96,10 @@ const CodeBlockDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             CodeBlock Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A dependency-free code snippet with lightweight token coloring from
             your theme, line numbers, highlighted lines, tabs, a copy button and
             filename headers.
@@ -107,17 +107,17 @@ const CodeBlockDocs = () => {
         </header>
 
         <section aria-labelledby="CodeBlock-import">
-          <h2 id="CodeBlock-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="CodeBlock-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <DocsCodeBlock code={`import { CodeBlock } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="CodeBlock-example-0">
-          <h2 id="CodeBlock-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="CodeBlock-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Strings, keywords, numbers and comments are colored with semantic
             tokens. The header shows the language and a copy button.
           </p>
@@ -143,10 +143,10 @@ export async function getUser(id) {
         </section>
 
         <section aria-labelledby="CodeBlock-example-1">
-          <h2 id="CodeBlock-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="CodeBlock-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Filename, Line Numbers and Highlights
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Point readers at the lines that matter in a tutorial or changelog.
           </p>
           <CodePreviewBlock
@@ -173,10 +173,10 @@ export async function getUser(id) {
         </section>
 
         <section aria-labelledby="CodeBlock-example-2">
-          <h2 id="CodeBlock-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="CodeBlock-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Tabs
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Show the same step in several variants. The tabs follow the WAI-ARIA
             tabs pattern with arrow key navigation.
           </p>
@@ -198,10 +198,10 @@ export async function getUser(id) {
         </section>
 
         <section aria-labelledby="CodeBlock-example-3">
-          <h2 id="CodeBlock-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="CodeBlock-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Controlled Tabs
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Keep the selected package manager in state, for example to sync it
             across every snippet on the page.
           </p>
@@ -224,10 +224,10 @@ export async function getUser(id) {
         </section>
 
         <section aria-labelledby="CodeBlock-example-4">
-          <h2 id="CodeBlock-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="CodeBlock-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Wrapping, Height and Size
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             wrap breaks long lines, maxHeight caps tall snippets, and size="md"
             uses a larger font. Set copyable to false to hide the copy button.
           </p>
@@ -261,19 +261,19 @@ neuctra logs --project web-dashboard --follow`}
         </section>
 
         <section aria-labelledby="CodeBlock-props">
-          <h2 id="CodeBlock-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="CodeBlock-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">All available props for the CodeBlock component.</p>
+          <p className="text-sm text-muted-foreground mb-4">All available props for the CodeBlock component.</p>
           <PropsTable rows={codeBlockProps} />
         </section>
 
         <section aria-labelledby="CodeBlock-a11y">
-          <h2 id="CodeBlock-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="CodeBlock-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>The root is a labelled region ("lib/users.js code" or "Code block").</li>
             <li>
               Tabs use role="tablist", "tab" and "tabpanel" with aria-selected.

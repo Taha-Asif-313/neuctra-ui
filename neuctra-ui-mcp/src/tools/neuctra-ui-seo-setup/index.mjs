@@ -12,6 +12,14 @@ const RULE_GROUPS = {
   geo: ["geo_checklist", "off_page_seo"],
   aeo: ["aeo_checklist"],
   local: ["local_seo"],
+  // Ids used by data/layouts.json.
+  "keywords-intent": ["on_page_checklist"],
+  "meta-checklist": ["on_page_checklist"],
+  "page-templates": ["on_page_checklist"],
+  schema: ["on_page_checklist"],
+  faq: ["aeo_checklist"],
+  eeat: ["aeo_checklist", "geo_checklist"],
+  "site-wide": ["technical_seo"],
 };
 
 function selectGuideSections(seoGuide, ruleIds) {

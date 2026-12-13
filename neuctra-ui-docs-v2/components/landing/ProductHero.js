@@ -33,7 +33,7 @@ const TILT_SPRING = { stiffness: 140, damping: 20, mass: 0.6 };
 const TOUR_STEP_MS = 2200;
 
 // Image size, for the aspect ratio. Hotspot positions are percentages of it.
-const IMAGE = { src: "/assets/product-dashboard-3d.webp", width: 1672, height: 941 };
+const IMAGE = { src: "/assets/product-dashboard-3d.png", width: 1672, height: 941 };
 
 const HOTSPOTS = [
   {

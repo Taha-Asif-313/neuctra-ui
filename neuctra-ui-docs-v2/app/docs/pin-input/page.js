@@ -23,7 +23,7 @@ const OtpDemo = () => {
   return (
     <div className="flex flex-col items-start gap-2">
       <PinInput length={6} onComplete={setDone} />
-      <span className="text-xs text-gray-400">
+      <span className="text-xs text-muted-foreground">
         {done ? `Completed: ${done}` : "Fill all six boxes (paste works too)"}
       </span>
     </div>
@@ -36,10 +36,10 @@ const PinInputDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             PinInput Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             React PIN / OTP input with auto-advance, smart Backspace,
             full-code paste, numeric or alphanumeric modes, masking and
             one-time-code autofill.
@@ -50,7 +50,7 @@ const PinInputDocs = () => {
         <section aria-labelledby="PinInput-import">
           <h2
             id="PinInput-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -61,11 +61,11 @@ const PinInputDocs = () => {
         <section aria-labelledby="PinInput-example-0">
           <h2
             id="PinInput-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Typing auto-advances; Backspace clears and steps back; pasting
             distributes the whole code.
           </p>
@@ -84,7 +84,7 @@ const PinInputDocs = () => {
         <section aria-labelledby="PinInput-example-1">
           <h2
             id="PinInput-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Masked & Alphanumeric
           </h2>
@@ -107,7 +107,7 @@ const PinInputDocs = () => {
         <section aria-labelledby="PinInput-example-2">
           <h2
             id="PinInput-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Sizes & Error
           </h2>
@@ -132,17 +132,17 @@ const PinInputDocs = () => {
         <section aria-labelledby="PinInput-props">
           <h2
             id="PinInput-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the PinInput component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -158,15 +158,15 @@ const PinInputDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     length
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">4</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">4</td>
                   <td className="p-3">Number of character boxes</td>
                 </tr>
 
@@ -174,10 +174,10 @@ const PinInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     value / defaultValue
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     &quot;&quot;
                   </td>
                   <td className="p-3">Controlled / uncontrolled code</td>
@@ -187,10 +187,10 @@ const PinInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     onChange
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     (value: string) =&gt; void
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Fired on every keystroke</td>
                 </tr>
 
@@ -198,10 +198,10 @@ const PinInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     onComplete
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     (value: string) =&gt; void
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Fired once all boxes are filled</td>
                 </tr>
 
@@ -209,10 +209,10 @@ const PinInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     type
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     &quot;numeric&quot; | &quot;alphanumeric&quot;
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     &quot;numeric&quot;
                   </td>
                   <td className="p-3">
@@ -224,10 +224,10 @@ const PinInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     mask
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Render dots instead of characters</td>
@@ -237,10 +237,10 @@ const PinInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     &quot;sm&quot; | &quot;md&quot; | &quot;lg&quot;
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     &quot;md&quot;
                   </td>
                   <td className="p-3">Box size</td>
@@ -250,10 +250,10 @@ const PinInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     error
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Destructive border state</td>
@@ -263,10 +263,10 @@ const PinInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     autoFocus
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Focus the first box on mount</td>
@@ -276,10 +276,10 @@ const PinInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     disabled
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">Lock all boxes</td>
@@ -289,10 +289,10 @@ const PinInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     label
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     &quot;PIN input&quot;
                   </td>
                   <td className="p-3">
@@ -304,10 +304,10 @@ const PinInputDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     boxClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles each individual character box.</td>
                 </tr>
               </tbody>
@@ -319,12 +319,12 @@ const PinInputDocs = () => {
         <section aria-labelledby="PinInput-a11y">
           <h2
             id="PinInput-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Each box has an aria-label (&quot;Character 2 of 6&quot;) inside
               a labelled group.

@@ -1,4 +1,6 @@
+import { siteTypeBrief, siteTypeDiscovery, SITE_TYPES } from "../neuctra-ui-page-builder/discovery.mjs";
 import { z } from "zod";
+import { CRAFT_RULES, EFFECTS_POST_INSTALL } from "../../utils/craft-rules.mjs";
 
 const normalize = (text) => ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
 
@@ -170,6 +172,7 @@ export function getLandingGuidance(landingDesign, request, options = {}) {
 
   return {
     ...guidance,
+    craftRules: CRAFT_RULES,
     remixRules,
     ...(request && {
       brief: planLandingPage(landingDesign, request, options),
@@ -191,6 +194,27 @@ export function getLandingTechniques(landingDesign, ids) {
   return landingDesign.techniques.filter(({ id }) => ids.includes(id));
 }
 
+// Only the foundation files the chosen code imports (directly or through another
+// foundation file), so a page never receives a helper whose dependencies it lacks.
+function neededFoundation(landingPatterns, signatures) {
+  const { files, ...rest } = landingPatterns.foundation;
+  const byName = new Map(Object.keys(files).map((name) => [name.replace(/\.jsx?$/, ""), name]));
+  const needed = new Set();
+  const visit = (code) => {
+    for (const [, target] of code.matchAll(/from\s+["']\.\/([^"']+)["']/g)) {
+      const name = byName.get(target.replace(/\.jsx?$/, ""));
+      if (name && !needed.has(name)) {
+        needed.add(name);
+        visit(files[name]);
+      }
+    }
+  };
+  for (const signature of signatures) if (signature.code) visit(signature.code);
+  // Signatures without code are built from techniques, which assume MotionPreference.
+  if (signatures.some((signature) => !signature.code) && files["MotionPreference.jsx"]) needed.add("MotionPreference.jsx");
+  return { ...rest, files: Object.fromEntries([...needed].map((name) => [name, files[name]])) };
+}
+
 export function getLandingSignatures(landingDesign, landingPatterns, ids, { includeFoundation = true, techniques = [] } = {}) {
   const signatures = ids.map((id) => {
     const { bestFor, ...signature } = landingDesign.catalog.find((item) => item.id === id);
@@ -198,10 +222,12 @@ export function getLandingSignatures(landingDesign, landingPatterns, ids, { incl
   });
   const techniqueIds = [...new Set([...signatures.flatMap((signature) => signature.techniques ?? []), ...techniques])];
 
+  const needsEffects = signatures.some((signature) => signature.installEffects?.length);
   return {
     remixRules: landingDesign.remixRules,
     adaptationNotes: landingDesign.adaptationNotes,
-    ...(includeFoundation && { foundation: landingPatterns.foundation }),
+    ...(needsEffects && { effectsLayer: { install: EFFECTS_POST_INSTALL, craftRules: CRAFT_RULES } }),
+    ...(includeFoundation && { foundation: neededFoundation(landingPatterns, signatures) }),
     signatures,
     techniques: getLandingTechniques(landingDesign, techniqueIds),
   };
@@ -224,9 +250,12 @@ export function registerNeuctraUiLandingDesignTool(server, { landingDesign, land
         signatures: z.array(z.enum(ids)).optional().describe("Signature ids from the catalog. Returns their code or build steps and the techniques they use, instead of the guidance."),
         techniques: z.array(z.enum(techniqueIds)).optional().describe("Motion technique ids. Returns their Framer Motion snippets and caveats. Can be combined with signatures."),
         includeFoundation: z.boolean().optional().describe("With signatures, also return the shared motion code and CSS. Defaults to true. Set false if the project already has them."),
+        siteType: z.enum(Object.keys(SITE_TYPES)).optional().describe("The user's answer to the website type question, asked before any design (see neuctra-ui-page-builder)."),
+        siteTypeDetails: z.string().optional().describe("For siteType custom: the user's own description of the site."),
+        skipQuestions: z.boolean().default(false).describe("Only when the user explicitly asked to skip questions or to just build it."),
       },
     },
-    async ({ request, variation, avoid, signatures, techniques, includeFoundation }) => {
+    async ({ request, variation, avoid, signatures, techniques, includeFoundation, siteType, siteTypeDetails, skipQuestions }) => {
       let result;
       if (signatures?.length) {
         result = getLandingSignatures(landingDesign, landingPatterns, signatures, {
@@ -235,8 +264,17 @@ export function registerNeuctraUiLandingDesignTool(server, { landingDesign, land
         });
       } else if (techniques?.length) {
         result = { techniques: getLandingTechniques(landingDesign, techniques) };
+      } else if (request && !siteType && !skipQuestions) {
+        // Same first step as the page builder: know the kind of website before planning it.
+        result = siteTypeDiscovery(request);
       } else {
-        result = getLandingGuidance(landingDesign, request, { variation: variation ?? 0, avoid: avoid ?? [] });
+        const site = siteTypeBrief({ siteType, siteTypeDetails });
+        const described = [request, site?.label, siteTypeDetails].filter(Boolean).join(". ");
+        result = {
+          ...(site && { siteType: site }),
+          ...(siteType === "classic" && { note: "Classic sites are traditional on purpose: skip the motion signatures and scroll effects below, and build a plain, fixed-width page with neuctra-ui-page-builder (siteType classic)." }),
+          ...getLandingGuidance(landingDesign, described || request, { variation: variation ?? 0, avoid: avoid ?? [] }),
+        };
       }
 
       return { content: [{ type: "text", text: JSON.stringify(result) }] };

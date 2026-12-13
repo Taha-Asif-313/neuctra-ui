@@ -74,10 +74,10 @@ const ManyStepsDemo = () => {
 
       <Card>
         <CardBody>
-          <p className="text-sm font-medium text-white">
+          <p className="text-sm font-medium text-foreground">
             {step + 1}. {current.label}
           </p>
-          <p className="mt-1 text-sm text-gray-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             {current.description} - this is where that step's fields would
             render.
           </p>
@@ -111,10 +111,10 @@ const StepperDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Stepper Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             React stepper component for wizards and checkouts. Horizontal
             and vertical orientation, clickable completed steps and
             done/active/pending states.
@@ -125,7 +125,7 @@ const StepperDocs = () => {
         <section aria-labelledby="Stepper-import">
           <h2
             id="Stepper-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -136,11 +136,11 @@ const StepperDocs = () => {
         <section aria-labelledby="Stepper-example-0">
           <h2
             id="Stepper-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             activeStep is 0-based; earlier steps render as completed. With
             onStepClick, completed steps become clickable.
           </p>
@@ -170,7 +170,7 @@ const StepperDocs = () => {
         <section aria-labelledby="Stepper-example-1">
           <h2
             id="Stepper-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Vertical Orientation
           </h2>
@@ -205,11 +205,11 @@ const StepperDocs = () => {
         <section aria-labelledby="Stepper-example-2">
           <h2
             id="Stepper-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Many Steps (Responsive)
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A horizontal Stepper with many steps doesn't try to squeeze every
             item into one row - the strip scrolls horizontally instead (drag
             it, or use onStepClick / arrow keys), and it keeps the active
@@ -263,17 +263,17 @@ const current = STEPS[step];
         <section aria-labelledby="Stepper-props">
           <h2
             id="Stepper-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Stepper component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -289,7 +289,7 @@ const current = STEPS[step];
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 {[
                   ["steps", "StepperStep[]", "-", "Step definitions (required)"],
                   ["steps[].label", "ReactNode", "-", "Step title"],
@@ -312,10 +312,10 @@ const current = STEPS[step];
                     <td className="p-3 font-medium text-primary whitespace-nowrap">
                       {prop}
                     </td>
-                    <td className="p-3 font-mono text-xs text-gray-300">
+                    <td className="p-3 font-mono text-xs text-secondary">
                       {type}
                     </td>
-                    <td className="p-3 text-gray-400 whitespace-nowrap">
+                    <td className="p-3 text-muted-foreground whitespace-nowrap">
                       {def}
                     </td>
                     <td className="p-3">{desc}</td>
@@ -330,12 +330,12 @@ const current = STEPS[step];
         <section aria-labelledby="Stepper-a11y">
           <h2
             id="Stepper-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>The active step label carries aria-current="step".</li>
             <li>
               Clickable completed steps are real buttons with descriptive

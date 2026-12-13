@@ -133,9 +133,9 @@ const rangeSliderProps = [
 
 function PropsTable({ rows }) {
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+    <div className="border border-border rounded-xl overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-zinc-900 text-gray-200">
+        <thead className="bg-card text-foreground">
           <tr>
             <th scope="col" className="text-left p-3">Prop</th>
             <th scope="col" className="text-left p-3">Type</th>
@@ -143,12 +143,12 @@ function PropsTable({ rows }) {
             <th scope="col" className="text-left p-3">Description</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800 text-gray-300">
+        <tbody className="divide-y divide-border text-secondary">
           {rows.map(([prop, type, def, description]) => (
             <tr key={prop}>
               <td className="p-3 font-medium text-primary whitespace-nowrap">{prop}</td>
-              <td className="p-3 font-mono text-xs text-gray-300">{type}</td>
-              <td className="p-3 text-gray-400 whitespace-nowrap">{def}</td>
+              <td className="p-3 font-mono text-xs text-secondary">{type}</td>
+              <td className="p-3 text-muted-foreground whitespace-nowrap">{def}</td>
               <td className="p-3">{description}</td>
             </tr>
           ))}
@@ -163,10 +163,10 @@ const RangeSliderDocs = () => {
     <div className="font-primary min-h-screen">
       <div className="space-y-10">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             RangeSlider Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             A dual-handle slider built from two native range inputs, with a
             filled track that stays aligned under the handles, value
             formatting, marks, a minimum gap and the same size scale as
@@ -175,17 +175,17 @@ const RangeSliderDocs = () => {
         </header>
 
         <section aria-labelledby="RangeSlider-import">
-          <h2 id="RangeSlider-import" className="text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="RangeSlider-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             Import
           </h2>
           <CodeBlock code={`import { RangeSlider } from "@neuctra/ui";`} />
         </section>
 
         <section aria-labelledby="RangeSlider-example-0">
-          <h2 id="RangeSlider-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="RangeSlider-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Drag either handle or focus one and use the arrow keys. The
             handles cannot cross.
           </p>
@@ -203,10 +203,10 @@ const RangeSliderDocs = () => {
         </section>
 
         <section aria-labelledby="RangeSlider-example-1">
-          <h2 id="RangeSlider-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="RangeSlider-example-1" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Sizes
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Three track and handle scales for dense filters or touch friendly forms.
           </p>
           <CodePreviewBlock
@@ -225,10 +225,10 @@ const RangeSliderDocs = () => {
         </section>
 
         <section aria-labelledby="RangeSlider-example-2">
-          <h2 id="RangeSlider-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="RangeSlider-example-2" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Marks and Formatting
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             formatValue formats the labels, marks and the value announced to
             screen readers.
           </p>
@@ -260,10 +260,10 @@ const RangeSliderDocs = () => {
         </section>
 
         <section aria-labelledby="RangeSlider-example-3">
-          <h2 id="RangeSlider-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="RangeSlider-example-3" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Controlled with Minimum Gap
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             minDistance keeps the handles apart. onChangeEnd fires once on
             release, which is the right moment to save or refetch.
           </p>
@@ -295,10 +295,10 @@ const [committed, setCommitted] = useState([200, 800]);
         </section>
 
         <section aria-labelledby="RangeSlider-example-4">
-          <h2 id="RangeSlider-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="RangeSlider-example-4" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Disabled
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Disabled sliders dim and ignore pointer and keyboard input, while still showing the current range.
           </p>
           <CodePreviewBlock
@@ -315,10 +315,10 @@ const [committed, setCommitted] = useState([200, 800]);
         </section>
 
         <section aria-labelledby="RangeSlider-example-5">
-          <h2 id="RangeSlider-example-5" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="RangeSlider-example-5" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Product Filters
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             A storefront filter panel with price and rating ranges.
           </p>
           <CodePreviewBlock
@@ -376,10 +376,10 @@ const matches = Math.max(
         </section>
 
         <section aria-labelledby="RangeSlider-props">
-          <h2 id="RangeSlider-props" className="text-xl sm:text-2xl font-semibold mb-2 text-white">
+          <h2 id="RangeSlider-props" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the RangeSlider component. Other div
             attributes are forwarded to the root element.
           </p>
@@ -387,11 +387,11 @@ const matches = Math.max(
         </section>
 
         <section aria-labelledby="RangeSlider-a11y">
-          <h2 id="RangeSlider-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white">
+          <h2 id="RangeSlider-a11y" className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground">
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Each handle is a native range input with its own aria-label
               (minLabel and maxLabel) and an aria-valuetext built from

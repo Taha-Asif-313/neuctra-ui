@@ -23,10 +23,10 @@ const CardDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Card Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             Composable React card component with header, body and footer
             sections. Supports outline, elevated, ghost and transparent
             variants, hover states and padding scales - built with Tailwind
@@ -38,7 +38,7 @@ const CardDocs = () => {
         <section aria-labelledby="Card-import">
           <h2
             id="Card-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -51,11 +51,11 @@ const CardDocs = () => {
         <section aria-labelledby="Card-example-0">
           <h2
             id="Card-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Compose a card from CardHeader, CardBody and CardFooter. Sections
             inherit the card's padding scale automatically.
           </p>
@@ -104,11 +104,11 @@ const CardDocs = () => {
         <section aria-labelledby="Card-example-1">
           <h2
             id="Card-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Variants
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Five surface styles: default, outline, elevated, ghost and
             transparent.
           </p>
@@ -145,11 +145,11 @@ const CardDocs = () => {
         <section aria-labelledby="Card-example-2">
           <h2
             id="Card-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Hoverable
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Add hoverable for a lift effect on interactive cards.
           </p>
           <CodePreviewBlock
@@ -171,17 +171,17 @@ const CardDocs = () => {
         <section aria-labelledby="Card-props">
           <h2
             id="Card-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Card component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -197,15 +197,15 @@ const CardDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     variant
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "default" | "outline" | "elevated" | "ghost" | "transparent"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "default"
                   </td>
                   <td className="p-3">Visual style of the card surface</td>
@@ -215,10 +215,10 @@ const CardDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     padding
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "none" | "sm" | "md" | "lg"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "md"
                   </td>
                   <td className="p-3">
@@ -230,10 +230,10 @@ const CardDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     hoverable
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     boolean
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     false
                   </td>
                   <td className="p-3">
@@ -245,10 +245,10 @@ const CardDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     CardHeader.title
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Header heading content</td>
                 </tr>
 
@@ -256,10 +256,10 @@ const CardDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     CardHeader.description
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Muted line under the title</td>
                 </tr>
 
@@ -267,10 +267,10 @@ const CardDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     CardHeader.icon
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Leading icon slot</td>
                 </tr>
 
@@ -278,10 +278,10 @@ const CardDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     CardHeader.action
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Right-aligned action slot (menu, button…)
                   </td>
@@ -291,10 +291,10 @@ const CardDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     CardHeader.iconClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the leading icon wrapper.</td>
                 </tr>
 
@@ -302,10 +302,10 @@ const CardDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     CardHeader.titleClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the title heading.</td>
                 </tr>
 
@@ -313,10 +313,10 @@ const CardDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     CardHeader.descriptionClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the description text.</td>
                 </tr>
 
@@ -324,10 +324,10 @@ const CardDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     CardHeader.actionClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Styles the right-aligned action wrapper.
                   </td>
@@ -337,10 +337,10 @@ const CardDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     className / style
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string / CSSProperties
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Available on Card and every section; native div props are
                     forwarded
@@ -355,12 +355,12 @@ const CardDocs = () => {
         <section aria-labelledby="Card-a11y">
           <h2
             id="Card-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Card renders a plain region - headings inside CardHeader use a
               semantic &lt;h3&gt;.

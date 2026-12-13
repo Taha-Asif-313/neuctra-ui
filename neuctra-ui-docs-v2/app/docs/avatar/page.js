@@ -24,10 +24,10 @@ const AvatarDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             Avatar Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed">
+          <p className="text-sm text-foreground leading-relaxed">
             The <span className="text-primary font-semibold">Avatar</span>{" "}
             component displays profile images, user initials, or fallback
             icons. Supports multiple sizes, variants, online/offline status,
@@ -37,7 +37,7 @@ const AvatarDocs = () => {
 
         {/* Import */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Import Component From Library
           </h2>
           <CodeBlock code={`import { Avatar } from "@neuctra/ui";`} />
@@ -45,10 +45,10 @@ const AvatarDocs = () => {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Start with a simple avatar. The component supports images,
             fallback text, and various sizes and variants for different use
             cases.
@@ -71,7 +71,7 @@ function BasicExample() {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Example
           </h2>
           <CodePreviewBlock
@@ -85,7 +85,7 @@ function BasicExample() {
 
         {/* Advanced Examples */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Advanced Usage
           </h2>
           <div className="space-y-6">
@@ -131,16 +131,16 @@ function BasicExample() {
 
         {/* Props Table */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Props Table
           </h2>
-          <p className="text-gray-400 mb-3">
+          <p className="text-muted-foreground mb-3">
             All available props for the Avatar component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="text-left p-3">Prop</th>
                   <th className="text-left p-3">Type</th>
@@ -149,18 +149,18 @@ function BasicExample() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium">src</td>
                   <td className="p-3">string</td>
-                  <td className="p-3 text-gray-400">-</td>
+                  <td className="p-3 text-muted-foreground">-</td>
                   <td className="p-3">Image source URL for the avatar</td>
                 </tr>
 
                 <tr>
                   <td className="p-3 font-medium">alt</td>
                   <td className="p-3">string</td>
-                  <td className="p-3 text-gray-400">"User avatar"</td>
+                  <td className="p-3 text-muted-foreground">"User avatar"</td>
                   <td className="p-3">
                     Accessibility label and alt text for the image
                   </td>
@@ -171,21 +171,21 @@ function BasicExample() {
                   <td className="p-3">
                     "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "responsive"
                   </td>
-                  <td className="p-3 text-gray-400">"md"</td>
+                  <td className="p-3 text-muted-foreground">"md"</td>
                   <td className="p-3">Size of the avatar</td>
                 </tr>
 
                 <tr>
                   <td className="p-3 font-medium">variant</td>
                   <td className="p-3">"circular" | "rounded" | "square"</td>
-                  <td className="p-3 text-gray-400">"circular"</td>
+                  <td className="p-3 text-muted-foreground">"circular"</td>
                   <td className="p-3">Shape of the avatar</td>
                 </tr>
 
                 <tr>
                   <td className="p-3 font-medium">isOnline</td>
                   <td className="p-3">boolean</td>
-                  <td className="p-3 text-gray-400">false</td>
+                  <td className="p-3 text-muted-foreground">false</td>
                   <td className="p-3">
                     Shows a green status dot (online indicator)
                   </td>
@@ -194,7 +194,7 @@ function BasicExample() {
                 <tr>
                   <td className="p-3 font-medium">isOffline</td>
                   <td className="p-3">boolean</td>
-                  <td className="p-3 text-gray-400">false</td>
+                  <td className="p-3 text-muted-foreground">false</td>
                   <td className="p-3">
                     Shows a gray status dot (offline indicator)
                   </td>
@@ -203,14 +203,14 @@ function BasicExample() {
                 <tr>
                   <td className="p-3 font-medium">ring</td>
                   <td className="p-3">boolean</td>
-                  <td className="p-3 text-gray-400">false</td>
+                  <td className="p-3 text-muted-foreground">false</td>
                   <td className="p-3">Adds a ring around the avatar</td>
                 </tr>
 
                 <tr>
                   <td className="p-3 font-medium">fallback</td>
                   <td className="p-3">string</td>
-                  <td className="p-3 text-gray-400">-</td>
+                  <td className="p-3 text-muted-foreground">-</td>
                   <td className="p-3">
                     Custom fallback text (initials) when image fails to load
                     or no src is provided
@@ -220,7 +220,7 @@ function BasicExample() {
                 <tr>
                   <td className="p-3 font-medium">onClick</td>
                   <td className="p-3">() =&gt; void</td>
-                  <td className="p-3 text-gray-400">-</td>
+                  <td className="p-3 text-muted-foreground">-</td>
                   <td className="p-3">
                     Click handler. Makes the avatar focusable and keyboard
                     accessible
@@ -232,14 +232,14 @@ function BasicExample() {
                   <td className="p-3">
                     "top-left" | "top-right" | "bottom-left" | "bottom-right"
                   </td>
-                  <td className="p-3 text-gray-400">"bottom-right"</td>
+                  <td className="p-3 text-muted-foreground">"bottom-right"</td>
                   <td className="p-3">Position of the status dot</td>
                 </tr>
 
                 <tr>
                   <td className="p-3 font-medium">className</td>
                   <td className="p-3">string</td>
-                  <td className="p-3 text-gray-400">""</td>
+                  <td className="p-3 text-muted-foreground">""</td>
                   <td className="p-3">
                     Additional CSS classes for the avatar container
                   </td>
@@ -248,7 +248,7 @@ function BasicExample() {
                 <tr>
                   <td className="p-3 font-medium">statusClassName</td>
                   <td className="p-3">string</td>
-                  <td className="p-3 text-gray-400">""</td>
+                  <td className="p-3 text-muted-foreground">""</td>
                   <td className="p-3">
                     Additional CSS classes for the status dot
                   </td>
@@ -257,7 +257,7 @@ function BasicExample() {
                 <tr>
                   <td className="p-3 font-medium">style</td>
                   <td className="p-3">CSSProperties</td>
-                  <td className="p-3 text-gray-400">-</td>
+                  <td className="p-3 text-muted-foreground">-</td>
                   <td className="p-3">
                     Custom inline styles for the avatar container
                   </td>
@@ -266,7 +266,7 @@ function BasicExample() {
                 <tr>
                   <td className="p-3 font-medium">statusStyle</td>
                   <td className="p-3">CSSProperties</td>
-                  <td className="p-3 text-gray-400">-</td>
+                  <td className="p-3 text-muted-foreground">-</td>
                   <td className="p-3">
                     Custom inline styles for the status dot
                   </td>
@@ -275,7 +275,7 @@ function BasicExample() {
                 <tr>
                   <td className="p-3 font-medium">imageClassName</td>
                   <td className="p-3">string</td>
-                  <td className="p-3 text-gray-400">-</td>
+                  <td className="p-3 text-muted-foreground">-</td>
                   <td className="p-3">
                     Styles the rendered avatar image element.
                   </td>
@@ -284,7 +284,7 @@ function BasicExample() {
                 <tr>
                   <td className="p-3 font-medium">fallbackClassName</td>
                   <td className="p-3">string</td>
-                  <td className="p-3 text-gray-400">-</td>
+                  <td className="p-3 text-muted-foreground">-</td>
                   <td className="p-3">
                     Styles the fallback wrapper shown when there is no image.
                   </td>
@@ -293,7 +293,7 @@ function BasicExample() {
                 <tr>
                   <td className="p-3 font-medium">iconClassName</td>
                   <td className="p-3">string</td>
-                  <td className="p-3 text-gray-400">-</td>
+                  <td className="p-3 text-muted-foreground">-</td>
                   <td className="p-3">
                     Styles the default user icon shown when there is no
                     image or initials.
@@ -306,15 +306,15 @@ function BasicExample() {
 
         {/* Common Mistakes */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Common Mistakes
           </h2>
-          <div className="space-y-4 text-sm text-gray-300">
+          <div className="space-y-4 text-sm text-secondary">
             <div className="flex items-start gap-2 text-red-500">
               <X size={16} />
               <div>
                 <code>{"<Avatar isOnline isOffline />"}</code>
-                <p className="text-gray-200 text-xs mt-1">
+                <p className="text-foreground text-xs mt-1">
                   Do not use both <code>isOnline</code> and{" "}
                   <code>isOffline</code> at the same time. Only one status
                   should be active.
@@ -326,7 +326,7 @@ function BasicExample() {
               <X size={16} />
               <div>
                 <code>{'<Avatar ring ringColor="#10b981" />'}</code>
-                <p className="text-gray-200 text-xs mt-1">
+                <p className="text-foreground text-xs mt-1">
                   <code>ringColor</code> prop does not exist. Use{" "}
                   <code>style</code> or Tailwind classes to customize ring
                   color.
@@ -338,7 +338,7 @@ function BasicExample() {
               <X size={16} />
               <div>
                 <code>{'<Avatar size="2xl" fallback="ABCD" />'}</code>
-                <p className="text-gray-200 text-xs mt-1">
+                <p className="text-foreground text-xs mt-1">
                   Keep fallback initials short (max 2 characters) to prevent
                   overflow on smaller sizes.
                 </p>
@@ -353,7 +353,7 @@ function BasicExample() {
                     '<Avatar src={image} fallback="JD" onClick={handleClick} />'
                   }
                 </code>
-                <p className="text-gray-200 text-xs mt-1">
+                <p className="text-foreground text-xs mt-1">
                   Always provide a meaningful <code>fallback</code> for better
                   UX when images fail.
                 </p>
@@ -364,8 +364,8 @@ function BasicExample() {
 
         {/* Pro Tips */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-3">Pro Tips</h2>
-          <ul className="list-disc list-inside text-gray-200 space-y-1">
+          <h2 className="text-2xl font-semibold text-foreground mb-3">Pro Tips</h2>
+          <ul className="list-disc list-inside text-foreground space-y-1">
             <li>
               Use <code>fallback</code> to display user initials when the
               image fails to load.

@@ -17,7 +17,7 @@ const carouselFaq = buildComponentFaq("Carousel");
 
 const Slide = ({ n, color }) => (
   <div
-    className={`flex h-40 w-full items-center justify-center text-2xl font-bold text-white ${color}`}
+    className={`flex h-40 w-full items-center justify-center text-2xl font-bold text-foreground ${color}`}
   >
     Slide {n}
   </div>
@@ -29,10 +29,10 @@ const CarouselDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             Carousel Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             React carousel with arrows, dots, looping, autoplay with hover
             pause, touch swipe, keyboard navigation and reduced-motion
             support.
@@ -43,7 +43,7 @@ const CarouselDocs = () => {
         <section aria-labelledby="Carousel-import">
           <h2
             id="Carousel-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -54,11 +54,11 @@ const CarouselDocs = () => {
         <section aria-labelledby="Carousel-example-0">
           <h2
             id="Carousel-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Each child becomes a slide. Arrow keys, swipe and the dots all
             navigate.
           </p>
@@ -87,11 +87,11 @@ const CarouselDocs = () => {
         <section aria-labelledby="Carousel-example-1">
           <h2
             id="Carousel-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Autoplay
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             autoPlay advances on an interval and pauses on hover or focus.
           </p>
           <CodePreviewBlock
@@ -117,7 +117,7 @@ const CarouselDocs = () => {
         <section aria-labelledby="Carousel-example-2">
           <h2
             id="Carousel-example-2"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Minimal (no arrows, no loop)
           </h2>
@@ -141,17 +141,17 @@ const CarouselDocs = () => {
         <section aria-labelledby="Carousel-props">
           <h2
             id="Carousel-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the Carousel component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">Prop</th>
                   <th scope="col" className="text-left p-3">Type</th>
@@ -159,107 +159,107 @@ const CarouselDocs = () => {
                   <th scope="col" className="text-left p-3">Description</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">children</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">ReactNode</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 font-mono text-xs text-secondary">ReactNode</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Slides (required)</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">defaultIndex</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">number</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">0</td>
+                  <td className="p-3 font-mono text-xs text-secondary">number</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">0</td>
                   <td className="p-3">Initial slide</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">onIndexChange</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">(index: number) =&gt; void</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 font-mono text-xs text-secondary">(index: number) =&gt; void</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Fired on every slide change</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">autoPlay</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">number</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">0</td>
+                  <td className="p-3 font-mono text-xs text-secondary">number</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">0</td>
                   <td className="p-3">Interval in ms; 0 disables. Pauses on hover/focus</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">loop</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">boolean</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">true</td>
+                  <td className="p-3 font-mono text-xs text-secondary">boolean</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">true</td>
                   <td className="p-3">Wrap around at the ends</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">showArrows</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">boolean</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">true</td>
+                  <td className="p-3 font-mono text-xs text-secondary">boolean</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">true</td>
                   <td className="p-3">Prev/next buttons</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">showDots</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">boolean</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">true</td>
+                  <td className="p-3 font-mono text-xs text-secondary">boolean</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">true</td>
                   <td className="p-3">Dot indicators</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">label</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">string</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">"Carousel"</td>
+                  <td className="p-3 font-mono text-xs text-secondary">string</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">"Carousel"</td>
                   <td className="p-3">Accessible region name</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">trackClassName</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">string</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 font-mono text-xs text-secondary">string</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the overflow-hidden track wrapper.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">slidesClassName</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">string</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 font-mono text-xs text-secondary">string</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the sliding flex container that holds all slides.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">slideClassName</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">string</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 font-mono text-xs text-secondary">string</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles each individual slide wrapper.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">arrowClassName</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">string</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 font-mono text-xs text-secondary">string</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles both the previous and next arrow buttons.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">prevArrowClassName</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">string</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 font-mono text-xs text-secondary">string</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the previous arrow button.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">nextArrowClassName</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">string</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 font-mono text-xs text-secondary">string</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the next arrow button.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">arrowIconClassName</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">string</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 font-mono text-xs text-secondary">string</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the chevron icons inside the arrow buttons.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">dotsClassName</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">string</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 font-mono text-xs text-secondary">string</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the dots container.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">dotClassName</td>
-                  <td className="p-3 font-mono text-xs text-gray-300">string</td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 font-mono text-xs text-secondary">string</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles each individual dot button.</td>
                 </tr>
               </tbody>
@@ -271,12 +271,12 @@ const CarouselDocs = () => {
         <section aria-labelledby="Carousel-a11y">
           <h2
             id="Carousel-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               Renders role="region" with aria-roledescription="carousel";
               each slide is a labelled group ("Slide 2 of 5").

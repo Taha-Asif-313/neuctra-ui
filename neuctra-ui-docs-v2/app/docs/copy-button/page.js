@@ -23,10 +23,10 @@ const CopyButtonDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3 text-foreground">
             CopyButton Component
           </h1>
-          <p className="text-sm text-gray-200 leading-relaxed max-w-3xl">
+          <p className="text-sm text-foreground leading-relaxed max-w-3xl">
             React copy-to-clipboard button with success feedback,
             secure-context fallback, sizes and label support - built with
             Tailwind CSS.
@@ -37,7 +37,7 @@ const CopyButtonDocs = () => {
         <section aria-labelledby="CopyButton-import">
           <h2
             id="CopyButton-import"
-            className="text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             Import
           </h2>
@@ -48,11 +48,11 @@ const CopyButtonDocs = () => {
         <section aria-labelledby="CopyButton-example-0">
           <h2
             id="CopyButton-example-0"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Basic Usage
           </h2>
-          <p className="text-sm text-gray-300 mb-4 max-w-3xl">
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
             Click to copy; the icon flips to a check for 1.5s.
           </p>
           <CodePreviewBlock
@@ -60,8 +60,8 @@ const CopyButtonDocs = () => {
             code={`<CopyButton value="npm install @neuctra/ui" label="Copy command" />`}
             previewContent={
               <div className="flex w-full flex-wrap items-center gap-4 py-4">
-                <div className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5">
-                  <code className="text-xs text-gray-300">
+                <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5">
+                  <code className="text-xs text-secondary">
                     npm install @neuctra/ui
                   </code>
                   <CopyButton size="sm" value="npm install @neuctra/ui" />
@@ -75,7 +75,7 @@ const CopyButtonDocs = () => {
         <section aria-labelledby="CopyButton-example-1">
           <h2
             id="CopyButton-example-1"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             With Label & Callback
           </h2>
@@ -98,17 +98,17 @@ const CopyButtonDocs = () => {
         <section aria-labelledby="CopyButton-props">
           <h2
             id="CopyButton-props"
-            className="text-xl sm:text-2xl font-semibold mb-2 text-white"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
           >
             Props
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             All available props for the CopyButton component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th scope="col" className="text-left p-3">
                     Prop
@@ -124,15 +124,15 @@ const CopyButtonDocs = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     value
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Text placed on the clipboard (required)
                   </td>
@@ -142,10 +142,10 @@ const CopyButtonDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     label
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     ReactNode
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">
                     Visible label; becomes "Copied" during feedback
                   </td>
@@ -155,10 +155,10 @@ const CopyButtonDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     feedbackDuration
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     number
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     1500
                   </td>
                   <td className="p-3">How long the check state shows (ms)</td>
@@ -168,10 +168,10 @@ const CopyButtonDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     "sm" | "md" | "lg"
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">
                     "md"
                   </td>
                   <td className="p-3">Button scale</td>
@@ -181,10 +181,10 @@ const CopyButtonDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     onCopied
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     (value: string) =&gt; void
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Fired after a successful copy</td>
                 </tr>
 
@@ -192,10 +192,10 @@ const CopyButtonDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     iconClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the copy/check icon.</td>
                 </tr>
 
@@ -203,10 +203,10 @@ const CopyButtonDocs = () => {
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     labelClassName
                   </td>
-                  <td className="p-3 font-mono text-xs text-gray-300">
+                  <td className="p-3 font-mono text-xs text-secondary">
                     string
                   </td>
-                  <td className="p-3 text-gray-400 whitespace-nowrap">-</td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the visible label text.</td>
                 </tr>
               </tbody>
@@ -218,12 +218,12 @@ const CopyButtonDocs = () => {
         <section aria-labelledby="CopyButton-a11y">
           <h2
             id="CopyButton-a11y"
-            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-white"
+            className="flex items-center gap-2 text-xl sm:text-2xl font-semibold mb-3 text-foreground"
           >
             <Accessibility className="text-primary" size={22} />
             Accessibility
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-gray-300">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-secondary">
             <li>
               aria-label switches between “Copy to clipboard” and “Copied”,
               with aria-live so the change is announced.

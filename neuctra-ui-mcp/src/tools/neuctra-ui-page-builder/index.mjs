@@ -5,7 +5,9 @@ import { getDesignRulesContext } from "../get-design-rules/index.mjs";
 import { buildSeoGuideContext } from "../neuctra-ui-seo-setup/index.mjs";
 import { selectDesignVariants } from "./variants.mjs";
 import { buildEffectsPlan } from "./effects-plan.mjs";
-import { buildDiscovery } from "./discovery.mjs";
+import { buildDiscovery, pageTypeForSite, siteTypeBrief, SITE_TYPES, withSiteTypeDefaults } from "./discovery.mjs";
+
+const SITE_TYPE_IDS = Object.keys(SITE_TYPES);
 
 export function getLayouts(layoutData) {
   const grouped = (layoutData?.layoutGroups ?? []).flatMap((group) =>
@@ -69,7 +71,7 @@ export function getPageKind(layout) {
 
 /** Questions the agent must ask the user before a brief is built, or null when answered or skipped. */
 export function getDiscovery(data, { request, pageType = "auto", preferences = {}, skipQuestions = false }) {
-  const { layout } = resolveLayout(request, pageType, data.layouts);
+  const { layout } = resolveLayout(request, pageTypeForSite(pageType, preferences), data.layouts);
   return layout ? buildDiscovery({ request, layout, pageKind: getPageKind(layout), preferences, skipQuestions }) : null;
 }
 
@@ -105,11 +107,28 @@ export function detectTaskSignals(request) {
   ].filter(([, pattern]) => pattern.test(request)).map(([signal]) => signal);
 }
 
+// Words that frame a page request rather than name what is on it. Left in, "page"
+// alone matches Pagination, Container and TableOfContents for every layout.
+const FRAMING_WORDS = new Set([
+  "a", "an", "the", "and", "for", "of", "to", "with", "in", "on", "at", "by",
+  "i", "me", "my", "we", "our", "us", "your", "need", "want", "please",
+  "build", "create", "make", "design", "redesign", "generate", "add",
+  "page", "pages", "screen", "screens", "site", "website", "web", "app", "application",
+  "new", "modern", "simple", "clean", "nice", "beautiful", "professional",
+]);
+
+/** The request minus framing words, so it searches for what goes on the page. */
+export function requestTopic(request) {
+  return String(request).toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ")
+    .filter((word) => word && !FRAMING_WORDS.has(word)).join(" ");
+}
+
 export function getComponentGuidance(registry, request, layout) {
   const candidates = new Map();
-  const queries = [request, ...(layout.componentQueries ?? [])];
+  const topic = requestTopic(request);
+  const queries = [...(topic ? [topic] : []), ...(layout.componentQueries ?? [])];
   for (const query of queries) {
-    for (const component of findNeuctraUiComponents(registry, query, { limit: query === request ? 5 : 2 })) {
+    for (const component of findNeuctraUiComponents(registry, query, { limit: query === topic ? 4 : 2 })) {
       if (!candidates.has(component.name)) candidates.set(component.name, component);
       if (candidates.size >= 12) return [...candidates.values()];
     }
@@ -117,8 +136,10 @@ export function getComponentGuidance(registry, request, layout) {
   return [...candidates.values()];
 }
 
-export function buildPageBrief(data, { request, pageType = "auto", framework = "auto", preferences = {} } = {}) {
-  const { layout, confidence, evidence } = resolveLayout(request, pageType, data.layouts);
+export function buildPageBrief(data, { request, pageType = "auto", framework = "auto", preferences: answers = {} } = {}) {
+  const preferences = withSiteTypeDefaults(answers);
+  const site = siteTypeBrief(preferences);
+  const { layout, confidence, evidence } = resolveLayout(request, pageTypeForSite(pageType, preferences), data.layouts);
   if (!layout) {
     return { error: "No layouts are configured. Add layout recipes to data/layouts.json." };
   }
@@ -155,6 +176,7 @@ export function buildPageBrief(data, { request, pageType = "auto", framework = "
         ? `Support the requested ${signals.join(", ")} task with a clear primary path.`
         : "Use the requested page outcome to define the primary path without adding unrelated features.",
     },
+    ...(site && { siteType: { ...site, instruction: "Shape the whole page to this kind of website. Its guidance overrides generic layout and effects defaults where they conflict." } }),
     layout: {
       id: layout.id,
       purpose: layout.purpose,
@@ -204,12 +226,14 @@ export function registerNeuctraUiPageBuilderTool(server, data) {
     {
       title: "Neuctra UI design agent: plan a complete, animated, responsive page",
       description:
-        "Neuctra UI design agent. Start here to design or build any website or app page in React (Next.js, Vite, Remix, React Router): it turns a request into a professional, human-looking, responsive page plan. Analyze a page request and choose from every layout in the grouped real-world catalog in data/layouts.json, including marketing, SaaS dashboards, commerce, publishing, support, portfolios, communities, events, and system pages. Use pageType=auto to select the closest specific layout from the request, or choose an explicit pageType. Returns the selected recipe, context-matched design variants (navigation shell, page header, stat cards, dashboard grid), matching @neuctra/ui component specs, relevant design rules, Framer Motion animation presets, SEO guidance, and an effectsPlan: per-section Aceternity UI and React Bits picks (animated hero backgrounds, text effects, hover cards, CTA borders, logo marquees, count-ups, scroll reveals) with install commands, matched to the brand mood and coloured with the Neuctra theme. Neuctra UI stays the source of every control and surface. The first call returns needs-user-input questions about style, animation, main action, audience and brand colour: ask the user, then call again with the answers in preferences (skipQuestions only when the user says to just build it). Run neuctra-ui-setup first; run validate-ui-code after building.",
+        "Neuctra UI design agent. Start here to design or build any website or app page in React (Next.js, Vite, Remix, React Router): it turns a request into a professional, human-looking, responsive page plan. Analyze a page request and choose from every layout in the grouped real-world catalog in data/layouts.json, including marketing, SaaS dashboards, commerce, publishing, support, portfolios, communities, events, and system pages. Use pageType=auto to select the closest specific layout from the request, or choose an explicit pageType. Returns the selected recipe, context-matched design variants (navigation shell, page header, stat cards, dashboard grid), matching @neuctra/ui component specs, relevant design rules, Framer Motion animation presets, SEO guidance, and an effectsPlan: per-section Aceternity UI and React Bits picks (animated hero backgrounds, text effects, hover cards, CTA borders, logo marquees, count-ups, scroll reveals) with install commands, matched to the brand mood and coloured with the Neuctra theme. Neuctra UI stays the source of every control and surface. The first call returns one needs-user-input question, the website type (product landing, services, business landing, WordPress-style content site, classic non-modern design, e-commerce store, e-commerce product page, web app or dashboard, or custom); ask it, then call again with preferences.siteType. The second call asks about style, animation, main action, audience and brand colour: ask those, then call again with all answers in preferences (skipQuestions only when the user says to just build it). Run neuctra-ui-setup first; run validate-ui-code after building.",
       inputSchema: {
         request: z.string().min(8).describe("Describe the page to create and the main user task."),
         pageType: z.enum(pageTypeOptions).default("auto").describe("Layout ID, or auto to infer it from the request."),
         framework: z.enum(["auto", ...FRAMEWORKS, "remix"]).default("auto").describe("Framework and router for framework-specific SEO implementation guidance."),
         preferences: z.object({
+          siteType: z.enum(SITE_TYPE_IDS).optional().describe("The user's answer to the website type question (asked first): product-landing, services, business-landing, content-site (WordPress-style), classic (traditional, not modern), ecommerce, ecommerce-product, web-app, or custom."),
+          siteTypeDetails: z.string().optional().describe("For siteType custom: the user's own description of the site."),
           visualDirection: z.string().optional(),
           density: z.enum(["compact", "balanced", "spacious"]).optional(),
           primaryAction: z.string().optional(),

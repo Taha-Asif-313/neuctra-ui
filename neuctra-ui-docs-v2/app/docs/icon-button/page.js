@@ -30,7 +30,7 @@ const IconButtonDocs = () => {
       <div className="space-y-10">
         {/* Header */}
         <header>
-          <h1 className="text-4xl font-extrabold mb-3 text-white">
+          <h1 className="text-4xl font-extrabold mb-3 text-foreground">
             Icon Button Component
           </h1>
 
@@ -44,7 +44,7 @@ const IconButtonDocs = () => {
             never looks lost inside the button.
           </p>
 
-          <p className="text-sm text-gray-300 mt-3 leading-relaxed">
+          <p className="text-sm text-secondary mt-3 leading-relaxed">
             Always pass an <code>aria-label</code> since there is no
             visible text - it's the only way assistive tech can describe
             the action. Use <code>size</code> to scale the button and icon
@@ -54,7 +54,7 @@ const IconButtonDocs = () => {
 
         {/* Import */}
         <section>
-          <h2 className="text-2xl font-semibold mb-2 text-white">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">
             Import Component From Library
           </h2>
           <CodeBlock code={`import { IconButton } from "@neuctra/ui";`} />
@@ -62,10 +62,10 @@ const IconButtonDocs = () => {
 
         {/* Basic Usage */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Usage Code
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Pass any icon as the <code>icon</code> prop and always provide
             an <code>aria-label</code> describing the action.
           </p>
@@ -109,7 +109,7 @@ function BasicExample(): JSX.Element {
 
         {/* Basic Example */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Basic Example
           </h2>
           <CodePreviewBlock
@@ -127,10 +127,10 @@ function BasicExample(): JSX.Element {
 
         {/* Variants */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Variants
           </h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-secondary mb-4">
             Ten variants cover brand, neutral, and semantic (status)
             actions - the same set used by <code>Button</code>.
           </p>
@@ -205,8 +205,8 @@ function BasicExample(): JSX.Element {
 
         {/* Sizes */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">Sizes</h2>
-          <p className="text-gray-300 mb-4">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">Sizes</h2>
+          <p className="text-secondary mb-4">
             Five sizes scale both the button footprint and the icon
             together - no need to size the icon separately.
           </p>
@@ -231,7 +231,7 @@ function BasicExample(): JSX.Element {
 
         {/* Disabled */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-white">
+          <h2 className="text-2xl font-semibold mb-4 text-foreground">
             Disabled State
           </h2>
           <CodePreviewBlock
@@ -250,16 +250,16 @@ function BasicExample(): JSX.Element {
 
         {/* Props Table */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Props Table
           </h2>
-          <p className="text-gray-400 mb-3">
+          <p className="text-muted-foreground mb-3">
             All available props for the IconButton component.
           </p>
 
-          <div className="border border-zinc-800 rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-zinc-900 text-gray-200">
+              <thead className="bg-card text-foreground">
                 <tr>
                   <th className="text-left p-3">Prop</th>
                   <th className="text-left p-3">Type</th>
@@ -268,7 +268,7 @@ function BasicExample(): JSX.Element {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-zinc-800 text-gray-300">
+              <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3">icon</td>
                   <td className="p-3">React.ReactNode</td>
@@ -355,16 +355,16 @@ function BasicExample(): JSX.Element {
 
         {/* Common Mistakes */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Common Mistakes
           </h2>
 
-          <div className="space-y-4 text-sm text-gray-300">
+          <div className="space-y-4 text-sm text-secondary">
             <div className="flex items-start gap-2 text-red-500">
               <X size={16} className="mt-1" />
               <div>
                 <code>{'<IconButton icon={<Heart />} />'}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Missing aria-label - screen readers can't describe an
                   icon-only button without it.
                 </p>
@@ -375,7 +375,7 @@ function BasicExample(): JSX.Element {
               <X size={16} className="mt-1" />
               <div>
                 <code>{'<IconButton icon={<Heart />}>Like</IconButton>'}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   IconButton doesn't render children - use aria-label for
                   the accessible name, and Button if you need visible text.
                 </p>
@@ -386,7 +386,7 @@ function BasicExample(): JSX.Element {
               <X size={16} className="mt-1" />
               <div>
                 <code>{'<IconButton size="20px" icon={<Heart />} aria-label="Like" />'}</code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Only predefined sizes are allowed: xs, sm, md, lg, xl
                 </p>
               </div>
@@ -398,7 +398,7 @@ function BasicExample(): JSX.Element {
                 <code>
                   {'<IconButton icon={<Heart />} aria-label="Like" />'}
                 </code>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Always pair the icon with a descriptive aria-label.
                 </p>
               </div>
@@ -408,9 +408,9 @@ function BasicExample(): JSX.Element {
 
         {/* Pro Tips */}
         <section>
-          <h2 className="text-2xl font-semibold text-white mb-3">Pro Tips</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-3">Pro Tips</h2>
 
-          <div className="text-gray-300 space-y-3">
+          <div className="text-secondary space-y-3">
             <ul className="list-disc list-inside space-y-2">
               <li>
                 Always set <code>aria-label</code> - it's the only
