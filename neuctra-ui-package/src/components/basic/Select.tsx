@@ -11,6 +11,7 @@ import React, {
   useId,
   useLayoutEffect,
 } from "react";
+import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Check } from "lucide-react";
@@ -146,7 +147,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
     helperText,
     multiple = false,
     showDescription = false,
-    showCheckIcon = true,
+    showCheckIcon = false,
 
     labelIcon: LabelIcon,
     prefixIcon: PrefixIcon,
@@ -418,6 +419,15 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
         return;
       }
 
+      // The menu is portaled to the end of <body>, so Tab from the search box
+      // must continue from the trigger to keep the page's tab order.
+      if (e.key === "Tab") {
+        triggerRef.current?.focus();
+        setOpen(false);
+        setFocusedIndex(-1);
+        return;
+      }
+
       // Handle navigation when dropdown is open
       if (filteredOptions.length === 0) {
         if (e.key === "Escape") {
@@ -490,6 +500,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
     helperText || error ? `${generatedHelperTextId}-description` : undefined;
   const triggerId = `${generatedHelperTextId}-trigger`;
   const labelId = `${generatedHelperTextId}-label`;
+  const menuId = `${generatedHelperTextId}-menu`;
 
   const dropdownListStyle = useMemo(() => {
     if (typeof maxDropdownHeight === "number") {
@@ -497,6 +508,164 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
     }
     return { maxHeight: maxDropdownHeight };
   }, [maxDropdownHeight]);
+
+  // Portaled to <body>: inside an ancestor with a transform/filter,
+  // `position: fixed` is no longer viewport-relative (see Dropdown.tsx).
+  const menu = (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{
+            opacity: 0,
+            y: position === "bottom" ? -6 : 6,
+            scale: 0.98,
+          }}
+          animate={{
+            opacity: 1,
+            y: 0,
+            scale: 1,
+          }}
+          exit={{
+            opacity: 0,
+            y: position === "bottom" ? -6 : 6,
+            scale: 0.98,
+          }}
+          transition={{ duration: 0.12 }}
+          className={clsx(
+            dropdownClassName,
+            "fixed z-[9999] rounded-lg p-[5px] overflow-hidden",
+            "bg-background border border-border",
+          )}
+          style={{
+            top: coords.top,
+            left: coords.left,
+            width: coords.width,
+            ...dropdownStyle,
+          }}
+          // Keeps outside-click listeners on document (this Select's own, or
+          // a surrounding Popover's) from treating the portaled menu as outside.
+          onMouseDown={(e) => e.stopPropagation()}
+          id={menuId}
+          role="listbox"
+          aria-label="Options"
+        >
+          {searchable && (
+            <div className={clsx("p-2 border-b border-border", searchWrapperClassName)}>
+              <input
+                ref={searchRef}
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setFocusedIndex(0);
+                }}
+                onKeyDown={handleKeyDown}
+                placeholder={searchPlaceholder || "Search..."}
+                aria-label={searchPlaceholder || "Search options"}
+                className={clsx(
+                  "w-full rounded-md outline-none",
+                  "bg-background border border-border text-foreground",
+                  "focus-visible:ring-2 focus-visible:ring-ring",
+                  sizeConfig[size].search,
+                  searchClassName,
+                )}
+                style={searchStyle}
+              />
+            </div>
+          )}
+
+          <ul
+            ref={listRef}
+            className="overflow-y-auto"
+            style={dropdownListStyle}
+          >
+            {filteredOptions.length === 0 ? (
+              <li
+                role="option"
+                aria-disabled
+                aria-selected={false}
+                className={clsx(
+                  "text-muted-foreground text-center",
+                  sizeConfig[size].empty,
+                  emptyClassName,
+                )}
+              >
+                No options available
+              </li>
+            ) : (
+              filteredOptions.map((opt, index) => {
+                const active = selectedValues.includes(opt.value);
+
+                return (
+                  <li
+                    key={opt.value}
+                    onClick={(e) => handleSelect(opt, e)}
+                    role="option"
+                    aria-selected={active}
+                    className={clsx(
+                      itemClassName,
+                      "flex items-center justify-between rounded-md cursor-pointer transition-all relative hover:bg-accent",
+                      sizeConfig[size].item,
+                      active && "bg-accent",
+                    )}
+                    style={{
+                      ...itemStyle,
+                    }}
+                  >
+                    <div className="flex flex-col truncate">
+                      <div className="flex items-center gap-2">
+                        {opt.icon && (
+                          <span
+                            className={clsx(
+                              sizeConfig[size].icon,
+                              itemIconClassName,
+                            )}
+                            style={itemIconStyle}
+                          >
+                            {opt.icon}
+                          </span>
+                        )}
+
+                        <span className={clsx("font-medium", itemLabelClassName)}>
+                          {opt.label}
+                        </span>
+                      </div>
+
+                      {showDescription && opt.description && (
+                        <span
+                          className={clsx(
+                            "text-xs text-muted-foreground mt-0.5",
+                            itemDescriptionClassName,
+                          )}
+                        >
+                          {opt.description}
+                        </span>
+                      )}
+                    </div>
+
+                    {showCheckIcon && active && (
+                      <div>
+                        <Check
+                          className={clsx(
+                            sizeConfig[size].checkIcon,
+                            checkIconClassName,
+                            "text-primary",
+                          )}
+                          style={{
+                            ...checkIconStyle,
+                          }}
+                        />
+                      </div>
+                    )}
+                  </li>
+                );
+              })
+            )}
+          </ul>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 
   return (
     <div
@@ -549,6 +718,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
           role="combobox"
           aria-expanded={open}
           aria-haspopup="listbox"
+          aria-controls={open ? menuId : undefined}
           aria-required={required}
           aria-invalid={hasError}
           aria-describedby={helperTextId}
@@ -597,155 +767,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
           />
         </button>
 
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              initial={{
-                opacity: 0,
-                y: position === "bottom" ? -6 : 6,
-                scale: 0.98,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-                scale: 1,
-              }}
-              exit={{
-                opacity: 0,
-                y: position === "bottom" ? -6 : 6,
-                scale: 0.98,
-              }}
-              transition={{ duration: 0.12 }}
-              className={clsx(
-                dropdownClassName,
-                "fixed z-[9999] rounded-lg p-[5px] overflow-hidden",
-                "bg-background border border-border",
-              )}
-              style={{
-                top: coords.top,
-                left: coords.left,
-                width: coords.width,
-                ...dropdownStyle,
-              }}
-              role="listbox"
-              aria-label="Options"
-            >
-              {searchable && (
-                <div className={clsx("p-2 border-b border-border", searchWrapperClassName)}>
-                  <input
-                    ref={searchRef}
-                    type="text"
-                    value={search}
-                    onChange={(e) => {
-                      setSearch(e.target.value);
-                      setFocusedIndex(0);
-                    }}
-                    onKeyDown={handleKeyDown}
-                    placeholder={searchPlaceholder || "Search..."}
-                    aria-label={searchPlaceholder || "Search options"}
-                    className={clsx(
-                      "w-full rounded-md outline-none",
-                      "bg-background border border-border text-foreground",
-                      "focus-visible:ring-2 focus-visible:ring-ring",
-                      sizeConfig[size].search,
-                      searchClassName,
-                    )}
-                    style={searchStyle}
-                  />
-                </div>
-              )}
-
-              <ul
-                ref={listRef}
-                className="overflow-y-auto"
-                style={dropdownListStyle}
-              >
-                {filteredOptions.length === 0 ? (
-                  <li
-                    role="option"
-                    aria-disabled
-                    aria-selected={false}
-                    className={clsx(
-                      "text-muted-foreground text-center",
-                      sizeConfig[size].empty,
-                      emptyClassName,
-                    )}
-                  >
-                    No options available
-                  </li>
-                ) : (
-                  filteredOptions.map((opt, index) => {
-                    const active = selectedValues.includes(opt.value);
-
-                    return (
-                      <li
-                        key={opt.value}
-                        onClick={(e) => handleSelect(opt, e)}
-                        role="option"
-                        aria-selected={active}
-                        className={clsx(
-                          itemClassName,
-                          "flex items-center justify-between rounded-md cursor-pointer transition-all relative hover:bg-accent",
-                          sizeConfig[size].item,
-                          active && "bg-accent",
-                        )}
-                        style={{
-                          ...itemStyle,
-                        }}
-                      >
-                        <div className="flex flex-col truncate">
-                          <div className="flex items-center gap-2">
-                            {opt.icon && (
-                              <span
-                                className={clsx(
-                                  sizeConfig[size].icon,
-                                  itemIconClassName,
-                                )}
-                                style={itemIconStyle}
-                              >
-                                {opt.icon}
-                              </span>
-                            )}
-
-                            <span className={clsx("font-medium", itemLabelClassName)}>
-                              {opt.label}
-                            </span>
-                          </div>
-
-                          {showDescription && opt.description && (
-                            <span
-                              className={clsx(
-                                "text-xs text-muted-foreground mt-0.5",
-                                itemDescriptionClassName,
-                              )}
-                            >
-                              {opt.description}
-                            </span>
-                          )}
-                        </div>
-
-                        {showCheckIcon && active && (
-                          <div>
-                            <Check
-                              className={clsx(
-                                sizeConfig[size].checkIcon,
-                                checkIconClassName,
-                                "text-primary",
-                              )}
-                              style={{
-                                ...checkIconStyle,
-                              }}
-                            />
-                          </div>
-                        )}
-                      </li>
-                    );
-                  })
-                )}
-              </ul>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {typeof document !== "undefined" && createPortal(menu, document.body)}
       </div>
 
       {(helperText || error) && (

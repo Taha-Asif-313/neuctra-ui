@@ -350,25 +350,26 @@ function MultiSelectExample() {
 
         <section>
           <h2 className="text-2xl font-semibold mb-4 text-foreground">
-            Hide Selection Indicator
+            Show Selection Indicator
           </h2>
 
           <p className="text-secondary mb-4">
-            Disable the check icon for a cleaner or menu-like appearance.
+            Selected options are highlighted by default. Add a check icon to make
+            the selection more explicit.
           </p>
 
           <CodePreviewBlock
             language="tsx"
             code={`<Select
   options={sampleOptions}
-  showCheckIcon={false}
-  placeholder="No check icon"
+  showCheckIcon
+  placeholder="With check icon"
 />`}
             previewContent={
               <Select
                 options={sampleOptions}
-                showCheckIcon={false}
-                placeholder="No check icon"
+                showCheckIcon
+                placeholder="With check icon"
               />
             }
           />
@@ -628,7 +629,7 @@ function SizeExample() {
                 <tr>
                   <td className="p-3">showCheckIcon</td>
                   <td className="p-3">boolean</td>
-                  <td className="p-3">true</td>
+                  <td className="p-3">false</td>
                   <td className="p-3">
                     Controls visibility of the check icon for selected
                     options.
