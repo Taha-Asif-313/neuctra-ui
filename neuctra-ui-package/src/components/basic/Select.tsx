@@ -670,7 +670,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
   return (
     <div
       ref={containerRef}
-      className={clsx("w-full space-y-1.5", className, containerClassName)}
+      className={clsx("relative w-full space-y-1.5", className, containerClassName)}
       style={style}
     >
       {label && (
