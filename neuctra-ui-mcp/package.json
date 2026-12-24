@@ -37,6 +37,7 @@
     "./data/variants.json": "./data/variants.json",
     "./data/landing-design.json": "./data/landing-design.json",
     "./data/landing-patterns.json": "./data/landing-patterns.json",
+    "./data/sections.json": "./data/sections.json",
     "./utils/component-search": "./src/utils/component-search.mjs",
     "./utils/search-taxonomy": "./src/utils/search-taxonomy.mjs",
     "./utils/ui-policy": "./src/utils/ui-policy.mjs",
@@ -55,8 +56,9 @@
     "enrich-search-data": "node scripts/enrich-search-data.mjs",
     "sync-landing-patterns": "node scripts/sync-landing-patterns.mjs",
     "start": "node bin/cli.mjs",
-    "test": "node scripts/check-pagespeed-validation.mjs",
-    "prepublishOnly": "npm run merge-local-components && npm run sync-landing-patterns"
+    "test": "node scripts/check-pagespeed-validation.mjs && node scripts/check-sections.mjs",
+    "prepublishOnly": "npm run merge-local-components && npm run sync-landing-patterns && npm run sync-sections",
+    "sync-sections": "node scripts/sync-sections.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",

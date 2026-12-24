@@ -10,16 +10,16 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const SRC = path.join(ROOT, "src");
-// neuctra-ui-docs-v2 (Next.js App Router) is the canonical, actively
+// neuctra-ui-client (Next.js App Router) is the canonical, actively
 // deployed docs site — one folder per component under app/docs/<slug>/page.js.
 // The legacy neuctra-ui-docs (Vite SPA, <Name>Docs.jsx per component) this
 // used to scrape has been retired; DOCS_SLUG below maps each source module
 // to its v2 folder since the slug doesn't always follow simple kebab-casing
 // of the module name (e.g. RadioGroup -> "radio", not "radio-group").
-const DOCS_PAGES = path.resolve(ROOT, "..", "neuctra-ui-docs-v2", "app", "docs");
+const DOCS_PAGES = path.resolve(ROOT, "..", "neuctra-ui-client", "app", "docs");
 
 // Module (the .tsx file under src/components/basic, as named in src/index.ts's
-// `from "./components/basic/<File>"`) -> its neuctra-ui-docs-v2 folder slug.
+// `from "./components/basic/<File>"`) -> its neuctra-ui-client folder slug.
 // Several modules intentionally share one page (Calendar's docs live on the
 // DatePicker page; ToggleGroup's live on the Toggle page).
 const DOCS_SLUG = {

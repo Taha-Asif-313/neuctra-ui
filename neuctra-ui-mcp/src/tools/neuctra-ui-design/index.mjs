@@ -46,7 +46,7 @@ export function designPage(data, input) {
     const badTechniques = unknownIds(techniques, (data.landingDesign.techniques ?? []).map(({ id }) => id));
     if (badTechniques.length) return { error: `Unknown techniques: ${badTechniques.join(", ")}. Known: ${data.landingDesign.techniques.map(({ id }) => id).join(", ")}` };
     return signatures?.length
-      ? { useAs: `Reference code, not the answer: ${DESIGN_THINKING.principle} Rebuild it around your design note.`, pageSpeed: PAGESPEED_RULES, ...getLandingSignatures(data.landingDesign, data.landingPatterns, signatures, { includeFoundation: includeFoundation ?? true, techniques: techniques ?? [] }) }
+      ? { useAs: `Reference code, not the answer: ${DESIGN_THINKING.principle} Rebuild it around your design note.`, pageSpeed: { target: PAGESPEED_RULES.target, rules: "The pageSpeed rules from the plan apply; validate-ui-code checks them." }, ...getLandingSignatures(data.landingDesign, data.landingPatterns, signatures, { includeFoundation: includeFoundation ?? true, techniques: techniques ?? [] }) }
       : { techniques: getLandingTechniques(data.landingDesign, techniques) };
   }
   if (!request || request.trim().length < 8) {
@@ -109,7 +109,7 @@ export function registerNeuctraUiDesignTool(server, data) {
     {
       title: "Design a website or page with Neuctra UI",
       description:
-        "Design any website, landing page or app screen with Neuctra UI. Asks before it plans, in steps: 1 context (open questions; pass answers as preferences.context), 2 website type (preferences.siteType), 3 style, animation, visuals, main action, audience, brand colour (and, for image placeholders, whether to write image prompts). Pass every answer on each later call. Then returns the plan: layout, @neuctra/ui components with props, design rules, effects plan (Aceternity UI / React Bits in the Neuctra theme), SEO notes, contract and gaps; landing sites also get landingPlan (section signature ids; call again with signatures for their code) and visuals (image files, sizes and prompts, or workflow diagrams). Show image prompts to the user with their file paths. output=code adds a JSX skeleton; output=plan is lighter. budget=small for low-context models; sharedRules=false for later pages. Every plan includes pageSpeed (mobile 90+, desktop 95+, accessibility/best practices/SEO 100; effects never trade these away) and designThinking: write that design note (your own patterns, interactions and UI elements from the site context) before building; picks are references, not a template.",
+        "Design a website, landing page or app screen with Neuctra UI. First returns questions (context, website type, then style, animation, visuals, audience, brand colour): ask them and pass every answer on each later call. Then returns the plan: layout, components, design rules, effects plan, SEO notes, pageSpeed rules, designThinking (write that note before building) and, for landing sites, landingPlan with section signature ids; call again with signatures for their code. output=plan is lighter, output=code adds a skeleton.",
       inputSchema: {
         request: z.string().optional().describe("What to design: the product or business, who it is for, and what the page should achieve. Required unless you only ask for signatures or techniques."),
         pageType: z.string().default("auto").describe("auto, or a layout id to force (e.g. landing-page, pricing-page, dashboard); an unknown id returns the list."),

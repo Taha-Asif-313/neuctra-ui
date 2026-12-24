@@ -312,6 +312,43 @@ function BasicExample() {
 
 Check the returned props and example before using a component. Component APIs can differ from similarly named components in other libraries.
 
+### `neuctra-ui-sections`
+
+The section library: pre-built sections with working code, some already wired to Neuctra Authix (sign-in, account menu) or Neuctra Finance (invoices). It also lists the landing signatures, so an assistant sees every ready-made section in one place.
+
+```json
+{ "action": "list", "query": "login page" }
+{ "action": "list", "backend": "finance" }
+{ "action": "get", "ids": ["authix-sign-in-split", "finance-invoice-table"] }
+```
+
+`get` returns each section's files, one `npm install` line, the env vars and the setup steps.
+
+#### Adding a section
+
+1. Make a folder `sections/<kebab-case-id>/`.
+2. Add the code (`.jsx`/`.js`; relative imports between them are fine) and a `section.json`:
+
+   ```json
+   {
+     "name": "Pricing with plan toggle",
+     "category": "pricing",
+     "backend": null,
+     "description": "What it shows and does.",
+     "bestFor": ["pricing", "saas", "plans"],
+     "packages": ["lucide-react"],
+     "env": {},
+     "setup": [],
+     "adapt": "What to change for each product.",
+     "props": {}
+   }
+   ```
+
+   `category` is one of hero, navigation, features, pricing, social-proof, cta, faq, footer, auth, account, billing, dashboard, commerce, content, contact. `backend` is `authix`, `finance` or `null`.
+3. Run `npm run sync-sections`. It fails if the metadata is incomplete, if an import is not shipped or listed in `packages`, or if `validate-ui-code` reports an error. Otherwise it writes `data/sections.json`.
+
+`npm test` and `prepublishOnly` run the sync too, so the published package always has every section.
+
 ### `get_design_rules`
 
 Pass `numbers` (for example `{ "numbers": [1, 43] }`) for the full text of specific numbered rules that the plan or a component lists. Without it, it returns Neuctra UI’s design guidance, including component composition requirements, theme usage, accessibility, responsive behavior, spacing, hierarchy, and visual consistency. Use it when planning or reviewing an interface. `neuctra-ui-design` includes the rules most relevant to its selected page layout.

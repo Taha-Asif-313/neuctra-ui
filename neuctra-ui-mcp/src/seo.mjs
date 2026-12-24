@@ -2,7 +2,7 @@
 // No I/O and no LLM calls: the same input always gives
 // the same output, so it runs identically on Node and on edge runtimes.
 //
-// The @id scheme and node shapes mirror neuctra-ui-docs-v2/lib/seo/schemas
+// The @id scheme and node shapes mirror neuctra-ui-client/lib/seo/schemas
 // (Organization at `${site}/#organization`, WebSite at `${site}/#website`,
 // pages linked via isPartOf), so a site built with these snippets weaves the
 // same graph as the Neuctra UI docs do.

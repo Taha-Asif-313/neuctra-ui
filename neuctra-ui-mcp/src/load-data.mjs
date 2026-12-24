@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Disk loading is for Node, Bun, and Deno. Edge callers should pass imported
-// data to createServer({ registry, theme, aiDesignRules, seoGuide, layouts, variants, landingDesign, landingPatterns }).
+// data to createServer({ registry, theme, aiDesignRules, seoGuide, layouts, variants, landingDesign, landingPatterns, sections }).
 export function loadDataFromDisk() {
   const directory = path.dirname(fileURLToPath(import.meta.url));
   const dataDirectory = path.resolve(directory, "..", "data");
@@ -29,5 +29,6 @@ export function loadDataFromDisk() {
     variants: readJson("variants.json"),
     landingDesign: readJson("landing-design.json"),
     landingPatterns: readJson("landing-patterns.json"),
+    sections: readJson("sections.json"),
   };
 }

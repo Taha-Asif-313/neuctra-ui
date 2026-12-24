@@ -1,0 +1,24 @@
+{
+  "name": "App header with account menu (Authix)",
+  "category": "navigation",
+  "backend": "authix",
+  "description": "Sticky top bar for a signed-in app: logo, nav links, and the Authix user button (avatar menu with sign out) when signed in, a Sign in button when signed out.",
+  "bestFor": ["header", "navbar", "app", "dashboard", "saas", "account menu", "user menu", "logout"],
+  "packages": ["@neuctra/authix", "@neuctra/authix-react"],
+  "env": {
+    "NEXT_PUBLIC_AUTHIX_URL": "Authix API origin",
+    "NEXT_PUBLIC_AUTHIX_APP_ID": "App id from the Authix dashboard",
+    "NEXT_PUBLIC_AUTHIX_KEY": "Publishable key (pk_live_...). Never a secret key."
+  },
+  "setup": [
+    "Needs <AuthixClientProvider> around the app: take it from the authix-sign-in-split section if the project has none.",
+    "Pass the app's real routes as links; keep it to five or fewer."
+  ],
+  "adapt": "Use the product's own logo node and route names. menuItems on the user button can add Profile or Billing entries.",
+  "props": {
+    "logo": "node: logo or wordmark, linked home",
+    "links": "[{ label, href }]",
+    "signInHref": "where the Sign in button goes",
+    "darkMode": "match the site theme"
+  }
+}

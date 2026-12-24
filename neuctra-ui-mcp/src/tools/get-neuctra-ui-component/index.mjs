@@ -1,3 +1,4 @@
+import { propsSignature } from "../../utils/context-budget.mjs";
 import { z } from "zod";
 import { createComponentSearch } from "../../utils/component-search.mjs";
 
@@ -269,14 +270,17 @@ export function registerGetNeuctraUiComponentTool(server, registry) {
       const originals = ranked
         .map((component) => componentsByName.get(component.name.toLowerCase()))
         .filter(Boolean);
+      // summary: props without their prose; componentName or detail=full returns the descriptions.
+      const shaped = detail === "full" ? ranked : ranked.map(({ props, ...component }) => ({ ...component, props: propsSignature(props ?? [], 40) }));
       const payload = {
         request,
         components: guidance === "none"
-          ? ranked
-          : ranked.map((component) => ({
+          ? shaped
+          : shaped.map((component) => ({
               ...component,
               guidance: search.guidanceFor(componentsByName.get(component.name.toLowerCase()), guidance),
             })),
+        ...(detail !== "full" && { more: "props: * = required. componentName returns one component's prop descriptions." }),
       };
       const baseline = search.guidanceBaseline(guidance);
       if (guidance !== "none" && baseline) payload.guidanceBaseline = baseline;

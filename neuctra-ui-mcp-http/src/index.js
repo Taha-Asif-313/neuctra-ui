@@ -9,6 +9,7 @@ import layouts from "@neuctra/ui-mcp/data/layouts.json";
 import variants from "@neuctra/ui-mcp/data/variants.json";
 import landingDesign from "@neuctra/ui-mcp/data/landing-design.json";
 import landingPatterns from "@neuctra/ui-mcp/data/landing-patterns.json";
+import sections from "@neuctra/ui-mcp/data/sections.json";
 
 const app = new Hono();
 
@@ -31,6 +32,7 @@ app.all("/mcp", async (c) => {
     variants,
     landingDesign,
     landingPatterns,
+    sections,
   });
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,

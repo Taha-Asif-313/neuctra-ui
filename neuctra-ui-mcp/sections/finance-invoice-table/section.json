@@ -1,0 +1,23 @@
+{
+  "name": "Invoices table (Neuctra Finance)",
+  "category": "billing",
+  "backend": "finance",
+  "description": "Server-rendered list of the business's invoices from Neuctra Finance: number, customer, status badge, due date and amount due, with an empty state. No client JavaScript.",
+  "bestFor": ["invoices", "billing", "finance", "admin", "dashboard", "accounting", "payments", "back office"],
+  "packages": ["@neuctra/finance"],
+  "env": {
+    "NEUCTRA_FINANCE_URL": "Finance API address",
+    "NEUCTRA_FINANCE_KEY": "Server key (nf_sk_...) with the read permission. Server only: no NEXT_PUBLIC_ prefix."
+  },
+  "setup": [
+    "Server component: render it from a Next.js page or layout, never from a 'use client' file. finance.server.js must never be imported by client code.",
+    "Gate the page behind your own admin check: this lists every invoice of the business.",
+    "Test against a separate test business first (Finance setup guide, 'Testing safely')."
+  ],
+  "adapt": "Link each invoice number to your invoice detail route. Add a Create invoice action through a server action calling finance.invoices.create.",
+  "props": {
+    "title": "heading above the table",
+    "currency": "ISO code used when an invoice has none, e.g. USD",
+    "invoiceHref": "(invoice) => string, optional link for the invoice number"
+  }
+}

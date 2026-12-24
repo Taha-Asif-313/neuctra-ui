@@ -1,6 +1,6 @@
 // Context budget: how much of the model's context a response may use.
 // small  - models with little context (about 32k-64k tokens): names, ids and pointers.
-// normal - default: one compact component list, rule gists, the plan; details on demand.
+// normal - default: one compact component list, rule titles, the plan; details on demand.
 // full   - everything, as one large response (large-context models only).
 // A server sets its default with NEUCTRA_UI_BUDGET; a call can override it with budget.
 
@@ -30,13 +30,10 @@ function lead(text, max = 220) {
   return clip(end === -1 ? value : value.slice(0, 60 + end + 1), max);
 }
 
-/** First sentence-ish line of a rule, so the model knows what it says without the full prose. */
-const gist = (content) => clip(String(content ?? "").split(/\n\s*\n|\n/).find((line) => line.trim()) ?? "", 140);
-
 function compactComponents(result, registry, budget) {
   const specs = new Map((registry?.components ?? []).map((component) => [component.name, component]));
   const list = result.components?.components ?? [];
-  const max = budget === "small" ? 10 : 16;
+  const max = budget === "small" ? 8 : 10;
   return {
     total: result.components?.total ?? list.length,
     list: list.slice(0, max).map((component) => {
@@ -47,8 +44,8 @@ function compactComponents(result, registry, budget) {
         : {
             name: component.name,
             import: component.import,
-            use: clip(component.description, 150),
-            ...(spec?.props?.length && { props: propsSignature(spec.props) }),
+            use: clip(component.description, 100),
+            ...(spec?.props?.length && { props: propsSignature(spec.props, 8) }),
             ...(component.guidance?.requirements?.length && { must: component.guidance.requirements.slice(0, 2) }),
             ...(rules?.length && { rules }),
           };
@@ -61,7 +58,7 @@ function compactRules(designRules = {}, budget, sharedRules = true) {
   const anti = designRules.antiAiDesignRules ?? {};
   const rules = designRules.rules ?? [];
   const more = `get_design_rules returns the theme and anti-AI rules in full; get_design_rules { numbers: [${rules.slice(0, 3).map(({ number }) => number).join(", ")}, ...] } the full text of numbered rules.`;
-  const numbered = rules.map(({ number, title, content }) => (budget === "small" ? { number, title } : { number, title, gist: gist(content) }));
+  const numbered = rules.map(({ number, title }) => `${number}. ${title}`);
   // Later pages in the same session: the theme and anti-AI rules from the first plan still apply.
   if (!sharedRules) return { note: "Shared theme and anti-AI rules omitted (sharedRules: false); the ones from the first plan still apply.", rules: numbered, more };
   const leads = (list = [], count) => list.slice(0, count).map((rule) => lead(rule));
@@ -69,7 +66,7 @@ function compactRules(designRules = {}, budget, sharedRules = true) {
     // Compulsory rules, each cut to its lead sentence.
     stylingRules: leads(designRules.stylingRules, budget === "small" ? 6 : undefined),
     antiAi: [
-      ...(anti.productDesign ?? []).map(({ number, title, content }) => (budget === "small" ? `${number}. ${title}` : { number, title, content })),
+      ...(anti.productDesign ?? []).map(({ number, title, content }) => (budget === "small" ? `${number}. ${title}` : `${number}. ${title}: ${lead(content, 160)}`)),
       ...leads(anti.theme, budget === "small" ? 12 : undefined),
     ],
     ...(designRules.goldenRule && { goldenRule: designRules.goldenRule }),
@@ -80,15 +77,33 @@ function compactRules(designRules = {}, budget, sharedRules = true) {
 
 function compactSeo(seo = {}, budget) {
   return {
-    rules: (seo.relevantRules ?? []).map(({ name, rules }) =>
-      budget === "small" || !rules?.length ? name : { name, do: rules.slice(0, 2).map((rule) => clip(rule, 140)) }),
+    rules: (seo.relevantRules ?? []).map(({ name }) => name),
     ...(seo.layoutSpecificNotes && { layoutNotes: seo.layoutSpecificNotes }),
     more: "neuctra-ui-seo-setup returns the full SEO checklists and fixes; neuctra-ui-setup seo=basic|pro writes robots, sitemap and metadata.",
   };
 }
 
 function compactEffects(effects, budget) {
-  if (!effects || budget !== "small") return effects;
+  if (!effects) return effects;
+  if (budget === "normal") {
+    return {
+      intensity: effects.intensity,
+      mood: effects.mood,
+      signatureMoment: effects.signatureMoment,
+      install: "Install picks with their install command (-JS-TW instead of -TS-TW in JavaScript). Never run shadcn init; call neuctra-ui-setup again after installing.",
+      sections: effects.sections?.filter(({ effects: e }) => Array.isArray(e)).map(({ section, effects: list }) => ({
+        section,
+        effects: list.map(({ role, use, pick, alternatives }) => ({
+          role,
+          use: clip(use, 170),
+          pick,
+          ...(alternatives?.length && { alternatives: alternatives.slice(0, 2) }),
+        })),
+      })),
+      rules: effects.rules,
+    };
+  }
+  if (budget !== "small") return effects;
   return {
     intensity: effects.intensity,
     mood: effects.mood,
@@ -106,6 +121,16 @@ const LANDING_KEEP = {
 function compactLanding(landingPlan, budget) {
   if (!landingPlan || landingPlan.note) return landingPlan;
   const out = Object.fromEntries(LANDING_KEEP[budget].filter((key) => landingPlan[key] !== undefined).map((key) => [key, landingPlan[key]]));
+  if (budget === "normal" && out.brief) {
+    const { archetype, direction, ...brief } = out.brief;
+    out.brief = {
+      ...brief,
+      archetype: archetype && { id: archetype.id, name: archetype.name, story: archetype.story, sequence: archetype.sequence },
+      // Each signature's description and adapt note come with its code (neuctra-ui-design { signatures }).
+      plan: brief.plan?.map(({ description, why, ...entry }) => entry),
+      ...(direction && { direction: Object.fromEntries(Object.entries(direction).map(([axis, value]) => [axis, value && typeof value === "object" ? (({ alternatives, why, ...rest }) => rest)(value) : value])) }),
+    };
+  }
   if (budget === "small" && out.brief) {
     out.brief = {
       archetype: out.brief.archetype?.name ?? out.brief.archetype,

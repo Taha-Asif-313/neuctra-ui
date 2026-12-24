@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const site = path.resolve(root, "..", "neuctra-ui-docs-v2");
+const site = path.resolve(root, "..", "neuctra-ui-client");
 const fromSite = (file) => path.join(site, file);
 const fromPatterns = (file) => path.join(root, "patterns", file);
 
