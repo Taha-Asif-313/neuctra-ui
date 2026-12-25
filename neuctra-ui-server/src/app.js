@@ -192,3 +192,11 @@ export function createApp({ config = loadConfig(), authix, studioAI } = {}) {
   app.use((req, res) => fail(res, 404, "Not found."));
   return app;
 }
+
+// Vercel's Express preset uses this file as the entry and needs a default export.
+// A handler (not createApp() at import) keeps tests and local.js free of env checks.
+let vercelApp;
+export default function handler(req, res) {
+  vercelApp ??= createApp();
+  return vercelApp(req, res);
+}

@@ -31,10 +31,10 @@ The site (`neuctra-ui-client`) needs `NEXT_PUBLIC_NEUCTRA_API_URL=http://localho
 
 ## Deploy to Vercel
 
-1. New project, root directory `neuctra-ui-server`. Keep **Include source files outside of the Root Directory** on: the app depends on `../neuctra-ui-mcp`.
+1. New project, root directory `neuctra-ui-server`, Framework Preset **Express**. The MCP comes from npm (`@neuctra/ui-mcp`), so nothing outside this folder is needed.
 2. Set the variables from `.env.example`, with `NODE_ENV=production`.
 3. Put the API on a subdomain of the site, such as `api.ui.neuctra.com`, so the session cookie works with `COOKIE_SAMESITE=lax`. On a different domain use `COOKIE_SAMESITE=none` (HTTPS only).
-4. `vercel.json` routes every path to `api/index.js` and bundles `data/`.
+4. Vercel uses `src/app.js` as the entry: its default export is the request handler.
 
 On any other Node host: `npm start` (`PORT` defaults to 4000).
 
