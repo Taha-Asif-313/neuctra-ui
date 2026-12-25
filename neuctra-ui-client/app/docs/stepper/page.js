@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
-import { Stepper, Button, Card, CardBody } from "@neuctra/ui";
+import { Stepper, Button, Card, CardBody, Callout } from "@neuctra/ui";
 import CodeBlock from "@/components/CodeBlock";
 import DocsFooter from "@/components/DocsFooter";
 import ComponentFaq from "@/components/ComponentFaq";
@@ -120,6 +121,21 @@ const StepperDocs = () => {
             done/active/pending states.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>Stepper</code> is now a mode of{" "}
+            <Link href="/docs/wizard#modes" className="text-primary font-medium underline">
+              Wizard
+            </Link>
+            : use <code>{"<Wizard stepsOnly>"}</code>. It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<Stepper steps={steps} activeStep={step} />\n\n// After (1.1.5+)\n<Wizard stepsOnly steps={steps} activeStep={step} />"}
+          />
+        </Callout>
 
         {/* Import */}
         <section aria-labelledby="Stepper-import">

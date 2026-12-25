@@ -4,6 +4,7 @@ import React, { forwardRef } from "react";
 import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
 
+/** @deprecated Use <Badge removable ...> (BadgeRemovableProps) instead. Kept for 1.x, removed in 2.0. */
 export interface ChipProps
   extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> {
   /** Chip content. */
@@ -61,6 +62,7 @@ const COLORS = {
   },
 } as const;
 
+/** @deprecated Use <Badge removable label=... onRemove=...> instead. Kept for 1.x, removed in 2.0. */
 export const Chip = forwardRef<HTMLSpanElement, ChipProps>(function Chip(
   {
     label,

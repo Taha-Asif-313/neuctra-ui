@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
-import { CopyButton } from "@neuctra/ui";
+import { CopyButton, Callout } from "@neuctra/ui";
 import CodeBlock from "@/components/CodeBlock";
 import { Accessibility } from "lucide-react";
 import DocsFooter from "@/components/DocsFooter";
@@ -32,6 +33,21 @@ const CopyButtonDocs = () => {
             Tailwind CSS.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>CopyButton</code> is now a mode of{" "}
+            <Link href="/docs/button#modes" className="text-primary font-medium underline">
+              Button
+            </Link>
+            : use <code>{"<Button copyValue>"}</code>. It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<CopyButton value=\"npm i @neuctra/ui\" />\n\n// After (1.1.5+)\n<Button copyValue=\"npm i @neuctra/ui\" />"}
+          />
+        </Callout>
 
         {/* Import */}
         <section aria-labelledby="CopyButton-import">

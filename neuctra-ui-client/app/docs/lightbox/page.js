@@ -1,5 +1,7 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import lightboxModes from "@/lib/modeProps/Lightbox.json";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -110,6 +112,39 @@ const LightboxDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { Lightbox, ImageGallery } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="Lightbox-modes">
+          <h2
+            id="Lightbox-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            Set <code>gallery</code> to render a thumbnail grid that opens the viewer at the clicked image. It takes every Lightbox prop plus <code>gridClassName</code> and <code>gridStyle</code>, and manages <code>open</code> and <code>index</code> for you.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            gallery
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use gallery mode for a photo grid on a product, project or listing page, where you do not need your own trigger button.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<Lightbox gallery images={photos} gridClassName="w-full max-w-xl" zoomable />`}
+            previewContent={
+              <div className="flex w-full flex-wrap items-center gap-4 py-4">
+                <Lightbox gallery images={photos} gridClassName="w-full max-w-xl" zoomable />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces <code>ImageGallery</code> (shown in the Image Gallery example below).
+          </p>
+          <ModeProps component="Lightbox" modes={lightboxModes} />
         </section>
 
         {/* Example: Basic Usage */}
@@ -283,6 +318,16 @@ function LightboxDemo() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-secondary">
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    gallery
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    boolean
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">false</td>
+                  <td className="p-3">Renders a clickable thumbnail grid that opens the viewer (former ImageGallery). Adds gridClassName and gridStyle.</td>
+                </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     images

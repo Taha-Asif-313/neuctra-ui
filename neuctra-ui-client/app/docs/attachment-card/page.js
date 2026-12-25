@@ -110,6 +110,7 @@ const attachmentProps = [
   ["onRemove", "() => void", "-", "Shows a remove (or cancel upload) button."],
   ["className", "string", "-", "Styles the card root."],
   ["style", "CSSProperties", "-", "Inline styles for the card root."],
+  ["iconVariant", '"plain" | "soft" | "solid"', "-", "Icon style: plain (icon only), soft (tinted box) or solid (filled box in the theme colour). Ignored when a thumbnail is shown."],
   ["thumbnailClassName", "string", "-", "Styles the thumbnail or icon tile."],
   ["nameClassName", "string", "-", "Styles the file name."],
   ["metaClassName", "string", "-", "Styles the status line."],
@@ -138,6 +139,28 @@ const AttachmentCardDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { AttachmentCard } from "@neuctra/ui";`} />
+        </section>
+
+        <section id="icon-styles" aria-labelledby="AttachmentCard-icon-styles">
+          <h2 id="AttachmentCard-icon-styles" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
+            Icon styles
+          </h2>
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
+            New in 1.1.6. iconVariant draws the file-type icon plain, in a soft tinted box or in a solid box filled with the theme colour. Errors switch it to the destructive colour.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<AttachmentCard iconVariant="plain" name="notes.txt" size="12 KB" />
+<AttachmentCard iconVariant="soft" name="report.pdf" size="1.1 MB" />
+<AttachmentCard iconVariant="solid" name="photo.png" size="2.4 MB" />`}
+            previewContent={
+              <div className="grid w-full gap-3 py-4 lg:grid-cols-3">
+                <AttachmentCard iconVariant="plain" name="notes.txt" size="12 KB" />
+                <AttachmentCard iconVariant="soft" name="report.pdf" size="1.1 MB" />
+                <AttachmentCard iconVariant="solid" name="photo.png" size="2.4 MB" />
+              </div>
+            }
+          />
         </section>
 
         <section aria-labelledby="AttachmentCard-example-0">

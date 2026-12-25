@@ -3,6 +3,7 @@
 import React, { forwardRef, useId } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 import { useControllableState } from "../../lib/useControllableState";
 import { IconButton } from "./IconButton";
 import { Badge } from "./Badge";
@@ -15,6 +16,8 @@ export interface SidebarItem {
   label: React.ReactNode;
   /** Optional leading icon. */
   icon?: React.ReactNode;
+  /** Icon style for this item: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). Overrides the sidebar's iconVariant. */
+  iconVariant?: IconVariant;
   /** Optional trailing badge, e.g. a count. */
   badge?: React.ReactNode;
   /** When set, the item renders as a link; otherwise as a button. */
@@ -66,6 +69,8 @@ export interface SidebarProps
   itemClassName?: string;
   /** Styles the active item (applied after `itemClassName`). */
   activeItemClassName?: string;
+  /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). Applies to every item icon. */
+  iconVariant?: IconVariant;
   /** Styles item icon wrappers. */
   iconClassName?: string;
   /** Styles item badges. */
@@ -95,6 +100,7 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar(
     sectionTitleClassName,
     itemClassName,
     activeItemClassName,
+    iconVariant,
     iconClassName,
     badgeClassName,
     toggleClassName,
@@ -205,15 +211,20 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar(
                   item.onSelect?.(item.id);
                   onSelect?.(item.id);
                 };
+                const itemIconVariant = item.iconVariant ?? iconVariant;
                 const content = (
                   <>
                     {item.icon && (
                       <span
                         aria-hidden="true"
-                        className={cn(
-                          "inline-flex shrink-0 [&_svg]:h-4 [&_svg]:w-4",
-                          iconClassName,
-                        )}
+                        className={
+                          itemIconVariant
+                            ? iconBoxClass(itemIconVariant, { tone: "primary", size: "sm", className: iconClassName })
+                            : cn(
+                                "inline-flex shrink-0 [&_svg]:h-4 [&_svg]:w-4",
+                                iconClassName,
+                              )
+                        }
                       >
                         {item.icon}
                       </span>

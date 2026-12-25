@@ -135,6 +135,7 @@ const centerProps = [
   ["triggerClassName", "string", "-", "Styles the focusable trigger wrapper."],
   ["panelClassName", "string", "-", "Styles the floating panel."],
   ["itemClassName", "string", "-", "Styles every notification row."],
+  ["iconVariant", '"plain" | "soft" | "solid"', "-", `Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). Unset keeps the default look. An item's own iconVariant wins.`],
   ["...rest", "HTMLAttributes<HTMLDivElement>", "-", "Other div attributes (except title), forwarded to the root."],
 ];
 
@@ -145,6 +146,7 @@ const itemProps = [
   ["timestamp", "ReactNode", "-", "Relative or absolute time."],
   ["read", "boolean", "-", "Read rows lose the bold title, tint and unread dot."],
   ["icon", "ReactNode", "-", "Leading icon."],
+  ["iconVariant", '"plain" | "soft" | "solid"', "-", "Icon style for this row; overrides the NotificationCenter's iconVariant."],
   ["avatarSrc", "string", "-", "Image URL for a leading Avatar (takes precedence over icon)."],
   ["avatarName", "string", "-", "Person's name, used for the Avatar initials when there is no image."],
   ["onClick", "() => void", "-", "Fired when the row is activated."],
@@ -171,6 +173,42 @@ const NotificationCenterDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { NotificationCenter } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Icon styles */}
+        <section id="icon-styles" aria-labelledby="NotificationCenter-icon-styles">
+          <h2
+            id="NotificationCenter-icon-styles"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Icon styles
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            New in 1.1.6. Set <code>iconVariant</code> to style every row&apos;s icon: alone (<code>plain</code>), in a tinted box (<code>soft</code>) or in a filled box (<code>solid</code>). An item&apos;s own <code>iconVariant</code> overrides it. Open the bell to compare the three.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<NotificationCenter
+  iconVariant="soft"
+  items={[
+    { id: "a", title: "Plain", icon: <Inbox />, iconVariant: "plain" },
+    { id: "b", title: "Soft", icon: <Inbox /> },
+    { id: "c", title: "Solid", icon: <Inbox />, iconVariant: "solid" },
+  ]}
+/>`}
+            previewContent={
+              <div className="flex w-full justify-center py-4">
+                <NotificationCenter
+                  iconVariant="soft"
+                  items={[
+                    { id: "a", title: "Plain", icon: <Inbox />, iconVariant: "plain" },
+                    { id: "b", title: "Soft", icon: <Inbox /> },
+                    { id: "c", title: "Solid", icon: <Inbox />, iconVariant: "solid" },
+                  ]}
+                />
+              </div>
+            }
+          />
         </section>
 
         <section aria-labelledby="NotificationCenter-example-0">

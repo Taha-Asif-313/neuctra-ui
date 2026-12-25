@@ -7,7 +7,7 @@ import DocsFooter from "@/components/DocsFooter";
 import ComponentFaq from "@/components/ComponentFaq";
 import { buildComponentFaq } from "@/lib/seo/schemas/faqSchema";
 import { Accessibility, Plus, Search, Settings } from "lucide-react";
-import { OnboardingTour, Button, IconButton, Card, CardBody } from "@neuctra/ui";
+import { OnboardingTour, Button, Card, CardBody } from "@neuctra/ui";
 
 // Recomputed locally rather than imported from ./layout.js (Server Component).
 const onboardingTourFaq = buildComponentFaq("OnboardingTour");
@@ -45,7 +45,7 @@ function AppToolbar({ suffix }) {
           <Button size="sm" variant="outline" iconBefore={<Search />} data-tour={`search${suffix}`}>
             Search
           </Button>
-          <IconButton
+          <Button
             variant="ghost"
             size="sm"
             icon={<Settings />}
@@ -215,7 +215,7 @@ const [finished, setFinished] = useState(false);
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" iconBefore={<Plus />} data-tour="new-project">New project</Button>
         <Button size="sm" variant="outline" iconBefore={<Search />} data-tour="search">Search</Button>
-        <IconButton variant="ghost" size="sm" icon={<Settings />} aria-label="Settings" data-tour="settings" />
+        <Button variant="ghost" size="sm" icon={<Settings />} aria-label="Settings" data-tour="settings" />
       </div>
     </CardBody>
   </Card>

@@ -7,6 +7,7 @@ import { ArrowRight, DollarSign, MousePointerClick, X } from "lucide-react";
 import {
   Badge,
   Button,
+  Checkbox,
   Modal,
   ModalBody,
   ModalContent,
@@ -15,14 +16,13 @@ import {
   Progress,
   Slider,
   Stat,
-  Switch,
+  Table,
   TBody,
   TD,
   TH,
   THead,
-  TRow,
-  Table,
   toast,
+  TRow,
 } from "@neuctra/ui";
 import { useMotionStill } from "@/components/patterns/MotionPreference";
 import CopyCommand from "./CopyCommand";
@@ -50,7 +50,7 @@ const HOTSPOTS = [
     name: "Switch",
     x: 30.5,
     y: 26.6,
-    href: "/docs/switch",
+    href: "/docs/checkbox#modes",
     blurb: "An accessible on/off setting.",
     Demo: SwitchDemo,
   },
@@ -479,8 +479,8 @@ function SwitchDemo() {
 
   return (
     <>
-      <Switch mode="single" label="Email alerts" checked={alerts} onCheckedChange={setAlerts} />
-      <Switch mode="single" label="Weekly digest" checked={digest} onCheckedChange={setDigest} />
+      <Checkbox appearance="switch" mode="single" label="Email alerts" checked={alerts} onCheckedChange={setAlerts} />
+      <Checkbox appearance="switch" mode="single" label="Weekly digest" checked={digest} onCheckedChange={setDigest} />
     </>
   );
 }

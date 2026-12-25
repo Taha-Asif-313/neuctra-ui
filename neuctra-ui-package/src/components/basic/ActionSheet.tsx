@@ -25,6 +25,7 @@ export interface ActionSheetAction {
   disabled?: boolean;
 }
 
+/** @deprecated Use <Modal placement="sheet"> instead. Kept for 1.x, removed in 2.0. */
 export interface ActionSheetProps {
   /** Controlled open state; omit to let the sheet manage it internally. */
   open?: boolean;
@@ -66,7 +67,10 @@ export interface ActionSheetProps {
   cancelClassName?: string;
 }
 
-/** Bottom sheet of contextual actions, centered and capped on wider screens. */
+/**
+ * Bottom sheet of contextual actions, centered and capped on wider screens.
+ * @deprecated Use <Modal placement="sheet"> instead. Kept for 1.x, removed in 2.0.
+ */
 export const ActionSheet = forwardRef<HTMLDivElement, ActionSheetProps>(
   function ActionSheet(
     {

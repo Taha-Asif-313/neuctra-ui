@@ -3,6 +3,7 @@
 import React, { forwardRef, useState } from "react";
 import { cn } from "../../lib/cn";
 
+/** @deprecated Use <Checkbox appearance="button"> instead. Kept for 1.x, removed in 2.0. */
 export interface ToggleProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onChange"> {
   /** Controlled pressed state; when set, the toggle no longer manages its own state. */
@@ -25,7 +26,10 @@ const SIZES = {
   lg: "h-11 px-4 text-base [&_svg]:h-5 [&_svg]:w-5",
 } as const;
 
-/** Two-state button (e.g. bold in a text editor, filter chips). */
+/**
+ * Two-state button (e.g. bold in a text editor, filter chips).
+ * @deprecated Use <Checkbox appearance="button"> instead. Kept for 1.x, removed in 2.0.
+ */
 export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(
   function Toggle(
     {

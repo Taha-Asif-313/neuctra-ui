@@ -99,6 +99,7 @@ const sizeConfig = {
 const textOf = (label: React.ReactNode) =>
   typeof label === "string" || typeof label === "number" ? String(label) : "";
 
+/** @deprecated Use <List tree nodes={...}> instead. Kept for 1.x, removed in 2.0. */
 export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(
   function TreeView(
     {

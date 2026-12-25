@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 import { IconButton } from "./IconButton";
 import { Progress } from "./Progress";
 
@@ -49,6 +50,8 @@ export interface AttachmentCardProps {
   className?: string;
   /** Inline styles for the card root. */
   style?: React.CSSProperties;
+  /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). Ignored when a thumbnail is shown. */
+  iconVariant?: IconVariant;
   /** Styles the thumbnail or icon tile. */
   thumbnailClassName?: string;
   /** Styles the file name. */
@@ -102,6 +105,7 @@ export const AttachmentCard = forwardRef<HTMLDivElement, AttachmentCardProps>(
       onRemove,
       className,
       style,
+      iconVariant,
       thumbnailClassName,
       nameClassName,
       metaClassName,
@@ -128,12 +132,20 @@ export const AttachmentCard = forwardRef<HTMLDivElement, AttachmentCardProps>(
         style={style}
       >
         <div
-          className={cn(
-            "flex shrink-0 items-center justify-center overflow-hidden",
-            isError ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary",
-            sizes.tile,
-            thumbnailClassName,
-          )}
+          className={
+            iconVariant && !thumbnail
+              ? iconBoxClass(iconVariant, {
+                  tone: isError ? "destructive" : "primary",
+                  size: cardSize === "sm" ? "sm" : "md",
+                  className: thumbnailClassName,
+                })
+              : cn(
+                  "flex shrink-0 items-center justify-center overflow-hidden",
+                  isError ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary",
+                  sizes.tile,
+                  thumbnailClassName,
+                )
+          }
         >
           {thumbnail ? (
             <img src={thumbnail} alt="" className="h-full w-full object-cover" />

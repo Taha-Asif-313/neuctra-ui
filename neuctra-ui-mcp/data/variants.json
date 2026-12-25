@@ -59,7 +59,7 @@
           "implementation": [
             "Section labels: text-xs uppercase tracking-wide text-muted-foreground, 2-5 items per group.",
             "Active item: bg-primary/10 text-primary rounded-md with the icon also tinted.",
-            "On mobile the sidebar becomes a Drawer opened from a menu Icon Button in a slim top bar."
+            "On mobile the sidebar becomes a `<Modal placement=\"left\">` opened from an icon-only menu Button in a slim top bar."
           ],
           "avoid": [
             "More than 5 groups",
@@ -155,7 +155,7 @@
           "implementation": [
             "The rail switches modules; the panel shows the selected module's folders, channels or projects with counts as Badge.",
             "Panel uses bg-card with border-r border-border; rail uses bg-background.",
-            "On tablet hide the panel behind a toggle; on mobile collapse both into a Drawer."
+            "On tablet hide the panel behind a toggle; on mobile collapse both into a `<Modal placement=\"left\">`."
           ],
           "avoid": [
             "Duplicating the same links in rail and panel"
@@ -167,11 +167,9 @@
             "List",
             "VirtualList",
             "Badge",
-            "ResizablePanelGroup",
-            "ResizablePanel",
-            "ResizableHandle"
+            "ResizablePanelGroup"
           ],
-          "componentRecipe": "AppShell sidebar={<Sidebar collapsed sections={modules} />}; main = ResizablePanelGroup stackBelow={640} with a ResizablePanel (search Input with prefixIcon + List or VirtualList of folders/threads with Badge counts) | ResizableHandle | ResizablePanel for the selected item."
+          "componentRecipe": "AppShell sidebar={<Sidebar collapsed sections={modules} />}; main = ResizablePanelGroup stackBelow={640} with a ResizablePanelGroup.Panel (search Input with prefixIcon + List or VirtualList of folders/threads with Badge counts) | ResizablePanelGroup.Handle | ResizablePanelGroup.Panel for the selected item."
         },
         {
           "id": "collapsible-sidebar",
@@ -253,7 +251,7 @@
           "implementation": [
             "Active link: text-foreground with a 2px primary underline; inactive links text-muted-foreground.",
             "Optional second row of Tabs for sub-views of the current section.",
-            "On mobile collapse links into a Drawer or Dropdown menu."
+            "On mobile collapse links into a `<Modal placement=\"left\">` or Dropdown menu."
           ],
           "avoid": [
             "More than 6 top-level links"
@@ -266,9 +264,9 @@
             "NotificationCenter",
             "Avatar",
             "Dropdown",
-            "Drawer"
+            "Modal"
           ],
-          "componentRecipe": "No sidebar: a sticky header row (logo, ghost Button links with an underline active state or Tabs for the section switch, a CommandPalette trigger, NotificationCenter, Avatar Dropdown) above main max-w-7xl. On phones collapse the links into a Drawer opened from an IconButton."
+          "componentRecipe": "No sidebar: a sticky header row (logo, ghost Button links with an underline active state or Tabs for the section switch, a CommandPalette trigger, NotificationCenter, Avatar Dropdown) above main max-w-7xl. On phones collapse the links into a `<Modal placement=\"left\">` opened from an icon-only Button (`icon` + `aria-label`)."
         },
         {
           "id": "inset-sidebar",
@@ -302,7 +300,7 @@
           "implementation": [
             "The sidebar has no border or background of its own; separation comes from the inset main panel.",
             "Active item: bg-card text-foreground rounded-md (it looks lifted into the same surface as main).",
-            "On mobile drop the inset margin and use a Drawer for navigation."
+            "On mobile drop the inset margin and use a `<Modal placement=\"left\">` for navigation."
           ],
           "avoid": [
             "Shadows or gradients on the inset panel"
@@ -310,10 +308,9 @@
           "components": [
             "AppShell",
             "Sidebar",
-            "Card",
-            "CardBody"
+            "Card"
           ],
-          "componentRecipe": "AppShell sidebar={<Sidebar sections={...} className=\"border-0 bg-transparent\" />}; render the page inside main as one inset surface: <Card className=\"m-2 min-h-full\"><CardBody>...</CardBody></Card>."
+          "componentRecipe": "AppShell sidebar={<Sidebar sections={...} className=\"border-0 bg-transparent\" />}; render the page inside main as one inset surface: <Card className=\"m-2 min-h-full\"><Card.Body>...</Card.Body></Card>."
         },
         {
           "id": "workspace-sidebar",
@@ -397,11 +394,11 @@
           ],
           "components": [
             "BottomNavigation",
-            "ActionSheet",
+            "Modal",
             "SwipeActions",
-            "IconButton"
+            "Button"
           ],
-          "componentRecipe": "Slim top bar (title + one IconButton) | main with pb-20 | <BottomNavigation items={[{ id, label, icon, badge }]} position=\"fixed\" maxBadgeCount={99} />. Secondary actions open an ActionSheet; list rows use SwipeActions for archive/delete. From sm up switch to the icon-rail shell."
+          "componentRecipe": "Slim top bar (title + one icon-only Button) | main with pb-20 | <BottomNavigation items={[{ id, label, icon, badge }]} position=\"fixed\" maxBadgeCount={99} />. Secondary actions open a `<Modal placement=\"sheet\">`; list rows use SwipeActions for archive/delete. From sm up switch to the icon-rail shell."
         }
       ]
     },
@@ -533,12 +530,12 @@
             "Hiding the date range inside a menu"
           ],
           "components": [
-            "DateRangePicker",
+            "DatePicker",
             "FilterBar",
             "Select",
             "Button"
           ],
-          "componentRecipe": "Title row, then a toolbar row: DateRangePicker with presets (Last 7 days, Last 30 days, This quarter) + FilterBar (or a Select for one dimension) + an export Button. The toolbar wraps on small screens."
+          "componentRecipe": "Title row, then a toolbar row: DatePicker mode=\"range\" with presets (Last 7 days, Last 30 days, This quarter) + FilterBar (or a Select for one dimension) + an export Button. The toolbar wraps on small screens."
         },
         {
           "id": "title-tabs",
@@ -614,12 +611,11 @@
             "Showing green when data is stale"
           ],
           "components": [
-            "AnnouncementBar",
             "Callout",
             "Badge",
             "Button"
           ],
-          "componentRecipe": "Overall health first: a Callout (type success/warning/error) or AnnouncementBar for app-wide incidents, with a Badge per subsystem and one Button to the incident detail."
+          "componentRecipe": "Overall health first: a Callout (type success/warning/error) or Callout banner for app-wide incidents, with a Badge per subsystem and one Button to the incident detail."
         }
       ]
     },
@@ -669,10 +665,9 @@
           ],
           "components": [
             "Card",
-            "CardBody",
             "Stat"
           ],
-          "componentRecipe": "Card > CardBody > Stat label value trend=\"up|down\" trendValue=\"+12.4%\" description=\"vs last month\". One row of 3 to 4, grid-cols-1 sm:grid-cols-2 lg:grid-cols-4."
+          "componentRecipe": "Card > Card.Body > Stat label value trend=\"up|down\" trendValue=\"+12.4%\" description=\"vs last month\". One row of 3 to 4, grid-cols-1 sm:grid-cols-2 lg:grid-cols-4."
         },
         {
           "id": "sparkline",
@@ -709,11 +704,10 @@
           ],
           "components": [
             "Card",
-            "CardBody",
             "Stat",
             "Sparkline"
           ],
-          "componentRecipe": "Card > CardBody > Stat (label, value, trend) with <Sparkline data={last30} responsive fill showLastPoint tone=\"success|destructive\" /> under the number. Tone follows whether the trend is good, not the sign."
+          "componentRecipe": "Card > Card.Body > Stat (label, value, trend) with <Sparkline data={last30} responsive fill showLastPoint tone=\"success|destructive\" /> under the number. Tone follows whether the trend is good, not the sign."
         },
         {
           "id": "progress-goal",
@@ -757,11 +751,10 @@
           ],
           "components": [
             "Card",
-            "CardBody",
             "Stat",
             "Progress"
           ],
-          "componentRecipe": "Card > CardBody > Stat (value + 'of {target}') + <Progress value max size=\"sm\" showValue />. Use warning/destructive tones near limits."
+          "componentRecipe": "Card > Card.Body > Stat (value + 'of {target}') + <Progress value max size=\"sm\" showValue />. Use warning/destructive tones near limits."
         },
         {
           "id": "icon-tile",
@@ -802,11 +795,10 @@
           ],
           "components": [
             "Card",
-            "CardBody",
             "Stat",
             "Button"
           ],
-          "componentRecipe": "Clickable Card > CardBody > Stat with icon (lucide) + count + description; the whole tile links to the filtered list (e.g. 'Open tickets')."
+          "componentRecipe": "Clickable Card > Card.Body > Stat with icon (lucide) + count + description; the whole tile links to the filtered list (e.g. 'Open tickets')."
         },
         {
           "id": "hero-metric",
@@ -846,13 +838,12 @@
           ],
           "components": [
             "Card",
-            "CardBody",
             "Stat",
             "Price",
             "Sparkline",
-            "DateRangePicker"
+            "DatePicker"
           ],
-          "componentRecipe": "One large Card with the north-star number (Price for money values) + Sparkline responsive across the width + a DateRangePicker; 2 to 3 small Stat tiles beside or below it."
+          "componentRecipe": "One large Card with the north-star number (Price for money values) + Sparkline responsive across the width + a DatePicker mode=\"range\"; 2 to 3 small Stat tiles beside or below it."
         },
         {
           "id": "compact-strip",
@@ -883,7 +874,7 @@
             "desktop",
             "responsive"
           ],
-          "structure": "single Card > CardBody > grid grid-cols-2 lg:grid-cols-4 divide-x divide-border, each cell label + value + tiny delta",
+          "structure": "single Card > Card.Body > grid grid-cols-2 lg:grid-cols-4 divide-x divide-border, each cell label + value + tiny delta",
           "implementation": [
             "Use divide-y on the mobile 1-2 column layout so cells stay separated."
           ],
@@ -892,11 +883,10 @@
           ],
           "components": [
             "Card",
-            "CardBody",
             "Stat",
             "Divider"
           ],
-          "componentRecipe": "One Card > CardBody split into columns: Stat | <Divider orientation=\"vertical\" /> | Stat ... (stack with horizontal Dividers on phones). No separate cards."
+          "componentRecipe": "One Card > Card.Body split into columns: Stat | <Divider orientation=\"vertical\" /> | Stat ... (stack with horizontal Dividers on phones). No separate cards."
         },
         {
           "id": "breakdown",
@@ -934,12 +924,10 @@
           ],
           "components": [
             "Card",
-            "CardHeader",
-            "CardBody",
             "Progress",
             "Badge"
           ],
-          "componentRecipe": "Card > CardHeader (total) > CardBody with one row per part: label + Badge count + Progress value={share}. Sort parts by size."
+          "componentRecipe": "Card > Card.Header (total) > Card.Body with one row per part: label + Badge count + Progress value={share}. Sort parts by size."
         },
         {
           "id": "radial-score",
@@ -977,11 +965,10 @@
           ],
           "components": [
             "Card",
-            "CardBody",
             "Progress",
             "Badge"
           ],
-          "componentRecipe": "Card > CardBody > <Progress variant=\"circular\" value={score} showValue size=\"lg\" /> with a Badge for the rating band and one sentence of text-secondary explanation."
+          "componentRecipe": "Card > Card.Body > <Progress variant=\"circular\" value={score} showValue size=\"lg\" /> with a Badge for the rating band and one sentence of text-secondary explanation."
         }
       ]
     },
@@ -1023,14 +1010,12 @@
           ],
           "components": [
             "Card",
-            "CardHeader",
-            "CardBody",
             "Stat",
-            "DataTable",
+            "Table",
             "FilterBar",
             "EmptyState"
           ],
-          "componentRecipe": "KPI row (statCard variant) > chart Card (ApexCharts in CardBody) > Card with DataTable columns data sortable pagination={{ page, totalPages, onPageChange: setPage }} emptyState={<EmptyState ... />} for the latest records."
+          "componentRecipe": "KPI row (statCard variant) > chart Card (ApexCharts in Card.Body) > Card with Table columns data sortable pagination={{ page, totalPages, onPageChange: setPage }} emptyState={<EmptyState ... />} for the latest records."
         },
         {
           "id": "bento",
@@ -1067,8 +1052,6 @@
           ],
           "components": [
             "Card",
-            "CardHeader",
-            "CardBody",
             "Stat",
             "Sparkline",
             "ActivityHeatmap",
@@ -1115,15 +1098,13 @@
           ],
           "components": [
             "Card",
-            "CardHeader",
-            "CardBody",
             "List",
             "Timeline",
             "NotificationCenter",
             "Badge",
             "Button"
           ],
-          "componentRecipe": "lg:grid-cols-[1fr_320px]: main column with the work items (List or DataTable) | right rail with 'Up next' List, an activity Timeline and approvals with Buttons. The rail stacks under main on phones."
+          "componentRecipe": "lg:grid-cols-[1fr_320px]: main column with the work items (List or Table columns data) | right rail with 'Up next' List, an activity Timeline and approvals with Buttons. The rail stacks under main on phones."
         },
         {
           "id": "table-first",
@@ -1162,13 +1143,13 @@
           ],
           "components": [
             "FilterBar",
-            "DataTable",
-            "BulkActionBar",
+            "Table",
+            "FloatingToolbar",
             "Pagination",
             "EmptyState",
             "Button"
           ],
-          "componentRecipe": "FilterBar fields filters onChange > DataTable selectable selectedIds onSelectedIdsChange sortable stickyHeader pagination={{ page, totalPages, onPageChange }} getRowLabel > <BulkActionBar count={selected.length} total={rows.length} actions={[...]} onClear position=\"fixed\" />. Empty results use EmptyState with a clear-filters Button."
+          "componentRecipe": "FilterBar fields filters onChange > Table columns data selectable selectedIds onSelectedIdsChange sortable stickyHeader pagination={{ page, totalPages, onPageChange }} getRowLabel > <FloatingToolbar selection count={selected.length} total={rows.length} actions={[...]} onClear position=\"fixed\" />. Empty results use EmptyState with a clear-filters Button."
         },
         {
           "id": "single-focus",
@@ -1207,12 +1188,11 @@
           ],
           "components": [
             "Card",
-            "CardBody",
             "Stat",
-            "DateRangePicker",
+            "DatePicker",
             "Tabs"
           ],
-          "componentRecipe": "One dominant Card: Stat + full-width chart + DateRangePicker (or Tabs for 7d / 30d / 90d); a short list of supporting facts underneath."
+          "componentRecipe": "One dominant Card: Stat + full-width chart + DatePicker mode=\"range\" (or Tabs for 7d / 30d / 90d); a short list of supporting facts underneath."
         },
         {
           "id": "pipeline-board",
@@ -1253,13 +1233,12 @@
           "components": [
             "ScrollArea",
             "Card",
-            "CardBody",
             "Badge",
             "Avatar",
             "Price",
             "Button"
           ],
-          "componentRecipe": "<ScrollArea scrollbars=\"x\"> with one column per stage (header: stage name + Badge count + total Price); each deal is a Card > CardBody with title, Price, Avatar owner and age. Columns keep a fixed width and scroll on small screens."
+          "componentRecipe": "<ScrollArea scrollbars=\"x\"> with one column per stage (header: stage name + Badge count + total Price); each deal is a Card > Card.Body with title, Price, Avatar owner and age. Columns keep a fixed width and scroll on small screens."
         },
         {
           "id": "tabbed-sections",
@@ -1297,12 +1276,10 @@
           "components": [
             "Tabs",
             "Card",
-            "CardHeader",
-            "CardBody",
             "Stat",
-            "DataTable"
+            "Table"
           ],
-          "componentRecipe": "Tabs (Acquisition, Engagement, Revenue) under the page header; each panel has its own KPI row and Cards with charts or a DataTable."
+          "componentRecipe": "Tabs (Acquisition, Engagement, Revenue) under the page header; each panel has its own KPI row and Cards with charts or a Table (columns data)."
         },
         {
           "id": "feed-center",

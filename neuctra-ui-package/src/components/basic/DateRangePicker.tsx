@@ -32,6 +32,7 @@ export interface DateRangePreset {
   value: DateRange;
 }
 
+/** @deprecated Use <DatePicker mode="range"> instead. Kept for 1.x, removed in 2.0. */
 export interface DateRangePickerProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   /** Controlled range. Omit to let the picker own its value. */
@@ -209,6 +210,7 @@ function useAnchoredPanel(
   return coords;
 }
 
+/** @deprecated Use <DatePicker mode="range"> instead. Kept for 1.x, removed in 2.0. */
 export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
   function DateRangePicker(
     {

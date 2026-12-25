@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -7,7 +8,7 @@ import DocsFooter from "@/components/DocsFooter";
 import ComponentFaq from "@/components/ComponentFaq";
 import { buildComponentFaq } from "@/lib/seo/schemas/faqSchema";
 import { Accessibility, Archive, Download, Tag, Trash2 } from "lucide-react";
-import { BulkActionBar, DataTable, Button } from "@neuctra/ui";
+import { BulkActionBar, DataTable, Button, Callout } from "@neuctra/ui";
 
 const bulkActionBarFaq = buildComponentFaq("BulkActionBar", {
   sizes: ["sm", "md"],
@@ -130,6 +131,21 @@ const BulkActionBarDocs = () => {
             render it inline above a table.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>BulkActionBar</code> is now a mode of{" "}
+            <Link href="/docs/floating-toolbar#modes" className="text-primary font-medium underline">
+              FloatingToolbar
+            </Link>
+            : use <code>{"<FloatingToolbar selection>"}</code>. It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<BulkActionBar count={selected.length} actions={actions} onClear={clear} />\n\n// After (1.1.5+)\n<FloatingToolbar selection count={selected.length} actions={actions} onClear={clear} />"}
+          />
+        </Callout>
 
         {/* Import */}
         <section aria-labelledby="BulkActionBar-import">

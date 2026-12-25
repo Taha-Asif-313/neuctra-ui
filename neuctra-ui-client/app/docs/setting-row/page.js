@@ -19,6 +19,7 @@ const settingRowProps = [
   ["control", "ReactNode", "-", "The interactive control, e.g. a Switch or Select (required)."],
   ["htmlFor", "string", "-", "Id of the control. When omitted, the control is wrapped in a group labelled by the row."],
   ["icon", "ReactNode", "-", "Leading icon shown before the label."],
+  ["iconVariant", '"plain" | "soft" | "solid"', "-", 'Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). Unset keeps the default look.'],
   ["disabled", "boolean", "false", "Dims the row and blocks pointer interaction with the control."],
   ["divider", "boolean", "false", "Bottom border, removed automatically on the last row."],
   ["size", '"sm" | "md" | "lg"', '"md"', "Vertical rhythm and text size."],
@@ -100,6 +101,32 @@ const SettingRowDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { SettingRow } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Icon styles */}
+        <section id="icon-styles" aria-labelledby="SettingRow-icon-styles">
+          <h2
+            id="SettingRow-icon-styles"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Icon styles
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            New in 1.1.6. Set <code>iconVariant</code> to draw the icon alone (<code>plain</code>), in a tinted box (<code>soft</code>) or in a filled box (<code>solid</code>). Leave it unset for the default tinted square.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<SettingRow icon={<Bell />} iconVariant="plain" label="Plain" control={<Switch aria-label="Plain" />} />
+<SettingRow icon={<Bell />} iconVariant="soft" label="Soft" control={<Switch aria-label="Soft" />} />
+<SettingRow icon={<Bell />} iconVariant="solid" label="Solid" control={<Switch aria-label="Solid" />} />`}
+            previewContent={
+              <div className="grid w-full gap-4 py-4 sm:grid-cols-3">
+                <SettingRow icon={<Bell />} iconVariant="plain" label="Plain" control={<Switch aria-label="Plain" />} />
+                <SettingRow icon={<Bell />} iconVariant="soft" label="Soft" control={<Switch aria-label="Soft" />} />
+                <SettingRow icon={<Bell />} iconVariant="solid" label="Solid" control={<Switch aria-label="Solid" />} />
+              </div>
+            }
+          />
         </section>
 
         {/* Example: Basic */}

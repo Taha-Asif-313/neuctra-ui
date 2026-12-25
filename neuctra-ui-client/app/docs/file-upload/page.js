@@ -42,6 +42,34 @@ const FileUploadDocs = () => {
           <CodeBlock code={`import { FileUpload } from "@neuctra/ui";`} />
         </section>
 
+        {/* Icon styles */}
+        <section id="icon-styles" aria-labelledby="FileUpload-icon-styles">
+          <h2
+            id="FileUpload-icon-styles"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Icon styles
+          </h2>
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
+            New in 1.1.6. iconVariant draws the upload icon plain, in a soft tinted box or in
+            a solid box filled with the theme colour. Leave it unset to keep the
+            grey circle.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<FileUpload iconVariant="plain" label="Plain" />
+<FileUpload iconVariant="soft" label="Soft" />
+<FileUpload iconVariant="solid" label="Solid" />`}
+            previewContent={
+              <div className="grid w-full gap-4 py-4 sm:grid-cols-3">
+                <FileUpload iconVariant="plain" label="Plain" />
+                <FileUpload iconVariant="soft" label="Soft" />
+                <FileUpload iconVariant="solid" label="Solid" />
+              </div>
+            }
+          />
+        </section>
+
         {/* Basic Usage */}
         <section aria-labelledby="FileUpload-example-0">
           <h2
@@ -306,6 +334,17 @@ const FileUploadDocs = () => {
 
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    iconVariant
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    &quot;plain&quot; | &quot;soft&quot; | &quot;solid&quot;
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">Icon style: plain (icon only), soft (tinted box) or solid (filled box in the theme colour). Unset keeps the grey circle.</td>
+                </tr>
+
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
                     iconClassName
                   </td>
                   <td className="p-3 font-mono text-xs text-secondary">
@@ -416,6 +455,26 @@ const FileUploadDocs = () => {
                   </td>
                   <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the per-file remove button.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    id
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    string
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">Id applied to the hidden file input.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    className
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    string
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">Additional classes for the outermost wrapper.</td>
                 </tr>
               </tbody>
             </table>

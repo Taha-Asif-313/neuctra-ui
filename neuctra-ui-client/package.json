@@ -8,12 +8,15 @@
     "build": "next build",
     "postbuild": "next-sitemap",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "studio:templates": "node scripts/build-studio-templates.mjs",
+    "predev": "node scripts/build-studio-templates.mjs"
   },
   "dependencies": {
-    "@neuctra/ui": "^1.1.2",
+    "@neuctra/ui": "^1.1.6",
     "@tabler/icons-react": "^3.57.0",
     "clsx": "^2.1.1",
+    "fflate": "^0.8.4",
     "framer-motion": "^13.2.0",
     "gsap": "^3.15.1",
     "lucide-react": "^0.548.0",

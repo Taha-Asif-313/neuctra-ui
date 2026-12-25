@@ -3,6 +3,7 @@
 import React, { forwardRef } from "react";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 
 export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Metric name shown above the value. */
@@ -11,6 +12,8 @@ export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
   value: React.ReactNode;
   /** Icon shown in a tinted square next to the label. */
   icon?: React.ReactNode;
+  /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). */
+  iconVariant?: IconVariant;
   /** Direction of the change indicator. */
   trend?: "up" | "down" | "neutral";
   /** e.g. "+12.5%" — rendered next to the trend arrow. */
@@ -44,6 +47,7 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(function Stat(
     label,
     value,
     icon,
+    iconVariant,
     trend,
     trendValue,
     description,
@@ -86,10 +90,17 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(function Stat(
         {icon && (
           <span
             aria-hidden="true"
-            className={cn(
-              "shrink-0 rounded-lg bg-primary/10 p-2 text-primary [&_svg]:h-4 [&_svg]:w-4",
-              iconClassName,
-            )}
+            className={
+              iconVariant
+                ? iconBoxClass(iconVariant, {
+                    size: "md",
+                    className: cn(iconVariant === "plain" && "[&_svg]:h-4 [&_svg]:w-4", iconClassName),
+                  })
+                : cn(
+                    "shrink-0 rounded-lg bg-primary/10 p-2 text-primary [&_svg]:h-4 [&_svg]:w-4",
+                    iconClassName,
+                  )
+            }
           >
             {icon}
           </span>

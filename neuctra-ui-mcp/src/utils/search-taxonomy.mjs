@@ -17,7 +17,7 @@ const STOP_WORDS = new Set([
 ]);
 
 export const SYNONYMS = {
-  "action": "actions button icon-button copy-button",
+  "action": "actions button icon copy",
   "alert": "toast callout notification feedback",
   "auth": "authentication login signup password otp",
   "card": "card panel surface container",
@@ -29,7 +29,7 @@ export const SYNONYMS = {
   "dismissible": "toast callout close",
   "dropdown": "menu select popover",
   "fields": "form input textarea select",
-  "grid": "table data-table rows columns",
+  "grid": "table columns rows",
   "hint": "tooltip popover",
   "input": "input textarea number-input tag-input pin-input",
   "list": "list table timeline menu",
@@ -43,14 +43,15 @@ export const SYNONYMS = {
   "popup": "modal dropdown popover tooltip",
   "range": "slider number-input",
   "select": "select radio-group dropdown",
-  "sheet": "drawer side-panel overlay",
+  "sheet": "modal placement side-panel overlay",
+  "drawer": "modal placement side-panel sheet",
   "show": "display table list card stat",
   "signup": "authentication form input checkbox button",
   "slider": "carousel range slider-input",
-  "status": "badge chip progress callout toast",
-  "table": "data-table rows columns grid",
+  "status": "badge progress callout toast",
+  "table": "table columns rows grid",
   "tabs": "tab tab-list tab-panel navigation",
-  "tags": "tag-input chip",
+  "tags": "tag-input badge removable",
   "toggle": "switch checkbox toggle-group",
   "tooltip": "hint popover",
   "upload": "file-upload attachment input",
@@ -63,19 +64,19 @@ Object.assign(SYNONYMS, {
   "ai": "chat-message message-list chat assistant streaming",
   "app shell": "app-shell sidebar topbar dashboard shell admin layout",
   "command": "command-palette cmdk cmd+k palette search actions",
-  "commerce": "price price-tag product checkout storefront cart",
-  "context menu": "context-menu right-click menu",
-  "data grid": "data-table table sorting filtering selection pagination",
+  "commerce": "price label product checkout storefront cart",
+  "context menu": "dropdown contextmenu right-click menu",
+  "data grid": "table columns sorting filtering selection pagination",
   "docs": "code-block table-of-contents documentation api reference",
-  "filter": "filter-bar chip select combobox facets",
+  "filter": "filter-bar badge removable select combobox facets",
   "heatmap": "activity-heatmap contribution graph calendar",
-  "lightbox": "lightbox image-gallery zoom carousel",
+  "lightbox": "lightbox gallery zoom carousel",
   "notifications": "notification-center toast inbox bell",
   "onboarding": "onboarding-tour wizard tour walkthrough spotlight",
-  "range": "range-slider slider min max price range",
+  "range": "slider range min max price",
   "resizable": "resizable-panel split pane drag resize handle",
   "theme": "theme-provider theme-toggle dark mode light mode system",
-  "tree": "tree-view tree file folder hierarchy",
+  "tree": "list tree file folder hierarchy",
 });
 
 const FAMILY_INFO = {
@@ -91,7 +92,7 @@ const FAMILY_INFO = {
   "file-upload": { label: "File uploads", aliases: ["dropzone", "attachment"] },
   "icon-button": { label: "Icon buttons", aliases: ["toolbar button"] },
   "list": { label: "Lists", aliases: ["menu list", "item list", "tree"] },
-  "modal": { label: "Modals & dialogs", aliases: ["dialog", "popup", "confirmation"] },
+  "modal": { label: "Modals, dialogs & side panels", aliases: ["dialog", "popup", "confirmation", "drawer", "side panel", "sheet"] },
   "number-input": { label: "Number inputs", aliases: ["stepper", "quantity input"] },
   "pin-input": { label: "PIN & OTP inputs", aliases: ["otp", "verification code", "one time code"] },
   "popover": { label: "Popovers", aliases: ["floating panel"] },
@@ -114,7 +115,7 @@ const FAMILY_INFO = {
 };
 
 // Local extension families. Existing families above are reused where a new
-// component is a true variant (AlertDialog -> modal, Combobox -> select, etc.).
+// component is a true variant (AlertDialog -> modal, etc.).
 Object.assign(FAMILY_INFO, {
   "theme-toggle-button": { label: "Themes & theme toggles", aliases: ["dark mode", "light mode switch", "theme provider", "color mode"] },
   "command-palette": { label: "Command palettes", aliases: ["cmdk", "cmd+k menu", "action palette", "spotlight search"] },
@@ -148,33 +149,31 @@ const COMPONENT_HINTS = {
   toast: { family: "toast", aliases: ["notify", "flash message"], useCases: ["transient notifications", "success and error feedback"] },
   ToastProvider: { family: "toast", aliases: ["toast viewport", "notification host"], useCases: ["app-wide toast setup"] },
   useToast: { family: "toast", aliases: ["toast hook"], useCases: ["programmatic notifications"] },
-  Callout: { aliases: ["inline alert", "banner"], useCases: ["persistent messages", "form validation summary"] },
-  Modal: { aliases: ["dialog", "popup", "confirmation dialog"], useCases: ["confirmations", "focused tasks", "nested forms"] },
-  Drawer: { aliases: ["sheet", "side panel", "sidebar"], useCases: ["mobile navigation", "filters", "settings panels"] },
-  Dropdown: { aliases: ["action menu", "overflow menu", "more menu", "export menu", "user menu"], useCases: ["row actions", "overflow menus"] },
-  Popover: { aliases: ["floating panel", "popper"], useCases: ["rich content on click", "small forms"] },
+  Callout: { aliases: ["inline alert", "banner", "announcement bar", "global notice", "maintenance banner"], useCases: ["persistent messages", "form validation summary", "app-wide announcements (banner)"] },
+  Modal: { aliases: ["dialog", "popup", "confirmation dialog", "drawer", "side panel", "sheet", "slide over", "action sheet", "bottom sheet", "mobile action list"], useCases: ["confirmations", "focused tasks", "nested forms", "mobile navigation (placement left)", "filters and detail panels (placement right)", "mobile choices (placement sheet)"] },
+  Dropdown: { aliases: ["action menu", "overflow menu", "more menu", "export menu", "user menu", "context menu", "right click menu"], useCases: ["row actions", "overflow menus", "right-click actions (openOn contextmenu)"] },
+  Popover: { aliases: ["floating panel", "popper", "hover card", "hover preview"], useCases: ["rich content on click", "small forms", "user and link previews (openOn hover)"] },
   Tooltip: { aliases: ["hint", "hover help"], useCases: ["icon explanations", "short help text"] },
-  Slider: { aliases: ["range input"], useCases: ["volume and price ranges", "settings"] },
+  Slider: { aliases: ["range input", "range slider", "dual slider", "min max slider"], useCases: ["volume and price ranges", "settings", "numeric thresholds (range)"] },
   Carousel: { aliases: ["slides", "gallery", "image slider"], useCases: ["product images", "feature tours"] },
   Rating: { aliases: ["stars", "review"], useCases: ["reviews", "feedback"] },
   PinInput: { aliases: ["otp", "verification code", "one time code"], useCases: ["two factor authentication", "verification"] },
-  DatePicker: { aliases: ["date input", "calendar field"], useCases: ["due dates", "booking"] },
-  TimePicker: { aliases: ["time input", "schedule"], useCases: ["meeting times", "booking"] },
+  DatePicker: { aliases: ["date input", "calendar field", "date range", "range calendar", "period picker", "date filter", "date time field", "date and time"], useCases: ["due dates", "booking", "analytics filters (mode range)", "scheduling (mode datetime)"] },
+  TimePicker: { aliases: ["time input", "schedule", "time range", "start end time", "opening hours", "business hours", "working hours", "shift hours"], useCases: ["meeting times", "booking", "availability (range)"] },
   FileUpload: { aliases: ["dropzone", "attachment"], useCases: ["uploading documents", "image uploads"] },
   TagInput: { aliases: ["chips input", "tags field"], useCases: ["keywords", "filters"] },
-  Select: { aliases: ["combobox", "dropdown select"], useCases: ["choosing one option", "multi-select"] },
-  Checkbox: { aliases: ["check box", "multi select"], useCases: ["consent", "multi-select lists"] },
-  Switch: { aliases: ["toggle switch", "on off"], useCases: ["settings", "feature flags"] },
+  Select: { aliases: ["combobox", "dropdown select", "async select", "searchable select", "typeahead", "autocomplete", "multi select with search", "user picker"], useCases: ["choosing one option", "multi-select", "large option sets (combobox)", "creatable options (combobox)"] },
+  Checkbox: { aliases: ["check box", "multi select", "switch", "toggle switch", "on off", "toggle button", "pressed toggle"], useCases: ["consent", "multi-select lists", "settings (appearance switch)", "feature flags (appearance switch)", "toolbar toggles (appearance button)"] },
+  Badge: { aliases: ["chip", "tag", "removable tag", "filter chip"], useCases: ["status labels", "categories and filters (removable)"] },
+  Button: { aliases: ["icon button", "toolbar button", "copy button", "clipboard button"], useCases: ["actions", "icon-only actions (icon + aria-label)", "copying commands and links (copyValue)"] },
   Textarea: { aliases: ["multiline input"], useCases: ["descriptions", "chat input"] },
   Container: { aliases: ["wrapper", "page width"], useCases: ["page sections", "centering content"] },
   Divider: { aliases: ["separator", "rule"], useCases: ["grouping sections"] },
   EmptyState: { aliases: ["no results", "blank slate"], useCases: ["empty lists", "no search results"] },
-  Stepper: { aliases: ["wizard", "progress steps"], useCases: ["checkout", "onboarding"] },
   Breadcrumb: { aliases: ["breadcrumbs", "trail"], useCases: ["deep navigation"] },
   Pagination: { aliases: ["pager", "page controls"], useCases: ["large lists", "tables"] },
   Skeleton: { aliases: ["loading placeholder"], useCases: ["content loading"] },
-  Spinner: { aliases: ["loader"], useCases: ["busy states"] },
-  CopyButton: { aliases: ["clipboard button"], useCases: ["copying commands", "copying links"] },
+  Spinner: { aliases: ["loader", "loading overlay", "busy overlay", "saving overlay"], useCases: ["busy states", "blocking a region during save (overlay)"] },
   Stat: { aliases: ["kpi card", "metric card", "stat card", "kpi tile"], useCases: ["dashboard KPIs", "headline numbers"] },
   ThemeToggleButton: { aliases: ["dark mode", "theme switch"], useCases: ["light and dark mode"] },
 };
@@ -188,46 +187,33 @@ Object.assign(COMPONENT_HINTS, {
   AppShell: { family: "app-shell", aliases: ["dashboard frame", "admin shell", "dashboard layout", "admin layout", "app layout"], useCases: ["SaaS apps", "admin panels", "responsive app navigation"] },
   Sidebar: { family: "sidebar", aliases: ["side nav", "nav rail"], useCases: ["workspace navigation", "docs navigation"] },
   AlertDialog: { family: "modal", aliases: ["confirmation dialog", "destructive dialog", "confirm delete", "confirm dialog", "are you sure dialog", "delete confirmation"], useCases: ["delete confirmation", "irreversible actions"] },
-  ContextMenu: { family: "dropdown", aliases: ["right click menu"], useCases: ["row actions", "file actions"] },
-  LoadingOverlay: { family: "spinner", aliases: ["busy overlay", "saving overlay"], useCases: ["blocking a region during save", "async refetch"] },
   ErrorBoundary: { family: "error-boundary", aliases: ["crash fallback"], useCases: ["render errors", "widget isolation"] },
   OnboardingTour: { family: "onboarding", aliases: ["product tour", "spotlight tour"], useCases: ["first-run guidance", "feature walkthroughs"] },
-  AnnouncementBar: { family: "callout", aliases: ["global notice", "maintenance banner"], useCases: ["app-wide announcements", "dismissible notices"] },
   SkipLink: { family: "accessibility", aliases: ["skip to content"], useCases: ["keyboard navigation", "WCAG compliance"] },
-  DataTable: { family: "table", aliases: ["data grid", "datagrid", "sortable table", "selectable table", "paginated table", "records table"], useCases: ["sortable records", "selectable rows", "paginated tables"] },
-  DateRangePicker: { family: "date-picker", aliases: ["range calendar", "date range", "period picker", "date filter"], useCases: ["analytics filters", "booking ranges"] },
+  Table: { family: "table", aliases: ["data table", "data grid", "datagrid", "sortable table", "selectable table", "paginated table", "records table"], useCases: ["sortable records", "selectable rows", "paginated tables"] },
   FilterBar: { family: "filter-bar", aliases: ["facets", "query builder", "table filters", "list filters", "filter chips", "advanced filters"], useCases: ["data filtering", "saved views"] },
-  Combobox: { family: "select", aliases: ["async select", "searchable select", "typeahead", "autocomplete", "multi select with search", "user picker"], useCases: ["large option sets", "model pickers", "creatable options"] },
-  RangeSlider: { family: "slider", aliases: ["dual slider", "min max slider"], useCases: ["price ranges", "numeric thresholds"] },
-  Wizard: { family: "stepper", aliases: ["guided form", "multi-step form", "multi step", "step by step form", "onboarding flow", "setup flow"], useCases: ["checkout", "onboarding", "validated steps"] },
+  Wizard: { family: "stepper", aliases: ["guided form", "multi-step form", "multi step", "step by step form", "onboarding flow", "setup flow", "stepper", "progress steps"], useCases: ["checkout", "onboarding", "validated steps", "step indicator only (stepsOnly)"] },
   NotificationCenter: { family: "notification-center", aliases: ["inbox", "notification bell"], useCases: ["persistent notifications", "read unread history"] },
   Sparkline: { family: "stat", aliases: ["mini chart", "inline trend", "trend line", "kpi trend"], useCases: ["KPI trends", "dense dashboards"] },
-  BulkActionBar: { family: "table", aliases: ["selection bar", "mass actions"], useCases: ["bulk delete", "bulk export"] },
-  HoverCard: { family: "popover", aliases: ["hover preview"], useCases: ["user previews", "link previews"] },
   CodeBlock: { family: "code-block", aliases: ["snippet", "syntax block"], useCases: ["documentation", "AI answers", "developer tools"] },
   ChatMessage: { family: "chat", aliases: ["message bubble", "assistant message"], useCases: ["AI transcripts", "chat threads"] },
   MessageList: { family: "chat", aliases: ["message thread", "conversation list"], useCases: ["auto-scrolling chat", "streaming responses"] },
   VirtualList: { family: "list", aliases: ["virtualized list", "windowed list"], useCases: ["large lists", "logs", "inboxes"] },
-  TreeView: { family: "tree-view", aliases: ["file tree", "nested list"], useCases: ["folders", "permission trees", "categories"] },
+  List: { aliases: ["tree view", "file tree", "nested list", "hierarchy"], useCases: ["folders (tree)", "permission trees (tree)", "categories"] },
   TableOfContents: { family: "table-of-contents", aliases: ["toc", "on this page"], useCases: ["documentation navigation", "long articles"] },
   ScrollArea: { family: "scroll-area", aliases: ["custom scrollbar", "kanban board", "kanban columns", "horizontal rail"], useCases: ["tall panels", "wide tables"] },
   ColorPicker: { family: "color-picker", aliases: ["hex picker", "swatch picker"], useCases: ["theme builders", "white-label settings"] },
-  DateTimePicker: { family: "date-picker", aliases: ["date time field"], useCases: ["scheduling", "event forms"] },
-  TimeRangePicker: { family: "time-picker", aliases: ["start end time", "opening hours", "business hours", "working hours", "time range", "shift hours"], useCases: ["availability", "booking hours"] },
-  ActionSheet: { family: "drawer", aliases: ["mobile action list", "bottom action sheet"], useCases: ["mobile choices", "destructive actions"] },
   BottomNavigation: { family: "bottom-navigation", aliases: ["mobile tabs", "bottom tabs", "mobile navigation", "tab bar"], useCases: ["PWA navigation", "mobile apps"] },
   SwipeActions: { family: "swipe-actions", aliases: ["touch row actions"], useCases: ["mobile inbox", "touch lists"] },
-  Lightbox: { family: "image", aliases: ["image zoom", "gallery modal"], useCases: ["product images", "media viewing"] },
-  ImageGallery: { family: "image", aliases: ["gallery", "lightbox"], useCases: ["image collections", "commerce media"] },
+  Lightbox: { family: "image", aliases: ["image zoom", "gallery modal", "image gallery", "gallery"], useCases: ["product images", "media viewing", "image collections (gallery)"] },
   AttachmentCard: { family: "attachment-card", aliases: ["file chip", "upload item"], useCases: ["chat attachments", "upload progress"] },
   FormSection: { family: "form-section", aliases: ["fieldset", "settings group"], useCases: ["grouped forms", "settings pages"] },
   SettingRow: { family: "form-section", aliases: ["settings line", "preference row"], useCases: ["settings", "preferences"] },
-  Price: { family: "commerce", aliases: ["price tag", "currency"], useCases: ["product pricing", "savings display"] },
-  PriceTag: { family: "commerce", aliases: ["price badge"], useCases: ["commerce pricing"] },
+  Price: { family: "commerce", aliases: ["price tag", "price badge", "currency"], useCases: ["product pricing", "savings display", "labelled prices (label)"] },
   ActivityHeatmap: { family: "stat", aliases: ["contribution graph", "usage calendar"], useCases: ["activity density", "streaks"] },
   LiveAnnouncer: { family: "accessibility", aliases: ["aria live", "screen reader announcement"], useCases: ["route changes", "filter counts"] },
   VisuallyHidden: { family: "accessibility", aliases: ["sr-only", "screen reader only"], useCases: ["icon labels", "extra context"] },
-  FloatingToolbar: { family: "floating-toolbar", aliases: ["selection toolbar"], useCases: ["editors", "canvas tools"] },
+  FloatingToolbar: { family: "floating-toolbar", aliases: ["selection toolbar", "bulk action bar", "selection bar", "mass actions"], useCases: ["editors", "canvas tools", "bulk delete and export (selection)"] },
   Menubar: { family: "menubar", aliases: ["application menu"], useCases: ["desktop-style apps", "pro tools"] },
   ResizablePanelGroup: { family: "resizable-panel", aliases: ["split pane", "panel group"], useCases: ["IDE layouts", "chat sidebars"] },
   ResizablePanel: { family: "resizable-panel", aliases: ["resize pane"], useCases: ["flexible panels"] },
@@ -243,7 +229,7 @@ Object.assign(COMPONENT_HINTS, {
 // attach the right rule numbers plus short "why / where / how / don't" notes.
 // Full rule text is injected by enrichRegistry(); design-rules.json no longer
 // needs to carry a "components" block.
-const BASE_GUIDANCE = { ruleIds: [40, 44, 47, 48, 50] };
+const BASE_GUIDANCE = { ruleIds: [40, 44, 47, 48, 50, 77] };
 
 // Applies to every component, so it is stored once at the top level and
 // returned once per search instead of duplicated on every component entry.
@@ -251,6 +237,7 @@ const GUIDANCE_BASELINE = {
   ruleIds: BASE_GUIDANCE.ruleIds,
   requirements: [
     "Never add a shadow yourself, and never strip a component's built-in one.",
+    "Style decorative icons with the component's iconVariant prop (plain, soft or solid), one variant per page; never wrap them in your own coloured box.",
     "Keep built-in spacing, radius, and colors; use props first and !important overrides only to prevent a real layout conflict.",
   ],
 };
@@ -282,28 +269,28 @@ const TYPOGRAPHY_GUIDANCE = {
 const FAMILY_GUIDANCE = {
   card: {
     ruleIds: [7],
-    composition: "Card > CardHeader? > CardBody > CardFooter?",
+    composition: "Card > Card.Header? > Card.Body > Card.Footer?",
     useFor: ["Dashboard statistics", "Settings groups", "Product previews", "Related information", "Independent content blocks"],
-    avoid: ["Wrapping everything in Cards", "Nested Cards (keep rare)", "Content placed directly in <Card> without <CardBody>"],
+    avoid: ["Wrapping everything in Cards", "Nested Cards (keep rare)", "Content placed directly in <Card> without <Card.Body>"],
     requirements: [
-      "CardBody is compulsory whenever there is body content; CardHeader and CardFooter are optional.",
+      "Card.Body is compulsory whenever there is body content; Card.Header and Card.Footer are optional.",
       "Use a real Card instead of a hand-styled card-like div; if whitespace already groups the content, a Card may be unnecessary.",
     ],
   },
   modal: {
     ruleIds: [16],
-    composition: "Modal > ModalHeader > ModalBody > ModalFooter",
+    composition: "Modal placement? > Modal.Header > Modal.Body > Modal.Footer",
     useFor: ["Confirm deletion", "Create or edit an item", "Important settings", "Focused forms"],
     avoid: ["Long documentation", "Large dashboards", "Complex workflows", "Information that deserves its own page"],
     requirements: [
-      "Cap the body height (e.g. max-h-[70vh]) and give ModalBody overflow-y-auto.",
+      "Cap the body height (e.g. max-h-[70vh]) and give Modal.Body overflow-y-auto.",
       "Only the body scrolls: keep header and footer fixed and always visible; never clip actions or add horizontal scroll.",
     ],
   },
   drawer: {
     ruleIds: [17],
-    useFor: ["Filters", "Detail views", "Editing", "Mobile navigation", "Secondary settings"],
-    requirements: ["Keep the underlying page context connected and visible while the drawer is open."],
+    useFor: ["Side panels with placement=\"left|right\": filters, detail views, editing, mobile navigation, secondary settings"],
+    requirements: ["For side panels use <Modal placement=\"left|right|top|bottom\"> and keep the underlying page context connected and visible while it is open."],
   },
   dropdown: {
     ruleIds: [18],
@@ -329,7 +316,7 @@ const FAMILY_GUIDANCE = {
   },
   table: {
     ruleIds: [22, 59],
-    composition: "Table > THead > TBody > TRow > TH / TD",
+    composition: "Table columns data (sortable, selectable, pagination) | Table > Table.Head > Table.Body > Table.Row > Table.Th / Table.Td",
     useFor: ["Users", "Orders", "Transactions", "Logs", "Products", "Comparing structured records"],
     avoid: ["Overly dense tables unless the product requires high information density"],
     requirements: [
@@ -430,8 +417,8 @@ const FAMILY_GUIDANCE = {
   chip: {
     ruleIds: [12],
     useFor: ["Categories", "Filters", "Tags"],
-    avoid: ["Using Badge and Chip interchangeably"],
-    requirements: ["Use a Chip when users perceive the value as a category, filter, or tag."],
+    avoid: ["Using a status Badge and a removable tag Badge interchangeably"],
+    requirements: ["Use <Badge removable label onRemove> when users perceive the value as a category, filter, or tag."],
   },
   button: {
     ruleIds: [13],
@@ -443,7 +430,7 @@ const FAMILY_GUIDANCE = {
     ruleIds: [14, 19],
     useFor: ["Close", "Search", "Settings", "More", "Edit", "Delete", "Copy", "Previous", "Next"],
     avoid: ["Sacrificing usability for minimalism"],
-    requirements: ["Use Tooltip when the icon's meaning is not immediately obvious."],
+    requirements: ["Icon-only actions are <Button icon={...} aria-label=\"...\">; add a Tooltip when the icon's meaning is not immediately obvious."],
   },
   container: {
     ruleIds: [8],
@@ -457,7 +444,7 @@ const FAMILY_GUIDANCE = {
   },
   "copy-button": {
     ruleIds: [64],
-    useFor: ["Copying commands and links", "Code block headers"],
+    useFor: ["Copying commands and links with <Button copyValue>", "Code block headers"],
     requirements: ["Show code with react-syntax-highlighter (Prism, correct language, copy button, overflow-x-auto); never hand-roll <pre> coloring."],
   },
   stat: {
@@ -465,7 +452,7 @@ const FAMILY_GUIDANCE = {
     useFor: ["Dashboard KPIs", "Stat tiles"],
     requirements: [
       "Keep KPI tiles numbers first; add a chart only where a trend or comparison helps.",
-      "Dashboard charts must use apexcharts + react-apexcharts with theme CSS variables, inside a Card with CardHeader and CardBody.",
+      "Dashboard charts must use apexcharts + react-apexcharts with theme CSS variables, inside a Card with Card.Header and Card.Body.",
     ],
   },
   ...Object.fromEntries(
@@ -538,7 +525,7 @@ Object.assign(FAMILY_GUIDANCE, {
   },
   "tree-view": {
     ruleIds: [23],
-    useFor: ["Hierarchies", "File trees", "Nested permissions"],
+    useFor: ["Hierarchies, file trees and nested permissions with <List tree nodes>"],
     requirements: ["Support keyboard expansion and roving focus."],
   },
   "table-of-contents": {
@@ -586,9 +573,8 @@ Object.assign(FAMILY_GUIDANCE, {
 const COMPONENT_GUIDANCE = {
   Card: {
     useFor: ["Grouping related settings or content", "Feature and product blocks"],
-    requirements: ["<Card> has no padding of its own — all spacing lives in CardHeader / CardBody / CardFooter."],
+    requirements: ["<Card> has no padding of its own — all spacing lives in Card.Header / Card.Body / Card.Footer.", "Use Card.Body whenever a Card has body content; content directly in <Card> renders flush against the border."],
   },
-  CardBody: { requirements: ["Use whenever a Card has body content; content directly in <Card> renders flush against the border."] },
   Text: TYPOGRAPHY_GUIDANCE,
   Kbd: TYPOGRAPHY_GUIDANCE,
   ToastProvider: { requirements: ["Wrap the app so toast() can render notifications app-wide."] },
@@ -597,7 +583,7 @@ const COMPONENT_GUIDANCE = {
 
 // Decision guidance for the extension components: when to choose each one over
 // its simpler sibling, what it is composed of, and what to pair it with. This is
-// what lets a model pick DataTable over Table, Combobox over Select, etc.
+// what lets a model pick Table columns over plain Table markup, Select combobox over Select, etc.
 Object.assign(COMPONENT_GUIDANCE, {
   AppShell: {
     composition: "AppShell sidebar={<Sidebar … />} header={…} footer? > page content",
@@ -624,76 +610,113 @@ Object.assign(COMPONENT_GUIDANCE, {
     requirements: ["Group commands (Navigation, Actions); set `hotkey=\"k\"`; show a visible trigger with a Kbd hint in the header."],
   },
   Menubar: { useFor: ["Editors and pro tools with File / Edit / View menus"], avoid: ["Marketing sites and simple dashboards"] },
-  DataTable: {
-    composition: "FilterBar? > DataTable columns data (sortable, selectable, pagination, loading, emptyState) > BulkActionBar when rows are selected",
+  Table: {
+    composition: "FilterBar? > Table columns data (sortable, selectable, pagination, loading, emptyState) > FloatingToolbar selection when rows are selected",
     useFor: ["Records users sort, select, page through or act on in bulk"],
     requirements: [
-      "Prefer DataTable over hand-assembling Table + sorting + checkboxes; row selection already uses the Neuctra Checkbox.",
+      "Pass columns + data instead of hand-assembling Table.Row + sorting + checkboxes; row selection already uses the Neuctra Checkbox.",
       "Pass `getRowLabel` so each row checkbox has an accessible name; wide tables scroll inside their own container.",
     ],
-    avoid: ["Using it for 3 static rows (a plain Table or List is enough)"],
+    avoid: ["Wiring columns data for 3 static rows (plain Table.Row markup or a List is enough)"],
   },
   FilterBar: {
-    useFor: ["Showing and editing active filters above a DataTable or List", "Saved views"],
+    useFor: ["Showing and editing active filters above a Table or List", "Saved views"],
     requirements: ["Keep filters in state and apply them to your data; pair with an EmptyState that offers Clear filters."],
   },
-  BulkActionBar: {
-    useFor: ["Actions on the rows selected in a DataTable"],
-    requirements: ["Render only while count > 0; pass `total` + `onSelectAll` to offer select-all; mark destructive actions."],
+  FloatingToolbar: {
+    useFor: ["Formatting or bulk actions that appear on selection", "Actions on the rows selected in a Table (selection)"],
+    requirements: ["With `selection`: render only while count > 0; pass `total` + `onSelectAll` to offer select-all; mark destructive actions."],
   },
-  Combobox: {
-    useFor: ["Long or async option lists", "Multi-select with chips", "Creatable values (labels, tags)"],
-    requirements: ["Use Select instead for short fixed lists (under ~10 options) that need no search."],
+  Select: {
+    useFor: ["Short fixed lists", "Long or async option lists, multi-select with chips, creatable values (combobox)"],
+    requirements: ["Add `combobox` for search, async options or creatable values; a plain Select is enough for short fixed lists (under ~10 options)."],
   },
-  DateRangePicker: {
-    useFor: ["Analytics periods", "Booking ranges"],
-    requirements: ["Offer presets (Last 7 days, Last 30 days, This quarter) on dashboards; use DatePicker for a single date."],
+  DatePicker: {
+    useFor: ["A single date", "Analytics periods and booking ranges (mode=\"range\")", "Scheduling an exact moment (mode=\"datetime\")"],
+    requirements: ["With mode=\"range\", offer presets (Last 7 days, Last 30 days, This quarter) on dashboards; use mode=\"datetime\" only when the time matters."],
   },
-  DateTimePicker: { useFor: ["Scheduling an exact moment (publish at, meeting start)"], requirements: ["Built from Calendar + TimePicker; use DatePicker when the time does not matter."] },
-  TimePicker: { useFor: ["Choosing a time of day"], requirements: ["Use `step` for slot length, `minTime`/`maxTime` or `isTimeDisabled` for bounds and booked slots, `hour12` for 12-hour locales."] },
-  TimeRangePicker: { useFor: ["Opening hours, availability, quiet hours"], requirements: ["Built from two TimePickers; end times before the start are disabled automatically."] },
-  RangeSlider: { useFor: ["Min and max numeric filters (price, size)"], requirements: ["Use Slider for a single value; set `minDistance` so the handles keep a sensible gap."] },
+  TimePicker: { useFor: ["Choosing a time of day", "Opening hours, availability, quiet hours (range)"], requirements: ["Use `step` for slot length, `minTime`/`maxTime` or `isTimeDisabled` for bounds and booked slots, `hour12` for 12-hour locales.", "With `range`, end times before the start are disabled automatically."] },
+  Slider: { useFor: ["A single numeric value", "Min and max numeric filters (price, size) with `range`"], requirements: ["With `range`, set `minDistance` so the handles keep a sensible gap."] },
   ColorPicker: { useFor: ["Brand or theme color settings", "Labels and tags"], requirements: ["Provide `swatches` with the product's preset colors."] },
   Wizard: {
     useFor: ["Validated multi-step forms: onboarding, checkout, setup"],
-    requirements: ["Use Wizard (it renders Stepper + Back/Next + async validation) instead of wiring Stepper and buttons by hand.", "Each step must be a meaningful stage."],
+    requirements: ["Use Wizard (step indicator + Back/Next + async validation) instead of wiring steps and buttons by hand; `stepsOnly` renders just the step indicator.", "Each step must be a meaningful stage."],
   },
   FormSection: { composition: "FormSection title description actions? > fields", useFor: ["Grouping related fields on settings and edit pages"], avoid: ["Wrapping every single field in its own section"] },
-  SettingRow: { composition: "SettingRow label description control={<Switch|Select|Button …/>}", useFor: ["Preference lists on settings pages"], requirements: ["Use `stackOnMobile` when the control is wide (Select, Input)."] },
+  SettingRow: { composition: "SettingRow label description control={<Checkbox appearance=\"switch\"|Select|Button …/>}", useFor: ["Preference lists on settings pages"], requirements: ["Use `stackOnMobile` when the control is wide (Select, Input)."] },
   AlertDialog: { useFor: ["Confirming destructive or irreversible actions"], requirements: ["Prefer AlertDialog over a custom Modal for confirmations; use `requireText` for high-risk deletes."] },
-  ActionSheet: { useFor: ["Mobile list of actions for one item"], avoid: ["Desktop menus (use Dropdown or ContextMenu)"] },
-  ContextMenu: { useFor: ["Right-click actions on files, rows and canvas objects"], requirements: ["Every action must also be reachable from a visible button or Dropdown."] },
-  HoverCard: { useFor: ["Previewing a user, repo or link on hover or focus"], avoid: ["Essential actions that touch users cannot reach"] },
+  Modal: { avoid: ["placement=\"sheet\" for desktop menus (use Dropdown)"] },
+  Dropdown: { useFor: ["Right-click actions on files, rows and canvas objects (openOn=\"contextmenu\")"], requirements: ["Every right-click action must also be reachable from a visible button or click Dropdown."] },
+  Popover: { useFor: ["Previewing a user, repo or link on hover or focus (openOn=\"hover\")"], avoid: ["Essential actions in a hover Popover that touch users cannot reach"] },
   NotificationCenter: { useFor: ["Bell with unread count and persistent notification history in the app header"], avoid: ["Transient confirmations (use toast)"] },
-  AnnouncementBar: { useFor: ["App-wide notices: incidents, launches, billing problems"], avoid: ["Page-specific messages (use Callout)"] },
-  LoadingOverlay: { useFor: ["Blocking one region while it saves or refetches"], avoid: ["Initial page loads (use Skeleton)"] },
+  Callout: { useFor: ["App-wide notices: incidents, launches, billing problems (banner)"], avoid: ["`banner` for page-specific messages (use a plain Callout)"] },
+  Spinner: { useFor: ["Blocking one region while it saves or refetches (overlay)"], avoid: ["Initial page loads (use Skeleton)"] },
   OnboardingTour: { useFor: ["First-run walkthrough of existing UI"], avoid: ["Explaining what a clearer label could explain"] },
   Sparkline: { useFor: ["Inline trend under a KPI number"], requirements: ["Pick the tone from whether the trend is good, not from its sign."] },
   ActivityHeatmap: { useFor: ["Daily activity density over weeks (contributions, deploys, usage)"] },
   Price: { useFor: ["Formatted prices, sale prices and savings"], requirements: ["Pass `currency` and `locale`; never format money by hand."] },
-  ChatMessage: { composition: "MessageList > ChatMessage role=user|assistant|system", useFor: ["AI assistant and support chat transcripts"] },
-  MessageList: { useFor: ["Auto-scrolling chat transcripts that follow streaming output"] },
+  ChatMessage: { composition: "ChatMessage.List > ChatMessage role=user|assistant|system", useFor: ["AI assistant and support chat transcripts", "Auto-scrolling transcripts that follow streaming output (ChatMessage.List)"] },
   AttachmentCard: { useFor: ["Files in upload queues and chat composers with progress, error and retry"] },
   CodeBlock: { useFor: ["Short snippets inside product UI (install commands, AI answers)"] },
   VirtualList: { useFor: ["Thousands of rows: logs, contacts, inboxes"], requirements: ["Give it a fixed `height` and an `estimateSize` close to the real row height."] },
-  TreeView: { useFor: ["File explorers, nested categories, permission trees"] },
+  List: { useFor: ["File explorers, nested categories, permission trees (tree)"] },
   TableOfContents: { useFor: ["On-this-page navigation for long docs and articles"] },
   ScrollArea: { useFor: ["Bounded scroll regions: kanban columns, card rails, side panels"] },
-  ResizablePanelGroup: { composition: "ResizablePanelGroup direction stackBelow? > ResizablePanel > ResizableHandle > ResizablePanel", useFor: ["IDE, inbox and builder layouts with adjustable panes"], requirements: ["Set `stackBelow` so panes stack instead of squeezing on phones."] },
+  ResizablePanelGroup: { composition: "ResizablePanelGroup direction stackBelow? > ResizablePanelGroup.Panel > ResizablePanelGroup.Handle > ResizablePanelGroup.Panel", useFor: ["IDE, inbox and builder layouts with adjustable panes"], requirements: ["Set `stackBelow` so panes stack instead of squeezing on phones."] },
   SwipeActions: { useFor: ["Archive/delete on touch list rows"], requirements: ["Actions stay reachable with Tab for keyboard users."] },
-  FloatingToolbar: { useFor: ["Formatting or bulk actions that appear on selection"] },
-  Lightbox: { useFor: ["Full-screen viewing of product or listing photos"] },
-  ImageGallery: { useFor: ["Thumbnail grids that open a Lightbox"] },
+  Lightbox: { useFor: ["Full-screen viewing of product or listing photos", "Thumbnail grids that open the viewer (gallery)"] },
   ErrorBoundary: { useFor: ["Isolating a widget so one crash does not blank the page"] },
   ThemeProvider: { useFor: ["App-wide light/dark/system mode with persistence"], requirements: ["Wrap the app once at the root; read and change the mode with useTheme."] },
   SkipLink: { useFor: ["First focusable element of every app or site, pointing at main"] },
 });
 
-// ActionSheet is a mobile overlay, not a side panel: give it its own family so
-// it does not inherit the drawer family's "sidebar" aliases.
+// Action sheets are <Modal placement="sheet"> since 1.1.5; the family stays as a search keyword.
 FAMILY_INFO["action-sheet"] = { label: "Action sheets", aliases: ["bottom sheet", "mobile action menu"] };
-COMPONENT_HINTS.ActionSheet = { family: "action-sheet", aliases: ["mobile action list", "bottom action sheet"], useCases: ["mobile choices", "destructive actions"] };
-FAMILY_GUIDANCE["action-sheet"] = { ruleIds: [17, 18], useFor: ["Short lists of actions for one item on mobile"], avoid: ["Desktop menus"] };
+FAMILY_GUIDANCE["action-sheet"] = { ruleIds: [17, 18], useFor: ["Short lists of actions for one item on mobile (placement=\"sheet\")"], avoid: ["Desktop menus"] };
+
+// Families of components merged in @neuctra/ui 1.1.5. They stay searchable by
+// their old name but resolve to the main component's family, whose components
+// also inherit their guidance.
+const FAMILY_REDIRECTS = {
+  drawer: "modal",
+  "action-sheet": "modal",
+  chip: "badge",
+  "icon-button": "button",
+  "copy-button": "button",
+  "tree-view": "list",
+  switch: "checkbox",
+  toggle: "checkbox",
+};
+// Phrases that mean a request wants one mode of a merged component, keyed by the
+// component the mode replaced. Search results use them to say which mode to write
+// (<Modal placement="right"> for "side drawer"). Kept specific: a bare "date picker"
+// or "table" must leave the base component.
+export const MODE_CUES = {
+  Drawer: ["drawer", "side panel", "slide over", "slide-over", "off canvas", "offcanvas", "side sheet"],
+  ActionSheet: ["action sheet", "bottom sheet", "mobile action"],
+  Combobox: ["combobox", "autocomplete", "auto complete", "typeahead", "searchable", "async select", "creatable", "user picker"],
+  Switch: ["switch", "on off", "on/off"],
+  Toggle: ["toggle button", "pressed toggle", "segmented"],
+  DateRangePicker: ["date range", "range calendar", "period picker", "from to date", "check in", "check-in", "start and end date"],
+  DateTimePicker: ["date time", "datetime", "date and time"],
+  TimeRangePicker: ["time range", "start end time", "start and end time", "opening hours", "business hours", "working hours", "shift hours"],
+  ContextMenu: ["context menu", "right click", "right-click"],
+  TreeView: ["tree", "hierarchy", "nested nodes", "folder structure"],
+  CopyButton: ["copy", "clipboard"],
+  IconButton: ["icon only", "icon-only", "icon button", "toolbar button"],
+  DataTable: ["data table", "data grid", "datagrid", "sortable", "paginated", "pagination", "selectable rows", "row selection", "records table"],
+  Chip: ["chip", "removable", "dismissible tag", "filter tag"],
+  HoverCard: ["hover card", "hover preview", "on hover", "profile preview"],
+  LoadingOverlay: ["overlay", "covering", "busy state"],
+  RangeSlider: ["range slider", "dual slider", "two handle", "min max", "price range", "price filter"],
+  AnnouncementBar: ["announcement", "banner", "site-wide notice", "site wide notice"],
+  Stepper: ["stepper", "step indicator", "progress steps"],
+  ImageGallery: ["gallery", "thumbnail grid"],
+  BulkActionBar: ["bulk", "selection bar", "selected rows", "mass action"],
+  PriceTag: ["price tag", "price card", "price badge"],
+};
+
+const redirectedInto = (family) => Object.keys(FAMILY_REDIRECTS).filter((old) => FAMILY_REDIRECTS[old] === family);
 
 const LAYOUT_GUIDANCE = {
   forms: FORM_GUIDANCE,
@@ -816,14 +839,14 @@ const LAYOUTS = [
     label: "Display & data views",
     description: "Components for showing collections, records, media, and status at a glance.",
     signals: ["display", "display data", "show data", "showing data", "data display", "view data", "display component", "display components", "content display", "list", "lists", "cards", "table and list"],
-    families: ["table", "list", "card", "stat", "timeline", "carousel", "accordion", "avatar", "avatar-group", "badge", "chip", "image", "progress", "rating"],
+    families: ["table", "list", "card", "stat", "timeline", "carousel", "accordion", "avatar", "avatar-group", "badge", "image", "progress", "rating"],
   },
   {
     id: "dialogs",
     label: "Dialogs, modals & drawers",
     description: "Everything that opens on top of the page: modals, side panels, menus, popovers, and tooltips.",
     signals: ["modal", "modals", "dialog", "dialogs", "popup", "popups", "confirmation", "confirm", "drawer", "drawers", "side panel", "sheet", "overlay", "overlays", "menu", "menus", "tooltip", "popover"],
-    families: ["modal", "drawer", "dropdown", "popover", "tooltip"],
+    families: ["modal", "dropdown", "popover", "tooltip"],
   },
   {
     id: "data-tables",
@@ -861,7 +884,7 @@ const LAYOUTS = [
   {
     id: "actions",
     label: "Buttons & actions",
-    description: "Primary, icon, copy, and theme buttons.",
+    description: "Buttons (icon-only and copy are Button props) and theme buttons.",
     signals: ["button", "buttons", "action", "actions", "click", "submit", "copy", "clipboard"],
     category: "actions",
     categories: ["actions"],
@@ -880,14 +903,14 @@ const LAYOUTS = [
     description: "KPI cards, charts-adjacent stats, tables, and progress for admin screens.",
     signals: ["dashboard", "admin panel", "analytics", "metrics", "kpi", "stats", "overview page", "saas dashboard"],
     families: ["stat", "card", "table", "progress", "timeline", "tabs", "app-shell", "sidebar", "filter-bar", "notification-center", "command-palette"],
-    components: ["Button", "Select", "DatePicker", "DateRangePicker", "Badge", "Avatar", "Dropdown", "EmptyState", "Skeleton"],
+    components: ["Button", "Select", "DatePicker", "Badge", "Avatar", "Dropdown", "EmptyState", "Skeleton"],
   },
   {
     id: "authentication",
     label: "Authentication",
     description: "Login, signup, and verification screens.",
     signals: ["authentication", "auth", "login", "signup", "sign up", "password", "otp", "verification code", "forgot password"],
-    components: ["Input", "Checkbox", "Button", "PinInput", "Container", "Card", "CardHeader", "CardBody", "CardFooter", "Callout", "ThemeToggleButton", "ToastProvider"],
+    components: ["Input", "Checkbox", "Button", "PinInput", "Container", "Card", "Callout", "ThemeToggleButton", "ToastProvider"],
   },
   {
     id: "settings",
@@ -895,7 +918,7 @@ const LAYOUTS = [
     description: "Grouped controls, toggles, and save actions for configuration screens.",
     signals: ["settings", "preferences", "configuration", "profile settings", "account settings"],
     families: ["tabs", "card", "form-section", "color-picker", "theme-toggle-button"],
-    components: ["Input", "Select", "Switch", "Checkbox", "RadioGroup", "Slider", "Button", "ToastProvider", "Callout", "Divider", "TimePicker", "TimeRangePicker", "AlertDialog", "FileUpload", "Avatar"],
+    components: ["Input", "Select", "Checkbox", "RadioGroup", "Slider", "Button", "ToastProvider", "Callout", "Divider", "TimePicker", "AlertDialog", "FileUpload", "Avatar"],
   },
 ];
 
@@ -916,7 +939,7 @@ LAYOUTS.push(
     description: "Message transcripts, streaming responses, prompt inputs, and attachments.",
     signals: ["ai chat", "chat ui", "chatbot", "assistant", "messages", "conversation", "streaming response", "prompt"],
     families: ["chat", "code-block", "attachment-card", "file-upload"],
-    components: ["Textarea", "Button", "CopyButton", "IconButton", "Spinner"],
+    components: ["Textarea", "Button", "Spinner"],
   },
   {
     id: "onboarding",
@@ -932,7 +955,7 @@ LAYOUTS.push(
     description: "Product prices, savings, ratings, and storefront surfaces.",
     signals: ["commerce", "storefront", "product", "pricing", "price", "cart", "checkout", "savings"],
     families: ["commerce", "image", "rating", "badge"],
-    components: ["Card", "Button", "Chip", "Stat"],
+    components: ["Card", "Button", "Stat"],
   },
   {
     id: "docs",
@@ -940,15 +963,15 @@ LAYOUTS.push(
     description: "Code blocks, tables of contents, breadcrumbs, and reference navigation.",
     signals: ["docs", "documentation", "api reference", "guide", "table of contents", "code sample", "developer content"],
     families: ["table-of-contents", "code-block", "breadcrumb", "chat"],
-    components: ["Tabs", "Callout", "Kbd", "CopyButton", "Accordion"],
+    components: ["Tabs", "Callout", "Kbd", "Button", "Accordion"],
   },
   {
     id: "mobile-apps",
     label: "Mobile apps & PWAs",
     description: "Touch-first navigation, action sheets and swipeable rows for phone-sized screens.",
     signals: ["mobile app", "mobile first", "mobile-first", "pwa", "phone", "touch", "bottom tabs", "tab bar", "ios", "android"],
-    families: ["bottom-navigation", "action-sheet", "swipe-actions", "drawer"],
-    components: ["IconButton", "Button", "List", "Avatar", "Badge", "EmptyState", "Skeleton"],
+    families: ["bottom-navigation", "modal", "swipe-actions"],
+    components: ["Button", "List", "Avatar", "Badge", "EmptyState", "Skeleton"],
   },
   {
     id: "workspace-tools",
@@ -956,7 +979,7 @@ LAYOUTS.push(
     description: "Pro-tool layouts: menubars, resizable panes, file trees, toolbars and command menus.",
     signals: ["editor", "ide", "builder", "canvas", "design tool", "workspace", "file manager", "explorer", "split pane", "pro tool", "studio"],
     families: ["menubar", "resizable-panel", "tree-view", "floating-toolbar", "command-palette", "scroll-area"],
-    components: ["ContextMenu", "Tabs", "IconButton", "Tooltip", "Kbd", "CodeBlock"],
+    components: ["Dropdown", "Tabs", "Button", "Tooltip", "Kbd", "CodeBlock"],
   },
 );
 
@@ -1019,18 +1042,21 @@ export function enrichRegistry(registry, options = {}) {
   });
   const { search: _ignoredTop, ...rest } = registry ?? {};
 
-  const byName = new Map(components.map((component) => [component.name.toLowerCase(), component]));
+  // Deprecated (merged) components and sub-parts keep their record, but families,
+  // categories, layouts and "related" only list the main components.
+  const active = components.filter((component) => !component.deprecated && !component.partOf);
+  const byName = new Map(active.map((component) => [component.name.toLowerCase(), component]));
 
   const familyOf = (component) => COMPONENT_HINTS[component.name]?.family ?? familyFromModule(component.module);
   const byFamily = new Map();
-  for (const component of components) {
+  for (const component of active) {
     const family = familyOf(component);
     const members = byFamily.get(family) ?? [];
     members.push(component);
     byFamily.set(family, members);
   }
   const byCategory = new Map();
-  for (const component of components) {
+  for (const component of active) {
     const members = byCategory.get(component.category) ?? [];
     members.push(component);
     byCategory.set(component.category, members);
@@ -1062,6 +1088,7 @@ export function enrichRegistry(registry, options = {}) {
       mergeGuidance(
         BASE_GUIDANCE,
         FAMILY_GUIDANCE[family],
+        ...redirectedInto(family).map((old) => FAMILY_GUIDANCE[old]),
         COMPONENT_GUIDANCE[component.name],
       ),
       designRules,
@@ -1081,7 +1108,7 @@ export function enrichRegistry(registry, options = {}) {
         {
           label: prettyFamily(family),
           aliases: unique((FAMILY_INFO[family] ?? {}).aliases ?? []),
-          guidance: withRuleText(mergeGuidance(BASE_GUIDANCE, FAMILY_GUIDANCE[family]), designRules),
+          guidance: withRuleText(mergeGuidance(BASE_GUIDANCE, FAMILY_GUIDANCE[family], ...redirectedInto(family).map((old) => FAMILY_GUIDANCE[old])), designRules),
           componentCount: members.length,
           components: members.map((component) => component.name).sort((a, b) => a.localeCompare(b)),
         },
@@ -1099,6 +1126,10 @@ export function enrichRegistry(registry, options = {}) {
         },
       ]),
   );
+
+  for (const [old, target] of Object.entries(FAMILY_REDIRECTS)) {
+    if (families[target] && !families[old]) families[old] = { ...families[target], mergedInto: target };
+  }
 
   const layouts = Object.fromEntries(
     LAYOUTS.map((layout) => [

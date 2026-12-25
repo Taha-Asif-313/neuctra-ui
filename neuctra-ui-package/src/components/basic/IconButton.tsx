@@ -8,6 +8,7 @@ import { cn } from "../../lib/cn";
 /* 🧩 Types                                                                  */
 /* -------------------------------------------------------------------------- */
 
+/** @deprecated Use <Button icon=... aria-label=...> instead. Kept for 1.x, removed in 2.0. */
 export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** The icon displayed inside the button */
   icon: React.ReactNode;
@@ -42,6 +43,7 @@ export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
 /* 🔘 IconButton                                                             */
 /* -------------------------------------------------------------------------- */
 
+/** @deprecated Use <Button icon=... aria-label=...> instead. Kept for 1.x, removed in 2.0. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
   function IconButton(
     {

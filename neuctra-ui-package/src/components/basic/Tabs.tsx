@@ -128,7 +128,7 @@ export interface TabsProps {
   className?: string;
 }
 
-export const Tabs: React.FC<TabsProps> = ({
+const TabsRoot: React.FC<TabsProps> = ({
   children,
   defaultActive = 0,
   position = "top",
@@ -667,3 +667,6 @@ export const TabPanel: React.FC<TabPanelProps> = ({
     </div>
   );
 };
+
+/** Tabs with its parts: <Tabs.List>, <Tabs.Tab>, <Tabs.Panels>, <Tabs.Panel>. The named exports (TabList, Tab, TabPanels, TabPanel) still work. */
+export const Tabs = Object.assign(TabsRoot, { List: TabList, Tab: Tab, Panels: TabPanels, Panel: TabPanel });

@@ -126,7 +126,7 @@ const initialSizes = (panels: React.ReactElement<ResizablePanelProps>[]) => {
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
-export const ResizablePanelGroup = forwardRef<
+const ResizablePanelGroupRoot = forwardRef<
   HTMLDivElement,
   ResizablePanelGroupProps
 >(function ResizablePanelGroup(
@@ -382,7 +382,7 @@ export const ResizablePanelGroup = forwardRef<
     </ResizableContext.Provider>
   );
 });
-ResizablePanelGroup.displayName = "ResizablePanelGroup";
+ResizablePanelGroupRoot.displayName = "ResizablePanelGroup";
 
 export const ResizablePanel = forwardRef<HTMLDivElement, ResizablePanelProps>(
   function ResizablePanel(
@@ -524,3 +524,6 @@ export const ResizableHandle = forwardRef<
   );
 });
 ResizableHandle.displayName = "ResizableHandle";
+
+/** ResizablePanelGroup with its parts: <ResizablePanelGroup.Panel>, <ResizablePanelGroup.Handle>. The named exports (ResizablePanel, ResizableHandle) still work. */
+export const ResizablePanelGroup = Object.assign(ResizablePanelGroupRoot, { Panel: ResizablePanel, Handle: ResizableHandle });

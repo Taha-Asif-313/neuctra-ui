@@ -2,6 +2,7 @@
 
 import React, { forwardRef, useId, useState } from "react";
 import { cn } from "../../lib/cn";
+import { RangeSlider, type RangeSliderProps } from "./RangeSlider";
 
 export interface SliderProps
   extends Omit<
@@ -50,7 +51,7 @@ const TRACK = {
   lg: "h-2 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5",
 } as const;
 
-export const Slider = forwardRef<HTMLInputElement, SliderProps>(
+const SliderBase = forwardRef<HTMLInputElement, SliderProps>(
   function Slider(
     {
       value,
@@ -190,6 +191,26 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
         )}
       </div>
     );
+  },
+);
+
+/** Props for `<Slider>`: single-value `SliderProps`, or `RangeSliderProps` with `range`. */
+export type SliderAllProps =
+  | (SliderProps & {
+      /** Set to render a two-handle range slider (`value` becomes `[min, max]`; takes `RangeSliderProps`). */
+      range?: false;
+    })
+  | (RangeSliderProps & { range: true });
+
+export const Slider = forwardRef<HTMLInputElement, SliderAllProps>(
+  function Slider(props, ref) {
+    if (props.range) {
+      const { range: _range, ...rangeProps } = props;
+      // In range mode the ref points at RangeSlider's root <div>, not an <input>.
+      return <RangeSlider {...rangeProps} ref={ref as unknown as React.Ref<HTMLDivElement>} />;
+    }
+    const { range: _range, ...sliderProps } = props;
+    return <SliderBase {...sliderProps} ref={ref} />;
   },
 );
 

@@ -51,7 +51,7 @@ const ROLE_LABELS: Record<ChatMessageRole, string> = {
   system: "System",
 };
 
-export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(
+const ChatMessageRoot = forwardRef<HTMLDivElement, ChatMessageProps>(
   function ChatMessage(
     {
       role,
@@ -208,7 +208,7 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(
   },
 );
 
-ChatMessage.displayName = "ChatMessage";
+ChatMessageRoot.displayName = "ChatMessage";
 
 export interface MessageListProps {
   /** Chat messages, typically <ChatMessage /> elements. */
@@ -294,3 +294,6 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
 );
 
 MessageList.displayName = "MessageList";
+
+/** ChatMessage with its part: <ChatMessage.List> (the auto-scrolling thread). The named exports (MessageList) still work. */
+export const ChatMessage = Object.assign(ChatMessageRoot, { List: MessageList });

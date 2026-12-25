@@ -1,5 +1,8 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import dropdownModes from "@/lib/modeProps/Dropdown.json";
+import Link from "next/link";
 import React, { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import { Dropdown } from "@neuctra/ui";
@@ -48,6 +51,79 @@ const DropdownDocs = () => {
             Import Component From Library
           </h2>
           <CodeBlock code={`import { Dropdown } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="Dropdown-modes">
+          <h2
+            id="Dropdown-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            The <code>openOn</code> prop picks what opens the menu. <code>{`"click"`}</code> on the trigger is the default.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            <code>{`openOn="contextmenu"`}</code>
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use context-menu mode for actions on an area, such as a file or a canvas. The menu opens at the pointer on right-click, or with Shift+F10 or the menu key. Items can have a <code>shortcut</code> and a <code>submenu</code>.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<Dropdown
+  openOn="contextmenu"
+  ariaLabel="File actions"
+  trigger={
+    <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
+      Right-click this area
+    </div>
+  }
+  items={[
+    { label: "Open", icon: <Eye size={16} />, shortcut: "Enter" },
+    { label: "Duplicate", icon: <Copy size={16} />, shortcut: "Ctrl+D" },
+    {
+      label: "Share",
+      submenu: [{ label: "Copy link" }, { label: "Email" }],
+    },
+    { separator: true },
+    { label: "Delete", icon: <Trash2 size={16} />, danger: true },
+  ]}
+/>`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <Dropdown
+                  openOn="contextmenu"
+                  ariaLabel="File actions"
+                  trigger={
+                    <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
+                      Right-click this area
+                    </div>
+                  }
+                  items={[
+                    { label: "Open", icon: <Eye size={16} />, shortcut: "Enter" },
+                    { label: "Duplicate", icon: <Copy size={16} />, shortcut: "Ctrl+D" },
+                    {
+                      label: "Share",
+                      submenu: [{ label: "Copy link" }, { label: "Email" }],
+                    },
+                    { separator: true },
+                    { label: "Delete", icon: <Trash2 size={16} />, danger: true },
+                  ]}
+                />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/context-menu" className="text-primary font-medium underline">
+              ContextMenu
+            </Link>
+            .
+          </p>
+          <ModeProps component="Dropdown" modes={dropdownModes} />
         </section>
 
         {/* Item Structure */}
@@ -380,6 +456,18 @@ function BasicExample() {
               </thead>
 
               <tbody className="divide-y divide-border text-foreground">
+                <tr>
+                  <td className="p-3">openOn</td>
+                  <td className="p-3">&quot;click&quot; | &quot;contextmenu&quot;</td>
+                  <td className="p-3">&quot;click&quot;</td>
+                  <td className="p-3">What opens the menu. contextmenu opens at the pointer on right-click inside trigger; items then take shortcut and submenu.</td>
+                </tr>
+                <tr>
+                  <td className="p-3">ariaLabel</td>
+                  <td className="p-3">string</td>
+                  <td className="p-3">-</td>
+                  <td className="p-3">Context-menu mode: accessible name of the menu.</td>
+                </tr>
                 <tr>
                   <td className="p-3">trigger</td>
                   <td className="p-3">React.ReactNode</td>

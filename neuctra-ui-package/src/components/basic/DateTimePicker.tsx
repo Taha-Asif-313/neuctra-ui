@@ -17,6 +17,7 @@ import { Calendar } from "./Calendar";
 import { Button } from "./Button";
 import { TimePicker } from "./TimePicker";
 
+/** @deprecated Use <DatePicker mode="datetime"> instead. Kept for 1.x, removed in 2.0. */
 export interface DateTimePickerProps {
   /** Controlled date and time; null means no selection. */
   value?: Date | null;
@@ -180,6 +181,7 @@ function useAnchoredPanel(
   return coords;
 }
 
+/** @deprecated Use <DatePicker mode="datetime"> instead. Kept for 1.x, removed in 2.0. */
 export const DateTimePicker = forwardRef<HTMLDivElement, DateTimePickerProps>(
   function DateTimePicker(
     {

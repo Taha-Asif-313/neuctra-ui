@@ -1,9 +1,12 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import buttonModes from "@/lib/modeProps/Button.json";
+import Link from "next/link";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import { Button } from "@neuctra/ui";
 import CodeBlock from "@/components/CodeBlock";
-import { Check, X } from "lucide-react";
+import { Check, X, Settings, Trash2 } from "lucide-react";
 import DocsFooter from "@/components/DocsFooter";
 import ComponentFaq from "@/components/ComponentFaq";
 import { buildComponentFaq } from "@/lib/seo/schemas/faqSchema";
@@ -63,6 +66,70 @@ const ButtonDocs = () => {
             Import Component From Library
           </h2>
           <CodeBlock code={`import { Button } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="Button-modes">
+          <h2
+            id="Button-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            Two props turn Button into a specialised button. Everything else, like <code>variant</code> and <code>size</code>, works the same.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            icon
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use an icon-only button in toolbars and table rows where space is tight. Pass the icon in <code>icon</code>, leave out children, and always set <code>aria-label</code>.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<Button icon={<Settings />} aria-label="Settings" variant="ghost" />
+<Button icon={<Trash2 />} aria-label="Delete" variant="destructive" />`}
+            previewContent={
+              <div className="flex w-full flex-wrap items-center gap-3 py-4">
+                <Button icon={<Settings />} aria-label="Settings" variant="ghost" />
+                <Button icon={<Trash2 />} aria-label="Delete" variant="destructive" />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/icon-button" className="text-primary font-medium underline">
+              IconButton
+            </Link>
+            .
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            copyValue
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use a copy button next to API keys, install commands or share links. It copies <code>copyValue</code> to the clipboard and shows a check for a moment.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<Button copyValue="npm install @neuctra/ui" />
+<Button copyValue="https://neuctra.com/invite/x7k2" label="Copy link" />`}
+            previewContent={
+              <div className="flex w-full flex-wrap items-center gap-3 py-4">
+                <Button copyValue="npm install @neuctra/ui" />
+                <Button copyValue="https://neuctra.com/invite/x7k2" label="Copy link" />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/copy-button" className="text-primary font-medium underline">
+              CopyButton
+            </Link>
+            .
+          </p>
+          <ModeProps component="Button" modes={buttonModes} />
         </section>
 
         {/* Basic Usage */}
@@ -179,6 +246,18 @@ function BasicExample(): JSX.Element {
               </thead>
 
               <tbody className="divide-y divide-border text-secondary">
+                <tr>
+                  <td className="p-3">icon</td>
+                  <td className="p-3">React.ReactNode</td>
+                  <td className="p-3">-</td>
+                  <td className="p-3">Icon-only mode (former IconButton) when there are no children. aria-label is then required.</td>
+                </tr>
+                <tr>
+                  <td className="p-3">copyValue</td>
+                  <td className="p-3">string</td>
+                  <td className="p-3">-</td>
+                  <td className="p-3">Copy mode (former CopyButton): copies this text. Takes label, feedbackDuration, onCopied.</td>
+                </tr>
                 {/* Content */}
                 <tr>
                   <td className="p-3">children</td>

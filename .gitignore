@@ -63,3 +63,7 @@
 # ========================
 **/*.tsbuildinfo
 **/next-env.d.ts
+
+# Pro content: never in the public repo. Keep it in the private server repo.
+neuctra-ui-server/sections-pro/
+neuctra-ui-server/data/sections-pro.json

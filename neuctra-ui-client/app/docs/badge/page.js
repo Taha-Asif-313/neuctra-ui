@@ -1,5 +1,9 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import badgeModes from "@/lib/modeProps/Badge.json";
+import { useState } from "react";
+import Link from "next/link";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
 import { Badge } from "@neuctra/ui";
@@ -17,6 +21,32 @@ const badgeFaq = buildComponentFaq("Badge", {
   variants: ["solid", "outline", "soft"],
   sizes: ["sm", "md", "lg"],
 });
+
+const RemovableDemo = () => {
+  const [tags, setTags] = useState(["Design", "React", "Remote"]);
+  return (
+    <div className="flex flex-wrap gap-2">
+      {tags.map((tag) => (
+        <Badge
+          key={tag}
+          removable
+          label={tag}
+          variant="soft"
+          onRemove={() => setTags((prev) => prev.filter((t) => t !== tag))}
+        />
+      ))}
+      {tags.length === 0 && (
+        <button
+          type="button"
+          className="text-sm text-primary underline"
+          onClick={() => setTags(["Design", "React", "Remote"])}
+        >
+          Reset tags
+        </button>
+      )}
+    </div>
+  );
+};
 
 const BadgeDocs = () => {
   return (
@@ -41,6 +71,53 @@ const BadgeDocs = () => {
             Import Component From Library
           </h2>
           <CodeBlock code={`import { Badge } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="Badge-modes">
+          <h2
+            id="Badge-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            Set <code>removable</code> to render a dismissible chip with a remove button. It then takes Chip&apos;s props: <code>label</code>, <code>onRemove</code>, <code>color</code>, <code>variant</code> and <code>size</code>.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            removable
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use removable badges for values people can take away, such as selected filters or tags in a form.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const [tags, setTags] = useState(["Design", "React", "Remote"]);
+
+{tags.map((tag) => (
+  <Badge
+    key={tag}
+    removable
+    label={tag}
+    variant="soft"
+    onRemove={() => setTags((prev) => prev.filter((t) => t !== tag))}
+  />
+))}`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <RemovableDemo />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/chip" className="text-primary font-medium underline">
+              Chip
+            </Link>
+            .
+          </p>
+          <ModeProps component="Badge" modes={badgeModes} />
         </section>
 
         {/* Basic Usage */}
@@ -163,6 +240,12 @@ function BasicExample() {
               </thead>
 
               <tbody className="divide-y divide-border text-secondary">
+                <tr>
+                  <td className="p-3">removable</td>
+                  <td className="p-3">boolean</td>
+                  <td className="p-3">false</td>
+                  <td className="p-3">Dismissible chip mode (former Chip). Takes label, onRemove (required), color: primary | neutral | destructive | success, variant: solid | soft | outline, icon, disabled.</td>
+                </tr>
                 <tr>
                   <td className="p-3 font-medium">text</td>
                   <td className="p-3">string</td>

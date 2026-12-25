@@ -1,9 +1,13 @@
+const { deprecatedDocs } = require("./lib/docsNav");
+
 const SITE_URL = "https://ui.neuctra.com";
 
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
   siteUrl: SITE_URL,
   generateRobotsTxt: true,
+  // Account pages are private (and noindex).
+  exclude: ["/login", "/signup", "/forgot-password", "/account", "/dashboard", "/dashboard/*", "/studio"],
   transform: async (config, path) => {
     let priority = 0.7;
     let changefreq = "monthly";
@@ -14,6 +18,10 @@ module.exports = {
     } else if (path === "/docs") {
       priority = 0.9;
       changefreq = "daily";
+    } else if (deprecatedDocs.includes(path)) {
+      // Deprecated in 1.1.5: still served, ranked below the live docs.
+      priority = 0.4;
+      changefreq = "monthly";
     } else if (path.startsWith("/docs/")) {
       priority = 0.8;
       changefreq = "daily";

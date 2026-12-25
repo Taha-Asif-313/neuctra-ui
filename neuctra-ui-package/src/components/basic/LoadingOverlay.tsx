@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "../../lib/cn";
 import { Spinner } from "./Spinner";
 
+/** @deprecated Use <Spinner overlay> instead. Kept for 1.x, removed in 2.0. */
 export interface LoadingOverlayProps
   extends React.HTMLAttributes<HTMLDivElement> {
   /** Shows the scrim while true; `children` stay mounted either way. */
@@ -35,7 +36,10 @@ export interface LoadingOverlayProps
   descriptionClassName?: string;
 }
 
-/** Scrim that covers a region (or the viewport) while its content is loading. */
+/**
+ * Scrim that covers a region (or the viewport) while its content is loading.
+ * @deprecated Use <Spinner overlay> instead. Kept for 1.x, removed in 2.0.
+ */
 export const LoadingOverlay = forwardRef<HTMLDivElement, LoadingOverlayProps>(
   function LoadingOverlay(
     {

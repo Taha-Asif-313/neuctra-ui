@@ -142,6 +142,30 @@ const ActivityHeatmapDocs = () => {
           <CodeBlock code={`import { ActivityHeatmap, HeatmapDay } from "@neuctra/ui";`} />
         </section>
 
+        {/* Dot syntax */}
+        <section id="dot-syntax" aria-labelledby="ActivityHeatmap-dot-syntax">
+          <h2
+            id="ActivityHeatmap-dot-syntax"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Dot syntax
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            A single cell is also available as <code>ActivityHeatmap.Day</code>, for custom layouts and legends. The named export <code>HeatmapDay</code> still works and is the same component.
+          </p>
+          <CodeBlock
+            language="jsx"
+            code={`import { ActivityHeatmap } from "@neuctra/ui";
+
+<ActivityHeatmap.Day
+  date="2026-12-01"
+  count={7}
+  label="7 commits on Dec 1"
+  onDayClick={(day) => console.log(day)}
+/>`}
+          />
+        </section>
+
         {/* Basic */}
         <section aria-labelledby="ActivityHeatmap-example-0">
           <h2 id="ActivityHeatmap-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">

@@ -11,6 +11,7 @@ import React, {
 import { cn } from "../../lib/cn";
 import { useControllableState } from "../../lib/useControllableState";
 
+/** @deprecated Use <Popover openOn="hover"> instead. Kept for 1.x, removed in 2.0. */
 export interface HoverCardProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "content"> {
   /** Element that reveals the panel on hover or focus. */
@@ -46,6 +47,7 @@ export interface HoverCardProps
 const GAP = 8;
 const VIEWPORT_MARGIN = 8;
 
+/** @deprecated Use <Popover openOn="hover"> instead. Kept for 1.x, removed in 2.0. */
 export const HoverCard = forwardRef<HTMLDivElement, HoverCardProps>(
   function HoverCard(
     {

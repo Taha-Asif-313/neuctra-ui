@@ -4,7 +4,7 @@ import React, { forwardRef, useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Button } from "./Button";
-import { Stepper } from "./Stepper";
+import { Stepper, type StepperProps } from "./Stepper";
 import { useControllableState } from "../../lib/useControllableState";
 
 /** One page of a {@link Wizard}. */
@@ -64,8 +64,8 @@ const sizeConfig = {
   md: { pad: "p-5", footer: "px-5 py-3", title: "text-lg", desc: "text-sm", button: "sm" as const },
 } as const;
 
-export const Wizard = forwardRef<HTMLDivElement, WizardProps>(
-  function Wizard(
+const WizardBase = forwardRef<HTMLDivElement, WizardProps>(
+  function WizardBase(
     {
       steps,
       activeStep,
@@ -287,5 +287,23 @@ export const Wizard = forwardRef<HTMLDivElement, WizardProps>(
     );
   },
 );
+
+/** Props of `<Wizard stepsOnly>`: just the step indicator (Stepper's props), no pages or footer. */
+export type WizardStepsOnlyProps = StepperProps & {
+  /** Renders only the step indicator (`steps: { label, description?, icon? }[]`, required `activeStep`, `onStepClick`); no step pages, no Back/Next footer. */
+  stepsOnly: true;
+};
+
+export const Wizard = forwardRef<
+  HTMLDivElement,
+  (WizardProps & { stepsOnly?: false }) | WizardStepsOnlyProps
+>(function Wizard(props, ref) {
+  if (props.stepsOnly) {
+    const { stepsOnly: _stepsOnly, ...stepper } = props;
+    return <Stepper ref={ref} {...stepper} />;
+  }
+  const { stepsOnly: _stepsOnly, ...base } = props;
+  return <WizardBase ref={ref} {...base} />;
+});
 
 Wizard.displayName = "Wizard";

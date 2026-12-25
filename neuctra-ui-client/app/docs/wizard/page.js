@@ -1,5 +1,8 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import wizardModes from "@/lib/modeProps/Wizard.json";
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -14,6 +17,7 @@ const wizardFaq = buildComponentFaq("Wizard", {
 });
 
 const wizardProps = [
+  ["stepsOnly", "boolean", "false", "Renders only the step indicator (former Stepper): steps become { label, description?, icon? }[], activeStep is required, plus onStepClick, orientation, size, labelVisibility."],
   ["steps", "WizardStep[]", "-", "Steps rendered in order (required)."],
   ["activeStep", "number", "-", "Controlled active step index."],
   ["defaultActiveStep", "number", "0", "Initial step index in uncontrolled mode."],
@@ -145,6 +149,24 @@ function ControlledWizard() {
   );
 }
 
+function StepsOnlyDemo() {
+  const [active, setActive] = useState(1);
+  return (
+    <div className="w-full max-w-xl">
+      <Wizard
+        stepsOnly
+        activeStep={active}
+        onStepClick={setActive}
+        steps={[
+          { label: "Cart" },
+          { label: "Shipping", description: "Address and speed" },
+          { label: "Payment" },
+        ]}
+      />
+    </div>
+  );
+}
+
 const WizardDocs = () => {
   return (
     <div className="font-primary min-h-screen">
@@ -171,6 +193,54 @@ const WizardDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { Wizard } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="Wizard-modes">
+          <h2
+            id="Wizard-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            Set <code>stepsOnly</code> to render just the step indicator, with no step pages and no Back/Next footer. It then takes Stepper&apos;s props.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            stepsOnly
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use steps-only mode when you already have your own pages and buttons and only need the progress header, such as a checkout spread over routes. <code>onStepClick</code> makes finished steps clickable.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const [active, setActive] = useState(1);
+
+<Wizard
+  stepsOnly
+  activeStep={active}
+  onStepClick={setActive}
+  steps={[
+    { label: "Cart" },
+    { label: "Shipping", description: "Address and speed" },
+    { label: "Payment" },
+  ]}
+/>`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <StepsOnlyDemo />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/stepper" className="text-primary font-medium underline">
+              Stepper
+            </Link>
+            .
+          </p>
+          <ModeProps component="Wizard" modes={wizardModes} />
         </section>
 
         {/* Example: Validation */}

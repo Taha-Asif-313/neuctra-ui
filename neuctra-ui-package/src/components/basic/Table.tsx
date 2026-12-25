@@ -2,6 +2,7 @@
 
 import React, { ReactNode, CSSProperties } from "react";
 import clsx from "clsx";
+import { DataTable, type DataTableProps } from "./DataTable";
 
 /* =========================
    Table Root
@@ -35,7 +36,7 @@ export interface TableProps {
   dense?: boolean;
 }
 
-export function Table({
+function TableBase({
   children,
   className,
   style,
@@ -81,6 +82,18 @@ export function Table({
       </table>
     </div>
   );
+}
+
+/**
+ * Composable table (children with THead/TBody/TRow/TH/TD). Pass `columns` and
+ * `data` instead of children to get the data-driven table (sorting, selection,
+ * loading, pagination) formerly exported as `DataTable`.
+ */
+export function Table(props: TableProps): React.ReactElement;
+export function Table<T = Record<string, unknown>>(props: DataTableProps<T>): React.ReactElement;
+export function Table(props: TableProps | DataTableProps<any>) {
+  if ("columns" in props && props.columns) return <DataTable {...props} />;
+  return <TableBase {...(props as TableProps)} />;
 }
 
 /* =========================
@@ -248,3 +261,10 @@ export function TD({ children, className, style, dense }: TableCellProps) {
     </td>
   );
 }
+
+// Table's parts: <Table.Head>, <Table.Body>, <Table.Row>, <Table.Th>, <Table.Td>.
+Table.Head = THead;
+Table.Body = TBody;
+Table.Row = TRow;
+Table.Th = TH;
+Table.Td = TD;

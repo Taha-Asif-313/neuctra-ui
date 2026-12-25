@@ -9,6 +9,7 @@ import React, {
   useState,
 } from "react";
 import { cn } from "../../lib/cn";
+import { HoverCard, type HoverCardProps } from "./HoverCard";
 
 export interface PopoverProps {
   /** Element that toggles the popover. */
@@ -39,14 +40,23 @@ export interface PopoverProps {
   contentClassName?: string;
   /** Inline styles for the floating panel, merged with its computed position. */
   contentStyle?: React.CSSProperties;
+  /** What opens the panel: `"click"` (default) toggles on click; `"hover"` opens on hover/focus with a delay. */
+  openOn?: "click";
 }
+
+/** `<Popover openOn="hover">`: Popover's names, plus HoverCard's open/close delays. */
+export type PopoverHoverProps = Omit<
+  PopoverProps,
+  "openOn" | "closeOnClickOutside" | "closeOnEscape"
+> &
+  Pick<HoverCardProps, "openDelay" | "closeDelay"> & { openOn: "hover" };
 
 // Gap between the trigger and the panel, and the minimum distance the panel
 // is kept from the viewport edge (see the positioning effect below).
 const GAP = 8;
 const VIEWPORT_MARGIN = 8;
 
-export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
+const PopoverBase = forwardRef<HTMLDivElement, PopoverProps>(
   function Popover(
     {
       trigger,
@@ -237,6 +247,16 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
         )}
       </div>
     );
+  },
+);
+
+export const Popover = forwardRef<HTMLDivElement, PopoverProps | PopoverHoverProps>(
+  function Popover(props, ref) {
+    if (props.openOn === "hover") {
+      const { openOn: _o, children, position, ...rest } = props;
+      return <HoverCard ref={ref} {...rest} content={children} side={position} />;
+    }
+    return <PopoverBase ref={ref} {...props} />;
   },
 );
 

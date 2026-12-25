@@ -44,6 +44,46 @@ const TimelineDocs = () => {
           <CodeBlock code={`import { Timeline } from "@neuctra/ui";`} />
         </section>
 
+        {/* Icon styles */}
+        <section id="icon-styles" aria-labelledby="Timeline-icon-styles">
+          <h2
+            id="Timeline-icon-styles"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Icon styles
+          </h2>
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
+            New in 1.1.6. iconVariant swaps the round dots for plain icons, soft tinted boxes or solid filled boxes. Done is green, active uses the brand colour and pending stays grey.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const items = [
+  { title: "Order placed", status: "done" },
+  { title: "Out for delivery", status: "active" },
+  { title: "Delivered", status: "pending" },
+];
+
+<Timeline iconVariant="plain" items={items} />
+<Timeline iconVariant="soft" items={items} />
+<Timeline iconVariant="solid" items={items} />`}
+            previewContent={
+              <div className="grid w-full gap-6 py-4 sm:grid-cols-3">
+                {["plain", "soft", "solid"].map((iconVariant) => (
+                  <Timeline
+                    key={iconVariant}
+                    iconVariant={iconVariant}
+                    items={[
+                      { title: "Order placed", status: "done" },
+                      { title: "Out for delivery", status: "active" },
+                      { title: "Delivered", status: "pending" },
+                    ]}
+                  />
+                ))}
+              </div>
+            }
+          />
+        </section>
+
         {/* Example: Basic Usage */}
         <section aria-labelledby="Timeline-example-0">
           <h2
@@ -247,6 +287,17 @@ const TimelineDocs = () => {
                     "md"
                   </td>
                   <td className="p-3">Density of the list</td>
+                </tr>
+
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    iconVariant
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    &quot;plain&quot; | &quot;soft&quot; | &quot;solid&quot;
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">Icon style: plain (icon only), soft (tinted box) or solid (filled box in the status colour). Unset keeps the round dots.</td>
                 </tr>
 
                 <tr>

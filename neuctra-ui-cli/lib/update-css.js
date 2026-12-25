@@ -43,8 +43,9 @@ export const buildThemeBlock = (primaryColor) => {
 /* Managed by @neuctra/ui-cli. Edit the values freely; re-running
    "npx @neuctra/ui-cli init" only replaces what is between these markers. */
 
-/* Light theme (default) */
-:root {
+/* Light theme (default). Add the .light class to force it on a subtree inside a .dark page. */
+:root,
+.light {
   --primary: ${primary};
   --primary-foreground: ${onPrimary};
 

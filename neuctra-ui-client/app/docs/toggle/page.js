@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
-import { Toggle, ToggleGroup } from "@neuctra/ui";
+import { Toggle, ToggleGroup, Callout } from "@neuctra/ui";
 import CodeBlock from "@/components/CodeBlock";
 import {
   Bold,
@@ -70,6 +71,21 @@ const ToggleDocs = () => {
             built with Tailwind CSS.
           </p>
         </header>
+
+        <Callout type="warning" title="Toggle is deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>Toggle</code> is now a mode of{" "}
+            <Link href="/docs/checkbox#modes" className="text-primary font-medium underline">
+              Checkbox
+            </Link>
+            : use <code>{"<Checkbox appearance=\"button\">"}</code> (ToggleGroup is not deprecated). It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<Toggle pressed={bold} onPressedChange={setBold}>\n  <Bold size={16} />\n</Toggle>\n\n// After (1.1.5+)\n<Checkbox appearance=\"button\" pressed={bold} onPressedChange={setBold}>\n  <Bold size={16} />\n</Checkbox>"}
+          />
+        </Callout>
 
         {/* Import */}
         <section>

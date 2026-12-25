@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -14,6 +15,7 @@ import {
   CardHeader,
   CardBody,
   Input,
+  Callout,
 } from "@neuctra/ui";
 
 // Recomputed locally rather than imported from ./layout.js (Server Component).
@@ -213,6 +215,21 @@ const ComboboxDocs = () => {
             so it lines up in any form.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>Combobox</code> is now a mode of{" "}
+            <Link href="/docs/select#modes" className="text-primary font-medium underline">
+              Select
+            </Link>
+            : use <code>{"<Select combobox>"}</code>. It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<Combobox options={options} value={value} onChange={setValue} />\n\n// After (1.1.5+)\n<Select combobox options={options} value={value} onChange={setValue} />"}
+          />
+        </Callout>
 
         <section aria-labelledby="Combobox-import">
           <h2 id="Combobox-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">

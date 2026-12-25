@@ -104,6 +104,34 @@ const TabsDocs = () => {
           />
         </section>
 
+        {/* Dot syntax */}
+        <section id="dot-syntax" aria-labelledby="Tabs-dot-syntax">
+          <h2
+            id="Tabs-dot-syntax"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Dot syntax
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            The parts are also available on <code>Tabs</code>, so one import is enough. The named exports (<code>TabList</code>, <code>Tab</code>, <code>TabPanels</code>, <code>TabPanel</code>) still work and are the same components.
+          </p>
+          <CodeBlock
+            language="jsx"
+            code={`import { Tabs } from "@neuctra/ui";
+
+<Tabs defaultActive={0}>
+  <Tabs.List>
+    <Tabs.Tab index={0}>Overview</Tabs.Tab>
+    <Tabs.Tab index={1}>Settings</Tabs.Tab>
+  </Tabs.List>
+  <Tabs.Panels>
+    <Tabs.Panel index={0}>Overview content</Tabs.Panel>
+    <Tabs.Panel index={1}>Settings content</Tabs.Panel>
+  </Tabs.Panels>
+</Tabs>`}
+          />
+        </section>
+
         {/* Basic Usage */}
         <section>
           <h2 className="text-2xl font-semibold mb-4 text-foreground">

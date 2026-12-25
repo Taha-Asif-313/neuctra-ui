@@ -34,6 +34,7 @@ export interface ContextMenuItem {
   submenu?: ContextMenuItem[];
 }
 
+/** @deprecated Use <Dropdown openOn="contextmenu"> instead. Kept for 1.x, removed in 2.0. */
 export interface ContextMenuProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   /** Area that opens the menu on right-click (or the keyboard context-menu key). */
@@ -80,7 +81,10 @@ const stepIn = (list: ContextMenuItem[], from: number, delta: number) => {
   return indexes[(position + delta + indexes.length) % indexes.length];
 };
 
-/** Pointer-positioned menu opened with the browser's context-menu gesture. */
+/**
+ * Pointer-positioned menu opened with the browser's context-menu gesture.
+ * @deprecated Use <Dropdown openOn="contextmenu"> instead. Kept for 1.x, removed in 2.0.
+ */
 export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
   function ContextMenu(
     {

@@ -3,6 +3,7 @@
 import React, { forwardRef, useId, useRef, useState } from "react";
 import { UploadCloud, File as FileIcon, X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 
 export interface FileUploadProps {
   /** Fired with the full current file list on every change. */
@@ -32,6 +33,8 @@ export interface FileUploadProps {
 
   /** Additional classes for the drop zone label/container. */
   dropzoneClassName?: string;
+  /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). */
+  iconVariant?: IconVariant;
   /** Additional classes for the upload icon wrapper. */
   iconClassName?: string;
   /** Additional classes for the headline text. */
@@ -77,6 +80,7 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
       className,
 
       dropzoneClassName,
+      iconVariant,
       iconClassName,
       labelClassName,
       descriptionClassName,
@@ -178,7 +182,11 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
 
           <span
             aria-hidden="true"
-            className={cn("rounded-full bg-muted p-3 text-muted-foreground", iconClassName)}
+            className={
+              iconVariant
+                ? iconBoxClass(iconVariant, { tone: "primary", size: "lg", className: iconClassName })
+                : cn("rounded-full bg-muted p-3 text-muted-foreground", iconClassName)
+            }
           >
             <UploadCloud className="h-6 w-6" />
           </span>

@@ -4,6 +4,7 @@ import React, { forwardRef, useEffect, useRef, useState } from "react";
 import { Copy, Check } from "lucide-react";
 import { cn } from "../../lib/cn";
 
+/** @deprecated Use <Button copyValue=...> instead. Kept for 1.x, removed in 2.0. */
 export interface CopyButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value"> {
   /** Text placed on the clipboard. */
@@ -37,6 +38,7 @@ const ICON_ONLY = {
   lg: "w-11 px-0 justify-center",
 } as const;
 
+/** @deprecated Use <Button copyValue=...> instead. Kept for 1.x, removed in 2.0. */
 export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
   function CopyButton(
     {

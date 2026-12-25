@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -14,6 +15,7 @@ import {
   Card,
   CardHeader,
   CardBody,
+  Callout,
 } from "@neuctra/ui";
 
 // Recomputed locally rather than imported from ./layout.js (Server Component).
@@ -173,6 +175,21 @@ const RangeSliderDocs = () => {
             Slider.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>RangeSlider</code> is now a mode of{" "}
+            <Link href="/docs/slider#modes" className="text-primary font-medium underline">
+              Slider
+            </Link>
+            : use <code>{"<Slider range>"}</code>. It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<RangeSlider min={0} max={100} value={range} onChange={setRange} />\n\n// After (1.1.5+)\n<Slider range min={0} max={100} value={range} onChange={setRange} />"}
+          />
+        </Callout>
 
         <section aria-labelledby="RangeSlider-import">
           <h2 id="RangeSlider-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">

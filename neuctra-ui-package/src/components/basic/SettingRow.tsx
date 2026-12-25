@@ -3,6 +3,7 @@
 import React, { forwardRef, useId } from "react";
 
 import { cn } from "../../lib/cn";
+import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 
 export interface SettingRowProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
@@ -16,6 +17,8 @@ export interface SettingRowProps
   htmlFor?: string;
   /** Optional leading icon shown before the label. */
   icon?: React.ReactNode;
+  /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). */
+  iconVariant?: IconVariant;
   /** Dims the row and blocks interaction with the control. */
   disabled?: boolean;
   /** Draws a bottom border, removed automatically on the last row. */
@@ -39,9 +42,9 @@ export interface SettingRowProps
 }
 
 const sizeConfig = {
-  sm: { root: "py-2.5 gap-4", stackGap: "gap-2.5 sm:gap-4", stackIndent: "pl-11 sm:pl-0", label: "text-sm", desc: "text-xs", icon: "h-8 w-8 [&_svg]:h-4 [&_svg]:w-4" },
-  md: { root: "py-3.5 gap-6", stackGap: "gap-3 sm:gap-6", stackIndent: "pl-12 sm:pl-0", label: "text-sm", desc: "text-xs", icon: "h-9 w-9 [&_svg]:h-4 [&_svg]:w-4" },
-  lg: { root: "py-4 gap-6", stackGap: "gap-3 sm:gap-6", stackIndent: "pl-13 sm:pl-0", label: "text-base", desc: "text-sm", icon: "h-10 w-10 [&_svg]:h-5 [&_svg]:w-5" },
+  sm: { root: "py-2.5 gap-4", stackGap: "gap-2.5 sm:gap-4", stackIndent: "pl-11 sm:pl-0", label: "text-sm", desc: "text-xs", icon: "h-8 w-8 [&_svg]:h-4 [&_svg]:w-4", box: "size-8 [&_svg]:size-4" },
+  md: { root: "py-3.5 gap-6", stackGap: "gap-3 sm:gap-6", stackIndent: "pl-12 sm:pl-0", label: "text-sm", desc: "text-xs", icon: "h-9 w-9 [&_svg]:h-4 [&_svg]:w-4", box: "" },
+  lg: { root: "py-4 gap-6", stackGap: "gap-3 sm:gap-6", stackIndent: "pl-13 sm:pl-0", label: "text-base", desc: "text-sm", icon: "h-10 w-10 [&_svg]:h-5 [&_svg]:w-5", box: "size-10 [&_svg]:size-5" },
 } as const;
 
 export const SettingRow = forwardRef<HTMLDivElement, SettingRowProps>(
@@ -52,6 +55,7 @@ export const SettingRow = forwardRef<HTMLDivElement, SettingRowProps>(
       control,
       htmlFor,
       icon,
+      iconVariant,
       disabled = false,
       divider = false,
       size = "md",
@@ -100,11 +104,19 @@ export const SettingRow = forwardRef<HTMLDivElement, SettingRowProps>(
           {icon && (
             <span
               aria-hidden="true"
-              className={cn(
-                "flex shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary",
-                s.icon,
-                iconClassName,
-              )}
+              className={
+                iconVariant
+                  ? iconBoxClass(iconVariant, {
+                      size: "md",
+                      // keep the row's box size so stackOnMobile's indent still lines up
+                      className: cn(iconVariant === "plain" ? cn("justify-center", s.icon) : s.box, iconClassName),
+                    })
+                  : cn(
+                      "flex shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary",
+                      s.icon,
+                      iconClassName,
+                    )
+              }
             >
               {icon}
             </span>

@@ -6,7 +6,7 @@ import { effectsFaq } from "./faq";
 
 const neuctraOwns = [
   "Forms and fields: Input, Select, Combobox, DatePicker, Checkbox, Switch, FileUpload",
-  "Buttons, IconButton and CopyButton",
+  "Buttons, including icon-only (Button icon) and copy (Button copyValue) buttons",
   "Cards, stats, tables, lists and timelines",
   "Modals, drawers, popovers, tooltips and toasts",
   "Navigation: AppShell, Sidebar, Navbar, Tabs, Breadcrumb",

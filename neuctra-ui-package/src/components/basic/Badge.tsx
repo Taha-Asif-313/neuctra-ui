@@ -2,6 +2,7 @@
 
 import React, { memo, CSSProperties } from "react";
 import { cn } from "../../lib/cn";
+import { Chip, type ChipProps } from "./Chip";
 
 /* -------------------------------------------------------------------------- */
 /*                                🧩 Types                                    */
@@ -59,11 +60,19 @@ export interface BadgeProps {
   onClick?: () => void;
 }
 
+/** Badge in removable mode: takes Chip's props (`label`, `onRemove`, `color`, `variant`...). */
+export interface BadgeRemovableProps extends ChipProps {
+  /** Renders a dismissible chip with a remove button (the former `Chip`). */
+  removable: true;
+  /** Fired when the remove button is pressed. */
+  onRemove: () => void;
+}
+
 /* -------------------------------------------------------------------------- */
 /*                                🏷 Badge                                    */
 /* -------------------------------------------------------------------------- */
 
-export const Badge: React.FC<BadgeProps> = memo(
+const BadgeBase: React.FC<BadgeProps> = memo(
   ({
     text,
     icon,
@@ -225,5 +234,17 @@ export const Badge: React.FC<BadgeProps> = memo(
     );
   },
 );
+
+BadgeBase.displayName = "BadgeBase";
+
+export const Badge: React.FC<
+  (BadgeProps & { removable?: undefined }) | BadgeRemovableProps
+> = (props) => {
+  if (props.removable) {
+    const { removable: _removable, ...chipProps } = props;
+    return <Chip {...chipProps} />;
+  }
+  return <BadgeBase {...props} />;
+};
 
 Badge.displayName = "Badge";

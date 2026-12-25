@@ -31,6 +31,7 @@ export interface ComboboxOption {
   disabled?: boolean;
 }
 
+/** @deprecated Use <Select combobox> instead. Kept for 1.x, removed in 2.0. */
 export interface ComboboxProps
   extends Omit<
     React.HTMLAttributes<HTMLDivElement>,
@@ -212,6 +213,7 @@ type Row =
   | { kind: "option"; option: ComboboxOption }
   | { kind: "create"; value: string };
 
+/** @deprecated Use <Select combobox> instead. Kept for 1.x, removed in 2.0. */
 export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
   function Combobox(
     {

@@ -13,6 +13,7 @@ export interface TimeRange {
   end?: string;
 }
 
+/** @deprecated Use <TimePicker range> instead. Kept for 1.x, removed in 2.0. */
 export interface TimeRangePickerProps {
   /** Controlled range. */
   value?: TimeRange;
@@ -87,6 +88,7 @@ const toDate = (time?: string) => {
 };
 const dateMinutes = (date: Date) => date.getHours() * 60 + date.getMinutes();
 
+/** @deprecated Use <TimePicker range> instead. Kept for 1.x, removed in 2.0. */
 export const TimeRangePicker = forwardRef<
   HTMLDivElement,
   TimeRangePickerProps

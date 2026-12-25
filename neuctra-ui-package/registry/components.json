@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema#",
   "package": "@neuctra/ui",
-  "version": "1.1.4",
-  "generatedAt": "2026-12-24T12:44:28.474Z",
+  "version": "1.1.7",
+  "generatedAt": "2026-12-25T18:35:30.029Z",
   "componentCount": 134,
   "components": [
     {
@@ -342,7 +342,8 @@
         }
       ],
       "extends": [],
-      "example": "function ShareSheetDemo() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button size=\"sm\" iconBefore={<Share2 size={16} />} onClick={() => setOpen(true)}>\n        Share report\n      </Button>\n      <ActionSheet\n        open={open}\n        onOpenChange={setOpen}\n        title=\"Share Q3 revenue report\"\n        description=\"Choose how you want to send this report to your team.\"\n        actions={[\n          { label: \"Copy link\", icon: <Link2 />, onClick: () => {} },\n          { label: \"Send by email\", icon: <Mail />, onClick: () => {} },\n          { label: \"Download PDF\", icon: <Download />, description: \"2.4 MB\", onClick: () => {} },\n        ]}\n      />\n    </>\n  );\n}"
+      "example": "function ShareSheetDemo() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button size=\"sm\" iconBefore={<Share2 size={16} />} onClick={() => setOpen(true)}>\n        Share report\n      </Button>\n      <ActionSheet\n        open={open}\n        onOpenChange={setOpen}\n        title=\"Share Q3 revenue report\"\n        description=\"Choose how you want to send this report to your team.\"\n        actions={[\n          { label: \"Copy link\", icon: <Link2 />, onClick: () => {} },\n          { label: \"Send by email\", icon: <Mail />, onClick: () => {} },\n          { label: \"Download PDF\", icon: <Download />, description: \"2.4 MB\", onClick: () => {} },\n        ]}\n      />\n    </>\n  );\n}",
+      "deprecated": "Use <Modal placement=\"sheet\"> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "ActivityHeatmap",
@@ -473,7 +474,10 @@
         }
       ],
       "extends": [],
-      "example": "const commits = [\n  { date: \"2026-11-18\", count: 6 },\n  { date: \"2026-11-19\", count: 2 },\n  { date: \"2026-11-20\", count: 9 },\n  // ...one entry per active day\n];\n\n<ActivityHeatmap data={commits} weeks={26} showMonthLabels />"
+      "example": "import { ActivityHeatmap } from \"@neuctra/ui\";\n\n<ActivityHeatmap.Day\n  date=\"2026-12-01\"\n  count={7}\n  label=\"7 commits on Dec 1\"\n  onDayClick={(day) => console.log(day)}\n/>",
+      "parts": [
+        "ActivityHeatmap.Day"
+      ]
     },
     {
       "name": "AlertDialog",
@@ -608,6 +612,13 @@
           "required": false,
           "default": null,
           "description": "Styles the dimmed overlay behind the card."
+        },
+        {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour)."
         },
         {
           "name": "iconClassName",
@@ -765,7 +776,8 @@
       "extends": [
         "React.HTMLAttributes<HTMLDivElement>"
       ],
-      "example": "<AnnouncementBar\n  icon={<Sparkles />}\n  action={<a href=\"/changelog\">Read the changelog</a>}\n>\n  Workflows 2.0 is here: branching, retries and scheduled runs.\n</AnnouncementBar>"
+      "example": "<AnnouncementBar\n  icon={<Sparkles />}\n  action={<a href=\"/changelog\">Read the changelog</a>}\n>\n  Workflows 2.0 is here: branching, retries and scheduled runs.\n</AnnouncementBar>",
+      "deprecated": "Use <Callout banner> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "AppShell",
@@ -1019,6 +1031,13 @@
           "required": false,
           "default": null,
           "description": "Inline styles for the card root."
+        },
+        {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour). Ignored when a thumbnail is shown."
         },
         {
           "name": "thumbnailClassName",
@@ -1400,10 +1419,85 @@
           "required": false,
           "default": null,
           "description": "Click handler; when provided, the badge becomes a keyboard-focusable button."
+        },
+        {
+          "name": "removable",
+          "type": "boolean",
+          "required": false,
+          "description": "Mode switch. removable=true: Chip's props apply."
+        },
+        {
+          "name": "label",
+          "type": "React.ReactNode",
+          "required": false,
+          "default": null,
+          "description": "(removable=true mode) Chip content."
+        },
+        {
+          "name": "color",
+          "type": "\"primary\" | \"neutral\" | \"destructive\" | \"success\"",
+          "required": false,
+          "default": "\"primary\"",
+          "description": "(removable=true mode) Color palette drawn from the theme tokens."
+        },
+        {
+          "name": "onRemove",
+          "type": "() => void",
+          "required": false,
+          "default": null,
+          "description": "(removable=true mode) Renders a remove button and makes the chip dismissible."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(removable=true mode) Dims the chip and disables the remove button."
+        },
+        {
+          "name": "labelClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(removable=true mode) Styles the label text."
+        },
+        {
+          "name": "removeButtonClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(removable=true mode) Styles the remove/dismiss button."
+        },
+        {
+          "name": "removeIconClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(removable=true mode) Styles the icon inside the remove button."
         }
       ],
       "extends": [],
-      "example": "import { Badge } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Badge\n      text=\"New\"\n      variant=\"solid\"\n      size=\"md\"\n    />\n  );\n}"
+      "example": "import { Badge } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Badge\n      text=\"New\"\n      variant=\"solid\"\n      size=\"md\"\n    />\n  );\n}",
+      "modes": [
+        {
+          "prop": "removable",
+          "value": "true",
+          "replaces": "Chip",
+          "props": [
+            "label",
+            "variant",
+            "color",
+            "size",
+            "icon",
+            "onRemove",
+            "disabled",
+            "iconClassName",
+            "labelClassName",
+            "removeButtonClassName",
+            "removeIconClassName"
+          ]
+        }
+      ]
     },
     {
       "name": "BottomNavigation",
@@ -1725,7 +1819,8 @@
       "extends": [
         "React.HTMLAttributes<HTMLDivElement>"
       ],
-      "example": "const [selected, setSelected] = useState([\"f1\", \"f3\"]);\nconst [archiving, setArchiving] = useState(false);\n\n<BulkActionBar\n  position=\"inline\"\n  count={selected.length}\n  total={files.length}\n  onSelectAll={() => setSelected(files.map((file) => file.id))}\n  selectedLabel=\"files selected\"\n  onClear={() => setSelected([])}\n  actions={[\n    { id: \"download\", label: \"Download\", icon: <Download />, onClick: download },\n    { id: \"archive\", label: \"Archive\", icon: <Archive />, loading: archiving, onClick: archive },\n    { id: \"delete\", label: \"Delete\", icon: <Trash2 />, destructive: true, onClick: remove },\n  ]}\n/>\n<DataTable\n  selectable\n  getRowLabel={(file) => \\`Select \\${file.name}\\"
+      "example": "const [selected, setSelected] = useState([\"f1\", \"f3\"]);\nconst [archiving, setArchiving] = useState(false);\n\n<BulkActionBar\n  position=\"inline\"\n  count={selected.length}\n  total={files.length}\n  onSelectAll={() => setSelected(files.map((file) => file.id))}\n  selectedLabel=\"files selected\"\n  onClear={() => setSelected([])}\n  actions={[\n    { id: \"download\", label: \"Download\", icon: <Download />, onClick: download },\n    { id: \"archive\", label: \"Archive\", icon: <Archive />, loading: archiving, onClick: archive },\n    { id: \"delete\", label: \"Delete\", icon: <Trash2 />, destructive: true, onClick: remove },\n  ]}\n/>\n<DataTable\n  selectable\n  getRowLabel={(file) => \\`Select \\${file.name}\\",
+      "deprecated": "Use <FloatingToolbar selection> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "Button",
@@ -1846,12 +1941,87 @@
           "required": false,
           "default": null,
           "description": "Inline styles for the label text."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Mode switch. icon=(icon only, needs aria-label): IconButton's props apply."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(icon=(icon only, needs aria-label) mode) Optional tooltip / accessible label"
+        },
+        {
+          "name": "copyValue",
+          "type": "string",
+          "required": false,
+          "description": "Mode switch. copyValue=(any): CopyButton's props apply."
+        },
+        {
+          "name": "label",
+          "type": "React.ReactNode",
+          "required": false,
+          "default": null,
+          "description": "(copyValue=(any) mode) Optional visible label next to the icon."
+        },
+        {
+          "name": "feedbackDuration",
+          "type": "number",
+          "required": false,
+          "default": "1500",
+          "description": "(copyValue=(any) mode) How long the \"copied\" state shows, in ms."
+        },
+        {
+          "name": "onCopied",
+          "type": "(value: string) => void",
+          "required": false,
+          "default": null,
+          "description": "(copyValue=(any) mode) Fired after a successful copy, with the copied `value`."
+        },
+        {
+          "name": "labelClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(copyValue=(any) mode) Styles the visible label text."
         }
       ],
       "extends": [
         "React.ButtonHTMLAttributes<HTMLButtonElement>"
       ],
-      "example": "<Button>Click Me</Button>"
+      "example": "<Button>Click Me</Button>",
+      "modes": [
+        {
+          "prop": "icon",
+          "value": "(icon only, needs aria-label)",
+          "replaces": "IconButton",
+          "props": [
+            "icon",
+            "variant",
+            "size",
+            "aria-label",
+            "iconClassName",
+            "iconStyle"
+          ]
+        },
+        {
+          "prop": "copyValue",
+          "value": "(any)",
+          "replaces": "CopyButton",
+          "props": [
+            "label",
+            "feedbackDuration",
+            "size",
+            "onCopied",
+            "iconClassName",
+            "labelClassName"
+          ]
+        }
+      ]
     },
     {
       "name": "Calendar",
@@ -2023,6 +2193,13 @@
           "description": "Override the default type icon; pass null to hide it."
         },
         {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour)."
+        },
+        {
           "name": "dismissible",
           "type": "boolean",
           "required": false,
@@ -2070,12 +2247,98 @@
           "required": false,
           "default": null,
           "description": "Styles the dismiss (close) button."
+        },
+        {
+          "name": "banner",
+          "type": "boolean",
+          "required": false,
+          "description": "Mode switch. banner=true: AnnouncementBar's props apply."
+        },
+        {
+          "name": "tone",
+          "type": "\"info\" | \"warning\" | \"success\" | \"destructive\"",
+          "required": false,
+          "default": "\"info\"",
+          "description": "(banner=true mode) Semantic color tone of the bar."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "(banner=true mode) Height and text size preset."
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(banner=true mode) Storage key used to remember a dismissal across visits (localStorage)."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "(banner=true mode) Controlled visibility; when set, the bar no longer hides itself on dismiss."
+        },
+        {
+          "name": "action",
+          "type": "React.ReactNode",
+          "required": false,
+          "default": null,
+          "description": "(banner=true mode) Optional trailing action, usually a text link or small button."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Announcement\"",
+          "description": "(banner=true mode) Accessible name of the landmark region."
+        },
+        {
+          "name": "actionClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(banner=true mode) Styles the action wrapper."
+        },
+        {
+          "name": "dismissButtonClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(banner=true mode) Styles the dismiss button."
         }
       ],
       "extends": [
         "Omit<React.HTMLAttributes<HTMLDivElement>, \"title\">"
       ],
-      "example": "<Callout type=\"info\" title=\"Heads up\">A new version is available.</Callout>\n<Callout type=\"success\" title=\"Payment received\">Your invoice has been settled.</Callout>\n<Callout type=\"warning\" title=\"Storage almost full\">You have used 90% of your quota.</Callout>\n<Callout type=\"error\" title=\"Sync failed\">We could not reach the server.</Callout>\n<Callout type=\"neutral\">A neutral note without a title.</Callout>"
+      "example": "<Callout type=\"info\" title=\"Heads up\">A new version is available.</Callout>\n<Callout type=\"success\" title=\"Payment received\">Your invoice has been settled.</Callout>\n<Callout type=\"warning\" title=\"Storage almost full\">You have used 90% of your quota.</Callout>\n<Callout type=\"error\" title=\"Sync failed\">We could not reach the server.</Callout>\n<Callout type=\"neutral\">A neutral note without a title.</Callout>",
+      "modes": [
+        {
+          "prop": "banner",
+          "value": "true",
+          "replaces": "AnnouncementBar",
+          "props": [
+            "children",
+            "tone",
+            "variant",
+            "size",
+            "dismissible",
+            "storageKey",
+            "open",
+            "action",
+            "icon",
+            "onDismiss",
+            "ariaLabel",
+            "iconClassName",
+            "contentClassName",
+            "actionClassName",
+            "dismissButtonClassName"
+          ]
+        }
+      ]
     },
     {
       "name": "Card",
@@ -2110,7 +2373,12 @@
       "extends": [
         "React.HTMLAttributes<HTMLDivElement>"
       ],
-      "example": "<Card className=\"max-w-sm\">\n  <CardHeader\n    title=\"Project Settings\"\n    description=\"Manage your project configuration\"\n    icon={<Settings />}\n  />\n  <CardBody>\n    <p className=\"text-sm\">Cards group related content and actions.</p>\n  </CardBody>\n  <CardFooter>\n    <Button size=\"sm\" variant=\"outline\">Cancel</Button>\n    <Button size=\"sm\">Save</Button>\n  </CardFooter>\n</Card>"
+      "example": "import { Card, Button } from \"@neuctra/ui\";\n\n<Card>\n  <Card.Header title=\"Project settings\" description=\"Manage your project configuration\" />\n  <Card.Body>...</Card.Body>\n  <Card.Footer>\n    <Button>Save</Button>\n  </Card.Footer>\n</Card>",
+      "parts": [
+        "Card.Header",
+        "Card.Body",
+        "Card.Footer"
+      ]
     },
     {
       "name": "CardBody",
@@ -2131,7 +2399,9 @@
       "extends": [
         "React.HTMLAttributes<HTMLDivElement>"
       ],
-      "example": "<Card className=\"max-w-sm\">\n  <CardHeader\n    title=\"Project Settings\"\n    description=\"Manage your project configuration\"\n    icon={<Settings />}\n  />\n  <CardBody>\n    <p className=\"text-sm\">Cards group related content and actions.</p>\n  </CardBody>\n  <CardFooter>\n    <Button size=\"sm\" variant=\"outline\">Cancel</Button>\n    <Button size=\"sm\">Save</Button>\n  </CardFooter>\n</Card>"
+      "example": "<Card className=\"max-w-sm\">\n  <CardHeader\n    title=\"Project Settings\"\n    description=\"Manage your project configuration\"\n    icon={<Settings />}\n  />\n  <CardBody>\n    <p className=\"text-sm\">Cards group related content and actions.</p>\n  </CardBody>\n  <CardFooter>\n    <Button size=\"sm\" variant=\"outline\">Cancel</Button>\n    <Button size=\"sm\">Save</Button>\n  </CardFooter>\n</Card>",
+      "partOf": "Card",
+      "use": "Card.Body"
     },
     {
       "name": "CardFooter",
@@ -2152,7 +2422,9 @@
       "extends": [
         "React.HTMLAttributes<HTMLDivElement>"
       ],
-      "example": "<Card className=\"max-w-sm\">\n  <CardHeader\n    title=\"Project Settings\"\n    description=\"Manage your project configuration\"\n    icon={<Settings />}\n  />\n  <CardBody>\n    <p className=\"text-sm\">Cards group related content and actions.</p>\n  </CardBody>\n  <CardFooter>\n    <Button size=\"sm\" variant=\"outline\">Cancel</Button>\n    <Button size=\"sm\">Save</Button>\n  </CardFooter>\n</Card>"
+      "example": "<Card className=\"max-w-sm\">\n  <CardHeader\n    title=\"Project Settings\"\n    description=\"Manage your project configuration\"\n    icon={<Settings />}\n  />\n  <CardBody>\n    <p className=\"text-sm\">Cards group related content and actions.</p>\n  </CardBody>\n  <CardFooter>\n    <Button size=\"sm\" variant=\"outline\">Cancel</Button>\n    <Button size=\"sm\">Save</Button>\n  </CardFooter>\n</Card>",
+      "partOf": "Card",
+      "use": "Card.Footer"
     },
     {
       "name": "CardHeader",
@@ -2182,6 +2454,13 @@
           "required": false,
           "default": null,
           "description": "Leading icon rendered before the title, tinted with the primary color."
+        },
+        {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour)."
         },
         {
           "name": "action",
@@ -2222,7 +2501,9 @@
       "extends": [
         "Omit<React.HTMLAttributes<HTMLDivElement>, \"title\">"
       ],
-      "example": "<Card className=\"max-w-sm\">\n  <CardHeader\n    title=\"Project Settings\"\n    description=\"Manage your project configuration\"\n    icon={<Settings />}\n  />\n  <CardBody>\n    <p className=\"text-sm\">Cards group related content and actions.</p>\n  </CardBody>\n  <CardFooter>\n    <Button size=\"sm\" variant=\"outline\">Cancel</Button>\n    <Button size=\"sm\">Save</Button>\n  </CardFooter>\n</Card>"
+      "example": "<Card className=\"max-w-sm\">\n  <CardHeader\n    title=\"Project Settings\"\n    description=\"Manage your project configuration\"\n    icon={<Settings />}\n  />\n  <CardBody>\n    <p className=\"text-sm\">Cards group related content and actions.</p>\n  </CardBody>\n  <CardFooter>\n    <Button size=\"sm\" variant=\"outline\">Cancel</Button>\n    <Button size=\"sm\">Save</Button>\n  </CardFooter>\n</Card>",
+      "partOf": "Card",
+      "use": "Card.Header"
     },
     {
       "name": "Carousel",
@@ -2486,250 +2767,300 @@
         }
       ],
       "extends": [],
-      "example": "<ChatMessage role=\"system\">Sara joined the conversation</ChatMessage>\n<ChatMessage role=\"user\" author=\"Sara\" timestamp=\"9:41 AM\" avatarSrc=\"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop\">\n  Can I add two more seats to our workspace?\n</ChatMessage>\n<ChatMessage role=\"assistant\" author=\"Support bot\" timestamp=\"9:41 AM\" copyable>\n  Yes. Go to Settings, Members and click Add seats. You are billed pro rata for the rest of the cycle.\n</ChatMessage>"
+      "example": "import { ChatMessage } from \"@neuctra/ui\";\n\n<ChatMessage.List className=\"h-80\">\n  <ChatMessage role=\"user\" author=\"Sara\">When does my plan renew?</ChatMessage>\n  <ChatMessage role=\"assistant\" author=\"Support bot\">On January 3.</ChatMessage>\n</ChatMessage.List>",
+      "parts": [
+        "ChatMessage.List"
+      ]
     },
     {
       "name": "Checkbox",
       "importFrom": "@neuctra/ui",
       "module": "Checkbox",
       "category": "form",
-      "propsInterface": "CheckboxGroupProps",
+      "propsInterface": "CheckboxProps",
       "description": "A flexible checkbox component supporting both single toggles and multi-select groups. Features group keyboard navigation, custom rendering, comprehensive styling options, and accessible defaults.",
       "props": [
+        {
+          "name": "appearance",
+          "type": "\"checkbox\" | \"switch\" | \"button\"",
+          "required": false,
+          "description": "Mode switch. appearance=switch: Switch's props apply; appearance=button: Toggle's props apply."
+        },
         {
           "name": "mode",
           "type": "\"single\" | \"group\"",
           "required": false,
           "default": "\"single\"",
-          "description": "`\"single\"` renders one standalone checkbox; `\"group\"` renders an independent multi-select list from `options`."
+          "description": "(appearance=switch mode) `\"single\"` renders one on/off switch; `\"group\"` renders an independently-toggleable list of switches from `options` (not mutually exclusive, unlike RadioGroup)."
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Name attribute applied to the underlying checkbox input(s)."
+          "description": "(appearance=switch mode) `name` attribute shared by the underlying checkbox input(s)."
         },
         {
           "name": "options",
           "type": "Option[]",
           "required": false,
-          "default": "[]",
-          "description": "Options rendered in `mode=\"group\"`. Each is toggled independently (not mutually exclusive)."
+          "default": null,
+          "description": "(appearance=switch mode) Switches to render in `\"group\"` mode."
         },
         {
           "name": "selectedValues",
           "type": "string[]",
           "required": false,
           "default": "[]",
-          "description": "Currently checked values in `mode=\"group\"`."
+          "description": "(appearance=switch mode) Values of the currently-checked switches in `\"group\"` mode."
         },
         {
           "name": "onChange",
           "type": "(values: string[]) => void",
           "required": false,
           "default": null,
-          "description": "Called with the full updated array of checked values in `mode=\"group\"`."
+          "description": "(appearance=switch mode) Called with the full updated array of checked values in `\"group\"` mode."
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Label text shown next to the checkbox in `mode=\"single\"`."
+          "description": "(appearance=switch mode) Text shown next to the switch in `\"single\"` mode."
         },
         {
           "name": "checked",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Checked state in `mode=\"single\"`."
+          "description": "(appearance=switch mode) Checked state of the switch in `\"single\"` mode."
         },
         {
           "name": "onCheckedChange",
           "type": "(checked: boolean) => void",
           "required": false,
           "default": null,
-          "description": "Called with the next checked state in `mode=\"single\"`."
-        },
-        {
-          "name": "indeterminate",
-          "type": "boolean",
-          "required": false,
-          "default": "false",
-          "description": "Renders the mixed (partially checked) state in `mode=\"single\"`, e.g. a \"select all\" box when only some rows are selected. Shows a dash and sets `aria-checked=\"mixed\"`. Toggling still calls `onCheckedChange(!checked)`."
-        },
-        {
-          "name": "\"aria-label\"",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "description": "Accessible name. In `mode=\"single\"` it labels the input (use it when there is no visible `label`); in `mode=\"group\"` it labels the group."
-        },
-        {
-          "name": "id",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "description": "Id applied to the input in `mode=\"single\"`."
+          "description": "(appearance=switch mode) Called with the new checked state in `\"single\"` mode."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Disables the checkbox(es) and prevents toggling."
+          "description": "(appearance=switch mode) Disables all switches and dims them."
         },
         {
           "name": "readOnly",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Prevents toggling while keeping the checkbox(es) visually active."
+          "description": "(appearance=switch mode) Prevents toggling while still allowing focus (no visual dimming)."
         },
         {
           "name": "required",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Marks the input(s) as required for native form validation."
+          "description": "(appearance=switch mode) Marks the (single-mode) input as required for form submission."
         },
         {
           "name": "error",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Error message rendered below the component."
+          "description": "(appearance=switch mode) Error message shown below the switch(es); also sets `aria-invalid`."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Additional classes for the outer wrapper."
-        },
-        {
-          "name": "containerClassName",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "description": "Additional classes for the group container (falls back to `className`)."
+          "description": "(appearance=switch mode) Additional classes for the root wrapper."
         },
         {
           "name": "itemClassName",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Additional classes for each checkbox's `<label>` row."
+          "description": "(appearance=switch mode) Additional classes for each switch's row (label + control)."
         },
         {
           "name": "labelClassName",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Additional classes for each checkbox's `<label>` row (merged with `itemClassName`)."
+          "description": "(appearance=switch mode) Additional classes for each switch's `<label>` element."
         },
         {
           "name": "textClassName",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Additional classes for the label text."
+          "description": "(appearance=switch mode) Additional classes for the label text."
         },
         {
-          "name": "iconClassName",
+          "name": "switchClassName",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Additional classes for the checkbox box/icon."
+          "description": "(appearance=switch mode) Additional classes for the track (the pill-shaped switch body)."
         },
         {
-          "name": "checkClassName",
+          "name": "thumbClassName",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Additional classes for the checkmark SVG inside the checkbox."
+          "description": "(appearance=switch mode) Additional classes for the sliding thumb/knob."
         },
         {
           "name": "errorClassName",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Additional classes for the error message."
+          "description": "(appearance=switch mode) Additional classes for the error message."
         },
         {
           "name": "style",
           "type": "React.CSSProperties",
           "required": false,
           "default": null,
-          "description": "Inline styles for the outer wrapper."
-        },
-        {
-          "name": "containerStyle",
-          "type": "React.CSSProperties",
-          "required": false,
-          "default": null,
-          "description": "Inline styles for the group container."
+          "description": "(appearance=switch mode) Inline styles for the root wrapper."
         },
         {
           "name": "itemStyle",
           "type": "React.CSSProperties",
           "required": false,
           "default": null,
-          "description": "Inline styles for each checkbox's row."
+          "description": "(appearance=switch mode) Inline styles for each switch's row."
         },
         {
           "name": "labelStyle",
           "type": "React.CSSProperties",
           "required": false,
           "default": null,
-          "description": "Inline styles for each checkbox's row."
+          "description": "(appearance=switch mode) Inline styles for each switch's `<label>` element."
         },
         {
           "name": "textStyle",
           "type": "React.CSSProperties",
           "required": false,
           "default": null,
-          "description": "Inline styles for the label text."
+          "description": "(appearance=switch mode) Inline styles for the label text."
         },
         {
-          "name": "iconStyle",
+          "name": "switchStyle",
           "type": "React.CSSProperties",
           "required": false,
           "default": null,
-          "description": "Inline styles for the checkbox box/icon."
+          "description": "(appearance=switch mode) Inline styles for the track."
+        },
+        {
+          "name": "thumbStyle",
+          "type": "React.CSSProperties",
+          "required": false,
+          "default": null,
+          "description": "(appearance=switch mode) Inline styles for the sliding thumb/knob."
         },
         {
           "name": "errorStyle",
           "type": "React.CSSProperties",
           "required": false,
           "default": null,
-          "description": "Inline styles for the error message."
-        },
-        {
-          "name": "customIcon",
-          "type": "(checked: boolean, option?: Option) => React.ReactNode",
-          "required": false,
-          "default": null,
-          "description": "Renders a custom checkbox indicator in place of the default box/checkmark."
+          "description": "(appearance=switch mode) Inline styles for the error message."
         },
         {
           "name": "iconSize",
           "type": "number",
           "required": false,
           "default": "20",
-          "description": "Size (in pixels) of the default checkbox icon."
+          "description": "(appearance=switch mode) Icon-scale size in px; track/thumb dimensions are derived from it (default 20)."
         },
         {
-          "name": "renderItem",
-          "type": "(params: { option?: Option; checked: boolean; focused: boolean; toggle: () => void; }) => React.ReactNode",
+          "name": "pressed",
+          "type": "boolean",
           "required": false,
           "default": null,
-          "description": "Fully replaces the rendering of each checkbox (or the single checkbox) with custom markup."
+          "description": "(appearance=button mode) Controlled pressed state; when set, the toggle no longer manages its own state."
+        },
+        {
+          "name": "defaultPressed",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(appearance=button mode) Initial pressed state for uncontrolled usage."
+        },
+        {
+          "name": "onPressedChange",
+          "type": "(pressed: boolean) => void",
+          "required": false,
+          "default": null,
+          "description": "(appearance=button mode) Called with the next pressed state whenever the toggle is clicked."
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"outline\"",
+          "required": false,
+          "default": "\"default\"",
+          "description": "(appearance=button mode) Visual style: borderless (`default`) or bordered (`outline`)."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "(appearance=button mode) Size variant controlling height, padding and icon sizing."
         }
       ],
       "extends": [],
-      "example": "import { useState } from 'react';\nimport { Checkbox } from '@neuctra/ui';\n\nfunction SingleCheckboxExample() {\n  const [checked, setChecked] = useState(false);\n\n  return (\n    <Checkbox\n      label=\"Subscribe to newsletter\"\n      checked={checked}\n      onCheckedChange={setChecked}\n    />\n  );\n}"
+      "example": "import { useState } from 'react';\nimport { Checkbox } from '@neuctra/ui';\n\nfunction SingleCheckboxExample() {\n  const [checked, setChecked] = useState(false);\n\n  return (\n    <Checkbox\n      label=\"Subscribe to newsletter\"\n      checked={checked}\n      onCheckedChange={setChecked}\n    />\n  );\n}",
+      "modes": [
+        {
+          "prop": "appearance",
+          "value": "switch",
+          "replaces": "Switch",
+          "props": [
+            "mode",
+            "name",
+            "options",
+            "selectedValues",
+            "onChange",
+            "label",
+            "checked",
+            "onCheckedChange",
+            "disabled",
+            "readOnly",
+            "required",
+            "error",
+            "className",
+            "itemClassName",
+            "labelClassName",
+            "textClassName",
+            "switchClassName",
+            "thumbClassName",
+            "errorClassName",
+            "style",
+            "itemStyle",
+            "labelStyle",
+            "textStyle",
+            "switchStyle",
+            "thumbStyle",
+            "errorStyle",
+            "iconSize"
+          ]
+        },
+        {
+          "prop": "appearance",
+          "value": "button",
+          "replaces": "Toggle",
+          "props": [
+            "pressed",
+            "defaultPressed",
+            "onPressedChange",
+            "variant",
+            "size"
+          ]
+        }
+      ]
     },
     {
       "name": "Chip",
@@ -2820,7 +3151,8 @@
       "extends": [
         "Omit<React.HTMLAttributes<HTMLSpanElement>, \"children\">"
       ],
-      "example": "<Chip label=\"Design\" />\n<Chip label=\"Engineering\" variant=\"outline\" />\n<Chip label=\"Marketing\" variant=\"solid\" />"
+      "example": "<Chip label=\"Design\" />\n<Chip label=\"Engineering\" variant=\"outline\" />\n<Chip label=\"Marketing\" variant=\"solid\" />",
+      "deprecated": "Use <Badge removable label=... onRemove=...> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "CodeBlock",
@@ -3364,7 +3696,8 @@
       "extends": [
         "Omit<\n    React.HTMLAttributes<HTMLDivElement>,\n    \"onChange\" | \"defaultValue\"\n  >"
       ],
-      "example": "const teammates = [\n  { value: \"maya\", label: \"Maya Chen\", description: \"Design lead\" },\n  { value: \"omar\", label: \"Omar Farouk\", description: \"Frontend engineer\" },\n  { value: \"lena\", label: \"Lena Fischer\", description: \"Product manager\" },\n  { value: \"ravi\", label: \"Ravi Patel\", description: \"Backend engineer\" },\n  { value: \"sofia\", label: \"Sofia Alves\", description: \"QA\", disabled: true },\n];\n\n<Combobox\n  label=\"Assignee\"\n  options={teammates}\n  placeholder=\"Search teammates...\"\n  helperText=\"The assignee gets notified by email.\"\n/>"
+      "example": "const teammates = [\n  { value: \"maya\", label: \"Maya Chen\", description: \"Design lead\" },\n  { value: \"omar\", label: \"Omar Farouk\", description: \"Frontend engineer\" },\n  { value: \"lena\", label: \"Lena Fischer\", description: \"Product manager\" },\n  { value: \"ravi\", label: \"Ravi Patel\", description: \"Backend engineer\" },\n  { value: \"sofia\", label: \"Sofia Alves\", description: \"QA\", disabled: true },\n];\n\n<Combobox\n  label=\"Assignee\"\n  options={teammates}\n  placeholder=\"Search teammates...\"\n  helperText=\"The assignee gets notified by email.\"\n/>",
+      "deprecated": "Use <Select combobox> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "CommandPalette",
@@ -3663,7 +3996,8 @@
       "extends": [
         "Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">"
       ],
-      "example": "<ContextMenu\n  ariaLabel=\"File actions\"\n  className=\"w-full max-w-sm\"\n  items={[\n    { label: \"Open\", icon: <FolderOpen />, shortcut: \"Enter\" },\n    { label: \"Rename\", icon: <Pencil />, shortcut: \"F2\" },\n    { label: \"Duplicate\", icon: <Copy />, shortcut: \"Ctrl D\" },\n    { separator: true },\n    {\n      label: \"Share\",\n      icon: <Share2 />,\n      submenu: [\n        { label: \"Copy link\", icon: <Link2 /> },\n        { label: \"Email to team\", icon: <Mail /> },\n      ],\n    },\n    { label: \"Download\", icon: <Download />, disabled: true },\n    { separator: true },\n    { label: \"Move to trash\", icon: <Trash2 />, danger: true, shortcut: \"Del\" },\n  ]}\n>\n  <button\n    type=\"button\"\n    className=\"flex w-full items-center gap-3 rounded-xl border border-dashed border-border bg-card p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring\"\n  >\n    <FileText size={20} className=\"shrink-0 text-muted-foreground\" />\n    <span className=\"min-w-0\">\n      <span className=\"block truncate text-sm font-medium text-foreground\">Q3-board-deck.pdf</span>\n      <span className=\"block text-xs text-muted-foreground\">Right-click or press Shift+F10</span>\n    </span>\n  </button>\n</ContextMenu>"
+      "example": "<ContextMenu\n  ariaLabel=\"File actions\"\n  className=\"w-full max-w-sm\"\n  items={[\n    { label: \"Open\", icon: <FolderOpen />, shortcut: \"Enter\" },\n    { label: \"Rename\", icon: <Pencil />, shortcut: \"F2\" },\n    { label: \"Duplicate\", icon: <Copy />, shortcut: \"Ctrl D\" },\n    { separator: true },\n    {\n      label: \"Share\",\n      icon: <Share2 />,\n      submenu: [\n        { label: \"Copy link\", icon: <Link2 /> },\n        { label: \"Email to team\", icon: <Mail /> },\n      ],\n    },\n    { label: \"Download\", icon: <Download />, disabled: true },\n    { separator: true },\n    { label: \"Move to trash\", icon: <Trash2 />, danger: true, shortcut: \"Del\" },\n  ]}\n>\n  <button\n    type=\"button\"\n    className=\"flex w-full items-center gap-3 rounded-xl border border-dashed border-border bg-card p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring\"\n  >\n    <FileText size={20} className=\"shrink-0 text-muted-foreground\" />\n    <span className=\"min-w-0\">\n      <span className=\"block truncate text-sm font-medium text-foreground\">Q3-board-deck.pdf</span>\n      <span className=\"block text-xs text-muted-foreground\">Right-click or press Shift+F10</span>\n    </span>\n  </button>\n</ContextMenu>",
+      "deprecated": "Use <Dropdown openOn=\"contextmenu\"> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "CopyButton",
@@ -3726,7 +4060,8 @@
       "extends": [
         "Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, \"value\">"
       ],
-      "example": "<CopyButton value=\"npm install @neuctra/ui\" label=\"Copy command\" />"
+      "example": "<CopyButton value=\"npm install @neuctra/ui\" label=\"Copy command\" />",
+      "deprecated": "Use <Button copyValue=...> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "DataTable",
@@ -3950,7 +4285,8 @@
       "extends": [
         "Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">"
       ],
-      "example": "const currency = (value) =>\n  value.toLocaleString(\"en-US\", { style: \"currency\", currency: \"USD\" });\n\n<DataTable\n  sortable\n  defaultSort={{ key: \"due\", direction: \"asc\" }}\n  data={invoices}\n  columns={[\n    { key: \"id\", header: \"Invoice\", cell: (row) => <span className=\"font-medium\">{row.id}</span> },\n    { key: \"customer\", header: \"Customer\" },\n    { key: \"due\", header: \"Due date\" },\n    {\n      key: \"status\",\n      header: \"Status\",\n      cell: (row) => <Badge size=\"sm\" variant={row.status === \"Paid\" ? \"soft\" : \"outline\"} text={row.status} />,\n    },\n    { key: \"amount\", header: \"Amount\", align: \"right\", cell: (row) => currency(row.amount) },\n  ]}\n/>"
+      "example": "const currency = (value) =>\n  value.toLocaleString(\"en-US\", { style: \"currency\", currency: \"USD\" });\n\n<DataTable\n  sortable\n  defaultSort={{ key: \"due\", direction: \"asc\" }}\n  data={invoices}\n  columns={[\n    { key: \"id\", header: \"Invoice\", cell: (row) => <span className=\"font-medium\">{row.id}</span> },\n    { key: \"customer\", header: \"Customer\" },\n    { key: \"due\", header: \"Due date\" },\n    {\n      key: \"status\",\n      header: \"Status\",\n      cell: (row) => <Badge size=\"sm\" variant={row.status === \"Paid\" ? \"soft\" : \"outline\"} text={row.status} />,\n    },\n    { key: \"amount\", header: \"Amount\", align: \"right\", cell: (row) => currency(row.amount) },\n  ]}\n/>",
+      "deprecated": "Use <Table columns=... data=...> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "DatePicker",
@@ -4113,10 +4449,240 @@
           "required": false,
           "default": null,
           "description": "Additional classes for the helper/error text below the trigger."
+        },
+        {
+          "name": "mode",
+          "type": "\"single\" | \"range\" | \"datetime\"",
+          "required": false,
+          "description": "Mode switch. mode=range: DateRangePicker's props apply; mode=datetime: DateTimePicker's props apply."
+        },
+        {
+          "name": "months",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "(mode=range mode) Number of month grids shown side by side."
+        },
+        {
+          "name": "presets",
+          "type": "DateRangePreset[]",
+          "required": false,
+          "default": null,
+          "description": "(mode=range mode) Shortcuts rendered next to the month grids."
+        },
+        {
+          "name": "minDate",
+          "type": "Date",
+          "required": false,
+          "default": null,
+          "description": "(mode=range mode) Earliest selectable date."
+        },
+        {
+          "name": "maxDate",
+          "type": "Date",
+          "required": false,
+          "default": null,
+          "description": "(mode=range mode) Latest selectable date."
+        },
+        {
+          "name": "isDateDisabled",
+          "type": "(date: Date) => boolean",
+          "required": false,
+          "default": null,
+          "description": "(mode=range mode) Return true to disable a specific day."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(mode=range mode) Locale used for weekday, month and accessible day labels."
+        },
+        {
+          "name": "weekStartsOn",
+          "type": "0 | 1",
+          "required": false,
+          "default": "1",
+          "description": "(mode=range mode) Which day starts the week: 0 for Sunday, 1 for Monday."
+        },
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(mode=range mode) Applies success styling to the trigger."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(mode=range mode) Marks the field as required and shows a `*` next to the label."
+        },
+        {
+          "name": "closeOnSelect",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "(mode=range mode) Closes the panel once both ends of the range are picked."
+        },
+        {
+          "name": "triggerClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(mode=range mode) Additional classes for the trigger button."
+        },
+        {
+          "name": "presetClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(mode=range mode) Additional classes for each preset button."
+        },
+        {
+          "name": "dayClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(mode=range mode) Additional classes for each day button."
+        },
+        {
+          "name": "triggerStyle",
+          "type": "React.CSSProperties",
+          "required": false,
+          "default": null,
+          "description": "(mode=range mode) Inline styles for the trigger button."
+        },
+        {
+          "name": "panelStyle",
+          "type": "React.CSSProperties",
+          "required": false,
+          "default": null,
+          "description": "(mode=range mode) Inline styles for the floating panel."
+        },
+        {
+          "name": "minuteStep",
+          "type": "number",
+          "required": false,
+          "default": "15",
+          "description": "(mode=datetime mode) Minutes between each option in the time list."
+        },
+        {
+          "name": "formatValue",
+          "type": "(date: Date) => string",
+          "required": false,
+          "default": null,
+          "description": "(mode=datetime mode) Formats the value shown in the trigger. Defaults to the locale date plus HH:mm."
+        },
+        {
+          "name": "hour12",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(mode=datetime mode) Shows a 12-hour clock (e.g. \"9:30 AM\") instead of 24-hour, in the time list and the default trigger format."
+        },
+        {
+          "name": "doneLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Done\"",
+          "description": "(mode=datetime mode) Text of the button that closes the panel."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "required": false,
+          "default": null,
+          "description": "(mode=datetime mode) Inline styles for the root element."
+        },
+        {
+          "name": "timeSelectClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(mode=datetime mode) Additional classes for the time field (the inner TimePicker trigger)."
         }
       ],
       "extends": [],
-      "example": "const [date, setDate] = useState(null);\n\n<DatePicker\n  label=\"Due date\"\n  value={date}\n  onChange={setDate}\n  clearable\n/>"
+      "example": "const [date, setDate] = useState(null);\n\n<DatePicker\n  label=\"Due date\"\n  value={date}\n  onChange={setDate}\n  clearable\n/>",
+      "modes": [
+        {
+          "prop": "mode",
+          "value": "range",
+          "replaces": "DateRangePicker",
+          "props": [
+            "value",
+            "defaultValue",
+            "onChange",
+            "months",
+            "presets",
+            "minDate",
+            "maxDate",
+            "isDateDisabled",
+            "placeholder",
+            "formatDate",
+            "locale",
+            "weekStartsOn",
+            "label",
+            "helperText",
+            "error",
+            "success",
+            "required",
+            "disabled",
+            "size",
+            "clearable",
+            "closeOnSelect",
+            "labelClassName",
+            "triggerClassName",
+            "iconClassName",
+            "panelClassName",
+            "presetClassName",
+            "dayClassName",
+            "helperClassName",
+            "triggerStyle",
+            "panelStyle"
+          ]
+        },
+        {
+          "prop": "mode",
+          "value": "datetime",
+          "replaces": "DateTimePicker",
+          "props": [
+            "value",
+            "defaultValue",
+            "onChange",
+            "minuteStep",
+            "minDate",
+            "maxDate",
+            "isDateDisabled",
+            "placeholder",
+            "disabled",
+            "formatValue",
+            "hour12",
+            "locale",
+            "weekStartsOn",
+            "label",
+            "helperText",
+            "error",
+            "success",
+            "required",
+            "size",
+            "clearable",
+            "doneLabel",
+            "className",
+            "style",
+            "labelClassName",
+            "triggerClassName",
+            "iconClassName",
+            "panelClassName",
+            "timeSelectClassName",
+            "helperClassName",
+            "triggerStyle",
+            "panelStyle"
+          ]
+        }
+      ]
     },
     {
       "name": "DateRangePicker",
@@ -4340,7 +4906,8 @@
       "extends": [
         "Omit<React.HTMLAttributes<HTMLDivElement>, \"onChange\" | \"defaultValue\">"
       ],
-      "example": "<DateRangePicker\n  label=\"Campaign dates\"\n  helperText=\"Ads run from the first day to the last day inclusive.\"\n/>"
+      "example": "<DateRangePicker\n  label=\"Campaign dates\"\n  helperText=\"Ads run from the first day to the last day inclusive.\"\n/>",
+      "deprecated": "Use <DatePicker mode=\"range\"> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "DateTimePicker",
@@ -4569,7 +5136,8 @@
         }
       ],
       "extends": [],
-      "example": "<DateTimePicker label=\"Meeting time\" helperText=\"Shown in your local timezone.\" />"
+      "example": "<DateTimePicker label=\"Meeting time\" helperText=\"Shown in your local timezone.\" />",
+      "deprecated": "Use <DatePicker mode=\"datetime\"> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "Divider",
@@ -4721,7 +5289,9 @@
         }
       ],
       "extends": [],
-      "example": "import { useState } from 'react';\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerHeader,\n  DrawerBody,\n  DrawerFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Drawer\n      </Button>\n\n      <Drawer isOpen={open} onClose={() => setOpen(false)}>\n        <DrawerContent>\n          <DrawerHeader title=\"Drawer Title\" onClose={() => setOpen(false)} />\n          <DrawerBody>\n            <p>Drawer content goes here</p>\n          </DrawerBody>\n          <DrawerFooter>\n            <Button onClick={() => setOpen(false)}>\n              Close\n            </Button>\n          </DrawerFooter>\n        </DrawerContent>\n      </Drawer>\n    </>\n  );\n}"
+      "example": "import { useState } from 'react';\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerHeader,\n  DrawerBody,\n  DrawerFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Drawer\n      </Button>\n\n      <Drawer isOpen={open} onClose={() => setOpen(false)}>\n        <DrawerContent>\n          <DrawerHeader title=\"Drawer Title\" onClose={() => setOpen(false)} />\n          <DrawerBody>\n            <p>Drawer content goes here</p>\n          </DrawerBody>\n          <DrawerFooter>\n            <Button onClick={() => setOpen(false)}>\n              Close\n            </Button>\n          </DrawerFooter>\n        </DrawerContent>\n      </Drawer>\n    </>\n  );\n}",
+      "deprecated": "Use <Modal placement=\"left|right|top|bottom\"> instead. Kept for 1.x, removed in 2.0.",
+      "parts": []
     },
     {
       "name": "DrawerBody",
@@ -4754,7 +5324,10 @@
         }
       ],
       "extends": [],
-      "example": "import { useState } from 'react';\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerHeader,\n  DrawerBody,\n  DrawerFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Drawer\n      </Button>\n\n      <Drawer isOpen={open} onClose={() => setOpen(false)}>\n        <DrawerContent>\n          <DrawerHeader title=\"Drawer Title\" onClose={() => setOpen(false)} />\n          <DrawerBody>\n            <p>Drawer content goes here</p>\n          </DrawerBody>\n          <DrawerFooter>\n            <Button onClick={() => setOpen(false)}>\n              Close\n            </Button>\n          </DrawerFooter>\n        </DrawerContent>\n      </Drawer>\n    </>\n  );\n}"
+      "example": "import { useState } from 'react';\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerHeader,\n  DrawerBody,\n  DrawerFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Drawer\n      </Button>\n\n      <Drawer isOpen={open} onClose={() => setOpen(false)}>\n        <DrawerContent>\n          <DrawerHeader title=\"Drawer Title\" onClose={() => setOpen(false)} />\n          <DrawerBody>\n            <p>Drawer content goes here</p>\n          </DrawerBody>\n          <DrawerFooter>\n            <Button onClick={() => setOpen(false)}>\n              Close\n            </Button>\n          </DrawerFooter>\n        </DrawerContent>\n      </Drawer>\n    </>\n  );\n}",
+      "deprecated": "Use <Modal.Body> inside <Modal placement=\"right\">. Kept for 1.x, removed in 2.0.",
+      "partOf": "Drawer",
+      "use": "DrawerBody"
     },
     {
       "name": "DrawerButton",
@@ -4822,7 +5395,10 @@
         }
       ],
       "extends": [],
-      "example": "// Headless = you control everything inside\nconst [open, setOpen] = useState(false);\n\n<DrawerButton\n  label=\"Headless Drawer\"\n  onClick={() => setOpen(true)}\n/>\n\n<Drawer\n  isOpen={open}\n  onClose={() => setOpen(false)}\n  position=\"right\"\n  renderContent={(close) => (\n    <div className=\"p-6\">\n      <p className=\"mb-4 text-lg font-semibold\">\n        Fully custom content\n      </p>\n\n      <button\n        onClick={close}\n        className=\"px-4 py-2 rounded bg-primary text-white hover:opacity-90\"\n      >\n        Close Drawer\n      </button>\n    </div>\n  )}\n/>"
+      "example": "// Headless = you control everything inside\nconst [open, setOpen] = useState(false);\n\n<DrawerButton\n  label=\"Headless Drawer\"\n  onClick={() => setOpen(true)}\n/>\n\n<Drawer\n  isOpen={open}\n  onClose={() => setOpen(false)}\n  position=\"right\"\n  renderContent={(close) => (\n    <div className=\"p-6\">\n      <p className=\"mb-4 text-lg font-semibold\">\n        Fully custom content\n      </p>\n\n      <button\n        onClick={close}\n        className=\"px-4 py-2 rounded bg-primary text-white hover:opacity-90\"\n      >\n        Close Drawer\n      </button>\n    </div>\n  )}\n/>",
+      "deprecated": "Use <Button>. Kept for 1.x, removed in 2.0.",
+      "partOf": "Drawer",
+      "use": "DrawerButton"
     },
     {
       "name": "DrawerContent",
@@ -4855,7 +5431,10 @@
         }
       ],
       "extends": [],
-      "example": "import { useState } from 'react';\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerHeader,\n  DrawerBody,\n  DrawerFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Drawer\n      </Button>\n\n      <Drawer isOpen={open} onClose={() => setOpen(false)}>\n        <DrawerContent>\n          <DrawerHeader title=\"Drawer Title\" onClose={() => setOpen(false)} />\n          <DrawerBody>\n            <p>Drawer content goes here</p>\n          </DrawerBody>\n          <DrawerFooter>\n            <Button onClick={() => setOpen(false)}>\n              Close\n            </Button>\n          </DrawerFooter>\n        </DrawerContent>\n      </Drawer>\n    </>\n  );\n}"
+      "example": "import { useState } from 'react';\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerHeader,\n  DrawerBody,\n  DrawerFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Drawer\n      </Button>\n\n      <Drawer isOpen={open} onClose={() => setOpen(false)}>\n        <DrawerContent>\n          <DrawerHeader title=\"Drawer Title\" onClose={() => setOpen(false)} />\n          <DrawerBody>\n            <p>Drawer content goes here</p>\n          </DrawerBody>\n          <DrawerFooter>\n            <Button onClick={() => setOpen(false)}>\n              Close\n            </Button>\n          </DrawerFooter>\n        </DrawerContent>\n      </Drawer>\n    </>\n  );\n}",
+      "deprecated": "Not needed: the panel is already a column. Put <Modal.Header>, <Modal.Body>, <Modal.Footer> inside <Modal placement=\"right\">. Kept for 1.x, removed in 2.0.",
+      "partOf": "Drawer",
+      "use": "DrawerContent"
     },
     {
       "name": "DrawerFooter",
@@ -4888,7 +5467,10 @@
         }
       ],
       "extends": [],
-      "example": "import { useState } from 'react';\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerHeader,\n  DrawerBody,\n  DrawerFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Drawer\n      </Button>\n\n      <Drawer isOpen={open} onClose={() => setOpen(false)}>\n        <DrawerContent>\n          <DrawerHeader title=\"Drawer Title\" onClose={() => setOpen(false)} />\n          <DrawerBody>\n            <p>Drawer content goes here</p>\n          </DrawerBody>\n          <DrawerFooter>\n            <Button onClick={() => setOpen(false)}>\n              Close\n            </Button>\n          </DrawerFooter>\n        </DrawerContent>\n      </Drawer>\n    </>\n  );\n}"
+      "example": "import { useState } from 'react';\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerHeader,\n  DrawerBody,\n  DrawerFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Drawer\n      </Button>\n\n      <Drawer isOpen={open} onClose={() => setOpen(false)}>\n        <DrawerContent>\n          <DrawerHeader title=\"Drawer Title\" onClose={() => setOpen(false)} />\n          <DrawerBody>\n            <p>Drawer content goes here</p>\n          </DrawerBody>\n          <DrawerFooter>\n            <Button onClick={() => setOpen(false)}>\n              Close\n            </Button>\n          </DrawerFooter>\n        </DrawerContent>\n      </Drawer>\n    </>\n  );\n}",
+      "deprecated": "Use <Modal.Footer> inside <Modal placement=\"right\">. Kept for 1.x, removed in 2.0.",
+      "partOf": "Drawer",
+      "use": "DrawerFooter"
     },
     {
       "name": "DrawerHeader",
@@ -4956,7 +5538,10 @@
         }
       ],
       "extends": [],
-      "example": "import { useState } from 'react';\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerHeader,\n  DrawerBody,\n  DrawerFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Drawer\n      </Button>\n\n      <Drawer isOpen={open} onClose={() => setOpen(false)}>\n        <DrawerContent>\n          <DrawerHeader title=\"Drawer Title\" onClose={() => setOpen(false)} />\n          <DrawerBody>\n            <p>Drawer content goes here</p>\n          </DrawerBody>\n          <DrawerFooter>\n            <Button onClick={() => setOpen(false)}>\n              Close\n            </Button>\n          </DrawerFooter>\n        </DrawerContent>\n      </Drawer>\n    </>\n  );\n}"
+      "example": "import { useState } from 'react';\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerHeader,\n  DrawerBody,\n  DrawerFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Drawer\n      </Button>\n\n      <Drawer isOpen={open} onClose={() => setOpen(false)}>\n        <DrawerContent>\n          <DrawerHeader title=\"Drawer Title\" onClose={() => setOpen(false)} />\n          <DrawerBody>\n            <p>Drawer content goes here</p>\n          </DrawerBody>\n          <DrawerFooter>\n            <Button onClick={() => setOpen(false)}>\n              Close\n            </Button>\n          </DrawerFooter>\n        </DrawerContent>\n      </Drawer>\n    </>\n  );\n}",
+      "deprecated": "Use <Modal.Header> inside <Modal placement=\"right\">. Kept for 1.x, removed in 2.0.",
+      "partOf": "Drawer",
+      "use": "DrawerHeader"
     },
     {
       "name": "DrawerTriggerButton",
@@ -4991,7 +5576,10 @@
       "extends": [
         "ButtonProps"
       ],
-      "example": "// 1. Trigger-based (Simple)\n<DrawerTriggerButton\n  drawerContent={({ close }) => (\n    <DrawerContent>\n      <DrawerHeader title=\"My Drawer\" onClose={close} />\n\n      <DrawerBody>\n        <p>Hello from Drawer! 👋</p>\n      </DrawerBody>\n\n      <DrawerFooter>\n        <Button onClick={close}>Close</Button>\n      </DrawerFooter>\n    </DrawerContent>\n  )}\n>\n  Open Drawer\n</DrawerTriggerButton>\n\n// 2. Controlled Drawer (Recommended for apps)\nconst [open, setOpen] = useState(false);\n\n<Button onClick={() => setOpen(true)}>\n  Open Drawer\n</Button>\n\n<Drawer isOpen={open} onClose={() => setOpen(false)} position=\"left\">\n  <DrawerContent>\n    <DrawerHeader\n      title=\"Manual Drawer\"\n      onClose={() => setOpen(false)}\n    />\n\n    <DrawerBody>\n      <p>This is a controlled drawer example.</p>\n    </DrawerBody>\n\n    <DrawerFooter>\n      <Button variant=\"ghost\" onClick={() => setOpen(false)}>\n        Cancel\n      </Button>\n\n      <Button onClick={() => setOpen(false)}>\n        Save\n      </Button>\n    </DrawerFooter>\n  </DrawerContent>\n</Drawer>"
+      "example": "// 1. Trigger-based (Simple)\n<DrawerTriggerButton\n  drawerContent={({ close }) => (\n    <DrawerContent>\n      <DrawerHeader title=\"My Drawer\" onClose={close} />\n\n      <DrawerBody>\n        <p>Hello from Drawer! 👋</p>\n      </DrawerBody>\n\n      <DrawerFooter>\n        <Button onClick={close}>Close</Button>\n      </DrawerFooter>\n    </DrawerContent>\n  )}\n>\n  Open Drawer\n</DrawerTriggerButton>\n\n// 2. Controlled Drawer (Recommended for apps)\nconst [open, setOpen] = useState(false);\n\n<Button onClick={() => setOpen(true)}>\n  Open Drawer\n</Button>\n\n<Drawer isOpen={open} onClose={() => setOpen(false)} position=\"left\">\n  <DrawerContent>\n    <DrawerHeader\n      title=\"Manual Drawer\"\n      onClose={() => setOpen(false)}\n    />\n\n    <DrawerBody>\n      <p>This is a controlled drawer example.</p>\n    </DrawerBody>\n\n    <DrawerFooter>\n      <Button variant=\"ghost\" onClick={() => setOpen(false)}>\n        Cancel\n      </Button>\n\n      <Button onClick={() => setOpen(false)}>\n        Save\n      </Button>\n    </DrawerFooter>\n  </DrawerContent>\n</Drawer>",
+      "deprecated": "Keep your own open state and render <Modal placement=\"right\" isOpen onClose>. Kept for 1.x, removed in 2.0.",
+      "partOf": "Drawer",
+      "use": "DrawerTriggerButton"
     },
     {
       "name": "Dropdown",
@@ -5119,10 +5707,64 @@
           "required": false,
           "default": null,
           "description": "Inline styles for the floating menu panel."
+        },
+        {
+          "name": "openOn",
+          "type": "\"click\" | \"contextmenu\"",
+          "required": false,
+          "default": null,
+          "description": "What opens the menu: `\"click\"` (default) on the trigger; `\"contextmenu\"` on right-click anywhere inside `trigger`, at the pointer. Mode switch. openOn=contextmenu: ContextMenu's props apply."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Context menu\"",
+          "description": "(openOn=contextmenu mode) Accessible name for the menu."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "(openOn=contextmenu mode) Row density."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(openOn=contextmenu mode) Lets the browser's native context menu show instead."
+        },
+        {
+          "name": "submenuClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(openOn=contextmenu mode) Styles submenu flyout panels only."
         }
       ],
       "extends": [],
-      "example": "import { Dropdown } from '@neuctra/ui';\n\nfunction BasicExample() {\n  const items = [\n    { label: \"Edit\", onClick: () => console.log('Edit clicked') },\n    { label: \"Copy\", onClick: () => console.log('Copy clicked') },\n    { separator: true },\n    { label: \"Delete\", danger: true, onClick: () => console.log('Delete clicked') }\n  ];\n\n  return (\n    <Dropdown\n      trigger={<button>Open Menu</button>}\n      items={items}\n    />\n  );\n}"
+      "example": "import { Dropdown } from '@neuctra/ui';\n\nfunction BasicExample() {\n  const items = [\n    { label: \"Edit\", onClick: () => console.log('Edit clicked') },\n    { label: \"Copy\", onClick: () => console.log('Copy clicked') },\n    { separator: true },\n    { label: \"Delete\", danger: true, onClick: () => console.log('Delete clicked') }\n  ];\n\n  return (\n    <Dropdown\n      trigger={<button>Open Menu</button>}\n      items={items}\n    />\n  );\n}",
+      "modes": [
+        {
+          "prop": "openOn",
+          "value": "contextmenu",
+          "replaces": "ContextMenu",
+          "props": [
+            "items",
+            "ariaLabel",
+            "size",
+            "disabled",
+            "onOpenChange",
+            "menuClassName",
+            "menuStyle",
+            "itemClassName",
+            "separatorClassName",
+            "submenuClassName"
+          ]
+        }
+      ]
     },
     {
       "name": "EmptyState",
@@ -5166,6 +5808,13 @@
           "required": false,
           "default": "\"md\"",
           "description": "Scales padding, icon, and text together."
+        },
+        {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour)."
         },
         {
           "name": "iconClassName",
@@ -5395,6 +6044,13 @@
           "required": false,
           "default": null,
           "description": "Additional classes for the drop zone label/container."
+        },
+        {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour)."
         },
         {
           "name": "iconClassName",
@@ -5673,10 +6329,111 @@
           "required": false,
           "default": null,
           "description": "Applied to every divider created by `separatorBefore`."
+        },
+        {
+          "name": "selection",
+          "type": "boolean",
+          "required": false,
+          "description": "Mode switch. selection=true: BulkActionBar's props apply."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "(selection=true mode) Number of currently selected items. The bar hides when this is 0."
+        },
+        {
+          "name": "actions",
+          "type": "BulkAction[]",
+          "required": false,
+          "default": null,
+          "description": "(selection=true mode) Actions available for the selection."
+        },
+        {
+          "name": "onClear",
+          "type": "() => void",
+          "required": false,
+          "default": null,
+          "description": "(selection=true mode) Fired when the selection is cleared (clear button or Escape inside the bar)."
+        },
+        {
+          "name": "selectedLabel",
+          "type": "React.ReactNode",
+          "required": false,
+          "default": "\"selected\"",
+          "description": "(selection=true mode) Text after the count, e.g. \"items\"."
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "(selection=true mode) Total number of selectable items. Shows \"3 of 24 selected\"."
+        },
+        {
+          "name": "onSelectAll",
+          "type": "() => void",
+          "required": false,
+          "default": null,
+          "description": "(selection=true mode) Shows a \"Select all\" link while `count < total`."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Clear selection\"",
+          "description": "(selection=true mode) Accessible label for the clear button."
+        },
+        {
+          "name": "countClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(selection=true mode) Additional classes for the count text."
+        },
+        {
+          "name": "actionClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(selection=true mode) Additional classes for every action button."
+        },
+        {
+          "name": "clearButtonClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(selection=true mode) Additional classes for the clear button."
         }
       ],
       "extends": [],
-      "example": "function FormattingToolbarDemo() {\n  const [marks, setMarks] = useState({ bold: true, italic: false, underline: false });\n  const toggle = (key) => () => setMarks((m) => ({ ...m, [key]: !m[key] }));\n  return (\n    <FloatingToolbar\n      inline\n      ariaLabel=\"Text formatting\"\n      items={[\n        { icon: <Bold />, label: \"Bold\", active: marks.bold, onSelect: toggle(\"bold\") },\n        { icon: <Italic />, label: \"Italic\", active: marks.italic, onSelect: toggle(\"italic\") },\n        { icon: <Underline />, label: \"Underline\", active: marks.underline, onSelect: toggle(\"underline\") },\n        { icon: <Link2 />, label: \"Insert link\", separatorBefore: true, onSelect: () => {} },\n        { icon: <MessageSquarePlus />, label: \"Add comment\", onSelect: () => {} },\n        { icon: <Sparkles />, label: \"Rewrite with AI\", disabled: true, onSelect: () => {} },\n      ]}\n    />\n  );\n}"
+      "example": "import { FloatingToolbar } from \"@neuctra/ui\";\nimport { Bold } from \"lucide-react\";\n\n<FloatingToolbar.Item\n  icon={<Bold />}\n  label=\"Bold\"\n  active={isBold}\n  onSelect={toggleBold}\n/>",
+      "modes": [
+        {
+          "prop": "selection",
+          "value": "true",
+          "replaces": "BulkActionBar",
+          "props": [
+            "count",
+            "actions",
+            "onClear",
+            "selectedLabel",
+            "total",
+            "onSelectAll",
+            "position",
+            "size",
+            "ariaLabel",
+            "clearLabel",
+            "countClassName",
+            "actionClassName",
+            "clearButtonClassName"
+          ]
+        }
+      ],
+      "parts": [
+        "FloatingToolbar.Item"
+      ]
     },
     {
       "name": "FloatingToolbarItem",
@@ -5765,7 +6522,9 @@
         }
       ],
       "extends": [],
-      "example": ""
+      "example": "",
+      "partOf": "FloatingToolbar",
+      "use": "FloatingToolbar.Item"
     },
     {
       "name": "FormSection",
@@ -5959,7 +6718,9 @@
         }
       ],
       "extends": [],
-      "example": ""
+      "example": "",
+      "partOf": "ActivityHeatmap",
+      "use": "ActivityHeatmap.Day"
     },
     {
       "name": "HoverCard",
@@ -6071,7 +6832,8 @@
       "extends": [
         "Omit<React.HTMLAttributes<HTMLDivElement>, \"content\">"
       ],
-      "example": "<div className=\"text-sm text-secondary\">\n  Reviewed by{\" \"}\n  <HoverCard\n    trigger={<span className=\"font-medium text-primary underline-offset-4 hover:underline\">@ava.chen</span>}\n    triggerClassName=\"rounded-sm\"\n  >\n    <div className=\"flex gap-3\">\n      <Avatar size=\"md\" fallback=\"AC\" />\n      <div className=\"min-w-0 space-y-1\">\n        <p className=\"text-sm font-semibold text-foreground\">Ava Chen</p>\n        <p className=\"text-sm text-secondary\">Design lead on the Payments team. Owns the checkout flow.</p>\n        <p className=\"flex items-center gap-1.5 text-xs text-muted-foreground\">\n          <CalendarDays size={12} /> Joined March 2022\n        </p>\n      </div>\n    </div>\n  </HoverCard>{\" \"}\n  two hours ago.\n</div>"
+      "example": "<div className=\"text-sm text-secondary\">\n  Reviewed by{\" \"}\n  <HoverCard\n    trigger={<span className=\"font-medium text-primary underline-offset-4 hover:underline\">@ava.chen</span>}\n    triggerClassName=\"rounded-sm\"\n  >\n    <div className=\"flex gap-3\">\n      <Avatar size=\"md\" fallback=\"AC\" />\n      <div className=\"min-w-0 space-y-1\">\n        <p className=\"text-sm font-semibold text-foreground\">Ava Chen</p>\n        <p className=\"text-sm text-secondary\">Design lead on the Payments team. Owns the checkout flow.</p>\n        <p className=\"flex items-center gap-1.5 text-xs text-muted-foreground\">\n          <CalendarDays size={12} /> Joined March 2022\n        </p>\n      </div>\n    </div>\n  </HoverCard>{\" \"}\n  two hours ago.\n</div>",
+      "deprecated": "Use <Popover openOn=\"hover\"> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "IconButton",
@@ -6103,7 +6865,7 @@
           "description": "Size of the icon button"
         },
         {
-          "name": "\"aria-label\"",
+          "name": "aria-label",
           "type": "string",
           "required": false,
           "default": null,
@@ -6127,7 +6889,8 @@
       "extends": [
         "React.ButtonHTMLAttributes<HTMLButtonElement>"
       ],
-      "example": "<IconButton icon={<Heart size={16} />} aria-label=\"Like\" />"
+      "example": "<IconButton icon={<Heart size={16} />} aria-label=\"Like\" />",
+      "deprecated": "Use <Button icon=... aria-label=...> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "Image",
@@ -6351,7 +7114,8 @@
       "extends": [
         "LightboxProps"
       ],
-      "example": "<ImageGallery images={photos} gridClassName=\"w-full max-w-xl\" zoomable />"
+      "example": "<ImageGallery images={photos} gridClassName=\"w-full max-w-xl\" zoomable />",
+      "deprecated": "Use <Lightbox gallery> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "Input",
@@ -6792,10 +7556,49 @@
           "required": false,
           "default": null,
           "description": "Styles the caption under the image."
+        },
+        {
+          "name": "gallery",
+          "type": "boolean",
+          "required": false,
+          "description": "Mode switch. gallery=true: ImageGallery's props apply."
+        },
+        {
+          "name": "gridClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(gallery=true mode) Additional classes for the thumbnail grid that opens the viewer."
+        },
+        {
+          "name": "gridStyle",
+          "type": "React.CSSProperties",
+          "required": false,
+          "default": null,
+          "description": "(gallery=true mode) Inline styles for the thumbnail grid."
+        },
+        {
+          "name": "tileClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(gallery=true mode) Applied to every grid tile button."
         }
       ],
       "extends": [],
-      "example": "const photos = [\n  {\n    src: \"https://picsum.photos/seed/neuctra-studio/1600/1000\",\n    thumbnail: \"https://picsum.photos/seed/neuctra-studio/240/240\",\n    alt: \"Studio desk with a laptop and plants\",\n    caption: \"Studio, north wall. Shot for the careers page.\",\n  },\n  {\n    src: \"https://picsum.photos/seed/neuctra-office/1600/1000\",\n    thumbnail: \"https://picsum.photos/seed/neuctra-office/240/240\",\n    alt: \"Open office with long tables\",\n    caption: \"Open office, second floor.\",\n  },\n  {\n    src: \"https://picsum.photos/seed/neuctra-lounge/1600/1000\",\n    thumbnail: \"https://picsum.photos/seed/neuctra-lounge/240/240\",\n    alt: \"Lounge area with sofas\",\n    caption: \"Lounge and coffee bar.\",\n  },\n  {\n    src: \"https://picsum.photos/seed/neuctra-rooftop/1600/1000\",\n    thumbnail: \"https://picsum.photos/seed/neuctra-rooftop/240/240\",\n    alt: \"Rooftop terrace at sunset\",\n    caption: \"Rooftop terrace, used for Friday demos.\",\n  },\n];\n\nfunction LightboxDemo() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button size=\"sm\" iconBefore={<Images size={16} />} onClick={() => setOpen(true)}>\n        View office photos\n      </Button>\n      <Lightbox images={photos} open={open} onOpenChange={setOpen} zoomable />\n    </>\n  );\n}"
+      "example": "const photos = [\n  {\n    src: \"https://picsum.photos/seed/neuctra-studio/1600/1000\",\n    thumbnail: \"https://picsum.photos/seed/neuctra-studio/240/240\",\n    alt: \"Studio desk with a laptop and plants\",\n    caption: \"Studio, north wall. Shot for the careers page.\",\n  },\n  {\n    src: \"https://picsum.photos/seed/neuctra-office/1600/1000\",\n    thumbnail: \"https://picsum.photos/seed/neuctra-office/240/240\",\n    alt: \"Open office with long tables\",\n    caption: \"Open office, second floor.\",\n  },\n  {\n    src: \"https://picsum.photos/seed/neuctra-lounge/1600/1000\",\n    thumbnail: \"https://picsum.photos/seed/neuctra-lounge/240/240\",\n    alt: \"Lounge area with sofas\",\n    caption: \"Lounge and coffee bar.\",\n  },\n  {\n    src: \"https://picsum.photos/seed/neuctra-rooftop/1600/1000\",\n    thumbnail: \"https://picsum.photos/seed/neuctra-rooftop/240/240\",\n    alt: \"Rooftop terrace at sunset\",\n    caption: \"Rooftop terrace, used for Friday demos.\",\n  },\n];\n\nfunction LightboxDemo() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button size=\"sm\" iconBefore={<Images size={16} />} onClick={() => setOpen(true)}>\n        View office photos\n      </Button>\n      <Lightbox images={photos} open={open} onOpenChange={setOpen} zoomable />\n    </>\n  );\n}",
+      "modes": [
+        {
+          "prop": "gallery",
+          "value": "true",
+          "replaces": "ImageGallery",
+          "props": [
+            "gridClassName",
+            "gridStyle",
+            "tileClassName"
+          ]
+        }
+      ]
     },
     {
       "name": "List",
@@ -6818,6 +7621,13 @@
           "required": false,
           "default": null,
           "description": "Icon rendered before the title."
+        },
+        {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour). Applies to the title icon and every item icon."
         },
         {
           "name": "description",
@@ -7224,10 +8034,117 @@
           "required": false,
           "default": null,
           "description": "Inline styles for separator rows."
+        },
+        {
+          "name": "tree",
+          "type": "boolean",
+          "required": false,
+          "description": "Mode switch. tree=true: TreeView's props apply."
+        },
+        {
+          "name": "nodes",
+          "type": "TreeNode[]",
+          "required": false,
+          "default": null,
+          "description": "(tree=true mode) Root nodes of the tree."
+        },
+        {
+          "name": "onExpandedIdsChange",
+          "type": "(ids: string[]) => void",
+          "required": false,
+          "default": null,
+          "description": "(tree=true mode) Called with the next expanded id array."
+        },
+        {
+          "name": "selectedId",
+          "type": "string | null",
+          "required": false,
+          "default": null,
+          "description": "(tree=true mode) Controlled selected node id; use null for no selection."
+        },
+        {
+          "name": "defaultSelectedId",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "(tree=true mode) Initially selected id in uncontrolled mode."
+        },
+        {
+          "name": "onSelectedChange",
+          "type": "(id: string | null) => void",
+          "required": false,
+          "default": null,
+          "description": "(tree=true mode) Called with the newly selected id."
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "(tree=true mode) Allows row selection. Defaults to true."
+        },
+        {
+          "name": "showGuides",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(tree=true mode) Draws vertical guide lines for nested levels."
+        },
+        {
+          "name": "emptyText",
+          "type": "React.ReactNode",
+          "required": false,
+          "default": "\"No items.\"",
+          "description": "(tree=true mode) Text shown when `nodes` is empty."
+        },
+        {
+          "name": "selectedItemClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(tree=true mode) Styles the selected row (applied after `itemClassName`)."
+        },
+        {
+          "name": "labelClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(tree=true mode) Styles node labels."
         }
       ],
       "extends": [],
-      "example": "import { List } from \"@neuctra/ui\";\n\nfunction BasicExample() {\n  const items = [\n    { text: \"First item\" },\n    { text: \"Second item\" },\n    {\n      text: \"Third item\",\n      subItems: [\n        { text: \"Nested A\" },\n        { text: \"Nested B\" }\n      ]\n    }\n  ];\n\n  return <List items={items} />;\n}"
+      "example": "import { List } from \"@neuctra/ui\";\n\n<ul>\n  <List.Item text=\"Profile\" description=\"Name, photo and bio\" href=\"/settings/profile\" />\n  <List.Item text=\"Billing\" badge=\"Pro\" href=\"/settings/billing\" />\n</ul>",
+      "modes": [
+        {
+          "prop": "tree",
+          "value": "true",
+          "replaces": "TreeView",
+          "props": [
+            "nodes",
+            "expandedIds",
+            "defaultExpandedIds",
+            "onExpandedIdsChange",
+            "selectedId",
+            "defaultSelectedId",
+            "onSelectedChange",
+            "selectable",
+            "size",
+            "showGuides",
+            "emptyText",
+            "ariaLabel",
+            "className",
+            "style",
+            "itemClassName",
+            "selectedItemClassName",
+            "iconClassName",
+            "labelClassName",
+            "chevronClassName"
+          ]
+        }
+      ],
+      "parts": [
+        "List.Item"
+      ]
     },
     {
       "name": "ListItem",
@@ -7257,6 +8174,13 @@
           "required": false,
           "default": null,
           "description": "Nesting depth, 0 for top-level items; controls tree indentation."
+        },
+        {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour)."
         },
         {
           "name": "isInline",
@@ -7540,7 +8464,9 @@
         }
       ],
       "extends": [],
-      "example": ""
+      "example": "",
+      "partOf": "List",
+      "use": "List.Item"
     },
     {
       "name": "LiveAnnouncer",
@@ -7720,7 +8646,8 @@
       "extends": [
         "React.HTMLAttributes<HTMLDivElement>"
       ],
-      "example": "function BillingSummaryDemo() {\n  const [loading, setLoading] = useState(false);\n  const refresh = () => {\n    setLoading(true);\n    setTimeout(() => setLoading(false), 1500);\n  };\n  return (\n    <LoadingOverlay active={loading} label=\"Refreshing usage\" className=\"w-full max-w-sm rounded-xl\">\n      <Card>\n        <CardBody className=\"space-y-4\">\n          <div className=\"flex items-center justify-between\">\n            <p className=\"text-sm font-medium text-foreground\">Billing summary</p>\n            <Badge text=\"Pro plan\" variant=\"soft\" size=\"sm\" />\n          </div>\n          <div>\n            <p className=\"text-2xl font-semibold text-foreground\">$1,284.50</p>\n            <p className=\"text-xs text-muted-foreground\">Current period, Oct 1 to Oct 31</p>\n          </div>\n          <Button size=\"sm\" variant=\"outline\" iconBefore={<RefreshCw size={14} />} onClick={refresh}>\n            Refresh usage\n          </Button>\n        </CardBody>\n      </Card>\n    </LoadingOverlay>\n  );\n}"
+      "example": "function BillingSummaryDemo() {\n  const [loading, setLoading] = useState(false);\n  const refresh = () => {\n    setLoading(true);\n    setTimeout(() => setLoading(false), 1500);\n  };\n  return (\n    <LoadingOverlay active={loading} label=\"Refreshing usage\" className=\"w-full max-w-sm rounded-xl\">\n      <Card>\n        <CardBody className=\"space-y-4\">\n          <div className=\"flex items-center justify-between\">\n            <p className=\"text-sm font-medium text-foreground\">Billing summary</p>\n            <Badge text=\"Pro plan\" variant=\"soft\" size=\"sm\" />\n          </div>\n          <div>\n            <p className=\"text-2xl font-semibold text-foreground\">$1,284.50</p>\n            <p className=\"text-xs text-muted-foreground\">Current period, Oct 1 to Oct 31</p>\n          </div>\n          <Button size=\"sm\" variant=\"outline\" iconBefore={<RefreshCw size={14} />} onClick={refresh}>\n            Refresh usage\n          </Button>\n        </CardBody>\n      </Card>\n    </LoadingOverlay>\n  );\n}",
+      "deprecated": "Use <Spinner overlay> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "Menubar",
@@ -7816,7 +8743,10 @@
         }
       ],
       "extends": [],
-      "example": "function EditorMenubarDemo() {\n  const [lastAction, setLastAction] = useState(\"None\");\n  const run = (label) => () => setLastAction(label);\n  return (\n    <div className=\"space-y-3\">\n      <Menubar\n        ariaLabel=\"Document editor\"\n        menus={[\n          {\n            id: \"file\",\n            label: \"File\",\n            items: [\n              { label: \"New document\", icon: <FilePlus />, shortcut: \"Ctrl N\", onSelect: run(\"New document\") },\n              { label: \"Open...\", icon: <FolderOpen />, shortcut: \"Ctrl O\", onSelect: run(\"Open\") },\n              {\n                label: \"Export as\",\n                icon: <Download />,\n                submenu: [\n                  { label: \"PDF\", onSelect: run(\"Export PDF\") },\n                  { label: \"Word (.docx)\", onSelect: run(\"Export Word\") },\n                  { label: \"Markdown\", onSelect: run(\"Export Markdown\") },\n                ],\n              },\n              { label: \"Move to trash\", icon: <Trash2 />, danger: true, separatorBefore: true, onSelect: run(\"Move to trash\") },\n            ],\n          },\n          {\n            id: \"edit\",\n            label: \"Edit\",\n            items: [\n              { label: \"Undo\", icon: <Undo2 />, shortcut: \"Ctrl Z\", onSelect: run(\"Undo\") },\n              { label: \"Redo\", icon: <Redo2 />, shortcut: \"Ctrl Y\", disabled: true },\n              { label: \"Find and replace\", icon: <Search />, shortcut: \"Ctrl H\", separatorBefore: true, onSelect: run(\"Find and replace\") },\n            ],\n          },\n          {\n            id: \"view\",\n            label: \"View\",\n            items: [\n              { label: \"Show outline\", onSelect: run(\"Show outline\") },\n              { label: \"Full screen\", shortcut: \"F11\", onSelect: run(\"Full screen\") },\n            ],\n          },\n        ]}\n      />\n      <p className=\"text-xs text-muted-foreground\">Last action: {lastAction}</p>\n    </div>\n  );\n}"
+      "example": "import { Menubar } from \"@neuctra/ui\";\n\n<Menubar.Menu\n  menu={{ id: \"file\", label: \"File\", items: fileItems }}\n  active={openMenu === \"file\"}\n  onActivate={() => setOpenMenu(\"file\")}\n  onClose={() => setOpenMenu(null)}\n/>",
+      "parts": [
+        "Menubar.Menu"
+      ]
     },
     {
       "name": "MenubarMenu",
@@ -7926,7 +8856,9 @@
         }
       ],
       "extends": [],
-      "example": ""
+      "example": "",
+      "partOf": "Menubar",
+      "use": "Menubar.Menu"
     },
     {
       "name": "MessageList",
@@ -7987,7 +8919,9 @@
         }
       ],
       "extends": [],
-      "example": "const REPLY = \"Your Pro plan renews on December 3. You can switch to annual billing from Settings, Billing to save 20%.\";\n\nconst [messages, setMessages] = useState([\n  { id: \"m1\", role: \"assistant\", text: \"Hi Sara, how can I help with your workspace today?\" },\n]);\nconst [draft, setDraft] = useState(\"When does my plan renew?\");\nconst [streaming, setStreaming] = useState(null);\nconst timer = useRef(null);\n\nuseEffect(() => () => clearInterval(timer.current), []);\n\nconst send = (event) => {\n  event.preventDefault();\n  if (!draft.trim() || streaming) return;\n  const replyId = \\`r\\${Date.now()}\\`;\n  setMessages((current) => [\n    ...current,\n    { id: \\`u\\${Date.now()}\\`, role: \"user\", text: draft.trim() },\n    { id: replyId, role: \"assistant\", text: \"\" },\n  ]);\n  setDraft(\"\");\n  setStreaming(replyId);\n  let index = 0;\n  timer.current = setInterval(() => {\n    index += 4;\n    setMessages((current) =>\n      current.map((m) => (m.id === replyId ? { ...m, text: REPLY.slice(0, index) } : m)),\n    );\n    if (index >= REPLY.length) {\n      clearInterval(timer.current);\n      setStreaming(null);\n    }\n  }, 40);\n};\n\n<div className=\"flex w-full max-w-xl flex-col gap-3\">\n  <MessageList className=\"h-80\" streamingId={streaming ?? undefined}>\n    {messages.map((m) => (\n      <ChatMessage\n        key={m.id}\n        role={m.role}\n        author={m.role === \"assistant\" ? \"Support bot\" : \"Sara\"}\n        thinking={m.id === streaming && m.text === \"\"}\n        streaming={m.id === streaming && m.text !== \"\"}\n        copyable={m.role === \"assistant\" && m.id !== streaming}\n      >\n        {m.text}\n      </ChatMessage>\n    ))}\n  </MessageList>\n  <form onSubmit={send} className=\"flex gap-2\">\n    <Input\n      value={draft}\n      onChange={(e) => setDraft(e.target.value)}\n      placeholder=\"Ask about billing, seats or invoices\"\n      label=\"Message\"\n      labelClassName=\"sr-only\"\n      wrapperClassName=\"flex-1 space-y-0\"\n    />\n    <Button type=\"submit\" disabled={!draft.trim() || Boolean(streaming)}>Send</Button>\n  </form>\n</div>"
+      "example": "const REPLY = \"Your Pro plan renews on December 3. You can switch to annual billing from Settings, Billing to save 20%.\";\n\nconst [messages, setMessages] = useState([\n  { id: \"m1\", role: \"assistant\", text: \"Hi Sara, how can I help with your workspace today?\" },\n]);\nconst [draft, setDraft] = useState(\"When does my plan renew?\");\nconst [streaming, setStreaming] = useState(null);\nconst timer = useRef(null);\n\nuseEffect(() => () => clearInterval(timer.current), []);\n\nconst send = (event) => {\n  event.preventDefault();\n  if (!draft.trim() || streaming) return;\n  const replyId = \\`r\\${Date.now()}\\`;\n  setMessages((current) => [\n    ...current,\n    { id: \\`u\\${Date.now()}\\`, role: \"user\", text: draft.trim() },\n    { id: replyId, role: \"assistant\", text: \"\" },\n  ]);\n  setDraft(\"\");\n  setStreaming(replyId);\n  let index = 0;\n  timer.current = setInterval(() => {\n    index += 4;\n    setMessages((current) =>\n      current.map((m) => (m.id === replyId ? { ...m, text: REPLY.slice(0, index) } : m)),\n    );\n    if (index >= REPLY.length) {\n      clearInterval(timer.current);\n      setStreaming(null);\n    }\n  }, 40);\n};\n\n<div className=\"flex w-full max-w-xl flex-col gap-3\">\n  <MessageList className=\"h-80\" streamingId={streaming ?? undefined}>\n    {messages.map((m) => (\n      <ChatMessage\n        key={m.id}\n        role={m.role}\n        author={m.role === \"assistant\" ? \"Support bot\" : \"Sara\"}\n        thinking={m.id === streaming && m.text === \"\"}\n        streaming={m.id === streaming && m.text !== \"\"}\n        copyable={m.role === \"assistant\" && m.id !== streaming}\n      >\n        {m.text}\n      </ChatMessage>\n    ))}\n  </MessageList>\n  <form onSubmit={send} className=\"flex gap-2\">\n    <Input\n      value={draft}\n      onChange={(e) => setDraft(e.target.value)}\n      placeholder=\"Ask about billing, seats or invoices\"\n      label=\"Message\"\n      labelClassName=\"sr-only\"\n      wrapperClassName=\"flex-1 space-y-0\"\n    />\n    <Button type=\"submit\" disabled={!draft.trim() || Boolean(streaming)}>Send</Button>\n  </form>\n</div>",
+      "partOf": "ChatMessage",
+      "use": "ChatMessage.List"
     },
     {
       "name": "Modal",
@@ -8066,10 +9000,170 @@
           "required": false,
           "default": null,
           "description": "The `role=\"dialog\"` wrapper around `children`."
+        },
+        {
+          "name": "placement",
+          "type": "\"center\" | \"left\" | \"right\" | \"top\" | \"bottom\" | \"sheet\"",
+          "required": false,
+          "default": null,
+          "description": "Where the dialog appears. `\"center\"` (default) is the classic modal; `left`/`right`/`top`/`bottom` slide a drawer from that edge; `\"sheet\"` shows a bottom action sheet. Mode switch. placement=left|right|top|bottom: Drawer's props apply; placement=sheet: ActionSheet's props apply."
+        },
+        {
+          "name": "renderContent",
+          "type": "(close: () => void) => ReactNode",
+          "required": false,
+          "default": null,
+          "description": "(placement=left|right|top|bottom mode) Render prop for the panel content, given a `close` callback; takes priority over `children`."
+        },
+        {
+          "name": "size",
+          "type": "string",
+          "required": false,
+          "default": "\"320px\"",
+          "description": "(placement=left|right|top|bottom mode) Panel width (left/right) or height (top/bottom); any valid CSS length."
+        },
+        {
+          "name": "panelClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(placement=left|right|top|bottom mode) Applied to the sliding panel that hosts the drawer content."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(placement=sheet mode) Optional heading shown above the actions; also the dialog's accessible name."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(placement=sheet mode) Optional supporting text below the title."
+        },
+        {
+          "name": "actions",
+          "type": "ActionSheetAction[]",
+          "required": false,
+          "default": null,
+          "description": "(placement=sheet mode) Actions listed in the sheet."
+        },
+        {
+          "name": "cancelLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Cancel\"",
+          "description": "(placement=sheet mode) Label for the dismiss button."
+        },
+        {
+          "name": "hideCancel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(placement=sheet mode) Hides the separate Cancel button."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(placement=sheet mode) Styles the bottom panel."
+        },
+        {
+          "name": "headerClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(placement=sheet mode) Styles the title + description block."
+        },
+        {
+          "name": "titleClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(placement=sheet mode) Styles the title heading."
+        },
+        {
+          "name": "descriptionClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(placement=sheet mode) Styles the description text."
+        },
+        {
+          "name": "actionsClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(placement=sheet mode) Styles the list wrapping the action buttons."
+        },
+        {
+          "name": "actionClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(placement=sheet mode) Applied to every action button."
+        },
+        {
+          "name": "cancelClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(placement=sheet mode) Styles the Cancel button."
         }
       ],
       "extends": [],
-      "example": "import { useState } from 'react';\nimport {\n  Modal,\n  ModalContent,\n  ModalHeader,\n  ModalBody,\n  ModalFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Modal\n      </Button>\n\n      <Modal isOpen={open} onClose={() => setOpen(false)}>\n        <ModalContent onClose={() => setOpen(false)}>\n          <ModalHeader title=\"Modal Title\" onClose={() => setOpen(false)} />\n          <ModalBody>\n            <p>Modal content goes here</p>\n          </ModalBody>\n          <ModalFooter>\n            <Button variant=\"ghost\" onClick={() => setOpen(false)}>\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>\n              Confirm\n            </Button>\n          </ModalFooter>\n        </ModalContent>\n      </Modal>\n    </>\n  );\n}"
+      "example": "import { Modal, Button } from \"@neuctra/ui\";\n\n<Modal isOpen={open} onClose={() => setOpen(false)}>\n  <Modal.Content className=\"w-full max-w-md\">\n    <Modal.Header title=\"Rename file\" onClose={() => setOpen(false)} />\n    <Modal.Body>...</Modal.Body>\n    <Modal.Footer>\n      <Button variant=\"ghost\" onClick={() => setOpen(false)}>Cancel</Button>\n      <Modal.Button action={save} onClose={() => setOpen(false)}>\n        Save\n      </Modal.Button>\n    </Modal.Footer>\n  </Modal.Content>\n</Modal>",
+      "modes": [
+        {
+          "prop": "placement",
+          "value": "left|right|top|bottom",
+          "replaces": "Drawer",
+          "props": [
+            "isOpen",
+            "onClose",
+            "children",
+            "renderContent",
+            "size",
+            "disableOverlayClose",
+            "disableEscapeClose",
+            "ariaLabel",
+            "overlayClassName",
+            "overlayStyle",
+            "panelClassName"
+          ]
+        },
+        {
+          "prop": "placement",
+          "value": "sheet",
+          "replaces": "ActionSheet",
+          "props": [
+            "title",
+            "description",
+            "actions",
+            "cancelLabel",
+            "hideCancel",
+            "className",
+            "style",
+            "overlayClassName",
+            "headerClassName",
+            "titleClassName",
+            "descriptionClassName",
+            "actionsClassName",
+            "actionClassName",
+            "cancelClassName"
+          ]
+        }
+      ],
+      "parts": [
+        "Modal.Content",
+        "Modal.Header",
+        "Modal.Body",
+        "Modal.Footer",
+        "Modal.Button"
+      ]
     },
     {
       "name": "ModalBody",
@@ -8102,7 +9196,9 @@
         }
       ],
       "extends": [],
-      "example": "import { useState } from 'react';\nimport {\n  Modal,\n  ModalContent,\n  ModalHeader,\n  ModalBody,\n  ModalFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Modal\n      </Button>\n\n      <Modal isOpen={open} onClose={() => setOpen(false)}>\n        <ModalContent onClose={() => setOpen(false)}>\n          <ModalHeader title=\"Modal Title\" onClose={() => setOpen(false)} />\n          <ModalBody>\n            <p>Modal content goes here</p>\n          </ModalBody>\n          <ModalFooter>\n            <Button variant=\"ghost\" onClick={() => setOpen(false)}>\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>\n              Confirm\n            </Button>\n          </ModalFooter>\n        </ModalContent>\n      </Modal>\n    </>\n  );\n}"
+      "example": "import { useState } from 'react';\nimport {\n  Modal,\n  ModalContent,\n  ModalHeader,\n  ModalBody,\n  ModalFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Modal\n      </Button>\n\n      <Modal isOpen={open} onClose={() => setOpen(false)}>\n        <ModalContent onClose={() => setOpen(false)}>\n          <ModalHeader title=\"Modal Title\" onClose={() => setOpen(false)} />\n          <ModalBody>\n            <p>Modal content goes here</p>\n          </ModalBody>\n          <ModalFooter>\n            <Button variant=\"ghost\" onClick={() => setOpen(false)}>\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>\n              Confirm\n            </Button>\n          </ModalFooter>\n        </ModalContent>\n      </Modal>\n    </>\n  );\n}",
+      "partOf": "Modal",
+      "use": "Modal.Body"
     },
     {
       "name": "ModalButton",
@@ -8137,7 +9233,9 @@
       "extends": [
         "ButtonProps"
       ],
-      "example": "const [open, setOpen] = useState(false);\n\n<Button onClick={() => setOpen(true)}>\n  Delete\n</Button>\n\n<Modal isOpen={open} onClose={() => setOpen(false)}>\n  <ModalContent\n    className=\"w-full max-w-md\"\n    onClose={() => setOpen(false)}\n  >\n    <ModalHeader\n      title=\"Delete Item\"\n      onClose={() => setOpen(false)}\n      icon={<Trash2 size={18} />}\n    />\n\n    <ModalBody>\n      Are you sure you want to delete this item?\n    </ModalBody>\n\n    <ModalFooter>\n      <ModalButton\n        variant=\"ghost\"\n        onClick={() => setOpen(false)}\n      >\n        Cancel\n      </ModalButton>\n\n      <ModalButton\n        variant=\"default\"\n        className=\"bg-destructive!\"\n        onClick={() => {\n          alert(\"Deleted\");\n          setOpen(false);\n        }}\n      >\n        Confirm\n      </ModalButton>\n    </ModalFooter>\n  </ModalContent>\n</Modal>"
+      "example": "const [open, setOpen] = useState(false);\n\n<Button onClick={() => setOpen(true)}>\n  Delete\n</Button>\n\n<Modal isOpen={open} onClose={() => setOpen(false)}>\n  <ModalContent\n    className=\"w-full max-w-md\"\n    onClose={() => setOpen(false)}\n  >\n    <ModalHeader\n      title=\"Delete Item\"\n      onClose={() => setOpen(false)}\n      icon={<Trash2 size={18} />}\n    />\n\n    <ModalBody>\n      Are you sure you want to delete this item?\n    </ModalBody>\n\n    <ModalFooter>\n      <ModalButton\n        variant=\"ghost\"\n        onClick={() => setOpen(false)}\n      >\n        Cancel\n      </ModalButton>\n\n      <ModalButton\n        variant=\"default\"\n        className=\"bg-destructive!\"\n        onClick={() => {\n          alert(\"Deleted\");\n          setOpen(false);\n        }}\n      >\n        Confirm\n      </ModalButton>\n    </ModalFooter>\n  </ModalContent>\n</Modal>",
+      "partOf": "Modal",
+      "use": "Modal.Button"
     },
     {
       "name": "ModalContent",
@@ -8205,7 +9303,9 @@
         }
       ],
       "extends": [],
-      "example": "import { useState } from 'react';\nimport {\n  Modal,\n  ModalContent,\n  ModalHeader,\n  ModalBody,\n  ModalFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Modal\n      </Button>\n\n      <Modal isOpen={open} onClose={() => setOpen(false)}>\n        <ModalContent onClose={() => setOpen(false)}>\n          <ModalHeader title=\"Modal Title\" onClose={() => setOpen(false)} />\n          <ModalBody>\n            <p>Modal content goes here</p>\n          </ModalBody>\n          <ModalFooter>\n            <Button variant=\"ghost\" onClick={() => setOpen(false)}>\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>\n              Confirm\n            </Button>\n          </ModalFooter>\n        </ModalContent>\n      </Modal>\n    </>\n  );\n}"
+      "example": "import { useState } from 'react';\nimport {\n  Modal,\n  ModalContent,\n  ModalHeader,\n  ModalBody,\n  ModalFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Modal\n      </Button>\n\n      <Modal isOpen={open} onClose={() => setOpen(false)}>\n        <ModalContent onClose={() => setOpen(false)}>\n          <ModalHeader title=\"Modal Title\" onClose={() => setOpen(false)} />\n          <ModalBody>\n            <p>Modal content goes here</p>\n          </ModalBody>\n          <ModalFooter>\n            <Button variant=\"ghost\" onClick={() => setOpen(false)}>\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>\n              Confirm\n            </Button>\n          </ModalFooter>\n        </ModalContent>\n      </Modal>\n    </>\n  );\n}",
+      "partOf": "Modal",
+      "use": "Modal.Content"
     },
     {
       "name": "ModalFooter",
@@ -8238,7 +9338,9 @@
         }
       ],
       "extends": [],
-      "example": "import { useState } from 'react';\nimport {\n  Modal,\n  ModalContent,\n  ModalHeader,\n  ModalBody,\n  ModalFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Modal\n      </Button>\n\n      <Modal isOpen={open} onClose={() => setOpen(false)}>\n        <ModalContent onClose={() => setOpen(false)}>\n          <ModalHeader title=\"Modal Title\" onClose={() => setOpen(false)} />\n          <ModalBody>\n            <p>Modal content goes here</p>\n          </ModalBody>\n          <ModalFooter>\n            <Button variant=\"ghost\" onClick={() => setOpen(false)}>\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>\n              Confirm\n            </Button>\n          </ModalFooter>\n        </ModalContent>\n      </Modal>\n    </>\n  );\n}"
+      "example": "import { useState } from 'react';\nimport {\n  Modal,\n  ModalContent,\n  ModalHeader,\n  ModalBody,\n  ModalFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Modal\n      </Button>\n\n      <Modal isOpen={open} onClose={() => setOpen(false)}>\n        <ModalContent onClose={() => setOpen(false)}>\n          <ModalHeader title=\"Modal Title\" onClose={() => setOpen(false)} />\n          <ModalBody>\n            <p>Modal content goes here</p>\n          </ModalBody>\n          <ModalFooter>\n            <Button variant=\"ghost\" onClick={() => setOpen(false)}>\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>\n              Confirm\n            </Button>\n          </ModalFooter>\n        </ModalContent>\n      </Modal>\n    </>\n  );\n}",
+      "partOf": "Modal",
+      "use": "Modal.Footer"
     },
     {
       "name": "ModalHeader",
@@ -8261,6 +9363,13 @@
           "required": false,
           "default": null,
           "description": "Optional leading icon rendered before the title."
+        },
+        {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour)."
         },
         {
           "name": "onClose",
@@ -8313,7 +9422,9 @@
         }
       ],
       "extends": [],
-      "example": "import { useState } from 'react';\nimport {\n  Modal,\n  ModalContent,\n  ModalHeader,\n  ModalBody,\n  ModalFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Modal\n      </Button>\n\n      <Modal isOpen={open} onClose={() => setOpen(false)}>\n        <ModalContent onClose={() => setOpen(false)}>\n          <ModalHeader title=\"Modal Title\" onClose={() => setOpen(false)} />\n          <ModalBody>\n            <p>Modal content goes here</p>\n          </ModalBody>\n          <ModalFooter>\n            <Button variant=\"ghost\" onClick={() => setOpen(false)}>\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>\n              Confirm\n            </Button>\n          </ModalFooter>\n        </ModalContent>\n      </Modal>\n    </>\n  );\n}"
+      "example": "import { useState } from 'react';\nimport {\n  Modal,\n  ModalContent,\n  ModalHeader,\n  ModalBody,\n  ModalFooter,\n  Button\n} from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>\n        Open Modal\n      </Button>\n\n      <Modal isOpen={open} onClose={() => setOpen(false)}>\n        <ModalContent onClose={() => setOpen(false)}>\n          <ModalHeader title=\"Modal Title\" onClose={() => setOpen(false)} />\n          <ModalBody>\n            <p>Modal content goes here</p>\n          </ModalBody>\n          <ModalFooter>\n            <Button variant=\"ghost\" onClick={() => setOpen(false)}>\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>\n              Confirm\n            </Button>\n          </ModalFooter>\n        </ModalContent>\n      </Modal>\n    </>\n  );\n}",
+      "partOf": "Modal",
+      "use": "Modal.Header"
     },
     {
       "name": "ModalTriggerButton",
@@ -8348,7 +9459,10 @@
       "extends": [
         "ButtonProps"
       ],
-      "example": ""
+      "example": "",
+      "deprecated": "Keep your own open state and render <Modal isOpen onClose>. Kept for 1.x, removed in 2.0.",
+      "partOf": "Modal",
+      "use": "ModalTriggerButton"
     },
     {
       "name": "NotificationCenter",
@@ -8476,6 +9590,13 @@
           "required": false,
           "default": null,
           "description": "Styles every notification row."
+        },
+        {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style of every row's icon: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour). An item's own `iconVariant` wins."
         }
       ],
       "extends": [
@@ -8752,7 +9873,7 @@
         }
       ],
       "extends": [],
-      "example": "const steps = [\n  { target: '[data-tour=\"new-project\"]', title: \"Create your first project\", content: \"Projects group your boards, docs and automations in one place.\", placement: \"bottom\" },\n  { target: '[data-tour=\"search\"]', title: \"Find anything fast\", content: \"Search across projects, people and files. Press / from anywhere.\", placement: \"bottom\" },\n  { target: '[data-tour=\"settings\"]', title: \"Invite your team\", content: \"Add teammates and set roles from workspace settings.\", placement: \"left\" },\n];\n\nconst [open, setOpen] = useState(false);\nconst [finished, setFinished] = useState(false);\n\n<div className=\"w-full space-y-4\">\n  <Card padding=\"sm\" className=\"w-full\">\n    <CardBody className=\"flex flex-wrap items-center justify-between gap-3\">\n      <p className=\"text-sm font-semibold text-foreground\">Acme Workspace</p>\n      <div className=\"flex flex-wrap items-center gap-2\">\n        <Button size=\"sm\" iconBefore={<Plus />} data-tour=\"new-project\">New project</Button>\n        <Button size=\"sm\" variant=\"outline\" iconBefore={<Search />} data-tour=\"search\">Search</Button>\n        <IconButton variant=\"ghost\" size=\"sm\" icon={<Settings />} aria-label=\"Settings\" data-tour=\"settings\" />\n      </div>\n    </CardBody>\n  </Card>\n  <div className=\"flex items-center gap-3\">\n    <Button variant=\"outline\" size=\"sm\" onClick={() => setOpen(true)}>Start product tour</Button>\n    {finished && <span className=\"text-sm text-muted-foreground\">Tour completed</span>}\n  </div>\n  <OnboardingTour steps={steps} open={open} onOpenChange={setOpen} onFinish={() => setFinished(true)} />\n</div>"
+      "example": "const steps = [\n  { target: '[data-tour=\"new-project\"]', title: \"Create your first project\", content: \"Projects group your boards, docs and automations in one place.\", placement: \"bottom\" },\n  { target: '[data-tour=\"search\"]', title: \"Find anything fast\", content: \"Search across projects, people and files. Press / from anywhere.\", placement: \"bottom\" },\n  { target: '[data-tour=\"settings\"]', title: \"Invite your team\", content: \"Add teammates and set roles from workspace settings.\", placement: \"left\" },\n];\n\nconst [open, setOpen] = useState(false);\nconst [finished, setFinished] = useState(false);\n\n<div className=\"w-full space-y-4\">\n  <Card padding=\"sm\" className=\"w-full\">\n    <CardBody className=\"flex flex-wrap items-center justify-between gap-3\">\n      <p className=\"text-sm font-semibold text-foreground\">Acme Workspace</p>\n      <div className=\"flex flex-wrap items-center gap-2\">\n        <Button size=\"sm\" iconBefore={<Plus />} data-tour=\"new-project\">New project</Button>\n        <Button size=\"sm\" variant=\"outline\" iconBefore={<Search />} data-tour=\"search\">Search</Button>\n        <Button variant=\"ghost\" size=\"sm\" icon={<Settings />} aria-label=\"Settings\" data-tour=\"settings\" />\n      </div>\n    </CardBody>\n  </Card>\n  <div className=\"flex items-center gap-3\">\n    <Button variant=\"outline\" size=\"sm\" onClick={() => setOpen(true)}>Start product tour</Button>\n    {finished && <span className=\"text-sm text-muted-foreground\">Tour completed</span>}\n  </div>\n  <OnboardingTour steps={steps} open={open} onOpenChange={setOpen} onFinish={() => setFinished(true)} />\n</div>"
     },
     {
       "name": "Pagination",
@@ -9067,10 +10188,42 @@
           "required": false,
           "default": null,
           "description": "Inline styles for the floating panel, merged with its computed position."
+        },
+        {
+          "name": "openOn",
+          "type": "\"click\" | \"hover\"",
+          "required": false,
+          "default": null,
+          "description": "What opens the panel: `\"click\"` (default) toggles on click; `\"hover\"` opens on hover/focus with a delay. Mode switch. openOn=hover: HoverCard's props apply."
+        },
+        {
+          "name": "openDelay",
+          "type": "number",
+          "required": false,
+          "default": "300",
+          "description": "(openOn=hover mode) Delay before opening, in milliseconds."
+        },
+        {
+          "name": "closeDelay",
+          "type": "number",
+          "required": false,
+          "default": "150",
+          "description": "(openOn=hover mode) Delay before closing, in milliseconds."
         }
       ],
       "extends": [],
-      "example": "<Popover trigger={<Button size=\"sm\">Open popover</Button>}>\n  <p className=\"font-medium text-foreground mb-1\">Team plan</p>\n  <p className=\"text-muted-foreground text-xs\">\n    Unlimited projects, priority support and SSO.\n  </p>\n</Popover>"
+      "example": "<Popover trigger={<Button size=\"sm\">Open popover</Button>}>\n  <p className=\"font-medium text-foreground mb-1\">Team plan</p>\n  <p className=\"text-muted-foreground text-xs\">\n    Unlimited projects, priority support and SSO.\n  </p>\n</Popover>",
+      "modes": [
+        {
+          "prop": "openOn",
+          "value": "hover",
+          "replaces": "HoverCard",
+          "props": [
+            "openDelay",
+            "closeDelay"
+          ]
+        }
+      ]
     },
     {
       "name": "Price",
@@ -9198,10 +10351,39 @@
           "required": false,
           "default": null,
           "description": "Styles the installment line."
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Caption shown above the amount, e.g. \"Sale price\". When set, Price renders inside a compact bordered card (the former `PriceTag` layout). Mode switch. label=(any): PriceTag's props apply."
+        },
+        {
+          "name": "labelClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Styles the caption. Only used when `label` is set."
+        },
+        {
+          "name": "priceClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Styles the inner price row. Only used when `label` is set."
         }
       ],
       "extends": [],
-      "example": "<Price value={49} />\n<Price value={1299.5} currency=\"EUR\" locale=\"de-DE\" />\n<Price value={4800} currency=\"JPY\" locale=\"ja-JP\" />"
+      "example": "<Price value={49} />\n<Price value={1299.5} currency=\"EUR\" locale=\"de-DE\" />\n<Price value={4800} currency=\"JPY\" locale=\"ja-JP\" />",
+      "modes": [
+        {
+          "prop": "label",
+          "value": "(any)",
+          "replaces": "PriceTag",
+          "props": []
+        }
+      ]
     },
     {
       "name": "PriceTag",
@@ -9210,33 +10392,10 @@
       "category": "data-display",
       "propsInterface": "PriceTagProps",
       "description": "Locale-aware price display for product pages, carts and pricing tables. Handles currencies, comparison prices, savings badges, billing periods and installment text.",
-      "props": [
-        {
-          "name": "label",
-          "type": "React.ReactNode",
-          "required": false,
-          "default": null,
-          "description": "Optional caption shown above the amount, e.g. \"Sale price\"."
-        },
-        {
-          "name": "labelClassName",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "description": "Styles the caption."
-        },
-        {
-          "name": "priceClassName",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "description": "Styles the inner `Price` root."
-        }
-      ],
-      "extends": [
-        "PriceProps"
-      ],
-      "example": "<PriceTag label=\"Sale price\" value={189} compareAt={249} showSavings size=\"sm\" />\n<PriceTag label=\"Order total\" value={1043.2} />"
+      "props": [],
+      "extends": [],
+      "example": "<PriceTag label=\"Sale price\" value={189} compareAt={249} showSavings size=\"sm\" />\n<PriceTag label=\"Order total\" value={1043.2} />",
+      "deprecated": "Use <Price label=...> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "Progress",
@@ -9710,7 +10869,8 @@
       "extends": [
         "Omit<React.HTMLAttributes<HTMLDivElement>, \"onChange\" | \"defaultValue\">"
       ],
-      "example": "<RangeSlider label=\"Team size\" min={1} max={50} defaultValue={[5, 20]} />"
+      "example": "<RangeSlider label=\"Team size\" min={1} max={50} defaultValue={[5, 20]} />",
+      "deprecated": "Use <Slider range> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "Rating",
@@ -9861,7 +11021,7 @@
           "description": "Disables dragging and keyboard resizing."
         },
         {
-          "name": "\"aria-label\"",
+          "name": "aria-label",
           "type": "string",
           "required": false,
           "default": null,
@@ -9892,7 +11052,9 @@
       "extends": [
         "React.HTMLAttributes<HTMLDivElement>"
       ],
-      "example": "<div className=\"h-96 overflow-hidden rounded-xl border border-border sm:h-64\">\n  <ResizablePanelGroup stackBelow={480}>\n    <ResizablePanel defaultSize={40} minSize={25}>\n      <ul className=\"h-full divide-y divide-border bg-card\">\n        {emails.map((email) => (\n          <li key={email.subject} className=\"min-w-0 px-4 py-3\">\n            <div className=\"flex items-baseline justify-between gap-2\">\n              <p className=\"truncate text-sm font-medium text-foreground\">{email.from}</p>\n              <span className=\"shrink-0 whitespace-nowrap text-xs text-muted-foreground\">{email.time}</span>\n            </div>\n            <p className=\"truncate text-xs text-secondary\">{email.subject}</p>\n          </li>\n        ))}\n      </ul>\n    </ResizablePanel>\n    <ResizableHandle />\n    <ResizablePanel minSize={30}>\n      <div className=\"space-y-2 p-4\">\n        <p className=\"text-sm font-semibold text-foreground\">Q4 roadmap review</p>\n        <p className=\"text-sm text-secondary\">\n          Hi team, sharing the draft roadmap ahead of Thursday. Please add comments by Wednesday noon.\n        </p>\n      </div>\n    </ResizablePanel>\n  </ResizablePanelGroup>\n</div>"
+      "example": "<div className=\"h-96 overflow-hidden rounded-xl border border-border sm:h-64\">\n  <ResizablePanelGroup stackBelow={480}>\n    <ResizablePanel defaultSize={40} minSize={25}>\n      <ul className=\"h-full divide-y divide-border bg-card\">\n        {emails.map((email) => (\n          <li key={email.subject} className=\"min-w-0 px-4 py-3\">\n            <div className=\"flex items-baseline justify-between gap-2\">\n              <p className=\"truncate text-sm font-medium text-foreground\">{email.from}</p>\n              <span className=\"shrink-0 whitespace-nowrap text-xs text-muted-foreground\">{email.time}</span>\n            </div>\n            <p className=\"truncate text-xs text-secondary\">{email.subject}</p>\n          </li>\n        ))}\n      </ul>\n    </ResizablePanel>\n    <ResizableHandle />\n    <ResizablePanel minSize={30}>\n      <div className=\"space-y-2 p-4\">\n        <p className=\"text-sm font-semibold text-foreground\">Q4 roadmap review</p>\n        <p className=\"text-sm text-secondary\">\n          Hi team, sharing the draft roadmap ahead of Thursday. Please add comments by Wednesday noon.\n        </p>\n      </div>\n    </ResizablePanel>\n  </ResizablePanelGroup>\n</div>",
+      "partOf": "ResizablePanelGroup",
+      "use": "ResizablePanelGroup.Handle"
     },
     {
       "name": "ResizablePanel",
@@ -9955,7 +11117,9 @@
       "extends": [
         "React.HTMLAttributes<HTMLDivElement>"
       ],
-      "example": "<div className=\"h-96 overflow-hidden rounded-xl border border-border sm:h-64\">\n  <ResizablePanelGroup stackBelow={480}>\n    <ResizablePanel defaultSize={40} minSize={25}>\n      <ul className=\"h-full divide-y divide-border bg-card\">\n        {emails.map((email) => (\n          <li key={email.subject} className=\"min-w-0 px-4 py-3\">\n            <div className=\"flex items-baseline justify-between gap-2\">\n              <p className=\"truncate text-sm font-medium text-foreground\">{email.from}</p>\n              <span className=\"shrink-0 whitespace-nowrap text-xs text-muted-foreground\">{email.time}</span>\n            </div>\n            <p className=\"truncate text-xs text-secondary\">{email.subject}</p>\n          </li>\n        ))}\n      </ul>\n    </ResizablePanel>\n    <ResizableHandle />\n    <ResizablePanel minSize={30}>\n      <div className=\"space-y-2 p-4\">\n        <p className=\"text-sm font-semibold text-foreground\">Q4 roadmap review</p>\n        <p className=\"text-sm text-secondary\">\n          Hi team, sharing the draft roadmap ahead of Thursday. Please add comments by Wednesday noon.\n        </p>\n      </div>\n    </ResizablePanel>\n  </ResizablePanelGroup>\n</div>"
+      "example": "import { ResizablePanelGroup } from \"@neuctra/ui\";\n\n<ResizablePanelGroup>\n  <ResizablePanelGroup.Panel defaultSize={30} minSize={20}>\n    Sidebar\n  </ResizablePanelGroup.Panel>\n  <ResizablePanelGroup.Handle withHandle />\n  <ResizablePanelGroup.Panel minSize={40}>Content</ResizablePanelGroup.Panel>\n</ResizablePanelGroup>",
+      "partOf": "ResizablePanelGroup",
+      "use": "ResizablePanelGroup.Panel"
     },
     {
       "name": "ResizablePanelGroup",
@@ -10011,7 +11175,11 @@
       "extends": [
         "React.HTMLAttributes<HTMLDivElement>"
       ],
-      "example": "<div className=\"h-96 overflow-hidden rounded-xl border border-border sm:h-64\">\n  <ResizablePanelGroup stackBelow={480}>\n    <ResizablePanel defaultSize={40} minSize={25}>\n      <ul className=\"h-full divide-y divide-border bg-card\">\n        {emails.map((email) => (\n          <li key={email.subject} className=\"min-w-0 px-4 py-3\">\n            <div className=\"flex items-baseline justify-between gap-2\">\n              <p className=\"truncate text-sm font-medium text-foreground\">{email.from}</p>\n              <span className=\"shrink-0 whitespace-nowrap text-xs text-muted-foreground\">{email.time}</span>\n            </div>\n            <p className=\"truncate text-xs text-secondary\">{email.subject}</p>\n          </li>\n        ))}\n      </ul>\n    </ResizablePanel>\n    <ResizableHandle />\n    <ResizablePanel minSize={30}>\n      <div className=\"space-y-2 p-4\">\n        <p className=\"text-sm font-semibold text-foreground\">Q4 roadmap review</p>\n        <p className=\"text-sm text-secondary\">\n          Hi team, sharing the draft roadmap ahead of Thursday. Please add comments by Wednesday noon.\n        </p>\n      </div>\n    </ResizablePanel>\n  </ResizablePanelGroup>\n</div>"
+      "example": "import { ResizablePanelGroup } from \"@neuctra/ui\";\n\n<ResizablePanelGroup>\n  <ResizablePanelGroup.Panel defaultSize={30} minSize={20}>\n    Sidebar\n  </ResizablePanelGroup.Panel>\n  <ResizablePanelGroup.Handle withHandle />\n  <ResizablePanelGroup.Panel minSize={40}>Content</ResizablePanelGroup.Panel>\n</ResizablePanelGroup>",
+      "parts": [
+        "ResizablePanelGroup.Panel",
+        "ResizablePanelGroup.Handle"
+      ]
     },
     {
       "name": "ScrollArea",
@@ -10461,10 +11629,165 @@
           "required": false,
           "default": null,
           "description": "Inline styles for each option item."
+        },
+        {
+          "name": "combobox",
+          "type": "boolean",
+          "required": false,
+          "description": "Mode switch. combobox=true: Combobox's props apply."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string | string[]) => void",
+          "required": false,
+          "default": null,
+          "description": "(combobox=true mode) Fired with the next value whenever the selection changes."
+        },
+        {
+          "name": "loadOptions",
+          "type": "(query: string) => Promise<ComboboxOption[]>",
+          "required": false,
+          "default": null,
+          "description": "(combobox=true mode) Async option loader, called (debounced) whenever the search query changes while open."
+        },
+        {
+          "name": "loadDebounce",
+          "type": "number",
+          "required": false,
+          "default": "250",
+          "description": "(combobox=true mode) Delay in ms before `loadOptions` is called after typing."
+        },
+        {
+          "name": "creatable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(combobox=true mode) Shows a \"Create ...\" row for queries without an exact match."
+        },
+        {
+          "name": "onCreate",
+          "type": "(value: string) => void",
+          "required": false,
+          "default": null,
+          "description": "(combobox=true mode) Fired when a new value is created; `onChange` also receives it."
+        },
+        {
+          "name": "groupBy",
+          "type": "(option: ComboboxOption) => string",
+          "required": false,
+          "default": null,
+          "description": "(combobox=true mode) Groups options by the string returned from this function. Falls back to `option.group`."
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(combobox=true mode) Shows a clear button while something is selected."
+        },
+        {
+          "name": "emptyMessage",
+          "type": "string",
+          "required": false,
+          "default": "\"No options found\"",
+          "description": "(combobox=true mode) Text shown when no option matches."
+        },
+        {
+          "name": "loadingMessage",
+          "type": "string",
+          "required": false,
+          "default": "\"Loading...\"",
+          "description": "(combobox=true mode) Text shown while `loadOptions` is pending and nothing is loaded yet."
+        },
+        {
+          "name": "fieldClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(combobox=true mode) Additional classes for the bordered field that wraps chips and the input."
+        },
+        {
+          "name": "inputClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(combobox=true mode) Additional classes for the text input."
+        },
+        {
+          "name": "optionClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(combobox=true mode) Additional classes for each option row."
+        },
+        {
+          "name": "groupLabelClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(combobox=true mode) Additional classes for group headings."
+        },
+        {
+          "name": "chipClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(combobox=true mode) Additional classes for each selected-value chip in multiple mode."
+        },
+        {
+          "name": "fieldStyle",
+          "type": "React.CSSProperties",
+          "required": false,
+          "default": null,
+          "description": "(combobox=true mode) Inline styles for the bordered field."
         }
       ],
       "extends": [],
-      "example": "import { useState } from 'react';\nimport { Select } from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [value, setValue] = useState('');\n\n  const options = [\n    { label: 'Option 1', value: '1' },\n    { label: 'Option 2', value: '2' },\n    { label: 'Option 3', value: '3' }\n  ];\n\n  return (\n    <Select\n      options={options}\n      value={value}\n      onValueChange={setValue}\n      placeholder=\"Choose an option\"\n    />\n  );\n}"
+      "example": "import { useState } from 'react';\nimport { Select } from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [value, setValue] = useState('');\n\n  const options = [\n    { label: 'Option 1', value: '1' },\n    { label: 'Option 2', value: '2' },\n    { label: 'Option 3', value: '3' }\n  ];\n\n  return (\n    <Select\n      options={options}\n      value={value}\n      onValueChange={setValue}\n      placeholder=\"Choose an option\"\n    />\n  );\n}",
+      "modes": [
+        {
+          "prop": "combobox",
+          "value": "true",
+          "replaces": "Combobox",
+          "props": [
+            "value",
+            "defaultValue",
+            "onChange",
+            "options",
+            "loadOptions",
+            "loadDebounce",
+            "multiple",
+            "creatable",
+            "onCreate",
+            "searchable",
+            "groupBy",
+            "placeholder",
+            "label",
+            "helperText",
+            "error",
+            "success",
+            "required",
+            "disabled",
+            "size",
+            "clearable",
+            "name",
+            "emptyMessage",
+            "loadingMessage",
+            "maxDropdownHeight",
+            "labelClassName",
+            "fieldClassName",
+            "inputClassName",
+            "dropdownClassName",
+            "optionClassName",
+            "groupLabelClassName",
+            "chipClassName",
+            "emptyClassName",
+            "helperClassName",
+            "fieldStyle",
+            "dropdownStyle"
+          ]
+        }
+      ]
     },
     {
       "name": "SettingRow",
@@ -10508,6 +11831,13 @@
           "required": false,
           "default": null,
           "description": "Optional leading icon shown before the label."
+        },
+        {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour)."
         },
         {
           "name": "disabled",
@@ -10704,6 +12034,13 @@
           "required": false,
           "default": null,
           "description": "Styles the active item (applied after `itemClassName`)."
+        },
+        {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour). Applies to every item icon."
         },
         {
           "name": "iconClassName",
@@ -10970,12 +12307,122 @@
           "required": false,
           "default": null,
           "description": "Applied to each individual tick mark."
+        },
+        {
+          "name": "range",
+          "type": "boolean",
+          "required": false,
+          "description": "Mode switch. range=true: RangeSlider's props apply."
+        },
+        {
+          "name": "onChangeEnd",
+          "type": "(value: [number, number]) => void",
+          "required": false,
+          "default": null,
+          "description": "(range=true mode) Fired once when the user releases a handle (pointer up or key up)."
+        },
+        {
+          "name": "minDistance",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "(range=true mode) Smallest allowed gap between the two handles."
+        },
+        {
+          "name": "minLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Minimum value\"",
+          "description": "(range=true mode) Accessible label for the lower handle."
+        },
+        {
+          "name": "maxLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Maximum value\"",
+          "description": "(range=true mode) Accessible label for the upper handle."
+        },
+        {
+          "name": "showValues",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "(range=true mode) Shows the formatted values above the track."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(range=true mode) Disables both handles."
+        },
+        {
+          "name": "name",
+          "type": "[string, string]",
+          "required": false,
+          "default": null,
+          "description": "(range=true mode) Form field names for the lower and upper values."
+        },
+        {
+          "name": "trackClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(range=true mode) Additional classes for the background track."
+        },
+        {
+          "name": "rangeClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(range=true mode) Additional classes for the filled range between the handles."
+        },
+        {
+          "name": "thumbClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(range=true mode) Additional classes for both native range inputs (style handles with `[&::-webkit-slider-thumb]:` variants)."
         }
       ],
       "extends": [
         "Omit<\n    React.InputHTMLAttributes<HTMLInputElement>,\n    \"value\" | \"defaultValue\" | \"onChange\" | \"size\" | \"type\"\n  >"
       ],
-      "example": "const [value, setValue] = useState(40);\n\n<Slider\n  label=\"Volume\"\n  value={value}\n  onChange={setValue}\n  showValue\n  formatValue={(v) => \\`\\${v}%\\"
+      "example": "const [value, setValue] = useState(40);\n\n<Slider\n  label=\"Volume\"\n  value={value}\n  onChange={setValue}\n  showValue\n  formatValue={(v) => \\`\\${v}%\\",
+      "modes": [
+        {
+          "prop": "range",
+          "value": "true",
+          "replaces": "RangeSlider",
+          "props": [
+            "value",
+            "defaultValue",
+            "onChange",
+            "onChangeEnd",
+            "min",
+            "max",
+            "step",
+            "minDistance",
+            "formatValue",
+            "marks",
+            "minLabel",
+            "maxLabel",
+            "label",
+            "showValues",
+            "size",
+            "disabled",
+            "name",
+            "labelRowClassName",
+            "labelClassName",
+            "valueClassName",
+            "trackClassName",
+            "rangeClassName",
+            "thumbClassName",
+            "marksClassName",
+            "markClassName"
+          ]
+        }
+      ]
     },
     {
       "name": "Sparkline",
@@ -11122,12 +12569,117 @@
           "required": false,
           "default": null,
           "description": "Applied to the visually-hidden (sr-only) accessible label."
+        },
+        {
+          "name": "overlay",
+          "type": "boolean",
+          "required": false,
+          "description": "Mode switch. overlay=true: LoadingOverlay's props apply."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "(overlay=true mode) Shows the scrim while true; `children` stay mounted either way."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(overlay=true mode) Optional secondary line shown under the label."
+        },
+        {
+          "name": "spinner",
+          "type": "React.ReactNode",
+          "required": false,
+          "default": null,
+          "description": "(overlay=true mode) Custom spinner node; pass `null` to show only the label."
+        },
+        {
+          "name": "spinnerSize",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+          "required": false,
+          "default": "\"lg\"",
+          "description": "(overlay=true mode) Size of the built-in spinner."
+        },
+        {
+          "name": "blur",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "(overlay=true mode) Blurs the covered content."
+        },
+        {
+          "name": "fullScreen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(overlay=true mode) Covers the whole viewport instead of just this region."
+        },
+        {
+          "name": "blockInteraction",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "(overlay=true mode) Makes covered content unreachable by Tab and pointer while active."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false,
+          "default": null,
+          "description": "(overlay=true mode) Region covered by the scrim."
+        },
+        {
+          "name": "scrimClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(overlay=true mode) Styles the scrim layer."
+        },
+        {
+          "name": "contentClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(overlay=true mode) Styles the label/spinner stack inside the scrim."
+        },
+        {
+          "name": "descriptionClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(overlay=true mode) Styles the description text."
         }
       ],
       "extends": [
         "React.HTMLAttributes<HTMLSpanElement>"
       ],
-      "example": "<Spinner size=\"xs\" />\n<Spinner size=\"sm\" />\n<Spinner size=\"md\" />\n<Spinner size=\"lg\" />\n<Spinner size=\"xl\" />"
+      "example": "<Spinner size=\"xs\" />\n<Spinner size=\"sm\" />\n<Spinner size=\"md\" />\n<Spinner size=\"lg\" />\n<Spinner size=\"xl\" />",
+      "modes": [
+        {
+          "prop": "overlay",
+          "value": "true",
+          "replaces": "LoadingOverlay",
+          "props": [
+            "active",
+            "label",
+            "description",
+            "spinner",
+            "spinnerSize",
+            "blur",
+            "fullScreen",
+            "blockInteraction",
+            "children",
+            "scrimClassName",
+            "contentClassName",
+            "labelClassName",
+            "descriptionClassName"
+          ]
+        }
+      ]
     },
     {
       "name": "Stat",
@@ -11157,6 +12709,13 @@
           "required": false,
           "default": null,
           "description": "Icon shown in a tinted square next to the label."
+        },
+        {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour)."
         },
         {
           "name": "trend",
@@ -11351,7 +12910,8 @@
       "extends": [
         "Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">"
       ],
-      "example": "const [step, setStep] = useState(1);\n\n<Stepper\n  steps={[\n    { label: \"Cart\", description: \"Review items\" },\n    { label: \"Shipping\", description: \"Address & method\" },\n    { label: \"Payment\", description: \"Card details\" },\n    { label: \"Done\" },\n  ]}\n  activeStep={step}\n  onStepClick={setStep}\n/>"
+      "example": "const [step, setStep] = useState(1);\n\n<Stepper\n  steps={[\n    { label: \"Cart\", description: \"Review items\" },\n    { label: \"Shipping\", description: \"Address & method\" },\n    { label: \"Payment\", description: \"Card details\" },\n    { label: \"Done\" },\n  ]}\n  activeStep={step}\n  onStepClick={setStep}\n/>",
+      "deprecated": "Use <Wizard stepsOnly> instead (Wizard still renders it internally). Kept for 1.x, removed in 2.0."
     },
     {
       "name": "SwipeActions",
@@ -11655,7 +13215,8 @@
         }
       ],
       "extends": [],
-      "example": "import { useState } from 'react';\nimport { Switch } from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [checked, setChecked] = useState(false);\n\n  return (\n    <Switch\n      mode=\"single\"\n      label=\"Enable notifications\"\n      checked={checked}\n      onCheckedChange={setChecked}\n    />\n  );\n}"
+      "example": "import { useState } from 'react';\nimport { Switch } from '@neuctra/ui';\n\nfunction BasicExample() {\n  const [checked, setChecked] = useState(false);\n\n  return (\n    <Switch\n      mode=\"single\"\n      label=\"Enable notifications\"\n      checked={checked}\n      onCheckedChange={setChecked}\n    />\n  );\n}",
+      "deprecated": "Use <Checkbox appearance=\"switch\"> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "Tab",
@@ -11737,7 +13298,9 @@
         }
       ],
       "extends": [],
-      "example": "import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Tabs>\n      <TabList>\n        <Tab index={0}>Overview</Tab>\n        <Tab index={1}>Settings</Tab>\n        <Tab index={2}>Profile</Tab>\n      </TabList>\n      <TabPanels>\n        <TabPanel index={0}>\n          <div className=\"p-6\">Overview content</div>\n        </TabPanel>\n        <TabPanel index={1}>\n          <div className=\"p-6\">Settings content</div>\n        </TabPanel>\n        <TabPanel index={2}>\n          <div className=\"p-6\">Profile content</div>\n        </TabPanel>\n      </TabPanels>\n    </Tabs>\n  );\n}"
+      "example": "import { Tabs } from \"@neuctra/ui\";\n\n<Tabs defaultActive={0}>\n  <Tabs.List>\n    <Tabs.Tab index={0}>Overview</Tabs.Tab>\n    <Tabs.Tab index={1}>Settings</Tabs.Tab>\n  </Tabs.List>\n  <Tabs.Panels>\n    <Tabs.Panel index={0}>Overview content</Tabs.Panel>\n    <Tabs.Panel index={1}>Settings content</Tabs.Panel>\n  </Tabs.Panels>\n</Tabs>",
+      "partOf": "Tabs",
+      "use": "Tabs.Tab"
     },
     {
       "name": "Table",
@@ -11816,10 +13379,251 @@
           "required": false,
           "default": "false",
           "description": "Uses smaller text in the table; does not by itself change TH/TD cell padding — set dense on individual cells for that."
+        },
+        {
+          "name": "columns",
+          "type": "DataTableColumn<T>[]",
+          "required": false,
+          "description": "Mode switch. columns=(with data): DataTable's props apply."
+        },
+        {
+          "name": "data",
+          "type": "T[]",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Rows to display."
+        },
+        {
+          "name": "getRowId",
+          "type": "(row: T, index: number) => string",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Returns a stable id for a row; defaults to its `id` field or its index."
+        },
+        {
+          "name": "sortable",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Enables header sorting for columns whose `sortable` is not `false`."
+        },
+        {
+          "name": "sort",
+          "type": "DataTableSort | null",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Controlled sort state. Pass `null` for unsorted."
+        },
+        {
+          "name": "defaultSort",
+          "type": "DataTableSort | null",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Initial sort state in uncontrolled mode."
+        },
+        {
+          "name": "onSort",
+          "type": "(sort: DataTableSort) => void",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Fired with the next sort state when a sortable header is clicked."
+        },
+        {
+          "name": "manualSort",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Skips client-side sorting, for when `data` is already sorted by the server."
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Shows a leading selection checkbox column."
+        },
+        {
+          "name": "selectedIds",
+          "type": "string[]",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Controlled selected row ids. Omit for internal selection state."
+        },
+        {
+          "name": "defaultSelectedIds",
+          "type": "string[]",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Initial selected row ids in uncontrolled mode."
+        },
+        {
+          "name": "onSelectedIdsChange",
+          "type": "(ids: string[]) => void",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Fired with the full selection whenever it changes."
+        },
+        {
+          "name": "pagination",
+          "type": "{ /** Current page, 1-based. */ page: number; /** Total number of pages. */ totalPages: number; /** Fired with the requested page. */ onPageChange: (page: number) => void; }",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Page controls shown below the table when provided."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Replaces the body with placeholder rows while true."
+        },
+        {
+          "name": "loadingRows",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Number of placeholder rows shown while loading."
+        },
+        {
+          "name": "emptyState",
+          "type": "React.ReactNode",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Content shown when `data` is empty."
+        },
+        {
+          "name": "onRowClick",
+          "type": "(row: T, index: number) => void",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Fired when a body row is activated by click, Enter, or Space."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Cell padding and text size."
+        },
+        {
+          "name": "stickyHeader",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Keeps the header visible while the body scrolls. Combine with `maxHeight`."
+        },
+        {
+          "name": "maxHeight",
+          "type": "string | number",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Maximum height of the scroll area; numbers are treated as pixels."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Accessible table caption. Rendered visually hidden."
+        },
+        {
+          "name": "getRowLabel",
+          "type": "(row: T, index: number) => string",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Accessible label for a row's selection checkbox. Defaults to \"Select row N\"."
+        },
+        {
+          "name": "headerClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Additional classes for the `<thead>` element."
+        },
+        {
+          "name": "headerCellClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Additional classes for every header cell."
+        },
+        {
+          "name": "rowClassName",
+          "type": "string | ((row: T, index: number) => string | undefined)",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Additional classes for every body row, or a function returning them per row."
+        },
+        {
+          "name": "cellClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Additional classes for every body cell."
+        },
+        {
+          "name": "emptyClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Additional classes for the empty-state cell."
+        },
+        {
+          "name": "footerClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(columns=(with data) mode) Additional classes for the pagination footer."
         }
       ],
       "extends": [],
-      "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}"
+      "example": "import { Table } from \"@neuctra/ui\";\n\n<Table>\n  <Table.Head>\n    <Table.Row>\n      <Table.Th>Name</Table.Th>\n      <Table.Th>Role</Table.Th>\n    </Table.Row>\n  </Table.Head>\n  <Table.Body>\n    <Table.Row>\n      <Table.Td>Sara Ali</Table.Td>\n      <Table.Td>Designer</Table.Td>\n    </Table.Row>\n  </Table.Body>\n</Table>",
+      "modes": [
+        {
+          "prop": "columns",
+          "value": "(with data)",
+          "replaces": "DataTable",
+          "props": [
+            "columns",
+            "data",
+            "getRowId",
+            "sortable",
+            "sort",
+            "defaultSort",
+            "onSort",
+            "manualSort",
+            "selectable",
+            "selectedIds",
+            "defaultSelectedIds",
+            "onSelectedIdsChange",
+            "pagination",
+            "loading",
+            "loadingRows",
+            "emptyState",
+            "onRowClick",
+            "size",
+            "striped",
+            "stickyHeader",
+            "maxHeight",
+            "caption",
+            "getRowLabel",
+            "tableClassName",
+            "headerClassName",
+            "headerCellClassName",
+            "rowClassName",
+            "cellClassName",
+            "emptyClassName",
+            "footerClassName"
+          ]
+        }
+      ],
+      "parts": [
+        "Table.Head",
+        "Table.Body",
+        "Table.Row",
+        "Table.Th",
+        "Table.Td"
+      ]
     },
     {
       "name": "TableOfContents",
@@ -12006,7 +13810,9 @@
         }
       ],
       "extends": [],
-      "example": "import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Tabs>\n      <TabList>\n        <Tab index={0}>Overview</Tab>\n        <Tab index={1}>Settings</Tab>\n        <Tab index={2}>Profile</Tab>\n      </TabList>\n      <TabPanels>\n        <TabPanel index={0}>\n          <div className=\"p-6\">Overview content</div>\n        </TabPanel>\n        <TabPanel index={1}>\n          <div className=\"p-6\">Settings content</div>\n        </TabPanel>\n        <TabPanel index={2}>\n          <div className=\"p-6\">Profile content</div>\n        </TabPanel>\n      </TabPanels>\n    </Tabs>\n  );\n}"
+      "example": "import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Tabs>\n      <TabList>\n        <Tab index={0}>Overview</Tab>\n        <Tab index={1}>Settings</Tab>\n        <Tab index={2}>Profile</Tab>\n      </TabList>\n      <TabPanels>\n        <TabPanel index={0}>\n          <div className=\"p-6\">Overview content</div>\n        </TabPanel>\n        <TabPanel index={1}>\n          <div className=\"p-6\">Settings content</div>\n        </TabPanel>\n        <TabPanel index={2}>\n          <div className=\"p-6\">Profile content</div>\n        </TabPanel>\n      </TabPanels>\n    </Tabs>\n  );\n}",
+      "partOf": "Tabs",
+      "use": "Tabs.List"
     },
     {
       "name": "TabPanel",
@@ -12053,7 +13859,9 @@
         }
       ],
       "extends": [],
-      "example": "import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Tabs>\n      <TabList>\n        <Tab index={0}>Overview</Tab>\n        <Tab index={1}>Settings</Tab>\n        <Tab index={2}>Profile</Tab>\n      </TabList>\n      <TabPanels>\n        <TabPanel index={0}>\n          <div className=\"p-6\">Overview content</div>\n        </TabPanel>\n        <TabPanel index={1}>\n          <div className=\"p-6\">Settings content</div>\n        </TabPanel>\n        <TabPanel index={2}>\n          <div className=\"p-6\">Profile content</div>\n        </TabPanel>\n      </TabPanels>\n    </Tabs>\n  );\n}"
+      "example": "import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Tabs>\n      <TabList>\n        <Tab index={0}>Overview</Tab>\n        <Tab index={1}>Settings</Tab>\n        <Tab index={2}>Profile</Tab>\n      </TabList>\n      <TabPanels>\n        <TabPanel index={0}>\n          <div className=\"p-6\">Overview content</div>\n        </TabPanel>\n        <TabPanel index={1}>\n          <div className=\"p-6\">Settings content</div>\n        </TabPanel>\n        <TabPanel index={2}>\n          <div className=\"p-6\">Profile content</div>\n        </TabPanel>\n      </TabPanels>\n    </Tabs>\n  );\n}",
+      "partOf": "Tabs",
+      "use": "Tabs.Panel"
     },
     {
       "name": "TabPanels",
@@ -12086,7 +13894,9 @@
         }
       ],
       "extends": [],
-      "example": "import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Tabs>\n      <TabList>\n        <Tab index={0}>Overview</Tab>\n        <Tab index={1}>Settings</Tab>\n        <Tab index={2}>Profile</Tab>\n      </TabList>\n      <TabPanels>\n        <TabPanel index={0}>\n          <div className=\"p-6\">Overview content</div>\n        </TabPanel>\n        <TabPanel index={1}>\n          <div className=\"p-6\">Settings content</div>\n        </TabPanel>\n        <TabPanel index={2}>\n          <div className=\"p-6\">Profile content</div>\n        </TabPanel>\n      </TabPanels>\n    </Tabs>\n  );\n}"
+      "example": "import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Tabs>\n      <TabList>\n        <Tab index={0}>Overview</Tab>\n        <Tab index={1}>Settings</Tab>\n        <Tab index={2}>Profile</Tab>\n      </TabList>\n      <TabPanels>\n        <TabPanel index={0}>\n          <div className=\"p-6\">Overview content</div>\n        </TabPanel>\n        <TabPanel index={1}>\n          <div className=\"p-6\">Settings content</div>\n        </TabPanel>\n        <TabPanel index={2}>\n          <div className=\"p-6\">Profile content</div>\n        </TabPanel>\n      </TabPanels>\n    </Tabs>\n  );\n}",
+      "partOf": "Tabs",
+      "use": "Tabs.Panels"
     },
     {
       "name": "Tabs",
@@ -12245,7 +14055,13 @@
         }
       ],
       "extends": [],
-      "example": "import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Tabs>\n      <TabList>\n        <Tab index={0}>Overview</Tab>\n        <Tab index={1}>Settings</Tab>\n        <Tab index={2}>Profile</Tab>\n      </TabList>\n      <TabPanels>\n        <TabPanel index={0}>\n          <div className=\"p-6\">Overview content</div>\n        </TabPanel>\n        <TabPanel index={1}>\n          <div className=\"p-6\">Settings content</div>\n        </TabPanel>\n        <TabPanel index={2}>\n          <div className=\"p-6\">Profile content</div>\n        </TabPanel>\n      </TabPanels>\n    </Tabs>\n  );\n}"
+      "example": "import { Tabs } from \"@neuctra/ui\";\n\n<Tabs defaultActive={0}>\n  <Tabs.List>\n    <Tabs.Tab index={0}>Overview</Tabs.Tab>\n    <Tabs.Tab index={1}>Settings</Tabs.Tab>\n  </Tabs.List>\n  <Tabs.Panels>\n    <Tabs.Panel index={0}>Overview content</Tabs.Panel>\n    <Tabs.Panel index={1}>Settings content</Tabs.Panel>\n  </Tabs.Panels>\n</Tabs>",
+      "parts": [
+        "Tabs.List",
+        "Tabs.Tab",
+        "Tabs.Panels",
+        "Tabs.Panel"
+      ]
     },
     {
       "name": "TagInput",
@@ -12465,7 +14281,9 @@
         }
       ],
       "extends": [],
-      "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}"
+      "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}",
+      "partOf": "Table",
+      "use": "Table.Body"
     },
     {
       "name": "TD",
@@ -12512,7 +14330,9 @@
         }
       ],
       "extends": [],
-      "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}"
+      "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}",
+      "partOf": "Table",
+      "use": "Table.Td"
     },
     {
       "name": "Text",
@@ -12804,7 +14624,9 @@
         }
       ],
       "extends": [],
-      "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}"
+      "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}",
+      "partOf": "Table",
+      "use": "Table.Th"
     },
     {
       "name": "THead",
@@ -12865,7 +14687,9 @@
         }
       ],
       "extends": [],
-      "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}"
+      "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}",
+      "partOf": "Table",
+      "use": "Table.Head"
     },
     {
       "name": "ThemeProvider",
@@ -12954,7 +14778,11 @@
         }
       ],
       "extends": [],
-      "example": "// app/providers.jsx\n\"use client\";\nimport { ThemeProvider } from \"@neuctra/ui\";\n\nexport default function Providers({ children }) {\n  return (\n    <ThemeProvider defaultMode=\"system\" disableTransitionOnChange>\n      {children}\n    </ThemeProvider>\n  );\n}"
+      "example": "// app/providers.jsx\n\"use client\";\nimport { ThemeProvider } from \"@neuctra/ui\";\n\nexport default function Providers({ children }) {\n  return (\n    <ThemeProvider defaultMode=\"system\" disableTransitionOnChange>\n      {children}\n    </ThemeProvider>\n  );\n}",
+      "parts": [
+        "useTheme()",
+        "useOptionalTheme()"
+      ]
     },
     {
       "name": "ThemeScript",
@@ -13026,7 +14854,7 @@
           "description": "The moon icon (shown in light mode)."
         },
         {
-          "name": "\"aria-label\"",
+          "name": "aria-label",
           "type": "string",
           "required": false,
           "default": null,
@@ -13057,6 +14885,13 @@
           "required": false,
           "default": "\"md\"",
           "description": "Density of the list — spacing and dot/icon size."
+        },
+        {
+          "name": "iconVariant",
+          "type": "IconVariant",
+          "required": false,
+          "default": null,
+          "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour)."
         },
         {
           "name": "itemClassName",
@@ -13351,10 +15186,136 @@
           "required": false,
           "default": null,
           "description": "Additional classes for the helper/error text below the trigger."
+        },
+        {
+          "name": "range",
+          "type": "boolean",
+          "required": false,
+          "description": "Mode switch. range=true: TimeRangePicker's props apply."
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false,
+          "default": "\"00:00\"",
+          "description": "(range=true mode) Earliest selectable time in \"HH:mm\" form."
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false,
+          "default": "\"23:59\"",
+          "description": "(range=true mode) Latest selectable time in \"HH:mm\" form."
+        },
+        {
+          "name": "separator",
+          "type": "string",
+          "required": false,
+          "default": "\"to\"",
+          "description": "(range=true mode) Separator shown between the two fields."
+        },
+        {
+          "name": "startPlaceholder",
+          "type": "string",
+          "required": false,
+          "default": "\"Start\"",
+          "description": "(range=true mode) Placeholder of the start field."
+        },
+        {
+          "name": "endPlaceholder",
+          "type": "string",
+          "required": false,
+          "default": "\"End\"",
+          "description": "(range=true mode) Placeholder of the end field."
+        },
+        {
+          "name": "startLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Start time\"",
+          "description": "(range=true mode) Accessible label of the start field."
+        },
+        {
+          "name": "endLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"End time\"",
+          "description": "(range=true mode) Accessible label of the end field."
+        },
+        {
+          "name": "startName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(range=true mode) Form field name for the start time (submitted as \"HH:mm\")."
+        },
+        {
+          "name": "endName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(range=true mode) Form field name for the end time (submitted as \"HH:mm\")."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "required": false,
+          "default": null,
+          "description": "(range=true mode) Inline styles for the root element."
+        },
+        {
+          "name": "selectClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(range=true mode) Additional classes for both TimePicker trigger buttons."
+        },
+        {
+          "name": "separatorClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(range=true mode) Additional classes for the separator text."
         }
       ],
       "extends": [],
-      "example": "const [time, setTime] = useState(null);\n\n<TimePicker\n  label=\"Meeting time\"\n  value={time}\n  onChange={setTime}\n  clearable\n  helperText={\n    time\n      ? \\`Starts at \\${time.toLocaleTimeString([], { hour: \"numeric\", minute: \"2-digit\" })}\\`\n      : \"No time selected\"\n  }\n/>"
+      "example": "const [time, setTime] = useState(null);\n\n<TimePicker\n  label=\"Meeting time\"\n  value={time}\n  onChange={setTime}\n  clearable\n  helperText={\n    time\n      ? \\`Starts at \\${time.toLocaleTimeString([], { hour: \"numeric\", minute: \"2-digit\" })}\\`\n      : \"No time selected\"\n  }\n/>",
+      "modes": [
+        {
+          "prop": "range",
+          "value": "true",
+          "replaces": "TimeRangePicker",
+          "props": [
+            "value",
+            "defaultValue",
+            "onChange",
+            "step",
+            "min",
+            "max",
+            "separator",
+            "hour12",
+            "label",
+            "helperText",
+            "error",
+            "required",
+            "disabled",
+            "size",
+            "startPlaceholder",
+            "endPlaceholder",
+            "startLabel",
+            "endLabel",
+            "startName",
+            "endName",
+            "className",
+            "style",
+            "labelClassName",
+            "selectClassName",
+            "panelClassName",
+            "separatorClassName",
+            "helperClassName"
+          ]
+        }
+      ]
     },
     {
       "name": "TimeRangePicker",
@@ -13555,7 +15516,8 @@
         }
       ],
       "extends": [],
-      "example": "<TimeRangePicker label=\"Quiet hours\" helperText=\"Notifications are muted during this window.\" />"
+      "example": "<TimeRangePicker label=\"Quiet hours\" helperText=\"Notifications are muted during this window.\" />",
+      "deprecated": "Use <TimePicker range> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "toast",
@@ -13566,7 +15528,9 @@
       "description": "The Toast component is a lightweight, react-hot-toast-style notification system. Call toast() from anywhere - no hook required - to trigger success, error, warning, info, or loading notifications, each with distinct styling and icons for clear visual communication.",
       "props": [],
       "extends": [],
-      "example": ""
+      "example": "",
+      "partOf": "ToastProvider",
+      "use": "toast()"
     },
     {
       "name": "ToastProvider",
@@ -13606,7 +15570,11 @@
         }
       ],
       "extends": [],
-      "example": "import { ToastProvider } from \"@neuctra/ui\";\n\nexport default function App({ Component, pageProps }) {\n  return (\n    <ToastProvider>\n      <Component {...pageProps} />\n    </ToastProvider>\n  );\n}"
+      "example": "import { ToastProvider } from \"@neuctra/ui\";\n\nexport default function App({ Component, pageProps }) {\n  return (\n    <ToastProvider>\n      <Component {...pageProps} />\n    </ToastProvider>\n  );\n}",
+      "parts": [
+        "useToast()",
+        "toast()"
+      ]
     },
     {
       "name": "Toggle",
@@ -13655,7 +15623,8 @@
       "extends": [
         "Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, \"onChange\">"
       ],
-      "example": "<Toggle defaultPressed><Bold size={16} /> Bold</Toggle>\n<Toggle variant=\"outline\"><Italic size={16} /> Italic</Toggle>\n<Toggle size=\"sm\"><Underline size={16} /></Toggle>"
+      "example": "<Toggle defaultPressed><Bold size={16} /> Bold</Toggle>\n<Toggle variant=\"outline\"><Italic size={16} /> Italic</Toggle>\n<Toggle size=\"sm\"><Underline size={16} /></Toggle>",
+      "deprecated": "Use <Checkbox appearance=\"button\"> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "ToggleGroup",
@@ -13954,7 +15923,8 @@
       "extends": [
         "Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">"
       ],
-      "example": "const projectTree = [\n  {\n    id: \"src\",\n    label: \"src\",\n    icon: <Folder />,\n    children: [\n      {\n        id: \"components\",\n        label: \"components\",\n        icon: <Folder />,\n        children: [\n          { id: \"button\", label: \"Button.tsx\", icon: <FileCode /> },\n          { id: \"card\", label: \"Card.tsx\", icon: <FileCode /> },\n        ],\n      },\n      { id: \"index\", label: \"index.ts\", icon: <FileCode /> },\n    ],\n  },\n  { id: \"public\", label: \"public\", icon: <Folder />, children: [{ id: \"logo\", label: \"logo.svg\", icon: <Image /> }] },\n  { id: \"readme\", label: \"README.md\", icon: <FileText /> },\n  { id: \"env\", label: \".env.production\", icon: <Lock />, disabled: true },\n];\n\n<TreeView\n  nodes={projectTree}\n  ariaLabel=\"Project files\"\n  defaultExpandedIds={[\"src\"]}\n  defaultSelectedId=\"index\"\n  className=\"max-w-xs\"\n/>"
+      "example": "const projectTree = [\n  {\n    id: \"src\",\n    label: \"src\",\n    icon: <Folder />,\n    children: [\n      {\n        id: \"components\",\n        label: \"components\",\n        icon: <Folder />,\n        children: [\n          { id: \"button\", label: \"Button.tsx\", icon: <FileCode /> },\n          { id: \"card\", label: \"Card.tsx\", icon: <FileCode /> },\n        ],\n      },\n      { id: \"index\", label: \"index.ts\", icon: <FileCode /> },\n    ],\n  },\n  { id: \"public\", label: \"public\", icon: <Folder />, children: [{ id: \"logo\", label: \"logo.svg\", icon: <Image /> }] },\n  { id: \"readme\", label: \"README.md\", icon: <FileText /> },\n  { id: \"env\", label: \".env.production\", icon: <Lock />, disabled: true },\n];\n\n<TreeView\n  nodes={projectTree}\n  ariaLabel=\"Project files\"\n  defaultExpandedIds={[\"src\"]}\n  defaultSelectedId=\"index\"\n  className=\"max-w-xs\"\n/>",
+      "deprecated": "Use <List tree nodes={...}> instead. Kept for 1.x, removed in 2.0."
     },
     {
       "name": "TRow",
@@ -13982,7 +15952,9 @@
       "extends": [
         "TableSectionProps"
       ],
-      "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}"
+      "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}",
+      "partOf": "Table",
+      "use": "Table.Row"
     },
     {
       "name": "useOptionalTheme",
@@ -13993,7 +15965,9 @@
       "description": "Light, dark and system theming for your whole app. Persists the choice, follows OS changes, syncs across tabs, and exposes a useTheme hook for toggles and settings screens.",
       "props": [],
       "extends": [],
-      "example": ""
+      "example": "",
+      "partOf": "ThemeProvider",
+      "use": "useOptionalTheme()"
     },
     {
       "name": "useTheme",
@@ -14004,7 +15978,9 @@
       "description": "Light, dark and system theming for your whole app. Persists the choice, follows OS changes, syncs across tabs, and exposes a useTheme hook for toggles and settings screens.",
       "props": [],
       "extends": [],
-      "example": "function HeaderToggle() {\n  const { resolvedMode } = useTheme();\n  return (\n    <Card className=\"w-full max-w-md\">\n      <CardBody className=\"flex items-center justify-between gap-3\">\n        <div>\n          <p className=\"text-sm font-semibold text-foreground\">Acme Dashboard</p>\n          <p className=\"text-xs text-muted-foreground\">Theme: {resolvedMode}</p>\n        </div>\n        <ThemeToggleButton />\n      </CardBody>\n    </Card>\n  );\n}\n\n<ThemeProvider defaultMode=\"dark\" applyTo=\"wrapper\" storage={memoryStorage}>\n  <HeaderToggle />\n</ThemeProvider>"
+      "example": "function HeaderToggle() {\n  const { resolvedMode } = useTheme();\n  return (\n    <Card className=\"w-full max-w-md\">\n      <CardBody className=\"flex items-center justify-between gap-3\">\n        <div>\n          <p className=\"text-sm font-semibold text-foreground\">Acme Dashboard</p>\n          <p className=\"text-xs text-muted-foreground\">Theme: {resolvedMode}</p>\n        </div>\n        <ThemeToggleButton />\n      </CardBody>\n    </Card>\n  );\n}\n\n<ThemeProvider defaultMode=\"dark\" applyTo=\"wrapper\" storage={memoryStorage}>\n  <HeaderToggle />\n</ThemeProvider>",
+      "partOf": "ThemeProvider",
+      "use": "useTheme()"
     },
     {
       "name": "useToast",
@@ -14015,7 +15991,9 @@
       "description": "The Toast component is a lightweight, react-hot-toast-style notification system. Call toast() from anywhere - no hook required - to trigger success, error, warning, info, or loading notifications, each with distinct styling and icons for clear visual communication.",
       "props": [],
       "extends": [],
-      "example": "import { toast, ToastProvider } from \"@neuctra/ui\";\n// Prefer a hook instead? useToast() returns the identical toast/dismiss.\n// import { useToast, ToastProvider } from \"@neuctra/ui\";"
+      "example": "import { toast, ToastProvider } from \"@neuctra/ui\";\n// Prefer a hook instead? useToast() returns the identical toast/dismiss.\n// import { useToast, ToastProvider } from \"@neuctra/ui\";",
+      "partOf": "ToastProvider",
+      "use": "useToast()"
     },
     {
       "name": "VirtualList",
@@ -14323,12 +16301,89 @@
           "required": false,
           "default": null,
           "description": "Additional classes for the footer bar."
+        },
+        {
+          "name": "stepsOnly",
+          "type": "boolean",
+          "required": false,
+          "description": "Mode switch. stepsOnly=true: Stepper's props apply."
+        },
+        {
+          "name": "onStepClick",
+          "type": "(index: number) => void",
+          "required": false,
+          "default": null,
+          "description": "(stepsOnly=true mode) Makes completed steps clickable for navigation."
+        },
+        {
+          "name": "labelVisibility",
+          "type": "\"auto\" | \"all\" | \"active\"",
+          "required": false,
+          "default": "\"auto\"",
+          "description": "(stepsOnly=true mode) Which step labels a horizontal stepper shows under its markers.\n`\"auto\"` shows every label from the `sm` breakpoint up, and on narrow screens shows only\nthe markers plus the active step's label on its own line, so four or more steps fit a phone.\n`\"all\"` always shows every label (the strip scrolls when it overflows); `\"active\"` always uses the compact layout."
+        },
+        {
+          "name": "itemClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(stepsOnly=true mode) Wraps each individual step (indicator + content)."
+        },
+        {
+          "name": "dotClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(stepsOnly=true mode) The circular step indicator/dot."
+        },
+        {
+          "name": "dotButtonClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(stepsOnly=true mode) The `<button>` wrapping a clickable (completed) dot."
+        },
+        {
+          "name": "connectorClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(stepsOnly=true mode) The connector line between steps."
+        },
+        {
+          "name": "labelClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(stepsOnly=true mode) Styles a step's label text."
         }
       ],
       "extends": [
         "Omit<React.HTMLAttributes<HTMLDivElement>, \"onChange\">"
       ],
-      "example": "const [name, setName] = useState(\"\");\nconst [error, setError] = useState(\"\");\nconst [plan, setPlan] = useState(\"team\");\n\n<Wizard\n  finishLabel=\"Create workspace\"\n  onFinish={async () => {\n    await createWorkspace({ name });\n  }}\n  steps={[\n    {\n      title: \"Workspace\",\n      description: \"Name the space your team will share.\",\n      validate: async () => {\n        if (!name.trim()) {\n          setError(\"Workspace name is required\");\n          return false;\n        }\n        setError(\"\");\n        return true;\n      },\n      content: (\n        <Input\n          label=\"Workspace name\"\n          placeholder=\"Acme Design\"\n          value={name}\n          onChange={(event) => setName(event.target.value)}\n          error={error}\n        />\n      ),\n    },\n    {\n      title: \"Plan\",\n      description: \"You can change plans at any time.\",\n      content: (\n        <RadioGroup\n          selectedValue={plan}\n          onChange={setPlan}\n          options={[\n            { label: \"Starter, free for 3 members\", value: \"starter\" },\n            { label: \"Team, $12 per member per month\", value: \"team\" },\n            { label: \"Business, $24 per member per month\", value: \"business\" },\n          ]}\n        />\n      ),\n    },\n    {\n      title: \"Invite\",\n      description: \"Teammates get an email with a join link.\",\n      content: <Input label=\"Email addresses\" placeholder=\"sam@acme.io, lee@acme.io\" />,\n    },\n  ]}\n/>"
+      "example": "const [name, setName] = useState(\"\");\nconst [error, setError] = useState(\"\");\nconst [plan, setPlan] = useState(\"team\");\n\n<Wizard\n  finishLabel=\"Create workspace\"\n  onFinish={async () => {\n    await createWorkspace({ name });\n  }}\n  steps={[\n    {\n      title: \"Workspace\",\n      description: \"Name the space your team will share.\",\n      validate: async () => {\n        if (!name.trim()) {\n          setError(\"Workspace name is required\");\n          return false;\n        }\n        setError(\"\");\n        return true;\n      },\n      content: (\n        <Input\n          label=\"Workspace name\"\n          placeholder=\"Acme Design\"\n          value={name}\n          onChange={(event) => setName(event.target.value)}\n          error={error}\n        />\n      ),\n    },\n    {\n      title: \"Plan\",\n      description: \"You can change plans at any time.\",\n      content: (\n        <RadioGroup\n          selectedValue={plan}\n          onChange={setPlan}\n          options={[\n            { label: \"Starter, free for 3 members\", value: \"starter\" },\n            { label: \"Team, $12 per member per month\", value: \"team\" },\n            { label: \"Business, $24 per member per month\", value: \"business\" },\n          ]}\n        />\n      ),\n    },\n    {\n      title: \"Invite\",\n      description: \"Teammates get an email with a join link.\",\n      content: <Input label=\"Email addresses\" placeholder=\"sam@acme.io, lee@acme.io\" />,\n    },\n  ]}\n/>",
+      "modes": [
+        {
+          "prop": "stepsOnly",
+          "value": "true",
+          "replaces": "Stepper",
+          "props": [
+            "steps",
+            "activeStep",
+            "onStepClick",
+            "orientation",
+            "size",
+            "labelVisibility",
+            "itemClassName",
+            "dotClassName",
+            "dotButtonClassName",
+            "connectorClassName",
+            "contentClassName",
+            "labelClassName",
+            "descriptionClassName"
+          ]
+        }
+      ]
     }
   ]
 }

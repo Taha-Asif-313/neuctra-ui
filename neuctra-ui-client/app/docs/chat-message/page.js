@@ -163,6 +163,28 @@ const ChatMessageDocs = () => {
           <CodeBlock code={`import { ChatMessage, MessageList } from "@neuctra/ui";`} />
         </section>
 
+        {/* Dot syntax */}
+        <section id="dot-syntax" aria-labelledby="ChatMessage-dot-syntax">
+          <h2
+            id="ChatMessage-dot-syntax"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Dot syntax
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            The scrolling message container is also available as <code>ChatMessage.List</code>. The named export <code>MessageList</code> still works and is the same component.
+          </p>
+          <CodeBlock
+            language="jsx"
+            code={`import { ChatMessage } from "@neuctra/ui";
+
+<ChatMessage.List className="h-80">
+  <ChatMessage role="user" author="Sara">When does my plan renew?</ChatMessage>
+  <ChatMessage role="assistant" author="Support bot">On January 3.</ChatMessage>
+</ChatMessage.List>`}
+          />
+        </section>
+
         <section aria-labelledby="ChatMessage-example-0">
           <h2 id="ChatMessage-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Roles

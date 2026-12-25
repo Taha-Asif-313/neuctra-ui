@@ -1,5 +1,8 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import modalModes from "@/lib/modeProps/Modal.json";
+import Link from "next/link";
 import React, { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -72,6 +75,54 @@ const ControlledModalPreview = () => {
   );
 };
 
+const EdgeModalDemo = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open filters</Button>
+      <Modal
+        placement="right"
+        size="360px"
+        ariaLabel="Filters"
+        isOpen={open}
+        onClose={() => setOpen(false)}
+      >
+        <Modal.Header title="Filters" onClose={() => setOpen(false)} />
+        <Modal.Body>Filter controls go here.</Modal.Body>
+        <Modal.Footer>
+          <Button variant="ghost" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button onClick={() => setOpen(false)}>Apply</Button>
+        </Modal.Footer>
+      </Modal>
+    </>
+  );
+};
+
+const SheetModalDemo = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Share photo
+      </Button>
+      <Modal
+        placement="sheet"
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title="Share photo"
+        description="Choose where to send it."
+        actions={[
+          { label: "Copy link", onClick: () => {} },
+          { label: "Send by email", onClick: () => {} },
+          { label: "Delete photo", destructive: true, onClick: () => {} },
+        ]}
+      />
+    </>
+  );
+};
+
 const ModalDocs = () => {
   return (
     <div className="font-primary min-h-screen">
@@ -118,6 +169,154 @@ const ModalDocs = () => {
   ModalTriggerButton,
   Button
 } from "@neuctra/ui";`}
+          />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="Modal-modes">
+          <h2
+            id="Modal-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            The <code>placement</code> prop picks where the dialog appears. <code>isOpen</code> and <code>onClose</code> work the same in every placement, and all of them share the overlay, focus trap and Escape handling.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            <code>{`placement="left" | "right" | "top" | "bottom"`}</code>
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use an edge placement for a side panel that slides in, such as filters, a cart or settings. Set its width or height with <code>size</code> and put <code>Modal.Header</code>, <code>Modal.Body</code> and <code>Modal.Footer</code> straight inside.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const [open, setOpen] = useState(false);
+
+<Button onClick={() => setOpen(true)}>Open filters</Button>
+<Modal
+  placement="right"
+  size="360px"
+  ariaLabel="Filters"
+  isOpen={open}
+  onClose={() => setOpen(false)}
+>
+  <Modal.Header title="Filters" onClose={() => setOpen(false)} />
+  <Modal.Body>Filter controls go here.</Modal.Body>
+  <Modal.Footer>
+    <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+    <Button onClick={() => setOpen(false)}>Apply</Button>
+  </Modal.Footer>
+</Modal>`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <EdgeModalDemo />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/drawer" className="text-primary font-medium underline">
+              Drawer
+            </Link>
+            .
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            <code>{`placement="sheet"`}</code>
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use a sheet for a short list of actions that rises from the bottom, mostly on mobile. Pass <code>title</code>, <code>description</code> and <code>actions</code>; a Cancel button is added for you.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const [open, setOpen] = useState(false);
+
+<Button variant="outline" onClick={() => setOpen(true)}>Share photo</Button>
+<Modal
+  placement="sheet"
+  isOpen={open}
+  onClose={() => setOpen(false)}
+  title="Share photo"
+  description="Choose where to send it."
+  actions={[
+    { label: "Copy link", onClick: copyLink },
+    { label: "Send by email", onClick: sendEmail },
+    { label: "Delete photo", destructive: true, onClick: remove },
+  ]}
+/>`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <SheetModalDemo />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/action-sheet" className="text-primary font-medium underline">
+              ActionSheet
+            </Link>
+            .
+          </p>
+          <ModeProps component="Modal" modes={modalModes} />
+        </section>
+
+        {/* Icon styles */}
+        <section id="icon-styles" aria-labelledby="Modal-icon-styles">
+          <h2
+            id="Modal-icon-styles"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Icon styles
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            New in 1.1.6. Set <code>iconVariant</code> on <code>Modal.Header</code> to draw its icon alone (<code>plain</code>), in a tinted box (<code>soft</code>) or in a filled box (<code>solid</code>).
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<Modal.Header icon={<Trash2 />} iconVariant="plain" title="Plain" />
+<Modal.Header icon={<Trash2 />} iconVariant="soft" title="Soft" />
+<Modal.Header icon={<Trash2 />} iconVariant="solid" title="Solid" />`}
+            previewContent={
+              <div className="grid w-full gap-4 py-4 sm:grid-cols-3">
+                {["plain", "soft", "solid"].map((v) => (
+                  <div key={v} className="rounded-xl border border-border bg-card">
+                    <ModalHeader icon={<Trash2 />} iconVariant={v} title={v[0].toUpperCase() + v.slice(1)} />
+                  </div>
+                ))}
+              </div>
+            }
+          />
+        </section>
+
+        {/* Dot syntax */}
+        <section id="dot-syntax" aria-labelledby="Modal-dot-syntax">
+          <h2
+            id="Modal-dot-syntax"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Dot syntax
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            Every part is also available on <code>Modal</code> itself, so one import is enough. The named exports (<code>ModalContent</code>, <code>ModalHeader</code>, <code>ModalBody</code>, <code>ModalFooter</code>, <code>ModalButton</code>) still work and are the same components.
+          </p>
+          <CodeBlock
+            language="jsx"
+            code={`import { Modal, Button } from "@neuctra/ui";
+
+<Modal isOpen={open} onClose={() => setOpen(false)}>
+  <Modal.Content className="w-full max-w-md">
+    <Modal.Header title="Rename file" onClose={() => setOpen(false)} />
+    <Modal.Body>...</Modal.Body>
+    <Modal.Footer>
+      <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+      <Modal.Button action={save} onClose={() => setOpen(false)}>
+        Save
+      </Modal.Button>
+    </Modal.Footer>
+  </Modal.Content>
+</Modal>`}
           />
         </section>
 
@@ -242,6 +441,42 @@ function BasicExample() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-secondary">
+                <tr>
+                  <td className="p-3">placement</td>
+                  <td className="p-3">&quot;center&quot; | &quot;left&quot; | &quot;right&quot; | &quot;top&quot; | &quot;bottom&quot; | &quot;sheet&quot;</td>
+                  <td className="p-3">&quot;center&quot;</td>
+                  <td className="p-3">Where the dialog appears. Edges slide a panel (former Drawer); sheet shows a bottom action sheet (former ActionSheet).</td>
+                </tr>
+                <tr>
+                  <td className="p-3">size</td>
+                  <td className="p-3">string</td>
+                  <td className="p-3">&quot;320px&quot;</td>
+                  <td className="p-3">Edge placements only: panel width (left/right) or height (top/bottom).</td>
+                </tr>
+                <tr>
+                  <td className="p-3">ariaLabel</td>
+                  <td className="p-3">string</td>
+                  <td className="p-3">-</td>
+                  <td className="p-3">Edge placements only: accessible name of the panel.</td>
+                </tr>
+                <tr>
+                  <td className="p-3">title / description</td>
+                  <td className="p-3">string</td>
+                  <td className="p-3">-</td>
+                  <td className="p-3">Sheet only: heading and supporting text.</td>
+                </tr>
+                <tr>
+                  <td className="p-3">actions</td>
+                  <td className="p-3">&#123; label, icon?, description?, onClick?, destructive?, disabled? &#125;[]</td>
+                  <td className="p-3">-</td>
+                  <td className="p-3">Sheet only: the action rows.</td>
+                </tr>
+                <tr>
+                  <td className="p-3">cancelLabel / hideCancel</td>
+                  <td className="p-3">string / boolean</td>
+                  <td className="p-3">&quot;Cancel&quot; / false</td>
+                  <td className="p-3">Sheet only: text of the cancel button, or hide it.</td>
+                </tr>
                 <tr>
                   <td className="p-3 font-mono">isOpen</td>
                   <td className="p-3">boolean</td>
@@ -494,6 +729,13 @@ function BasicExample() {
                   <td className="p-3">string</td>
                   <td className="p-3">-</td>
                   <td className="p-3">Styles the wrapper around icon + title</td>
+                </tr>
+
+                <tr>
+                  <td className="p-3 font-mono">iconVariant</td>
+                  <td className="p-3">{'"plain" | "soft" | "solid"'}</td>
+                  <td className="p-3">-</td>
+                  <td className="p-3">{'Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). Unset keeps the default look.'}</td>
                 </tr>
 
                 <tr>

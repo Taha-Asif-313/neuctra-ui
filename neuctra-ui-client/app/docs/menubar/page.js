@@ -125,6 +125,30 @@ const MenubarDocs = () => {
           <CodeBlock code={`import { Menubar } from "@neuctra/ui";`} />
         </section>
 
+        {/* Dot syntax */}
+        <section id="dot-syntax" aria-labelledby="Menubar-dot-syntax">
+          <h2
+            id="Menubar-dot-syntax"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Dot syntax
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            A single top-level menu is also available as <code>Menubar.Menu</code>, for custom bars that drive the open state themselves. Most apps only need <code>Menubar</code> with <code>menus</code>. The named export <code>MenubarMenu</code> still works and is the same component.
+          </p>
+          <CodeBlock
+            language="jsx"
+            code={`import { Menubar } from "@neuctra/ui";
+
+<Menubar.Menu
+  menu={{ id: "file", label: "File", items: fileItems }}
+  active={openMenu === "file"}
+  onActivate={() => setOpenMenu("file")}
+  onClose={() => setOpenMenu(null)}
+/>`}
+          />
+        </section>
+
         {/* Example: Basic Usage */}
         <section aria-labelledby="Menubar-example-0">
           <h2

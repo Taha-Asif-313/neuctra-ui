@@ -2,6 +2,8 @@
 
 import React, { forwardRef } from "react";
 import { cn } from "../../lib/cn";
+import { IconButton, type IconButtonProps } from "./IconButton";
+import { CopyButton, type CopyButtonProps } from "./CopyButton";
 
 /* -------------------------------------------------------------------------- */
 /* 🧩 Types                                                                  */
@@ -58,12 +60,30 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   textStyle?: React.CSSProperties;
 }
 
+/** Button in icon-only mode: takes IconButton's props; `aria-label` is required. */
+export interface ButtonIconModeProps
+  extends Omit<IconButtonProps, "aria-label" | "children"> {
+  /** Renders a square icon-only button (the former `IconButton`). Use without children. */
+  icon: React.ReactNode;
+  /** Required: an icon-only button has no visible text. */
+  "aria-label": string;
+  children?: undefined;
+  copyValue?: undefined;
+}
+
+/** Button in copy mode: takes CopyButton's props, with `copyValue` instead of `value`. */
+export interface ButtonCopyModeProps extends Omit<CopyButtonProps, "value"> {
+  /** Text placed on the clipboard; renders a copy-to-clipboard button (the former `CopyButton`). */
+  copyValue: string;
+  icon?: undefined;
+}
+
 /* -------------------------------------------------------------------------- */
 /* 🔘 Button                                                                 */
 /* -------------------------------------------------------------------------- */
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  function Button(
+const ButtonBase = forwardRef<HTMLButtonElement, ButtonProps>(
+  function ButtonBase(
     {
       children,
       iconBefore,
@@ -259,5 +279,28 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     );
   },
 );
+
+ButtonBase.displayName = "ButtonBase";
+
+export const Button = forwardRef<
+  HTMLButtonElement,
+  | (ButtonProps & { icon?: undefined; copyValue?: undefined })
+  | ButtonIconModeProps
+  | ButtonCopyModeProps
+>(function Button(props, ref) {
+  if (props.copyValue !== undefined) {
+    const { copyValue, ...rest } = props;
+    return <CopyButton ref={ref} {...rest} value={copyValue} />;
+  }
+  if (props.icon != null && props.children == null) {
+    return <IconButton ref={ref} {...(props as ButtonIconModeProps)} />;
+  }
+  // Untyped callers passing icon + children: show the icon before the label.
+  const { icon, copyValue: _copyValue, ...rest } = props as ButtonProps & {
+    icon?: React.ReactNode;
+    copyValue?: undefined;
+  };
+  return <ButtonBase ref={ref} {...rest} iconBefore={rest.iconBefore ?? icon} />;
+});
 
 Button.displayName = "Button";

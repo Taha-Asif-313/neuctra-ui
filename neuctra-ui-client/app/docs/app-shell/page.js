@@ -20,7 +20,6 @@ import {
   Sidebar,
   SkipLink,
   Button,
-  IconButton,
   Avatar,
   Badge,
   Card,
@@ -268,7 +267,7 @@ const AppShellDocs = () => {
       <>
         <h2 className="text-sm font-semibold text-foreground">Reports</h2>
         <div className="ml-auto flex items-center gap-2">
-          <IconButton variant="ghost" icon={<Bell />} aria-label="Notifications" />
+          <Button variant="ghost" icon={<Bell />} aria-label="Notifications" />
           <Avatar size="sm" fallback="JD" alt="Jordan Diaz" />
         </div>
       </>
@@ -296,7 +295,7 @@ const AppShellDocs = () => {
                       <>
                         <h2 className="text-sm font-semibold text-foreground">Reports</h2>
                         <div className="ml-auto flex items-center gap-2">
-                          <IconButton variant="ghost" icon={<Bell />} aria-label="Notifications" />
+                          <Button variant="ghost" icon={<Bell />} aria-label="Notifications" />
                           <Avatar size="sm" fallback="JD" alt="Jordan Diaz" />
                         </div>
                       </>

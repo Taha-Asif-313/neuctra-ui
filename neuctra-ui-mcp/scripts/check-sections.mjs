@@ -23,10 +23,18 @@ const login = await call({ action: "list", query: "login page" });
 assert.equal(login.sections[0].id, "authix-sign-in-split", "query ranks the best match first");
 assert.ok((await call({ action: "list", backend: "finance" })).sections.every((s) => s.backend === "finance"));
 
-const got = await call({ action: "get", ids: ["authix-sign-in-split", "finance-invoice-table", "bento-grid"] });
-assert.ok(got.install.includes("@neuctra/authix-react") && got.install.includes("@neuctra/finance"));
-assert.ok(got.sections.find((s) => s.id === "authix-sign-in-split").files["SignInSplit.jsx"]);
+const got = await call({ action: "get", ids: ["authix-app-header", "bento-grid"] });
+assert.ok(got.install.includes("@neuctra/authix-react"));
+assert.ok(got.sections.find((s) => s.id === "authix-app-header").files["AppHeader.jsx"], "free sections return code");
 assert.ok(got.landingSignatures.signatures[0].code, "signature ids return their code");
+
+// Pro code must never be in the public data: listed, but locked.
+const pro = all.sections.filter((s) => s.tier === "pro");
+if (pro.length) {
+  const lockedGet = await call({ action: "get", ids: [pro[0].id] });
+  assert.equal(lockedGet.sections.length, 0, "pro sections return no code from the public package");
+  assert.equal(lockedGet.locked[0].id, pro[0].id);
+}
 assert.ok((await call({ action: "get", ids: ["nope"] })).error);
 
 await client.close();

@@ -1,6 +1,9 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import checkboxModes from "@/lib/modeProps/Checkbox.json";
 import React, { useState } from "react";
+import Link from "next/link";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
 import { Checkbox } from "@neuctra/ui";
@@ -19,6 +22,8 @@ const checkboxFaq = buildComponentFaq("Checkbox");
 const CheckboxDocs = () => {
   const [values, setValues] = useState(["react"]);
   const [singleChecked, setSingleChecked] = useState(false);
+  const [notify, setNotify] = useState(true);
+  const [bold, setBold] = useState(false);
 
   const options = [
     { label: "React", value: "react" },
@@ -67,6 +72,91 @@ const CheckboxDocs = () => {
             language="tsx"
             code={`import { Checkbox } from "@neuctra/ui";`}
           />
+        </section>
+
+        {/* Modes */}
+        <section id="modes">
+          <h2 className="text-2xl font-semibold mb-2 text-foreground">Modes</h2>
+          <p className="text-sm text-accent-foreground mb-6">
+            The <code>appearance</code> prop picks how the control looks.
+            All modes share the same <code>checked</code> /{" "}
+            <code>onCheckedChange</code> state API, except{" "}
+            <code>{`"button"`}</code>, which uses <code>pressed</code>.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            <code>{`appearance="switch"`}</code>
+          </h3>
+          <p className="text-sm text-accent-foreground mb-3">
+            Use a switch for settings that take effect immediately, like
+            turning notifications on or off.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const [notify, setNotify] = useState(true);
+
+<Checkbox
+  appearance="switch"
+  label="Email notifications"
+  checked={notify}
+  onCheckedChange={setNotify}
+/>`}
+            previewContent={
+              <Checkbox
+                appearance="switch"
+                label="Email notifications"
+                checked={notify}
+                onCheckedChange={setNotify}
+              />
+            }
+          />
+          <p className="text-sm text-accent-foreground mt-2 mb-6">
+            Replaces{" "}
+            <Link href="/docs/switch" className="text-primary font-medium underline">
+              Switch
+            </Link>
+            .
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            <code>{`appearance="button"`}</code>
+          </h3>
+          <p className="text-sm text-accent-foreground mb-3">
+            Use a pressable button for on/off toolbar actions such as bold
+            or mute. It takes <code>pressed</code>,{" "}
+            <code>onPressedChange</code> and <code>children</code>.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const [bold, setBold] = useState(false);
+
+<Checkbox
+  appearance="button"
+  pressed={bold}
+  onPressedChange={setBold}
+  aria-label="Bold"
+>
+  B
+</Checkbox>`}
+            previewContent={
+              <Checkbox
+                appearance="button"
+                pressed={bold}
+                onPressedChange={setBold}
+                aria-label="Bold"
+              >
+                B
+              </Checkbox>
+            }
+          />
+          <p className="text-sm text-accent-foreground mt-2">
+            Replaces{" "}
+            <Link href="/docs/toggle" className="text-primary font-medium underline">
+              Toggle
+            </Link>
+            .
+          </p>
+          <ModeProps component="Checkbox" modes={checkboxModes} />
         </section>
 
         {/* Basic Usage */}
@@ -344,6 +434,15 @@ function CheckboxGroupExample() {
 
               <tbody className="divide-y divide-border text-accent-foreground">
                 {/* Mode & State */}
+                <tr>
+                  <td className="p-3">appearance</td>
+                  <td className="p-3">{`"checkbox" | "switch" | "button"`}</td>
+                  <td className="p-3">{`"checkbox"`}</td>
+                  <td className="p-3">
+                    Visual form. Switch takes the same props; button takes
+                    pressed, defaultPressed, onPressedChange, variant and children.
+                  </td>
+                </tr>
                 <tr>
                   <td className="p-3">mode</td>
                   <td className="p-3">"single" | "group"</td>

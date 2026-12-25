@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -7,7 +8,7 @@ import DocsFooter from "@/components/DocsFooter";
 import ComponentFaq from "@/components/ComponentFaq";
 import { buildComponentFaq } from "@/lib/seo/schemas/faqSchema";
 import { Accessibility, CalendarDays, GitBranch, Star, GitPullRequest } from "lucide-react";
-import { HoverCard, Button, Avatar, Badge } from "@neuctra/ui";
+import { HoverCard, Button, Avatar, Badge, Callout } from "@neuctra/ui";
 
 // Recomputed locally rather than imported from ./layout.js: layout.js is a
 // Server Component module and this page.js is a Client Component.
@@ -59,6 +60,21 @@ const HoverCardDocs = () => {
             Reveals a richer preview when someone hovers or focuses a trigger, like a profile or repository card. Open and close delays prevent flicker, the panel flips when there is no room, stays clamped inside the viewport and follows the trigger while the page scrolls.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>HoverCard</code> is now a mode of{" "}
+            <Link href="/docs/popover#modes" className="text-primary font-medium underline">
+              Popover
+            </Link>
+            : use <code>{"<Popover openOn=\"hover\">"}</code>. It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<HoverCard trigger={<a href=\"/u/ana\">@ana</a>}>\n  <ProfileCard />\n</HoverCard>\n\n// After (1.1.5+)\n<Popover openOn=\"hover\" openDelay={300} closeDelay={150} trigger={<a href=\"/u/ana\">@ana</a>}>\n  <ProfileCard />\n</Popover>"}
+          />
+        </Callout>
 
         {/* Import */}
         <section aria-labelledby="HoverCard-import">

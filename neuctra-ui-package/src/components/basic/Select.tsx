@@ -15,6 +15,7 @@ import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Check } from "lucide-react";
+import { Combobox, type ComboboxProps } from "./Combobox";
 
 export interface SelectOption {
   label: string;
@@ -131,7 +132,7 @@ export interface SelectProps {
   itemStyle?: React.CSSProperties;
 }
 
-export const Select = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
+const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
   const {
     label,
     name,
@@ -788,6 +789,23 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
       )}
     </div>
   );
+});
+
+/** Props for `<Select>`: `SelectProps`, or `ComboboxProps` with `combobox`. */
+export type SelectAllProps =
+  | (SelectProps & {
+      /** Set to render a Combobox: free-text input with async `loadOptions`, `creatable` and `groupBy` (takes `ComboboxProps`). */
+      combobox?: false;
+    })
+  | (ComboboxProps & { combobox: true });
+
+export const Select = forwardRef<HTMLDivElement, SelectAllProps>((props, ref) => {
+  if (props.combobox) {
+    const { combobox: _combobox, ...comboboxProps } = props;
+    return <Combobox {...comboboxProps} ref={ref} />;
+  }
+  const { combobox: _combobox, ...selectProps } = props;
+  return <SelectBase {...selectProps} ref={ref} />;
 });
 
 Select.displayName = "Select";

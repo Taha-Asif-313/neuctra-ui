@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import React, { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
-import { Switch } from "@neuctra/ui";
+import { Switch, Callout } from "@neuctra/ui";
 import { Check, X } from "lucide-react";
 import DocsFooter from "@/components/DocsFooter";
 import ComponentFaq from "@/components/ComponentFaq";
@@ -58,6 +59,21 @@ const SwitchDocs = () => {
             customize size using <code>iconSize</code>.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>Switch</code> is now a mode of{" "}
+            <Link href="/docs/checkbox#modes" className="text-primary font-medium underline">
+              Checkbox
+            </Link>
+            : use <code>{"<Checkbox appearance=\"switch\">"}</code> with the same props. It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<Switch checked={on} onCheckedChange={setOn} />\n\n// After (1.1.5+)\n<Checkbox appearance=\"switch\" checked={on} onCheckedChange={setOn} />"}
+          />
+        </Callout>
 
         {/* Overview */}
         <section>

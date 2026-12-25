@@ -478,7 +478,10 @@ function DataTableInner<T>(
   );
 }
 
-/** A dependency-free, semantic data table with sorting, selection, loading and pagination. */
+/**
+ * A dependency-free, semantic data table with sorting, selection, loading and pagination.
+ * @deprecated Use <Table columns=... data=...> instead. Kept for 1.x, removed in 2.0.
+ */
 export const DataTable = forwardRef(DataTableInner) as unknown as (<T>(
   props: DataTableProps<T> & { ref?: React.Ref<HTMLDivElement> },
 ) => React.ReactElement | null) & { displayName?: string };

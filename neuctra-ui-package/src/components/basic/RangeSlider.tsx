@@ -4,6 +4,7 @@ import React, { forwardRef, useId } from "react";
 import { cn } from "../../lib/cn";
 import { useControllableState } from "../../lib/useControllableState";
 
+/** @deprecated Use <Slider range> instead. Kept for 1.x, removed in 2.0. */
 export interface RangeSliderProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   /** Controlled [minimum, maximum] pair. */
@@ -85,6 +86,7 @@ const sizeConfig = {
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
 
+/** @deprecated Use <Slider range> instead. Kept for 1.x, removed in 2.0. */
 export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
   function RangeSlider(
     {

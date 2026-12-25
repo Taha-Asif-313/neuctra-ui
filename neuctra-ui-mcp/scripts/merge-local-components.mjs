@@ -38,7 +38,7 @@ const additions = (generated.components ?? []).filter(
 // changed in the package (new props, new example, new description). Without
 // this, a component added once would keep its first-seen props forever.
 // Only the generated fields are replaced; `search` is rebuilt by enrichRegistry.
-const GENERATED_FIELDS = ["importFrom", "module", "category", "propsInterface", "description", "props", "extends", "example"];
+const GENERATED_FIELDS = ["importFrom", "module", "category", "propsInterface", "description", "props", "extends", "example", "deprecated", "modes", "parts", "partOf", "use"];
 const generatedByName = new Map((generated.components ?? []).map((component) => [component.name, component]));
 const refreshedNames = [];
 for (const [index, component] of local.components.entries()) {

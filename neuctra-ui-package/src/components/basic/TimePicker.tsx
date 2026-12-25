@@ -12,6 +12,8 @@ import React, {
 } from "react";
 import { Clock, X } from "lucide-react";
 import { cn } from "../../lib/cn";
+// Render-time cycle (TimeRangePicker imports TimePicker); fine in the single bundle.
+import { TimeRangePicker, type TimeRangePickerProps } from "./TimeRangePicker";
 
 export interface TimePickerProps {
   /** Controlled selected time; pass null to represent no selection. */
@@ -181,7 +183,7 @@ function buildTimeOptions(
 
 type Coords = { top: number; left: number; width: number };
 
-export const TimePicker = forwardRef<HTMLButtonElement, TimePickerProps>(
+const TimePickerBase = forwardRef<HTMLButtonElement, TimePickerProps>(
   function TimePicker(
     {
       value,
@@ -553,6 +555,26 @@ export const TimePicker = forwardRef<HTMLButtonElement, TimePickerProps>(
         )}
       </div>
     );
+  },
+);
+
+/** Props for `<TimePicker>`: single-time `TimePickerProps`, or `TimeRangePickerProps` with `range`. */
+export type TimePickerAllProps =
+  | (TimePickerProps & {
+      /** Set to render a start/end time range (`value` becomes `{ start, end }`; takes `TimeRangePickerProps`). */
+      range?: false;
+    })
+  | (TimeRangePickerProps & { range: true });
+
+export const TimePicker = forwardRef<HTMLButtonElement, TimePickerAllProps>(
+  function TimePicker(props, ref) {
+    if (props.range) {
+      const { range: _range, ...rangeProps } = props;
+      // In range mode the ref points at TimeRangePicker's root <div>.
+      return <TimeRangePicker {...rangeProps} ref={ref as unknown as React.Ref<HTMLDivElement>} />;
+    }
+    const { range: _range, ...timeProps } = props;
+    return <TimePickerBase {...timeProps} ref={ref} />;
   },
 );
 

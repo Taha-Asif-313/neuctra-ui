@@ -384,6 +384,26 @@ const TagInputDocs = () => {
                     Styles the tag count indicator (e.g. "2/5").
                   </td>
                 </tr>
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    id
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    string
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">Id applied to the inline text input.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    className
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    string
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">Additional classes for the field&apos;s bordered container.</td>
+                </tr>
               </tbody>
             </table>
           </div>

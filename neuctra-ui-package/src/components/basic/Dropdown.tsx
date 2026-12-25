@@ -11,6 +11,7 @@ import React, {
 import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
+import { ContextMenu, type ContextMenuProps } from "./ContextMenu";
 
 /* -------------------------------------------------------------------------- */
 /* 🧩 Types                                                                  */
@@ -82,13 +83,22 @@ export interface DropdownProps {
   style?: React.CSSProperties;
   /** Inline styles for the floating menu panel. */
   menuStyle?: React.CSSProperties;
+  /** What opens the menu: `"click"` (default) on the trigger; `"contextmenu"` on right-click anywhere inside `trigger`, at the pointer. */
+  openOn?: "click";
 }
+
+/** `<Dropdown openOn="contextmenu">`: ContextMenu's props, with `trigger` as the right-click area (items may use `shortcut`/`submenu`). */
+export type DropdownContextMenuProps = Omit<ContextMenuProps, "children"> & {
+  openOn: "contextmenu";
+  /** Area that opens the menu on right-click. */
+  trigger: React.ReactNode;
+};
 
 /* -------------------------------------------------------------------------- */
 /* 🔽 Dropdown                                                               */
 /* -------------------------------------------------------------------------- */
 
-export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
+const DropdownBase = forwardRef<HTMLDivElement, DropdownProps>(
   function Dropdown(
     {
       trigger,
@@ -388,5 +398,20 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
     );
   },
 );
+
+export const Dropdown = forwardRef<
+  HTMLDivElement,
+  DropdownProps | DropdownContextMenuProps
+>(function Dropdown(props, ref) {
+  if (props.openOn === "contextmenu") {
+    const { openOn: _o, trigger, ...rest } = props;
+    return (
+      <ContextMenu ref={ref} {...rest}>
+        {trigger}
+      </ContextMenu>
+    );
+  }
+  return <DropdownBase ref={ref} {...props} />;
+});
 
 Dropdown.displayName = "Dropdown";

@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { motion, useInView, useTransform } from "framer-motion";
 import { Check } from "lucide-react";
-import { Badge, Button, Switch } from "@neuctra/ui";
+import { Badge, Button, Checkbox } from "@neuctra/ui";
 import { useLoopingStages } from "@/components/patterns/useLoopingStages";
 import { BRAND_COLORS, themeScope } from "./themeScope";
 import { useScrub } from "./useScrub";
@@ -245,7 +245,7 @@ function ThemeDiagram() {
       <div inert className="grid w-full grid-cols-3 items-center justify-items-center gap-2">
         <Button size="sm">Save</Button>
         <Badge text={color.label} variant="soft" size="sm" />
-        <Switch mode="single" checked />
+        <Checkbox appearance="switch" mode="single" checked />
       </div>
     </div>
   );

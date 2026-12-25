@@ -1,134 +1,230 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Menu, Moon, Sun, X, ExternalLink, ArrowRight } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ArrowRight, BookOpen, Bot, ChevronDown, CircleUser, Cloud, Info, Mail, Menu, Moon, Newspaper, Plug, Sun, Terminal, X } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 
-const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const router = useRouter();
-  const { isDark, toggleTheme } = useTheme();
+// At most five top-level entries; everything else lives in a dropdown.
+const NAV = [
+  {
+    label: "Docs",
+    items: [
+      { label: "Introduction", href: "/docs", icon: BookOpen, description: "Install and use every component" },
+      { label: "AI Assistant", href: "/docs/ai-assistant", icon: Bot, description: "Build pages with your AI assistant" },
+      { label: "Local MCP", href: "/docs/mcp", icon: Plug, description: "Run the MCP server on your machine" },
+      { label: "Remote MCP", href: "/docs/mcp-http", icon: Cloud, description: "Connect to the hosted MCP server" },
+      { label: "CLI", href: "/docs/cli", icon: Terminal, description: "Set up the theme from the terminal" },
+    ],
+  },
+  { label: "Studio", href: "/studio" },
+  { label: "Pricing", href: "/pricing" },
+  {
+    label: "Company",
+    items: [
+      { label: "Blog", href: "/blog", icon: Newspaper, description: "Guides and release notes" },
+      { label: "About", href: "/about", icon: Info, description: "Who builds Neuctra UI" },
+      { label: "Contact", href: "/contact", icon: Mail, description: "Talk to us" },
+    ],
+  },
+];
 
-  const themeButton = (
-    <button
-      type="button"
-      onClick={toggleTheme}
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      title={isDark ? "Light theme" : "Dark theme"}
-      className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-secondary transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-    >
-      {isDark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-    </button>
-  );
+const active = (pathname, href) => (href === "/docs" ? pathname === "/docs" || pathname === "/docs/" : pathname === href || pathname.startsWith(`${href}/`));
+const groupActive = (pathname, entry) => (entry.items ? entry.items.some((item) => active(pathname, item.href)) : active(pathname, entry.href));
 
-  const navLinks = [
-    { label: "Home", href: "/" },
-    { label: "Docs", href: "/docs" },
-    { label: "AI Assistant", href: "/docs/ai-assistant" },
-    { label: "Local MCP", href: "/docs/mcp" },
-    { label: "Remote MCP", href: "/docs/mcp-http" },
-    { label: "CLI", href: "/docs/cli" },
-    { label: "Blog", href: "/blog" },
-    { label: "About", href: "/about" },
-  ];
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+const topLinkBase = `h-9 items-center gap-1 rounded-md px-3 text-sm font-medium transition-colors hover:bg-foreground/5 hover:text-foreground aria-[current=page]:bg-foreground/5 ${focusRing}`;
+const topLink = `inline-flex ${topLinkBase}`;
 
-  // Handle scroll background
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
+function Dropdown({ entry, pathname, open, setOpen }) {
+  const ref = useRef(null);
+  const closeTimer = useRef(null);
+  const id = `nav-${entry.label.toLowerCase()}`;
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  // Hover opens on pointer devices; the button still works for keyboard and touch.
+  const enter = () => {
+    clearTimeout(closeTimer.current);
+    setOpen(entry.label);
+  };
+  const leave = () => {
+    closeTimer.current = setTimeout(() => setOpen(null), 120);
+  };
 
   return (
-    <nav
-      className={`fixed top-0 rounded-b-lg left-1/2 -translate-x-1/2 w-full z-50 transition-colors duration-300 ${
-        isOpen || isScrolled ? "bg-background/85 backdrop-blur-md border-border" : "bg-transparent border-transparent"
-      } text-foreground border-b`}
+    <div
+      ref={ref}
+      className="relative"
+      onPointerEnter={(event) => event.pointerType === "mouse" && enter()}
+      onPointerLeave={(event) => event.pointerType === "mouse" && leave()}
+      onBlur={(event) => !ref.current.contains(event.relatedTarget) && setOpen(null)}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          setOpen(null);
+          ref.current.querySelector("button").focus();
+        }
+      }}
     >
-      <div className="max-w-6xl mx-auto flex items-center justify-between lg:px-0 md:px-8 px-4 py-3 lg:py-3">
-        {/* Logo */}
-        <Link className="flex items-center gap-2 cursor-pointer" href="/">
-          <img src="/logo.png" className="w-10 h-10 invert hue-rotate-180 dark:invert-0 dark:hue-rotate-0" alt="logo" />
-          <h2 className="text-base font-bold tracking-tight">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(open ? null : entry.label)}
+        className={`${topLink} ${open || groupActive(pathname, entry) ? "text-foreground" : "text-secondary"}`}
+      >
+        {entry.label}
+        <ChevronDown size={14} aria-hidden="true" className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+      </button>
+      {/* Always rendered so the links stay crawlable; invisible also removes them from the tab order. */}
+      <div id={id} className={`absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 transition duration-150 ${open ? "visible opacity-100" : "invisible -translate-y-1 opacity-0"}`}>
+        <ul className={`grid gap-1 rounded-xl border border-border bg-background p-2 shadow-xl shadow-black/10 ${entry.items.length > 3 ? "w-[34rem] grid-cols-2" : "w-72"}`}>
+          {entry.items.map(({ label, href, icon: Icon, description }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                onClick={() => setOpen(null)}
+                aria-current={active(pathname, href) ? "page" : undefined}
+                className={`group flex gap-3 rounded-lg p-3 transition-colors hover:bg-foreground/5 aria-[current=page]:bg-primary/10 ${focusRing}`}
+              >
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border text-secondary transition-colors group-hover:border-primary/40 group-hover:text-primary group-aria-[current=page]:text-primary">
+                  <Icon size={16} aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block text-sm font-medium text-foreground">{label}</span>
+                  <span className="mt-0.5 block text-xs leading-5 text-secondary">{description}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export default function Navbar() {
+  const pathname = usePathname() || "/";
+  const { isDark, toggleTheme } = useTheme();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (event) => event.key === "Escape" && setMobileOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
+
+  const closeMobile = () => setMobileOpen(false);
+  
+
+  return (
+    <header className={`fixed inset-x-0 top-0 z-50 border-b text-foreground transition-colors duration-300 ${mobileOpen ? "border-border bg-background" : scrolled ? "border-border bg-background/85 backdrop-blur-md" : "border-transparent bg-transparent"}`}>
+      <nav aria-label="Main" className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto] items-center gap-6 px-4 md:px-8 lg:grid-cols-[1fr_auto_1fr] lg:px-0">
+        <Link href="/" onClick={closeMobile} className={`flex items-center gap-2 justify-self-start rounded-md ${focusRing}`}>
+          <img src="/logo.png" width={36} height={36} className="size-9 invert hue-rotate-180 dark:invert-0 dark:hue-rotate-0" alt="" />
+          <span className="text-base font-bold tracking-tight">
             Neuctra <span className="text-primary">UI</span>
-          </h2>
+          </span>
         </Link>
 
-        {/* Desktop Nav */}
-        <div className="hidden xl:flex items-center gap-4">
-          {navLinks.map(({ label, href }) => (
-            <Link
-              key={href}
-              href={href}
-              className="hover:text-primary text-xs 2xl:text-sm transition whitespace-nowrap"
-            >
-              {label}
-            </Link>
+        <ul className="hidden items-center gap-1 lg:flex">
+          {NAV.map((entry) => (
+            <li key={entry.label}>
+              {entry.items ? (
+                <Dropdown entry={entry} pathname={pathname} open={openMenu === entry.label} setOpen={setOpenMenu} />
+              ) : (
+                <Link href={entry.href} aria-current={active(pathname, entry.href) ? "page" : undefined} className={`${topLink} text-secondary aria-[current=page]:text-foreground`}>
+                  {entry.label}
+                </Link>
+              )}
+            </li>
           ))}
+        </ul>
 
+        <div className="flex items-center justify-end gap-1">
           <button
-            onClick={() => router.push("/docs")}
-            className="flex items-center gap-2 px-4 py-1.5 rounded text-sm bg-primary text-primary-foreground hover:bg-primary/80 font-semibold transition duration-300"
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+            title={isDark ? "Light theme" : "Dark theme"}
+            className={`flex size-9 items-center justify-center rounded-md text-secondary transition-colors hover:bg-foreground/5 hover:text-foreground ${focusRing}`}
           >
-            Get started <ArrowRight size={18} />
+            {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
           </button>
-          {themeButton}
+          <Link
+            href="/dashboard"
+            aria-label="Account"
+            title="Account"
+            aria-current={active(pathname, "/dashboard") ? "page" : undefined}
+            className={`flex size-9 items-center justify-center rounded-md text-secondary transition-colors hover:bg-foreground/5 hover:text-foreground aria-[current=page]:bg-foreground/5 aria-[current=page]:text-foreground ${focusRing}`}
+          >
+            <CircleUser size={18} aria-hidden="true" />
+          </Link>
+          <Link
+            href="/docs"
+            className={`ml-1 hidden h-9 items-center gap-1.5 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:inline-flex ${focusRing}`}
+          >
+            Get started <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+            className={`flex size-9 items-center justify-center rounded-md transition-colors hover:bg-foreground/5 lg:hidden ${focusRing}`}
+          >
+            {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          </button>
         </div>
+      </nav>
 
-        {/* Mobile Toggle */}
-        <div className="flex items-center gap-3 xl:hidden">
-        {themeButton}
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="text-2xl focus:outline-none"
-          aria-label="Toggle menu"
-          aria-expanded={isOpen}
-          aria-controls="mobile-navigation"
-        >
-          {isOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
-        </div>
-      </div>
-
-      {/* Mobile Drawer Nav */}
       <div
         id="mobile-navigation"
-        aria-hidden={!isOpen}
-        inert={!isOpen}
-        className={`xl:hidden overflow-hidden transition-all duration-300 ${
-          isOpen ? "max-h-[560px] pb-4" : "max-h-0"
-        }`}
+        inert={!mobileOpen}
+        className={`overflow-y-auto transition-[max-height] duration-300 lg:hidden ${mobileOpen ? "max-h-[calc(100dvh-4rem)]" : "max-h-0"}`}
       >
-        <div className="mx-auto grid max-w-2xl grid-cols-2 gap-2 px-4 sm:px-6">
-          {navLinks.map(({ label, href }) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setIsOpen(false)}
-              className="rounded-lg border border-border px-3 py-3 text-center text-sm transition hover:border-primary/40 hover:text-primary"
-            >
-              {label}
-            </Link>
-          ))}
-          <button
-            onClick={() => {
-              setIsOpen(false);
-              router.push("/docs");
-            }}
-            className="col-span-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/80"
-          >
-            Get started <ExternalLink size={14} />
-          </button>
+        <div className="mx-auto max-w-2xl space-y-6 px-4 pb-6 pt-2 sm:px-6">
+          {NAV.map((entry) =>
+            entry.items ? (
+              <section key={entry.label}>
+                <p className="px-3 text-xs font-semibold uppercase tracking-wider text-secondary">{entry.label}</p>
+                <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+                  {entry.items.map(({ label, href, icon: Icon }) => (
+                    <li key={href}>
+                      <Link href={href} onClick={closeMobile} aria-current={active(pathname, href) ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-foreground/5 aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary ${focusRing}`}>
+                        <Icon size={16} aria-hidden="true" className="text-secondary" />
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null,
+          )}
+          <ul className="grid gap-1 border-t border-border pt-4">
+            {NAV.filter((entry) => !entry.items).map(({ label, href }) => (
+              <li key={href}>
+                <Link href={href} onClick={closeMobile} aria-current={active(pathname, href) ? "page" : undefined} className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors hover:bg-foreground/5 aria-[current=page]:text-primary ${focusRing}`}>
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/docs" onClick={closeMobile} className={`flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 ${focusRing}`}>
+            Get started <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </div>
-    </nav>
+    </header>
   );
-};
-
-export default Navbar;
+}

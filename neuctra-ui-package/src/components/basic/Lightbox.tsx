@@ -86,7 +86,7 @@ const SWIPE_THRESHOLD = 60;
 /* Lightbox                                                                   */
 /* -------------------------------------------------------------------------- */
 
-export const Lightbox = forwardRef<HTMLDivElement, LightboxProps>(
+const LightboxBase = forwardRef<HTMLDivElement, LightboxProps>(
   function Lightbox(
     {
       images,
@@ -371,12 +371,31 @@ export const Lightbox = forwardRef<HTMLDivElement, LightboxProps>(
     );
   },
 );
+
+/** `<Lightbox gallery>`: a thumbnail grid that opens the viewer (ImageGallery's props). */
+export type LightboxGalleryProps = ImageGalleryProps & {
+  /** Render a clickable thumbnail grid that opens the viewer, instead of the bare overlay. */
+  gallery: true;
+};
+
+export const Lightbox = forwardRef<
+  HTMLDivElement,
+  (LightboxProps & { gallery?: false }) | LightboxGalleryProps
+>(function Lightbox(props, ref) {
+  if (props.gallery) {
+    const { gallery: _g, ...rest } = props;
+    return <ImageGallery ref={ref} {...rest} />;
+  }
+  const { gallery: _g, ...rest } = props;
+  return <LightboxBase ref={ref} {...rest} />;
+});
 Lightbox.displayName = "Lightbox";
 
 /* -------------------------------------------------------------------------- */
 /* ImageGallery                                                               */
 /* -------------------------------------------------------------------------- */
 
+/** @deprecated Use <Lightbox gallery> instead. Kept for 1.x, removed in 2.0. */
 export interface ImageGalleryProps extends LightboxProps {
   /** Additional classes for the thumbnail grid that opens the viewer. */
   gridClassName?: string;
@@ -386,6 +405,7 @@ export interface ImageGalleryProps extends LightboxProps {
   tileClassName?: string;
 }
 
+/** @deprecated Use <Lightbox gallery> instead. Kept for 1.x, removed in 2.0. */
 export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(
   function ImageGallery(
     {
@@ -444,7 +464,7 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(
             />
           </button>
         ))}
-        <Lightbox
+        <LightboxBase
           {...rest}
           open={open}
           onOpenChange={setOpen}

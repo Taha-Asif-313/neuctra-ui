@@ -1,5 +1,9 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import spinnerModes from "@/lib/modeProps/Spinner.json";
+import { useState } from "react";
+import Link from "next/link";
 import CodeBlock from "@/components/CodeBlock";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import { Spinner } from "@neuctra/ui";
@@ -16,6 +20,27 @@ import { buildComponentFaq } from "@/lib/seo/schemas/faqSchema";
 const spinnerFaq = buildComponentFaq("Spinner", {
   sizes: ["xs", "sm", "md", "lg", "xl"],
 });
+
+const OverlayDemo = () => {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div className="w-full max-w-sm space-y-3">
+      <Spinner overlay active={loading} label="Loading report" blur>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="font-medium text-foreground">Monthly report</p>
+          <p className="text-sm text-muted-foreground">Revenue grew 12% in November.</p>
+        </div>
+      </Spinner>
+      <button
+        type="button"
+        className="text-sm text-primary underline"
+        onClick={() => setLoading((v) => !v)}
+      >
+        {loading ? "Finish loading" : "Load again"}
+      </button>
+    </div>
+  );
+};
 
 const SpinnerDocs = () => {
   return (
@@ -41,6 +66,50 @@ const SpinnerDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { Spinner } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="Spinner-modes">
+          <h2
+            id="Spinner-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            Set <code>overlay</code> to wrap content and cover it with a spinner scrim while <code>active</code> is true. It then takes LoadingOverlay&apos;s props.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            overlay
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use overlay mode while a card, table or form refreshes, so people keep their place. Add <code>fullScreen</code> to cover the whole page instead.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const [loading, setLoading] = useState(true);
+
+<Spinner overlay active={loading} label="Loading report" blur>
+  <div className="rounded-xl border border-border bg-card p-4">
+    <p className="font-medium text-foreground">Monthly report</p>
+    <p className="text-sm text-muted-foreground">Revenue grew 12% in November.</p>
+  </div>
+</Spinner>`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <OverlayDemo />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/loading-overlay" className="text-primary font-medium underline">
+              LoadingOverlay
+            </Link>
+            .
+          </p>
+          <ModeProps component="Spinner" modes={spinnerModes} />
         </section>
 
         {/* Example: Sizes */}
@@ -129,6 +198,16 @@ const SpinnerDocs = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-secondary">
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    overlay
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    boolean
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">false</td>
+                  <td className="p-3">Scrim mode (former LoadingOverlay): wraps children. Takes active (required), label, description, blur, fullScreen, blockInteraction, spinnerSize.</td>
+                </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     size

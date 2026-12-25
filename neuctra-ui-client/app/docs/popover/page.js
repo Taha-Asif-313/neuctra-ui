@@ -1,5 +1,8 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import popoverModes from "@/lib/modeProps/Popover.json";
+import Link from "next/link";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import { Popover, Button, Divider } from "@neuctra/ui";
 import CodeBlock from "@/components/CodeBlock";
@@ -40,6 +43,67 @@ const PopoverDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { Popover } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="Popover-modes">
+          <h2
+            id="Popover-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            The <code>openOn</code> prop picks what opens the panel. <code>{`"click"`}</code> is the default.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            <code>{`openOn="hover"`}</code>
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use hover mode for a preview card, such as a user profile behind a name. It opens on hover or keyboard focus after <code>openDelay</code> and closes after <code>closeDelay</code>. The <code>children</code> are the card content.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<Popover
+  openOn="hover"
+  openDelay={300}
+  closeDelay={150}
+  trigger={<Button variant="ghost" size="sm">@ayesha</Button>}
+>
+  <p className="font-medium text-foreground mb-1">Ayesha Khan</p>
+  <p className="text-muted-foreground text-xs">
+    Product designer. 48 projects shipped.
+  </p>
+</Popover>`}
+            previewContent={
+              <div className="flex w-full flex-wrap items-center gap-4 py-4">
+                <Popover
+                  openOn="hover"
+                  openDelay={300}
+                  closeDelay={150}
+                  trigger={
+                    <Button variant="ghost" size="sm">
+                      @ayesha
+                    </Button>
+                  }
+                >
+                  <p className="mb-1 font-medium text-foreground">Ayesha Khan</p>
+                  <p className="text-xs text-muted-foreground">
+                    Product designer. 48 projects shipped.
+                  </p>
+                </Popover>
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/hover-card" className="text-primary font-medium underline">
+              HoverCard
+            </Link>
+            .
+          </p>
+          <ModeProps component="Popover" modes={popoverModes} />
         </section>
 
         {/* Example: Basic Usage */}
@@ -206,6 +270,26 @@ const PopoverDocs = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-secondary">
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    openOn
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    &quot;click&quot; | &quot;hover&quot;
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">&quot;click&quot;</td>
+                  <td className="p-3">What opens the panel. hover opens on hover or focus and drops closeOnClickOutside / closeOnEscape.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    openDelay / closeDelay
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    number
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">Hover mode only: delay in ms before opening and closing.</td>
+                </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     trigger

@@ -667,7 +667,7 @@ AI generates Neuctra UI code`}
             name="check-neuctra-ui-registry"
             description="Report the version of the component registry the MCP server uses, and compare it with a version you pass."
             input={`{
-  "upstreamVersion": "1.1.2"
+  "upstreamVersion": "1.1.6"
 }`}
             useCase="Use it when the AI seems to know an older component API."
           />

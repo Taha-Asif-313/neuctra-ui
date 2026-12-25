@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -14,6 +15,7 @@ import {
   Card,
   CardHeader,
   CardBody,
+  Callout,
 } from "@neuctra/ui";
 
 // Recomputed locally rather than imported from ./layout.js (Server Component).
@@ -178,6 +180,21 @@ const DateRangePickerDocs = () => {
             text and size scale of Select and Input.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>DateRangePicker</code> is now a mode of{" "}
+            <Link href="/docs/date-picker#modes" className="text-primary font-medium underline">
+              DatePicker
+            </Link>
+            : use <code>{"<DatePicker mode=\"range\">"}</code>. It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<DateRangePicker value={range} onChange={setRange} />\n\n// After (1.1.5+)\n<DatePicker mode=\"range\" value={range} onChange={setRange} />"}
+          />
+        </Callout>
 
         <section aria-labelledby="DateRangePicker-import">
           <h2 id="DateRangePicker-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">

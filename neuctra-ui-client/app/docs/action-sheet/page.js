@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -7,7 +8,7 @@ import DocsFooter from "@/components/DocsFooter";
 import ComponentFaq from "@/components/ComponentFaq";
 import { buildComponentFaq } from "@/lib/seo/schemas/faqSchema";
 import { Accessibility, Share2, Link2, Mail, Download, MoreHorizontal, Pencil, FolderInput, PenLine, Trash2, Truck, Printer, RotateCcw } from "lucide-react";
-import { ActionSheet, Button, Card, CardBody, Avatar } from "@neuctra/ui";
+import { ActionSheet, Button, Card, CardBody, Avatar, Callout } from "@neuctra/ui";
 
 // Recomputed locally rather than imported from ./layout.js: layout.js is a
 // Server Component module and this page.js is a Client Component.
@@ -101,6 +102,21 @@ const ActionSheetDocs = () => {
             A bottom sheet of contextual actions. It slides up from the bottom edge on phones and becomes a centered card on wider screens, traps focus while open, locks page scroll, respects safe-area insets and reduced motion, and supports destructive and disabled actions.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>ActionSheet</code> is now a mode of{" "}
+            <Link href="/docs/modal#modes" className="text-primary font-medium underline">
+              Modal
+            </Link>
+            : use <code>{"<Modal placement=\"sheet\">"}</code>. It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<ActionSheet isOpen={open} onClose={close} title=\"Share\" actions={actions} />\n\n// After (1.1.5+)\n<Modal placement=\"sheet\" isOpen={open} onClose={close} title=\"Share\" actions={actions} />"}
+          />
+        </Callout>
 
         {/* Import */}
         <section aria-labelledby="ActionSheet-import">

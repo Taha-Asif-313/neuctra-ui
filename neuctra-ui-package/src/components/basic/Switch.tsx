@@ -10,6 +10,7 @@ export interface Option {
   value: string;
 }
 
+/** @deprecated Use <Checkbox appearance="switch"> instead. Kept for 1.x, removed in 2.0. */
 export interface SwitchGroupProps {
   /** `"single"` renders one on/off switch; `"group"` renders an independently-toggleable list of switches from `options` (not mutually exclusive, unlike RadioGroup). */
   mode?: "single" | "group";
@@ -75,6 +76,7 @@ export interface SwitchGroupProps {
   iconSize?: number;
 }
 
+/** @deprecated Use <Checkbox appearance="switch"> instead. Kept for 1.x, removed in 2.0. */
 export const Switch: React.FC<SwitchGroupProps> = ({
   mode = "single",
   name,

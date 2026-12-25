@@ -310,6 +310,26 @@ const PinInputDocs = () => {
                   <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles each individual character box.</td>
                 </tr>
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    id
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    string
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">Id applied to the first box; also used to derive the group&apos;s DOM id.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    className
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    string
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">Additional classes for the group wrapper.</td>
+                </tr>
               </tbody>
             </table>
           </div>

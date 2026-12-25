@@ -44,6 +44,32 @@ const EmptyStateDocs = () => {
           <CodeBlock code={`import { EmptyState } from "@neuctra/ui";`} />
         </section>
 
+        {/* Icon styles */}
+        <section id="icon-styles" aria-labelledby="EmptyState-icon-styles">
+          <h2
+            id="EmptyState-icon-styles"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Icon styles
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            New in 1.1.6. Set <code>iconVariant</code> to replace the muted circle with the icon alone (<code>plain</code>), a tinted box (<code>soft</code>) or a filled box (<code>solid</code>) in the primary colour.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<EmptyState icon={<FolderOpen />} iconVariant="plain" title="Plain" size="sm" />
+<EmptyState icon={<FolderOpen />} iconVariant="soft" title="Soft" size="sm" />
+<EmptyState icon={<FolderOpen />} iconVariant="solid" title="Solid" size="sm" />`}
+            previewContent={
+              <div className="grid w-full gap-4 py-4 sm:grid-cols-3">
+                <EmptyState icon={<FolderOpen />} iconVariant="plain" title="Plain" size="sm" />
+                <EmptyState icon={<FolderOpen />} iconVariant="soft" title="Soft" size="sm" />
+                <EmptyState icon={<FolderOpen />} iconVariant="solid" title="Solid" size="sm" />
+              </div>
+            }
+          />
+        </section>
+
         {/* Basic Usage */}
         <section aria-labelledby="EmptyState-example-0">
           <h2
@@ -224,6 +250,17 @@ const EmptyStateDocs = () => {
                   <td className="p-3">
                     Scales padding, icon and text together
                   </td>
+                </tr>
+
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    iconVariant
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    {'"plain" | "soft" | "solid"'}
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">{'Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). Unset keeps the default look.'}</td>
                 </tr>
 
                 <tr>

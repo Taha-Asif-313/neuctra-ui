@@ -1,5 +1,8 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import floatingToolbarModes from "@/lib/modeProps/FloatingToolbar.json";
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -67,6 +70,35 @@ function BulkActionsDemo() {
   );
 }
 
+function SelectionModeDemo() {
+  const [count, setCount] = useState(3);
+  return (
+    <div className="w-full space-y-3">
+      {count === 0 && (
+        <button
+          type="button"
+          className="text-sm text-primary underline"
+          onClick={() => setCount(3)}
+        >
+          Select 3 rows again
+        </button>
+      )}
+      <FloatingToolbar
+        selection
+        position="inline"
+        count={count}
+        total={24}
+        onSelectAll={() => setCount(24)}
+        onClear={() => setCount(0)}
+        actions={[
+          { id: "export", label: "Export", icon: <Download />, onClick: () => {} },
+          { id: "delete", label: "Delete", icon: <Trash2 />, destructive: true, onClick: () => setCount(0) },
+        ]}
+      />
+    </div>
+  );
+}
+
 const FloatingToolbarDocs = () => {
   return (
     <div className="font-primary min-h-screen">
@@ -90,6 +122,81 @@ const FloatingToolbarDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { FloatingToolbar, FloatingToolbarItem } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="FloatingToolbar-modes">
+          <h2
+            id="FloatingToolbar-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            Set <code>selection</code> to get the bulk-selection bar: a count, a list of <code>actions</code> and a clear button. It then takes BulkActionBar&apos;s props and hides while <code>count</code> is 0.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            selection
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use selection mode on tables and lists where people pick rows and then act on all of them. <code>{`position="inline"`}</code> keeps it in the page flow; the default is fixed to the bottom of the screen.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const [count, setCount] = useState(3);
+
+<FloatingToolbar
+  selection
+  position="inline"
+  count={count}
+  total={24}
+  onSelectAll={() => setCount(24)}
+  onClear={() => setCount(0)}
+  actions={[
+    { id: "export", label: "Export", icon: <Download />, onClick: exportRows },
+    { id: "delete", label: "Delete", icon: <Trash2 />, destructive: true, onClick: deleteRows },
+  ]}
+/>`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <SelectionModeDemo />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/bulk-action-bar" className="text-primary font-medium underline">
+              BulkActionBar
+            </Link>
+            .
+          </p>
+          <ModeProps component="FloatingToolbar" modes={floatingToolbarModes} />
+        </section>
+
+        {/* Dot syntax */}
+        <section id="dot-syntax" aria-labelledby="FloatingToolbar-dot-syntax">
+          <h2
+            id="FloatingToolbar-dot-syntax"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Dot syntax
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            The toolbar button is also available as <code>FloatingToolbar.Item</code>, for building your own bar with the same look. The named export <code>FloatingToolbarItem</code> still works and is the same component.
+          </p>
+          <CodeBlock
+            language="jsx"
+            code={`import { FloatingToolbar } from "@neuctra/ui";
+import { Bold } from "lucide-react";
+
+<FloatingToolbar.Item
+  icon={<Bold />}
+  label="Bold"
+  active={isBold}
+  onSelect={toggleBold}
+/>`}
+          />
         </section>
 
         {/* Example: Inline Formatting Bar */}
@@ -295,6 +402,16 @@ const FloatingToolbarDocs = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-secondary">
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    selection
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    boolean
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">false</td>
+                  <td className="p-3">Bulk-selection bar mode (former BulkActionBar). Takes count, actions: &#123; id, label, icon?, onClick, destructive?, loading? &#125;[], onClear, total, onSelectAll, selectedLabel, position: fixed | inline.</td>
+                </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     items

@@ -34,6 +34,28 @@ function PublishDialogDemo() {
   );
 }
 
+function IconVariantDemo({ iconVariant }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+        {iconVariant}
+      </Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        tone="destructive"
+        iconVariant={iconVariant}
+        title="Delete this file?"
+        description="The file is removed for everyone with access."
+        confirmLabel="Delete"
+        closeOnEscape
+        onConfirm={() => {}}
+      />
+    </>
+  );
+}
+
 function DeleteProjectDemo() {
   const [open, setOpen] = useState(false);
   return (
@@ -118,6 +140,41 @@ const AlertDialogDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { AlertDialog } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Icon styles */}
+        <section id="icon-styles" aria-labelledby="AlertDialog-icon-styles">
+          <h2
+            id="AlertDialog-icon-styles"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Icon styles
+          </h2>
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
+            New in 1.1.6. iconVariant draws the icon plain, in a soft tinted box or in a solid box filled with the tone colour. Leave it unset to keep the round badge.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`{["plain", "soft", "solid"].map((iconVariant) => (
+  <AlertDialog
+    key={iconVariant}
+    open={open === iconVariant}
+    onOpenChange={(next) => setOpen(next ? iconVariant : null)}
+    tone="destructive"
+    iconVariant={iconVariant}
+    title="Delete this file?"
+    description="The file is removed for everyone with access."
+    confirmLabel="Delete"
+  />
+))}`}
+            previewContent={
+              <div className="flex w-full flex-wrap items-center gap-4 py-4">
+                <IconVariantDemo iconVariant="plain" />
+                <IconVariantDemo iconVariant="soft" />
+                <IconVariantDemo iconVariant="solid" />
+              </div>
+            }
+          />
         </section>
 
         {/* Example: Basic Usage */}
@@ -472,6 +529,16 @@ const AlertDialogDocs = () => {
                   </td>
                   <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles the dimmed overlay.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    iconVariant
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    &quot;plain&quot; | &quot;soft&quot; | &quot;solid&quot;
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">Icon style: plain (icon only), soft (tinted box) or solid (filled box in the theme colour). Unset keeps the round badge.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">

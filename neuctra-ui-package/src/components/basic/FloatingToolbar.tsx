@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "../../lib/cn";
 import { IconButton } from "./IconButton";
 import { Divider } from "./Divider";
+import { BulkActionBar, type BulkActionBarProps } from "./BulkActionBar";
 
 type ToolbarSize = "sm" | "md" | "lg";
 
@@ -115,8 +116,8 @@ export interface FloatingToolbarProps {
   separatorClassName?: string;
 }
 
-export const FloatingToolbar = forwardRef<HTMLDivElement, FloatingToolbarProps>(
-  function FloatingToolbar(
+const FloatingToolbarBase = forwardRef<HTMLDivElement, FloatingToolbarProps>(
+  function FloatingToolbarBase(
     {
       items,
       open = true,
@@ -254,4 +255,24 @@ export const FloatingToolbar = forwardRef<HTMLDivElement, FloatingToolbarProps>(
     return createPortal(bar, document.body);
   },
 );
-FloatingToolbar.displayName = "FloatingToolbar";
+/** Props of `<FloatingToolbar selection>`: the bulk-selection bar (BulkActionBar's props). */
+export type FloatingToolbarSelectionProps = BulkActionBarProps & {
+  /** Renders the bulk-selection bar ("3 of 24 selected", `actions`, `onClear`, `onSelectAll`) instead of an icon toolbar. Hides while `count` is 0. */
+  selection: true;
+};
+
+const FloatingToolbarRoot = forwardRef<
+  HTMLDivElement,
+  (FloatingToolbarProps & { selection?: false }) | FloatingToolbarSelectionProps
+>(function FloatingToolbar(props, ref) {
+  if (props.selection) {
+    const { selection: _selection, ...bar } = props;
+    return <BulkActionBar ref={ref} {...bar} />;
+  }
+  const { selection: _selection, ...base } = props;
+  return <FloatingToolbarBase ref={ref} {...base} />;
+});
+FloatingToolbarRoot.displayName = "FloatingToolbar";
+
+/** FloatingToolbar with its part: <FloatingToolbar.Item>. The named exports (FloatingToolbarItem) still work. */
+export const FloatingToolbar = Object.assign(FloatingToolbarRoot, { Item: FloatingToolbarItem });

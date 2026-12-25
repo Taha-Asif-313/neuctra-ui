@@ -123,6 +123,7 @@ const PROPS = [
   ["sectionTitleClassName", "string", "-", "Styles each section heading."],
   ["itemClassName", "string", "-", "Styles every item link or button."],
   ["activeItemClassName", "string", "-", "Styles the active item, applied after itemClassName."],
+  ["iconVariant", '"plain" | "soft" | "solid"', "-", "Icon style for every item: plain (icon only), soft (tinted box) or solid (filled box in the theme colour)."],
   ["iconClassName", "string", "-", "Styles item icon wrappers."],
   ["badgeClassName", "string", "-", "Styles item badges."],
   ["toggleClassName", "string", "-", "Styles the collapse toggle button."],
@@ -134,6 +135,7 @@ const ITEM_PROPS = [
   ["id", "string", "-", "Stable id reported through onSelect (required)."],
   ["label", "ReactNode", "-", "Visible item label (required). Kept for screen readers when collapsed."],
   ["icon", "ReactNode", "-", "Optional leading icon."],
+  ["iconVariant", '"plain" | "soft" | "solid"', "-", "Icon style for this item; overrides the sidebar's iconVariant."],
   ["badge", "ReactNode", "-", "Optional trailing badge. Strings and numbers render as a Badge; other nodes render as-is."],
   ["href", "string", "-", "Renders the item as a link instead of a button."],
   ["onSelect", "(id: string) => void", "-", "Called before the root onSelect."],
@@ -190,6 +192,56 @@ const SidebarDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { Sidebar } from "@neuctra/ui";`} />
+        </section>
+
+        <section id="icon-styles" aria-labelledby="Sidebar-icon-styles">
+          <h2 id="Sidebar-icon-styles" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
+            Icon styles
+          </h2>
+          <p className="text-sm text-secondary mb-4 max-w-3xl">
+            New in 1.1.6. iconVariant draws every item icon plain, in a soft tinted box or in a
+            solid box filled with the theme colour. An item&apos;s own iconVariant
+            overrides it.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const sections = [
+  {
+    items: [
+      { id: "inbox", label: "Inbox", icon: <Inbox /> },
+      { id: "starred", label: "Starred", icon: <Star /> },
+      { id: "sent", label: "Sent", icon: <Send /> },
+    ],
+  },
+];
+
+<Sidebar iconVariant="plain" sections={sections} ariaLabel="Plain icons" />
+<Sidebar iconVariant="soft" sections={sections} ariaLabel="Soft icons" />
+<Sidebar iconVariant="solid" sections={sections} ariaLabel="Solid icons" />`}
+            previewContent={
+              <div className="grid w-full gap-4 py-4 sm:grid-cols-3">
+                {["plain", "soft", "solid"].map((iconVariant) => (
+                  <div key={iconVariant} className="overflow-hidden rounded-xl border border-border">
+                    <Sidebar
+                      iconVariant={iconVariant}
+                      ariaLabel={`${iconVariant} icons`}
+                      activeId="inbox"
+                      className="w-full border-r-0"
+                      sections={[
+                        {
+                          items: [
+                            { id: "inbox", label: "Inbox", icon: <Inbox /> },
+                            { id: "starred", label: "Starred", icon: <Star /> },
+                            { id: "sent", label: "Sent", icon: <Send /> },
+                          ],
+                        },
+                      ]}
+                    />
+                  </div>
+                ))}
+              </div>
+            }
+          />
         </section>
 
         <section aria-labelledby="Sidebar-example-0">

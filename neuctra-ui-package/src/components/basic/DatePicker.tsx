@@ -11,6 +11,8 @@ import React, {
 import { Calendar as CalendarIcon, X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Calendar, type CalendarProps } from "./Calendar";
+import { DateRangePicker, type DateRangePickerProps } from "./DateRangePicker";
+import { DateTimePicker, type DateTimePickerProps } from "./DateTimePicker";
 
 export interface DatePickerProps {
   /** Controlled selected date; pass null to represent no selection. */
@@ -76,7 +78,7 @@ const SIZES = {
 const GAP = 8;
 const VIEWPORT_MARGIN = 8;
 
-export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
+const DatePickerBase = forwardRef<HTMLButtonElement, DatePickerProps>(
   function DatePicker(
     {
       value,
@@ -298,6 +300,32 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
         )}
       </div>
     );
+  },
+);
+
+/** Props for `<DatePicker>`: `DatePickerProps`, or `DateRangePickerProps` / `DateTimePickerProps` per `mode`. */
+export type DatePickerAllProps =
+  | (DatePickerProps & {
+      /** `"single"` (default) picks one date; `"range"` a start/end range (`DateRangePickerProps`); `"datetime"` a date plus time (`DateTimePickerProps`). */
+      mode?: "single";
+    })
+  | (DateRangePickerProps & { mode: "range" })
+  | (DateTimePickerProps & { mode: "datetime" });
+
+export const DatePicker = forwardRef<HTMLButtonElement, DatePickerAllProps>(
+  function DatePicker(props, ref) {
+    if (props.mode === "range") {
+      const { mode: _mode, ...rangeProps } = props;
+      // In range mode the ref points at DateRangePicker's root <div>.
+      return <DateRangePicker {...rangeProps} ref={ref as unknown as React.Ref<HTMLDivElement>} />;
+    }
+    if (props.mode === "datetime") {
+      const { mode: _mode, ...dateTimeProps } = props;
+      // In datetime mode the ref points at DateTimePicker's root <div>.
+      return <DateTimePicker {...dateTimeProps} ref={ref as unknown as React.Ref<HTMLDivElement>} />;
+    }
+    const { mode: _mode, ...singleProps } = props;
+    return <DatePickerBase {...singleProps} ref={ref} />;
   },
 );
 

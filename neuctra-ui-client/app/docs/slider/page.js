@@ -1,5 +1,8 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import sliderModes from "@/lib/modeProps/Slider.json";
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import { Slider } from "@neuctra/ui";
@@ -36,6 +39,24 @@ const ControlledDemo = () => {
   );
 };
 
+const RangeDemo = () => {
+  const [price, setPrice] = useState([20, 80]);
+  return (
+    <div className="w-full max-w-sm">
+      <Slider
+        range
+        label="Price"
+        value={price}
+        onChange={setPrice}
+        min={0}
+        max={100}
+        minDistance={5}
+        formatValue={(v) => `$${v}`}
+      />
+    </div>
+  );
+};
+
 const SliderDocs = () => {
   return (
     <div className="font-primary min-h-screen">
@@ -59,6 +80,54 @@ const SliderDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { Slider } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="Slider-modes">
+          <h2
+            id="Slider-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            Set <code>range</code> to get two handles. The value becomes a <code>[min, max]</code> pair and the slider takes RangeSlider&apos;s props.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            range
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use a range slider when people pick a span, such as a price filter or an age range.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const [price, setPrice] = useState([20, 80]);
+
+<Slider
+  range
+  label="Price"
+  value={price}
+  onChange={setPrice}
+  min={0}
+  max={100}
+  minDistance={5}
+  formatValue={(v) => \`$\${v}\`}
+/>`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <RangeDemo />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/range-slider" className="text-primary font-medium underline">
+              RangeSlider
+            </Link>
+            .
+          </p>
+          <ModeProps component="Slider" modes={sliderModes} />
         </section>
 
         {/* Example: Basic Usage */}
@@ -196,6 +265,16 @@ const SliderDocs = () => {
               </thead>
 
               <tbody className="divide-y divide-border text-secondary">
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    range
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    boolean
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">false</td>
+                  <td className="p-3">Two-handle mode: value / defaultValue become [number, number] and RangeSlider props apply (minDistance, minLabel, maxLabel, showValues, name: [string, string]).</td>
+                </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     value / defaultValue

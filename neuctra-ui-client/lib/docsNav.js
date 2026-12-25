@@ -58,7 +58,6 @@ const sidebarSections = [
       { label: "Avatar", href: "/docs/avatar" },
       { label: "Avatar Group", href: "/docs/avatar-group" },
       { label: "Badge", href: "/docs/badge" },
-      { label: "Chip", href: "/docs/chip" },
       { label: "Kbd", href: "/docs/kbd" },
     ],
   },
@@ -88,7 +87,6 @@ const sidebarSections = [
     title: "Overlay",
     links: [
       { label: "Modal", href: "/docs/modal" },
-      { label: "Drawer", href: "/docs/drawer" },
       { label: "Dropdown", href: "/docs/dropdown" },
       { label: "Tooltip", href: "/docs/tooltip" },
       { label: "Popover", href: "/docs/popover" },
@@ -100,7 +98,6 @@ const sidebarSections = [
       { label: "Tabs", href: "/docs/tabs" },
       { label: "Breadcrumb", href: "/docs/breadcrumb" },
       { label: "Pagination", href: "/docs/pagination" },
-      { label: "Stepper", href: "/docs/stepper" },
     ],
   },
   {
@@ -111,9 +108,7 @@ const sidebarSections = [
       { label: "Select", href: "/docs/select" },
       { label: "Checkbox", href: "/docs/checkbox" },
       { label: "Radio", href: "/docs/radio" },
-      { label: "Switch", href: "/docs/switch" },
       { label: "Button", href: "/docs/button" },
-      { label: "Icon Button", href: "/docs/icon-button" },
       { label: "Slider", href: "/docs/slider" },
       { label: "Number Input", href: "/docs/number-input" },
       { label: "Rating", href: "/docs/rating" },
@@ -133,27 +128,18 @@ const sidebarSections = [
       { label: "App Shell", href: "/docs/app-shell" },
       { label: "Sidebar", href: "/docs/sidebar" },
       { label: "Alert Dialog", href: "/docs/alert-dialog" },
-      { label: "Context Menu", href: "/docs/context-menu" },
-      { label: "Loading Overlay", href: "/docs/loading-overlay" },
       { label: "Error Boundary", href: "/docs/error-boundary" },
       { label: "Onboarding Tour", href: "/docs/onboarding-tour" },
-      { label: "Announcement Bar", href: "/docs/announcement-bar" },
       { label: "Skip Link", href: "/docs/skip-link" },
     ],
   },
   {
     title: "Advanced Data & Forms",
     links: [
-      { label: "Data Table", href: "/docs/data-table" },
-      { label: "Date Range Picker", href: "/docs/date-range-picker" },
       { label: "Filter Bar", href: "/docs/filter-bar" },
-      { label: "Combobox", href: "/docs/combobox" },
-      { label: "Range Slider", href: "/docs/range-slider" },
       { label: "Wizard", href: "/docs/wizard" },
       { label: "Notification Center", href: "/docs/notification-center" },
       { label: "Sparkline", href: "/docs/sparkline" },
-      { label: "Bulk Action Bar", href: "/docs/bulk-action-bar" },
-      { label: "Hover Card", href: "/docs/hover-card" },
       { label: "Code Block", href: "/docs/code-block" },
     ],
   },
@@ -162,13 +148,9 @@ const sidebarSections = [
     links: [
       { label: "Chat Message", href: "/docs/chat-message" },
       { label: "Virtual List", href: "/docs/virtual-list" },
-      { label: "Tree View", href: "/docs/tree-view" },
       { label: "Table Of Contents", href: "/docs/table-of-contents" },
       { label: "Scroll Area", href: "/docs/scroll-area" },
       { label: "Color Picker", href: "/docs/color-picker" },
-      { label: "Date Time Picker", href: "/docs/date-time-picker" },
-      { label: "Time Range Picker", href: "/docs/time-range-picker" },
-      { label: "Action Sheet", href: "/docs/action-sheet" },
       { label: "Bottom Navigation", href: "/docs/bottom-navigation" },
       { label: "Swipe Actions", href: "/docs/swipe-actions" },
     ],
@@ -190,21 +172,26 @@ const sidebarSections = [
     ],
   },
   {
-    title: "Utilities",
-    links: [{ label: "Copy Button", href: "/docs/copy-button" }],
-  },
-  {
     title: "Resources",
     links: [{ label: "About", href: "/about" }],
   },
 ];
 
+// Components merged into a main component's mode in @neuctra/ui 1.1.5 (removed
+// in 2.0). Their pages stay live for old links but are hidden from the sidebar.
+const deprecatedDocs = [
+  "action-sheet", "announcement-bar", "bulk-action-bar", "chip", "combobox",
+  "context-menu", "copy-button", "data-table", "date-range-picker",
+  "date-time-picker", "drawer", "hover-card", "icon-button", "loading-overlay",
+  "range-slider", "stepper", "switch", "time-range-picker", "tree-view",
+].map((slug) => `/docs/${slug}`);
+
 // Flat list of every real /docs/* route (derived from sidebarSections, plus
-// the orphan layout-playground page which isn't linked from the sidebar).
+// the orphan layout-playground page and the deprecated pages above).
 const docsRoutes = sidebarSections
   .flatMap((section) => section.links)
   .map((link) => link.href)
   .filter((href) => href.startsWith("/docs"))
-  .concat(["/docs/layout-playground"]);
+  .concat(["/docs/layout-playground"], deprecatedDocs);
 
-module.exports = { siteRoutes, sidebarSections, docsRoutes };
+module.exports = { siteRoutes, sidebarSections, docsRoutes, deprecatedDocs };

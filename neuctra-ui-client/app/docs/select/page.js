@@ -1,5 +1,8 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import selectModes from "@/lib/modeProps/Select.json";
+import Link from "next/link";
 import React, { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -44,6 +47,31 @@ const userOptions = [
     description: "Design Lead",
   },
 ];
+
+const frameworkOptions = [
+  { label: "React", value: "react", group: "Frontend" },
+  { label: "Vue", value: "vue", group: "Frontend" },
+  { label: "Express", value: "express", group: "Backend" },
+  { label: "Django", value: "django", group: "Backend" },
+];
+
+const ComboboxModeDemo = () => {
+  const [stack, setStack] = useState(["react"]);
+  return (
+    <div className="w-full max-w-sm">
+      <Select
+        combobox
+        multiple
+        creatable
+        label="Tech stack"
+        placeholder="Type to search or add..."
+        options={frameworkOptions}
+        value={stack}
+        onChange={setStack}
+      />
+    </div>
+  );
+};
 
 const SelectDocs = () => {
   const [basicValue, setBasicValue] = useState("");
@@ -134,6 +162,60 @@ const SelectDocs = () => {
             language="javascript"
             code={`import { Select } from "@neuctra/ui";`}
           />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="Select-modes">
+          <h2
+            id="Select-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            Set <code>combobox</code> to turn the closed list into a free-text field. It then takes Combobox&apos;s props: <code>loadOptions</code>, <code>creatable</code>, <code>groupBy</code>, <code>multiple</code> and more.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            combobox
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use combobox mode when the list is long, comes from a server, or people may add their own values. Options with a <code>group</code> are grouped automatically.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const options = [
+  { label: "React", value: "react", group: "Frontend" },
+  { label: "Vue", value: "vue", group: "Frontend" },
+  { label: "Express", value: "express", group: "Backend" },
+  { label: "Django", value: "django", group: "Backend" },
+];
+const [stack, setStack] = useState(["react"]);
+
+<Select
+  combobox
+  multiple
+  creatable
+  label="Tech stack"
+  placeholder="Type to search or add..."
+  options={options}
+  value={stack}
+  onChange={setStack}
+/>`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <ComboboxModeDemo />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/combobox" className="text-primary font-medium underline">
+              Combobox
+            </Link>
+            .
+          </p>
+          <ModeProps component="Select" modes={selectModes} />
         </section>
 
         {/* Basic Usage */}
@@ -565,6 +647,12 @@ function SizeExample() {
               </thead>
 
               <tbody className="divide-y divide-border text-secondary">
+                <tr>
+                  <td className="p-3">combobox</td>
+                  <td className="p-3">boolean</td>
+                  <td className="p-3">false</td>
+                  <td className="p-3">Free-text combobox mode with Combobox props: loadOptions(query) =&gt; Promise&lt;options&gt;, loadDebounce, creatable, onCreate, groupBy, emptyMessage, loadingMessage.</td>
+                </tr>
                 {/* Basic */}
                 <tr>
                   <td className="p-3">label</td>

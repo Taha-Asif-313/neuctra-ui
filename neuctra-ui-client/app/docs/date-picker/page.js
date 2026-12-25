@@ -1,5 +1,8 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import datePickerModes from "@/lib/modeProps/DatePicker.json";
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import { DatePicker, Calendar } from "@neuctra/ui";
@@ -33,6 +36,37 @@ const ControlledDemo = () => {
   );
 };
 
+const RangeModeDemo = () => {
+  const [range, setRange] = useState({});
+  return (
+    <div className="w-full max-w-sm">
+      <DatePicker
+        mode="range"
+        label="Stay"
+        value={range}
+        onChange={setRange}
+        clearable
+      />
+    </div>
+  );
+};
+
+const DateTimeModeDemo = () => {
+  const [when, setWhen] = useState(null);
+  return (
+    <div className="w-full max-w-xs">
+      <DatePicker
+        mode="datetime"
+        label="Meeting"
+        value={when}
+        onChange={setWhen}
+        minuteStep={15}
+        clearable
+      />
+    </div>
+  );
+};
+
 const DatePickerDocs = () => {
   return (
     <div className="font-primary min-h-screen">
@@ -56,6 +90,83 @@ const DatePickerDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { DatePicker, Calendar } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="DatePicker-modes">
+          <h2
+            id="DatePicker-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            The <code>mode</code> prop switches what DatePicker picks. Every mode opens the same Calendar popover.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            <code>{`mode="range"`}</code>
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use range mode for a start and end date, such as a hotel stay or a report period. The value is <code>{`{ from, to }`}</code>.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const [range, setRange] = useState({});
+
+<DatePicker
+  mode="range"
+  label="Stay"
+  value={range}
+  onChange={setRange}
+  clearable
+/>`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <RangeModeDemo />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/date-range-picker" className="text-primary font-medium underline">
+              DateRangePicker
+            </Link>
+            .
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            <code>{`mode="datetime"`}</code>
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use datetime mode when the time matters too, such as booking a meeting. The value is one Date.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const [when, setWhen] = useState(null);
+
+<DatePicker
+  mode="datetime"
+  label="Meeting"
+  value={when}
+  onChange={setWhen}
+  minuteStep={15}
+  clearable
+/>`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <DateTimeModeDemo />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/date-time-picker" className="text-primary font-medium underline">
+              DateTimePicker
+            </Link>
+            .
+          </p>
+          <ModeProps component="DatePicker" modes={datePickerModes} />
         </section>
 
         {/* Example: DatePicker - Basic Usage */}
@@ -172,6 +283,16 @@ const DatePickerDocs = () => {
               </thead>
 
               <tbody className="divide-y divide-border text-secondary">
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    mode
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    &quot;single&quot; | &quot;range&quot; | &quot;datetime&quot;
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">&quot;single&quot;</td>
+                  <td className="p-3">What the picker selects. range takes DateRangePicker props (value: &#123; from?, to? &#125;, months, presets); datetime takes DateTimePicker props (value: Date | null, minuteStep, hour12).</td>
+                </tr>
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     value / defaultValue
@@ -493,6 +614,16 @@ const DatePickerDocs = () => {
                   </td>
                   <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Styles each individual day cell.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    id
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    string
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">Id applied to the trigger button.</td>
                 </tr>
               </tbody>
             </table>

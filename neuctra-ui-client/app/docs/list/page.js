@@ -1,5 +1,9 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import listModes from "@/lib/modeProps/List.json";
+import { useState } from "react";
+import Link from "next/link";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
 import { List } from "@neuctra/ui";
@@ -84,6 +88,7 @@ const menuItems = [
 ];
 
 const propRows = [
+  ["tree", "boolean", "false", "Accessible tree mode (former TreeView): takes nodes, expandedIds, defaultExpandedIds, onExpandedIdsChange, selectedId, onSelectedChange, showGuides, ariaLabel."],
   ["title", "ReactNode", "-", "Optional heading above the list."],
   ["titleIcon", "ReactNode", "-", "Icon rendered before the title."],
   ["description", "ReactNode", "-", "Supporting text under the title."],
@@ -106,6 +111,12 @@ const propRows = [
     "Changes row styling for content lists, navs, menus, and cards.",
   ],
   ["size", '"sm" | "md" | "lg"', '"md"', "Controls row text scale."],
+  [
+    "iconVariant",
+    '"plain" | "soft" | "solid"',
+    "-",
+    "Icon style for the title icon and every item icon: plain (icon only), soft (tinted box) or solid (filled box in the theme colour). Danger items use the destructive colour. Not used in tree mode.",
+  ],
   [
     "density",
     '"compact" | "normal" | "comfortable"',
@@ -245,6 +256,12 @@ const itemRows = [
     "Per-item icon override, merged with the list's iconClassName/iconStyle.",
   ],
   [
+    "iconVariant",
+    '"plain" | "soft" | "solid"',
+    "-",
+    "Icon style for this row; overrides the list's iconVariant.",
+  ],
+  [
     "textClassName / textStyle",
     "string / CSSProperties",
     "-",
@@ -325,6 +342,38 @@ const PropTable = ({
   </div>
 );
 
+const fileTree = [
+  {
+    id: "src",
+    label: "src",
+    children: [
+      { id: "app", label: "App.jsx" },
+      {
+        id: "components",
+        label: "components",
+        children: [{ id: "button", label: "Button.jsx" }],
+      },
+    ],
+  },
+  { id: "readme", label: "README.md" },
+];
+
+const TreeModeDemo = () => {
+  const [selected, setSelected] = useState("app");
+  return (
+    <div className="w-full max-w-xs">
+      <List
+        tree
+        ariaLabel="Project files"
+        nodes={fileTree}
+        defaultExpandedIds={["src"]}
+        selectedId={selected}
+        onSelectedChange={setSelected}
+      />
+    </div>
+  );
+};
+
 const ListDocs = () => {
   return (
     <div className="font-primary min-h-screen">
@@ -357,6 +406,125 @@ const ListDocs = () => {
             Import Component From Library
           </h2>
           <CodeBlock code={`import { List } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="List-modes">
+          <h2
+            id="List-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            Set <code>tree</code> to render an accessible tree view from <code>nodes</code>, with roving focus, type-ahead and arrow-key expand and collapse. It then takes TreeView&apos;s props.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            tree
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use tree mode for deep hierarchies people move through with the keyboard, such as file browsers or category pickers. For a simple nested menu, keep using <code>subItems</code>.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const nodes = [
+  {
+    id: "src",
+    label: "src",
+    children: [
+      { id: "app", label: "App.jsx" },
+      { id: "components", label: "components", children: [{ id: "button", label: "Button.jsx" }] },
+    ],
+  },
+  { id: "readme", label: "README.md" },
+];
+const [selected, setSelected] = useState("app");
+
+<List
+  tree
+  ariaLabel="Project files"
+  nodes={nodes}
+  defaultExpandedIds={["src"]}
+  selectedId={selected}
+  onSelectedChange={setSelected}
+/>`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <TreeModeDemo />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/tree-view" className="text-primary font-medium underline">
+              TreeView
+            </Link>
+            .
+          </p>
+          <ModeProps component="List" modes={listModes} />
+        </section>
+
+        {/* Icon styles */}
+        <section id="icon-styles" aria-labelledby="List-icon-styles">
+          <h2
+            id="List-icon-styles"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Icon styles
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            New in 1.1.6. iconVariant draws every item icon plain, in a soft tinted box or in a solid box filled with the theme colour. An item&apos;s own iconVariant overrides the list&apos;s.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const items = [
+  { text: "Dashboard", icon: <Home size={16} /> },
+  { text: "Team", icon: <Users size={16} /> },
+  { text: "Settings", icon: <Settings size={16} /> },
+];
+
+<List iconVariant="plain" items={items} />
+<List iconVariant="soft" items={items} />
+<List iconVariant="solid" items={items} />`}
+            previewContent={
+              <div className="grid w-full gap-6 py-4 sm:grid-cols-3">
+                {["plain", "soft", "solid"].map((iconVariant) => (
+                  <List
+                    key={iconVariant}
+                    iconVariant={iconVariant}
+                    items={[
+                      { text: "Dashboard", icon: <Home size={16} /> },
+                      { text: "Team", icon: <Users size={16} /> },
+                      { text: "Settings", icon: <Settings size={16} /> },
+                    ]}
+                  />
+                ))}
+              </div>
+            }
+          />
+        </section>
+
+        {/* Dot syntax */}
+        <section id="dot-syntax" aria-labelledby="List-dot-syntax">
+          <h2
+            id="List-dot-syntax"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Dot syntax
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            A single row is also available as <code>List.Item</code>, for rows you place yourself. The named export <code>ListItem</code> still works and is the same component.
+          </p>
+          <CodeBlock
+            language="jsx"
+            code={`import { List } from "@neuctra/ui";
+
+<ul>
+  <List.Item text="Profile" description="Name, photo and bio" href="/settings/profile" />
+  <List.Item text="Billing" badge="Pro" href="/settings/billing" />
+</ul>`}
+          />
         </section>
 
         <section>

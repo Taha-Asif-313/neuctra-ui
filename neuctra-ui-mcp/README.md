@@ -126,7 +126,7 @@ The first call returns open context questions: what is being built and for whom,
   "output": "code",
   "projectContext": {
     "framework": "nextjs",
-    "neuctraUiVersion": "1.0.17"
+    "neuctraUiVersion": "1.1.7"
   }
 }
 ```
@@ -220,7 +220,8 @@ It reports:
 - raw `button`, `input`, `select`, `textarea`, `table`, and `dialog` usage
 - unknown Neuctra props
 - Neuctra components used without a matching import
-- composition problems such as `Modal` without `ModalBody`
+- composition problems such as `Modal` without `Modal.Body`
+- deprecated components (a warning that names the replacement, for example `Switch` → `<Checkbox appearance="switch">`)
 - hardcoded hex or Tailwind palette colors
 - missing loading/empty/error state markers
 - PageSpeed mistakes, with `category: "pagespeed"` and the same severity under every policy: React state set from a timer or `requestAnimationFrame` (error), WebGL/canvas with no visibility or interaction gate (error), ungated infinite Framer Motion loops, PNG/JPG and unsized images, analytics loaded during page load, and more than five font weights
@@ -236,7 +237,7 @@ Read-only registry freshness report. It never syncs, writes files, or bumps vers
 
 ```json
 {
-  "upstreamVersion": "1.0.18"
+  "upstreamVersion": "1.1.7"
 }
 ```
 
@@ -255,7 +256,7 @@ Find components by describing what the interface needs. Results include the comp
 }
 ```
 
-You can also provide an exact `componentName` such as `Container`, `Input`, `Carousel`, `Card`, `Modal`, or `Drawer`. Use `category` to browse a component group (`layout`, `typography`, `form`, `actions`, `data-display`, `feedback`, `overlay`, or `navigation`).
+You can also provide an exact `componentName` such as `Container`, `Input`, `Carousel`, `Card`, or `Modal`. Looking up a deprecated name (for example `Drawer`) returns the component that replaces it. Use `category` to browse a component group (`layout`, `typography`, `form`, `actions`, `data-display`, `feedback`, `overlay`, or `navigation`).
 
 #### Deep search by layout or family
 
@@ -271,13 +272,13 @@ For "give me every component for X" questions, use `layout` or `family` instead 
 
 Available layout IDs: `forms`, `display`, `dialogs`, `data-tables`, `navigation`, `feedback`, `layout`, `actions`, `typography`, `dashboards`, `authentication`, `settings`, `app-shells`, `ai-chat`, `onboarding`, `commerce`, `docs`. For example, `layout: "forms"` returns all form controls plus the card/toast shell and validation feedback; `layout: "dialogs"` returns modals, drawers, dropdowns, popovers, and tooltips; `layout: "app-shells"` returns sidebar/topbar shells with their skip links and theme controls; `layout: "ai-chat"` returns chat messages, streaming helpers, code blocks, and attachments.
 
-Use `family` for a single related group, for example `family: "table"` (Table, TBody, TD, TH, THead, TRow) or `family: "toast"`. Omit both `request` and `layout`/`family` to list every available layout, category, and family.
+Use `family` for a single related group, for example `family: "table"` (Table with `Table.Head`, `Table.Body`, `Table.Row`, `Table.Th`, `Table.Td`) or `family: "toast"`. Omit both `request` and `layout`/`family` to list every available layout, category, and family.
 
 Set `detail: "full"` to get the raw specs with props and examples instead of summaries; raise `limit` (up to 80) when a layout has many members. The same search is available programmatically as `deepSearchComponents(registry, query, options)` from `@neuctra/ui-mcp/utils/component-search`.
 
 #### Usage guidance comes with the components
 
-Every component result includes a `guidance` object: `useFor` (where and why to use it), `avoid` (common mistakes), `requirements` (compulsory rules such as `CardBody`, Modal scrolling, or form placeholders), and an optional `composition` tree.
+Every component result includes a `guidance` object: `useFor` (where and why to use it), `avoid` (common mistakes), `requirements` (compulsory rules such as `Card.Body`, Modal scrolling, or form placeholders), and an optional `composition` tree.
 
 The default `guidance: "compact"` mode keeps each lookup small (about 1k tokens for Button instead of 2.8k): per-component `rules` are `{ number, title }`, and the rule prose is not repeated on every lookup. The design plan already carries a one-line gist of each rule, and `get_design_rules { "numbers": [43] }` returns the full text of any rule.
 
@@ -369,6 +370,52 @@ The guidance covers titles and descriptions, keyword and search intent, heading 
 Pass `sections` (`on-page`, `technical`, `geo`, `aeo`, `local`, `launch-checklist`, `common-fixes`) to get only those parts: the whole guide is about 7k tokens, the on-page part alone about 2.4k.
 
 The response also has a `common_fixes` guide: problems that often appear in real reviews, such as content missing from the initial HTML, lost social images, inaccurate claims, outdated URLs, and unsafe schema. Each one lists its symptoms, cause, detection, fix, and verification steps. When you pass a framework, you get only that framework’s notes.
+
+## @neuctra/ui 1.1.5 component merges
+
+In @neuctra/ui 1.1.5, 22 components were merged into a main component and are now set with a prop. The old names still work in 1.x but are deprecated and will be removed in 2.0. The MCP no longer lists or recommends them: `get-neuctra-ui-component` points an old name at its replacement, and `validate-ui-code` warns when code uses one.
+
+| Old component | Use instead |
+|---|---|
+| `Switch` | `<Checkbox appearance="switch">` |
+| `Toggle` | `<Checkbox appearance="button">` (`ToggleGroup` stays) |
+| `RangeSlider` | `<Slider range>` |
+| `DateRangePicker` | `<DatePicker mode="range">` |
+| `DateTimePicker` | `<DatePicker mode="datetime">` |
+| `TimeRangePicker` | `<TimePicker range>` |
+| `Combobox` | `<Select combobox>` |
+| `Drawer` | `<Modal placement="left" \| "right" \| "top" \| "bottom">` |
+| `ActionSheet` | `<Modal placement="sheet">` |
+| `HoverCard` | `<Popover openOn="hover">` |
+| `ContextMenu` | `<Dropdown openOn="contextmenu">` |
+| `ImageGallery` | `<Lightbox gallery>` |
+| `PriceTag` | `<Price label>` |
+| `DataTable` | `<Table columns data>` |
+| `Chip` | `<Badge removable>` |
+| `IconButton` | `<Button icon aria-label>` |
+| `CopyButton` | `<Button copyValue>` |
+| `AnnouncementBar` | `<Callout banner>` |
+| `BulkActionBar` | `<FloatingToolbar selection>` |
+| `Stepper` | `<Wizard stepsOnly>` |
+| `LoadingOverlay` | `<Spinner overlay>` |
+| `TreeView` | `<List tree>` |
+
+`DrawerHeader`, `DrawerBody` and `DrawerFooter` become `<Modal.Header>`, `<Modal.Body>` and `<Modal.Footer>` inside `<Modal placement="right">`. `DrawerContent` is no longer needed, `DrawerButton` is a `Button`, and `DrawerTriggerButton` and `ModalTriggerButton` become your own open state.
+
+Sub-parts are now dot-components. The named exports still work.
+
+| Parent | Dot-components |
+|---|---|
+| `Modal` | `Modal.Content`, `Modal.Header`, `Modal.Body`, `Modal.Footer`, `Modal.Button` |
+| `Card` | `Card.Header`, `Card.Body`, `Card.Footer` |
+| `Table` | `Table.Head`, `Table.Body`, `Table.Row`, `Table.Th`, `Table.Td` |
+| `Tabs` | `Tabs.List`, `Tabs.Tab`, `Tabs.Panels`, `Tabs.Panel` |
+| `List` | `List.Item` |
+| `FloatingToolbar` | `FloatingToolbar.Item` |
+| `Menubar` | `Menubar.Menu` |
+| `ActivityHeatmap` | `ActivityHeatmap.Day` |
+| `ChatMessage` | `ChatMessage.List` |
+| `ResizablePanelGroup` | `ResizablePanelGroup.Panel`, `ResizablePanelGroup.Handle` |
 
 ## Context budget
 

@@ -1,0 +1,451 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { MotionConfig } from "framer-motion";
+import { Badge, Button, ChatMessage, ResizableHandle, ResizablePanel, ResizablePanelGroup, Spinner, ToggleGroup } from "@neuctra/ui";
+import { ArrowLeft, Download, MessagesSquare, Palette, Save, Undo2, Wand2 } from "lucide-react";
+import FormError from "@/components/account/FormError";
+import PromptHero from "@/components/studio/PromptHero";
+import { ChatPanel, DesignPanel, EDIT_STAGES, KIND_INFO, PreviewStage, WorkingMessage, useStage } from "@/components/studio/StudioControls";
+import { api } from "@/lib/account-api";
+import { creditsLeft, hasStudio, isUnlimited, isUsedUp } from "@/lib/limits";
+import { downloadProject, kindOf } from "@/lib/studio/download";
+import { planProject, routeEdit, studioCall, usingOwnKey, writeSections } from "@/lib/studio/pipeline";
+
+const BACK = "/dashboard/websites";
+const MAX_UNDO = 20;
+// Every kind's fields; the server keeps only the ones its kind uses.
+const EMPTY_BRIEF = { kind: "", name: "", offer: "", audience: "", location: "", phone: "", email: "", hours: "", style: "", features: "", scale: "", stack: "", integrations: "", constraints: "" };
+let nextId = 0;
+const message = (role, text, extra) => ({ id: ++nextId, role, text, ...extra });
+
+const partsNoun = (spec) => (spec.kind === "app" ? "screens" : "sections");
+const planText = (spec) =>
+  `Here's my plan for ${spec.title}: ${spec.sections.length} ${partsNoun(spec)}, each with its own layout, in a design made for this business. Ask me to change anything, or press Implement to build the whole thing.`;
+
+function readyText(spec) {
+  const kind = kindOf(spec);
+  if (spec.format === "html") {
+    return `${spec.title} is ready: ${spec.sections.length} ${partsNoun(spec)}, hand-coded in HTML and Tailwind, in one responsive page.${kind === "app" ? " Tap around the phone to try it." : ""} What should we change?`;
+  }
+  if (kind === "app") return `${spec.app.name} is ready: ${spec.screens.length} screens (${spec.screens.map((screen) => screen.title).join(", ")}). Tap around the phone to try it. What should we change?`;
+  if (kind === "architecture") return `${spec.system.name}'s architecture is ready: ${spec.nodes.length} parts and ${spec.edges.length} connections, with ${spec.notes.length} notes on the trade-offs. Click any part to see what it does. What should we change?`;
+  const parts = [`${spec.services.items.length} services`, spec.process.steps.length > 1 && "how you work", spec.faq.items.length && `${spec.faq.items.length} FAQs`].filter(Boolean);
+  return `${spec.business.name} is ready. I wrote "${spec.hero.headline}" as the headline, plus ${parts.join(", ")}, using only what you told me. What should we change?`;
+}
+
+function CreditsBadge({ credits }) {
+  const left = creditsLeft(credits);
+  return <Badge text={isUnlimited(credits.limit) ? "Unlimited credits" : `${left} of ${credits.limit} credits`} variant={left === 0 ? "outline" : "soft"} size="sm" />;
+}
+
+function TopBar({ children, onBack }) {
+  return (
+    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/80 px-3 backdrop-blur sm:gap-3 sm:px-4">
+      <Link
+        href={BACK}
+        onClick={onBack}
+        className="flex h-9 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-secondary transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <ArrowLeft size={16} aria-hidden="true" />
+        <span className="hidden sm:inline">Websites</span>
+      </Link>
+      <span aria-hidden="true" className="h-6 w-px bg-border" />
+      <span aria-hidden="true" className="hidden size-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/60 text-primary-foreground sm:flex">
+        <Wand2 size={14} />
+      </span>
+      {children}
+    </header>
+  );
+}
+
+export default function StudioPage() {
+  const router = useRouter();
+  const [phase, setPhase] = useState("loading"); // loading | brief | generating | editor | error
+  const [route, setRoute] = useState(null);
+  const [site, setSite] = useState(null); // { id?, name, spec }
+  const [brief, setBrief] = useState(EMPTY_BRIEF);
+  const [credits, setCredits] = useState({ used: 0, limit: 0 });
+  const [past, setPast] = useState([]); // earlier specs, for undo
+  const [messages, setMessages] = useState([]);
+  const [tab, setTab] = useState("chat");
+  const [flash, setFlash] = useState(0);
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+  const [build, setBuild] = useState(null); // { names, index, wait } while sections are being written
+  const ticketRef = useRef(null); // the plan's ticket: pays for its sections (expires after 30 min)
+  const siteRef = useRef(site);
+  useEffect(() => {
+    siteRef.current = site;
+  }, [site]);
+  // The kind being built or edited: the brief's while generating, the saved plan's after.
+  const kind = site ? kindOf(site.spec) : brief.kind || "site";
+  const info = KIND_INFO[kind];
+  const buildStage = useStage(phase === "generating", info.stages.length);
+  const editStage = useStage(busy, EDIT_STAGES.length, 3000);
+
+  // The site to open lives in the hash: #new or #<siteId>.
+  useEffect(() => {
+    const read = () => setRoute(window.location.hash.slice(1) || null);
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+
+  useEffect(() => {
+    if (route === null) return;
+    if (!route) return router.replace(BACK);
+    let cancelled = false;
+    (async () => {
+      try {
+        const me = await api("/auth/me");
+        if (!me.user) return router.replace("/login");
+        if (!me.user.isVerified || !hasStudio(me.plan)) return router.replace(BACK);
+        const [{ credits: balance }, loaded] = await Promise.all([api("/studio/credits"), route === "new" ? null : api(`/studio/sites/${route}`)]);
+        if (cancelled) return;
+        setCredits(balance);
+        setPast([]);
+        setDirty(false);
+        if (loaded) {
+          setSite(loaded.site);
+          setMessages([message("assistant", `Welcome back to ${loaded.site.name}. Tell me what to change, or open Design to switch colours and styles for free.`, { snapshot: loaded.site.spec })]);
+          setPhase("editor");
+        } else {
+          setSite(null);
+          setPhase("brief");
+        }
+      } catch (err) {
+        if (cancelled) return;
+        setError(err.message);
+        setPhase("error");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [route, router]);
+
+  const save = useCallback(async (current = siteRef.current) => {
+    if (!current) return;
+    setError("");
+    setSaving(true);
+    try {
+      const body = { name: current.name.trim() || "Untitled site", spec: current.spec };
+      const { site: stored } = current.id ? await api(`/studio/sites/${current.id}`, { method: "PUT", body }) : await api("/studio/sites", { method: "POST", body });
+      setSite((value) => ({ ...value, id: stored.id }));
+      setDirty(false);
+      setStatus("Saved");
+      // A new site gets its own address without reloading the editor.
+      if (!current.id) window.history.replaceState(null, "", `/studio#${stored.id}`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }, []);
+
+  // Cmd/Ctrl+S saves; leaving with unsaved changes asks first.
+  useEffect(() => {
+    const onKey = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s" && phase === "editor") {
+        event.preventDefault();
+        save();
+      }
+    };
+    const onLeave = (event) => {
+      if (dirty) event.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("beforeunload", onLeave);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("beforeunload", onLeave);
+    };
+  }, [dirty, phase, save]);
+
+  // Reads the ref, not a render's copy, so a reply that lands after other changes still applies to the latest site.
+  const changeSpec = useCallback((spec) => {
+    const current = siteRef.current;
+    setPast((items) => [...items, current.spec].slice(-MAX_UNDO));
+    setSite({ ...current, spec });
+    setDirty(true);
+    setStatus("");
+  }, []);
+  const undo = () => {
+    setSite({ ...site, spec: past.at(-1) });
+    setPast((items) => items.slice(0, -1));
+    setDirty(true);
+    setStatus("");
+  };
+  const confirmLeave = (event) => {
+    if (dirty && !window.confirm("Leave without saving your changes?")) event.preventDefault();
+  };
+
+  const ownKey = usingOwnKey();
+  const onWait = (wait) => setBuild((value) => (value ? { ...value, wait } : value));
+
+  /** Writes the listed sections in turn, showing each as it lands. Returns the final spec. */
+  async function runBuild(spec, ticket, jobs) {
+    const names = jobs.map((job) => spec.sections.find((item) => item.id === job.id)?.name ?? job.id);
+    setBuild({ names, index: 0, wait: 0 });
+    let done = 0;
+    return writeSections(spec, ticket, jobs, {
+      onWait,
+      onStart: () => setBuild({ names, index: done, wait: 0 }),
+      onSection: (next) => {
+        done += 1;
+        setSite((value) => ({ ...value, spec: next }));
+        setDirty(true);
+      },
+    });
+  }
+
+  async function generate(payload) {
+    setError("");
+    const kind = brief.kind || "site";
+    if (kind !== "architecture") return generateHtml(kind, payload);
+    setPhase("generating");
+    try {
+      const { spec, credits: balance } = await studioCall("/studio/generate", { brief: payload, kind });
+      const created = { name: brief.name, spec };
+      setCredits(balance);
+      setSite(created);
+      setMessages([message("user", brief.offer), message("assistant", readyText(spec), { snapshot: spec })]);
+      setPhase("editor");
+      save(created); // the credit is spent, so keep the result straight away
+    } catch (err) {
+      setError(err.message);
+      setPhase("brief"); // the brief is kept as typed
+    }
+  }
+
+  // Websites and apps: the plan (1 credit, or the user's own key), then one call per section.
+  async function generateHtml(kind, payload) {
+    setPhase("generating");
+    let planned;
+    try {
+      planned = await planProject(kind, payload, { onWait: (wait) => setStatus(wait ? `Waiting ${wait}s for the free AI…` : "") });
+    } catch (err) {
+      setError(err.message);
+      setPhase("brief");
+      return;
+    } finally {
+      setStatus("");
+    }
+    const { spec, ticket, credits: balance } = planned;
+    const created = { name: brief.name, spec };
+    ticketRef.current = ticket;
+    setCredits(balance);
+    setSite(created);
+    setMessages([message("user", payload.offer), message("assistant", planText(spec), { plan: spec, build: true })]);
+    setPhase("editor");
+    save(created); // the credit is spent, so keep the plan straight away
+  }
+
+  // "Implement": builds every planned section in one go, each showing as it lands.
+  async function implement() {
+    const spec = siteRef.current.spec;
+    setMessages((items) => [...items.map(({ build, ...item }) => item), message("user", `Build the whole ${kindOf(spec) === "app" ? "app" : "site"}`)]);
+    setBusy(true);
+    try {
+      const final = await runBuild(spec, ticketRef.current, spec.sections.filter((item) => !item.code).map((item) => ({ id: item.id })));
+      setMessages((items) => [...items, message("assistant", readyText(final), { snapshot: final })]);
+      setFlash((value) => value + 1);
+      save({ ...siteRef.current, spec: final });
+    } catch (err) {
+      setMessages((items) => [...items, message("assistant", `The build stopped: ${err.message} The finished parts are kept. Ask me to "finish the missing sections" to carry on.`, { error: true })]);
+    } finally {
+      setBuild(null);
+      setBusy(false);
+    }
+  }
+
+  async function sendEdit(instruction) {
+    setMessages((items) => [...items, message("user", instruction)]);
+    setBusy(true);
+    if (siteRef.current.spec.format === "html") return editHtml(instruction);
+    try {
+      const result = await studioCall("/studio/edit", { spec: siteRef.current.spec, instruction });
+      changeSpec(result.spec);
+      setCredits(result.credits);
+      setFlash((value) => value + 1);
+      setMessages((items) => [...items, message("assistant", "Done. The preview shows the change. Ask for another, or restore an earlier version from this chat.", { snapshot: result.spec })]);
+    } catch (err) {
+      setMessages((items) => [...items, message("assistant", `That didn't work: ${err.message}`, { error: true })]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // A chat change to an HTML project: the AI picks the parts (1 credit), then each is rewritten.
+  async function editHtml(instruction) {
+    const before = siteRef.current.spec.style;
+    try {
+      setBuild({ names: ["Reading your request"], index: 0, wait: 0 });
+      const { spec, ticket, jobs, credits: balance } = await routeEdit(siteRef.current.spec, instruction, { onWait });
+      setCredits(balance);
+      changeSpec(spec); // one undo step for the whole change
+      const final = jobs.length ? await runBuild(spec, ticket, jobs) : spec;
+      setFlash((value) => value + 1);
+      const text = jobs.length || JSON.stringify(spec.style) !== JSON.stringify(before) ? "Done. The preview shows the change. Ask for another, or restore an earlier version from this chat." : "I couldn't find anything to change for that. Try naming the section, e.g. \"make the hero headline shorter\".";
+      setMessages((items) => [...items, message("assistant", text, { snapshot: final })]);
+    } catch (err) {
+      setMessages((items) => [...items, message("assistant", `That didn't work: ${err.message}`, { error: true })]);
+    } finally {
+      setBuild(null);
+      setBusy(false);
+    }
+  }
+
+  if (phase === "loading") {
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-background">
+        <Spinner label="Opening Studio" />
+      </main>
+    );
+  }
+
+  if (phase === "error") {
+    return (
+      <div className="flex min-h-dvh flex-col bg-background text-foreground">
+        <TopBar />
+        <main className="mx-auto w-full max-w-xl px-4 py-16">
+          <FormError error={error} />
+        </main>
+      </div>
+    );
+  }
+
+  if (phase === "brief") {
+    return (
+      <MotionConfig reducedMotion="user">
+        <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+          <TopBar>
+            <span className="truncate text-sm font-medium">New project</span>
+            <span className="ml-auto">
+              <CreditsBadge credits={credits} />
+            </span>
+          </TopBar>
+          <main className="flex min-h-0 flex-1 flex-col">
+            <PromptHero brief={brief} onChange={setBrief} onSubmit={generate} error={error} usedUp={isUsedUp(credits)} ownKey={ownKey} />
+          </main>
+        </div>
+      </MotionConfig>
+    );
+  }
+
+  const building = phase === "generating";
+  const buildTitle = build ? (build.wait ? `Waiting ${build.wait}s for the free AI, then ${build.names[build.index] ?? "the next part"}…` : `Building ${build.names[build.index] ?? ""} (${Math.min(build.index + 1, build.names.length)} of ${build.names.length})…`) : "";
+  const name = building ? brief.name : site.name;
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-dvh flex-col bg-background text-foreground lg:h-dvh">
+        <TopBar onBack={building ? undefined : confirmLeave}>
+          {building ? (
+            <span className="truncate text-sm font-medium">Building {brief.name || `your ${info.noun}`}…</span>
+          ) : (
+            <>
+              <label htmlFor="site-name" className="sr-only">Site name</label>
+              <input
+                id="site-name"
+                value={site.name}
+                maxLength={80}
+                onChange={(event) => {
+                  setSite({ ...site, name: event.target.value });
+                  setDirty(true);
+                  setStatus("");
+                }}
+                className="h-9 min-w-0 max-w-64 flex-1 rounded-md bg-transparent px-2 text-sm font-semibold hover:bg-foreground/5 focus:bg-foreground/5 focus:outline-2 focus:outline-primary"
+              />
+              <span aria-live="polite" className="hidden whitespace-nowrap text-xs text-secondary md:inline">
+                {saving ? "Saving…" : dirty ? "Unsaved changes" : status}
+              </span>
+            </>
+          )}
+          <div className="ml-auto flex items-center gap-2">
+            <span className="hidden sm:inline">
+              <CreditsBadge credits={credits} />
+            </span>
+            {!building && (
+              <>
+                <Button variant="ghost" size="sm" onClick={undo} disabled={!past.length || busy} aria-label="Undo" title="Undo" iconBefore={<Undo2 size={16} aria-hidden="true" />} />
+                <Button variant="outline" size="sm" onClick={() => downloadProject(site.spec)} iconBefore={<Download size={16} aria-hidden="true" />}>
+                  <span className="hidden sm:inline">Download</span>
+                </Button>
+                <Button size="sm" onClick={() => save()} loading={saving} loadingText="Saving" disabled={!dirty && Boolean(site.id)} iconBefore={<Save size={16} aria-hidden="true" />} title="Save (Ctrl+S)">
+                  Save
+                </Button>
+              </>
+            )}
+          </div>
+        </TopBar>
+
+        {/* Resizable on desktop; below lg the panels stack in normal page flow with the preview first. */}
+        <ResizablePanelGroup className="min-h-0 flex-1 max-lg:h-auto max-lg:flex-col max-lg:overflow-visible">
+          <ResizablePanel defaultSize={30} minSize={22} maxSize={55} className="max-lg:order-2 max-lg:flex-none! max-lg:overflow-visible">
+          <aside aria-label="Studio assistant" className="flex h-full min-h-[28rem] flex-col border-t border-border bg-background lg:min-h-0 lg:border-t-0">
+            <div className="shrink-0 border-b border-border p-3">
+              <ToggleGroup
+                aria-label="Panel"
+                size="sm"
+                fullWidth
+                value={tab}
+                onChange={(value) => value && setTab(value)}
+                disabled={building}
+                options={[{ value: "chat", label: "Chat", icon: <MessagesSquare size={15} aria-hidden="true" /> }, { value: "design", label: "Design", icon: <Palette size={15} aria-hidden="true" /> }]}
+              />
+            </div>
+            {error && (
+              <div className="shrink-0 p-3 pb-0">
+                <FormError error={error} />
+              </div>
+            )}
+            {building ? (
+              <div className="flex-1 space-y-4 overflow-y-auto p-4">
+                <ChatMessage role="user" author="You">
+                  <p className="line-clamp-6 whitespace-pre-line text-sm leading-6">{brief.offer}</p>
+                </ChatMessage>
+                <WorkingMessage title={status || (kind === "architecture" ? `Designing ${brief.name || `your ${info.noun}`}. This takes about 20 seconds.` : `Planning ${brief.name || `your ${info.noun}`}: choosing the ${kind === "app" ? "screens" : "sections"}, the look and the layouts.`)} stages={info.stages} stage={buildStage} />
+              </div>
+            ) : tab === "chat" ? (
+              <ChatPanel
+                kind={kind}
+                messages={messages}
+                onSend={sendEdit}
+                onBuild={implement}
+                onRestore={changeSpec}
+                busy={busy}
+                credits={credits}
+                ownKey={ownKey}
+                working={
+                  build ? (
+                    <WorkingMessage title={buildTitle} stages={build.names} stage={build.index} />
+                  ) : busy ? (
+                    <WorkingMessage title="On it…" stages={EDIT_STAGES} stage={editStage} />
+                  ) : null
+                }
+              />
+            ) : (
+              <DesignPanel spec={site.spec} onChange={changeSpec} busy={busy} />
+            )}
+          </aside>
+          </ResizablePanel>
+
+          <ResizableHandle withHandle aria-label="Resize assistant panel" className="max-lg:hidden" />
+
+          <ResizablePanel className="max-lg:order-1 max-lg:flex-none!">
+          <main className="h-[70dvh] min-w-0 bg-foreground/3 p-3 sm:p-5 lg:h-full">
+            <PreviewStage spec={site?.spec} kind={kind} name={name} building={building} stage={buildStage} busy={busy} flash={flash} progress={buildTitle} />
+          </main>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      </div>
+    </MotionConfig>
+  );
+}

@@ -1,0 +1,24 @@
+{
+  "name": "neuctra-ui-server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Neuctra UI backend: Authix accounts, API keys, plans and the hosted MCP. Runs on Node with Express, or serverless on Vercel.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/local.js",
+    "start": "node src/local.js",
+    "test": "node --test test/*.test.js",
+    "seed:owner": "node --env-file-if-exists=.env scripts/seed-owner.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@neuctra/authix": "^3.0.4",
+    "@neuctra/ui-mcp": "file:../neuctra-ui-mcp",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "zod": "^3.25.76"
+  }
+}

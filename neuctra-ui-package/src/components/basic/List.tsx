@@ -10,6 +10,8 @@ import React, {
 } from "react";
 import clsx from "clsx";
 import { ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
+import { TreeView, type TreeViewProps } from "./TreeView";
+import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 
 export type ListType = "unordered" | "ordered" | "inline";
 export type ListVariant = "default" | "nav" | "menu" | "card" | "ghost";
@@ -31,6 +33,8 @@ export interface ListItemType {
   icon?: ReactNode;
   /** Leading custom content, rendered before the label. Falls back to icon. */
   leading?: ReactNode;
+  /** Icon style for this row: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). Overrides the list's iconVariant. */
+  iconVariant?: IconVariant;
   /** Custom content rendered after the label/badge/shortcut. */
   trailing?: ReactNode;
   /** Small badge rendered next to the label. */
@@ -138,6 +142,8 @@ export interface ListProps {
   title?: ReactNode;
   /** Icon rendered before the title. */
   titleIcon?: ReactNode;
+  /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). Applies to the title icon and every item icon. */
+  iconVariant?: IconVariant;
   /** Supporting text rendered under the title. */
   description?: ReactNode;
   /** The data source for rows, including any nested rows. */
@@ -275,6 +281,8 @@ export interface ListItemProps {
   index?: number;
   /** Nesting depth, 0 for top-level items; controls tree indentation. */
   depth?: number;
+  /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). */
+  iconVariant?: IconVariant;
   /** Renders as a shrink-to-fit inline entry instead of a block row. */
   isInline?: boolean;
   /** Whether the parent list is an ordered (ol) list. */
@@ -481,6 +489,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
     itemContentClassName,
     bulletClassName,
     textClassName,
+    iconVariant,
     iconClassName,
     badgeClassName,
     shortcutClassName,
@@ -515,6 +524,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
   const collapsible = item.collapsible ?? nestedMode === "collapse";
   const label = getLabel(item);
   const LeadingIcon = item.leading ?? item.icon;
+  const rowIconVariant = item.iconVariant ?? iconVariant;
   const LinkComponent = linkComponent ?? "a";
   const hasAction = !!item.href || !!item.onClick || hasChildren;
   const isClickable = interactive && hasAction && !itemDisabled;
@@ -577,11 +587,19 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
 
       {LeadingIcon && (
         <span
-          className={clsx(
-            "shrink-0 text-foreground/70",
-            item.iconClassName,
-            iconClassName,
-          )}
+          className={
+            rowIconVariant
+              ? iconBoxClass(rowIconVariant, {
+                  tone: item.danger ? "destructive" : "primary",
+                  size: "sm",
+                  className: clsx(item.iconClassName, iconClassName),
+                })
+              : clsx(
+                  "shrink-0 text-foreground/70",
+                  item.iconClassName,
+                  iconClassName,
+                )
+          }
           style={{ ...iconStyle, ...item.iconStyle }}
         >
           {LeadingIcon}
@@ -790,6 +808,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
               itemContentClassName={itemContentClassName}
               bulletClassName={bulletClassName}
               textClassName={textClassName}
+              iconVariant={iconVariant}
               iconClassName={iconClassName}
               badgeClassName={badgeClassName}
               shortcutClassName={shortcutClassName}
@@ -816,7 +835,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
   );
 };
 
-export const List: React.FC<ListProps> = ({
+const ListBase: React.FC<ListProps> = ({
   title,
   titleIcon,
   description,
@@ -853,6 +872,7 @@ export const List: React.FC<ListProps> = ({
   descriptionClassName,
   bulletClassName,
   textClassName,
+  iconVariant,
   iconClassName,
   badgeClassName,
   shortcutClassName,
@@ -927,10 +947,14 @@ export const List: React.FC<ListProps> = ({
         >
           {titleIcon && (
             <span
-              className={clsx(
-                "mt-0.5 shrink-0 text-foreground/70",
-                iconClassName,
-              )}
+              className={
+                iconVariant
+                  ? iconBoxClass(iconVariant, { tone: "primary", size: "sm", className: iconClassName })
+                  : clsx(
+                      "mt-0.5 shrink-0 text-foreground/70",
+                      iconClassName,
+                    )
+              }
               style={iconStyle}
             >
               {titleIcon}
@@ -1018,6 +1042,7 @@ export const List: React.FC<ListProps> = ({
               itemContentClassName={itemContentClassName}
               bulletClassName={bulletClassName}
               textClassName={textClassName}
+              iconVariant={iconVariant}
               iconClassName={iconClassName}
               badgeClassName={badgeClassName}
               shortcutClassName={shortcutClassName}
@@ -1043,3 +1068,22 @@ export const List: React.FC<ListProps> = ({
     </div>
   );
 };
+
+/** Props of `<List tree>`: an accessible tree (TreeView's props: nodes, expandedIds, selectedId...). */
+export type ListTreeProps = TreeViewProps & {
+  /** Renders a keyboard-navigable tree (roving focus, type-ahead, aria-expanded) from `nodes`. */
+  tree: true;
+};
+
+function ListRoot(props: (ListProps & { tree?: false }) | ListTreeProps) {
+  if (props.tree) {
+    const { tree: _tree, ...rest } = props;
+    return <TreeView {...rest} />;
+  }
+  const { tree: _tree, ...rest } = props;
+  return <ListBase {...rest} />;
+}
+ListRoot.displayName = "List";
+
+/** List with its part <List.Item>, and `tree` mode for a full tree view. The named ListItem still works. */
+export const List = Object.assign(ListRoot, { Item: ListItem });

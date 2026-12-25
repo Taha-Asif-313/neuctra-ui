@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -12,6 +13,7 @@ import {
   DrawerFooter,
   DrawerHeader,
   DrawerTriggerButton,
+  Callout,
 } from "@neuctra/ui";
 import { Menu, Check, X } from "lucide-react";
 import DocsFooter from "@/components/DocsFooter";
@@ -104,6 +106,21 @@ const DrawerDocs = () => {
             custom headless rendering.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>Drawer</code> is now a mode of{" "}
+            <Link href="/docs/modal#modes" className="text-primary font-medium underline">
+              Modal
+            </Link>
+            : use <code>{"<Modal placement=\"left | right | top | bottom\">"}</code> (its Drawer* parts are deprecated too). It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<Drawer isOpen={open} onClose={close} position=\"right\">\n  <DrawerContent>\n    <DrawerHeader>Filters</DrawerHeader>\n    <DrawerBody>...</DrawerBody>\n    <DrawerFooter>\n      <DrawerButton onClick={close}>Done</DrawerButton>\n    </DrawerFooter>\n  </DrawerContent>\n</Drawer>\n\n// After (1.1.5+)\n<Modal placement=\"right\" isOpen={open} onClose={close}>\n  <Modal.Header>Filters</Modal.Header>\n  <Modal.Body>...</Modal.Body>\n  <Modal.Footer>\n    <Button onClick={close}>Done</Button>\n  </Modal.Footer>\n</Modal>"}
+          />
+        </Callout>
 
         {/* Import */}
         <section>

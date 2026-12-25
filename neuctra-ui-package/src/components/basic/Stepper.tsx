@@ -13,6 +13,7 @@ export interface StepperStep {
   icon?: React.ReactNode;
 }
 
+/** @deprecated Use <Wizard stepsOnly> instead. Kept for 1.x, removed in 2.0. */
 export interface StepperProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   /** Step definitions, in order. */
@@ -55,6 +56,7 @@ const SIZES = {
   md: { dot: "h-9 w-9 text-sm [&_svg]:h-4 [&_svg]:w-4", label: "text-sm", desc: "text-xs", itemMinWidth: "min-w-24", itemMinWidthSm: "sm:min-w-24" },
 } as const;
 
+/** @deprecated Use <Wizard stepsOnly> instead (Wizard still renders it internally). Kept for 1.x, removed in 2.0. */
 export const Stepper = forwardRef<HTMLDivElement, StepperProps>(
   function Stepper(
     {

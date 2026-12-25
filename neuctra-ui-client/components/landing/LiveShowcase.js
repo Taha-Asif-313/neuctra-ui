@@ -8,6 +8,7 @@ import {
   AvatarGroup,
   Button,
   Card,
+  Checkbox,
   Input,
   Modal,
   ModalBody,
@@ -20,16 +21,15 @@ import {
   Rating,
   Slider,
   Stat,
-  Switch,
   Tab,
   TabList,
   TabPanel,
   TabPanels,
   Tabs,
+  toast,
   ToastProvider,
   ToggleGroup,
   Tooltip,
-  toast,
 } from "@neuctra/ui";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
@@ -272,7 +272,8 @@ function ControlsDemo() {
         showValue
       />
       <Rating defaultValue={4} label="Sample rating" />
-      <Switch
+      <Checkbox
+        appearance="switch"
         mode="single"
         label="Email alerts"
         checked={enabled}

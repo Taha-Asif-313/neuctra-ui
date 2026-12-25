@@ -164,7 +164,7 @@
     },
     {
       "problem": "The page jumps down on load",
-      "fix": "Look for components that call scrollIntoView on mount. In @neuctra/ui, Stepper does this, so avoid it in landing page demos."
+      "fix": "Look for components that call scrollIntoView on mount. In @neuctra/ui, the Wizard step indicator (`<Wizard stepsOnly>`) does this, so avoid it in landing page demos."
     },
     {
       "problem": "Demo components inside a decorative scene can take keyboard focus",
@@ -1601,7 +1601,7 @@
       ],
       "adapt": "Compare against approaches, not named competitors, unless the claims are checked. Include at least one row where the alternative wins.",
       "build": [
-        "Use the @neuctra/ui Table with a sticky THead.",
+        "Use the @neuctra/ui Table with a sticky Table.Head.",
         "Reveal rows with an orchestrated stagger on view.",
         "Mark the product column with a thin primary rule rather than a filled background."
       ],
@@ -1715,7 +1715,7 @@
       ],
       "adapt": "Use the terminal-hero code for the replay only if the hero did not use it. Otherwise show a still transcript.",
       "build": [
-        "Use CopyButton from @neuctra/ui beside the command.",
+        "Use `<Button copyValue={command}>` from @neuctra/ui beside the command.",
         "Repeat the hero's stage names in a one-line recap."
       ],
       "techniques": [

@@ -56,6 +56,9 @@ const priceProps = [
   ["savingsClassName", "string", "-", "Styles the savings Badge."],
   ["periodClassName", "string", "-", "Styles the billing period."],
   ["installmentClassName", "string", "-", "Styles the installment line."],
+  ["label", "ReactNode", "-", "Caption above the amount. When set, Price renders inside a compact bordered card (the former PriceTag layout)."],
+  ["labelClassName", "string", "-", "Labelled layout: styles the caption."],
+  ["priceClassName", "string", "-", "Labelled layout: styles the inner price block."],
 ];
 
 const priceTagProps = [
@@ -87,6 +90,40 @@ const PriceDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { Price, PriceTag } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="Price-modes">
+          <h2
+            id="Price-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            Set <code>label</code> to wrap the price in a compact bordered card with a caption above the amount.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            label
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use the labelled layout in product listings and checkout summaries, where the amount needs a caption such as Sale price. Style the parts with <code>labelClassName</code> and <code>priceClassName</code>.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<Price label="Sale price" value={189} compareAt={249} showSavings size="sm" />
+<Price label="Order total" value={1043.2} />`}
+            previewContent={
+              <div className="flex w-full flex-wrap items-start gap-4 py-4">
+                <Price label="Sale price" value={189} compareAt={249} showSavings size="sm" />
+                <Price label="Order total" value={1043.2} />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces <code>PriceTag</code> (its old example is below).
+          </p>
         </section>
 
         <section aria-labelledby="Price-example-0">

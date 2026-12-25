@@ -1,0 +1,1 @@
+[{"prop":"openOn","value":"hover","replaces":"HoverCard","props":[{"name":"openDelay","type":"number","required":false,"default":"300","description":"Delay before opening, in milliseconds."},{"name":"closeDelay","type":"number","required":false,"default":"150","description":"Delay before closing, in milliseconds."}]}]

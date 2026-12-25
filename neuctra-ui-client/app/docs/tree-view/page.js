@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -7,7 +8,7 @@ import DocsFooter from "@/components/DocsFooter";
 import ComponentFaq from "@/components/ComponentFaq";
 import { buildComponentFaq } from "@/lib/seo/schemas/faqSchema";
 import { Accessibility, FileCode, FileText, Folder, Lock, Image as ImageIcon } from "lucide-react";
-import { TreeView, Button, Card, CardBody } from "@neuctra/ui";
+import { TreeView, Button, Card, CardBody, Callout } from "@neuctra/ui";
 
 const treeViewFaq = buildComponentFaq("TreeView", { sizes: ["sm", "md"] });
 
@@ -178,6 +179,21 @@ const TreeViewDocs = () => {
             and roving keyboard focus.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>TreeView</code> is now a mode of{" "}
+            <Link href="/docs/list#modes" className="text-primary font-medium underline">
+              List
+            </Link>
+            : use <code>{"<List tree>"}</code>. It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<TreeView nodes={nodes} />\n\n// After (1.1.5+)\n<List tree nodes={nodes} />"}
+          />
+        </Callout>
 
         <section aria-labelledby="TreeView-import">
           <h2 id="TreeView-import" className="text-xl sm:text-2xl font-semibold mb-3 text-foreground">

@@ -228,7 +228,9 @@ export function validateUiCode(code, {
     ? sourcePolicy
     : "neuctra-first";
   const components = registry?.components ?? [];
-  const byName = new Map(components.map((component) => [component.name, component]));
+  const known = [...components, ...(registry?.parts ?? []), ...(registry?.deprecated ?? [])];
+  // Dot-components (<Modal.Header>) are looked up by how they are written.
+  const byName = new Map([...known.map((c) => [c.name, c]), ...known.filter((c) => c.use?.includes(".")).map((c) => [c.use, c])]);
   const violations = [];
   const add = (severity, message, extra = {}) => {
     violations.push({ severity: severityFor(policy, severity), message, ...extra });
@@ -259,12 +261,16 @@ export function validateUiCode(code, {
   for (const name of usedNames) {
     const component = byName.get(name);
     // A same-named component from another package (next/image's Image) is not a Neuctra one.
-    if (!component || neuctraImports.otherNames.has(name)) continue;
-    if (!neuctraImports.names.has(name)) {
+    const root = name.split(".")[0];
+    if (!component || neuctraImports.otherNames.has(root)) continue;
+    if (!neuctraImports.names.has(root)) {
       add("warning", `${name} looks like a Neuctra component but was not imported from @neuctra/ui.`, {
         component: name,
       });
       continue;
+    }
+    if (component.deprecated) {
+      add("warning", `${name} is deprecated. ${component.deprecated}`, { component: name });
     }
     const validProps = new Set((component.props ?? []).map((prop) => prop.name));
     // Components that extend native HTML attributes accept those too.
@@ -280,13 +286,13 @@ export function validateUiCode(code, {
   }
 
   const used = new Set(usedNames);
-  if (used.has("Modal") && !used.has("ModalBody")) {
+  if (used.has("Modal") && !used.has("ModalBody") && !used.has("Modal.Body") && !/<Modal\b[^>]*placement=["']sheet/.test(text)) {
     add("warning", "Modal should include ModalHeader, ModalBody, and ModalFooter for accessible structure.");
   }
-  if (used.has("Table") && !used.has("TBody")) {
+  if (used.has("Table") && !used.has("TBody") && !used.has("Table.Body") && !/<Table\b[^>]*\bcolumns=/.test(text)) {
     add("warning", "Table should include THead and TBody for semantic table structure.");
   }
-  if (used.has("Tabs") && !used.has("TabList")) {
+  if (used.has("Tabs") && !used.has("TabList") && !used.has("Tabs.List")) {
     add("warning", "Tabs should include TabList and TabPanels.");
   }
 

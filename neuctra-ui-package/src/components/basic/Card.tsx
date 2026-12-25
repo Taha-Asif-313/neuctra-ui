@@ -2,6 +2,7 @@
 
 import React, { forwardRef } from "react";
 import { cn } from "../../lib/cn";
+import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 
 /* -------------------------------------------------------------------------- */
 /* 🧩 Types                                                                  */
@@ -31,6 +32,8 @@ export interface CardHeaderProps
   description?: React.ReactNode;
   /** Leading icon rendered before the title, tinted with the primary color. */
   icon?: React.ReactNode;
+  /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). */
+  iconVariant?: IconVariant;
   /** Slot rendered at the far right of the header (menu, action button…). */
   action?: React.ReactNode;
 
@@ -58,7 +61,7 @@ const SECTION_PADDING = {
   lg: "px-8 py-6",
 } as const;
 
-export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
+const CardRoot = forwardRef<HTMLDivElement, CardProps>(function Card(
   { variant = "default", padding = "md", hoverable = false, className, children, ...rest },
   ref,
 ) {
@@ -91,7 +94,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   );
 });
 
-Card.displayName = "Card";
+CardRoot.displayName = "Card";
 
 /* -------------------------------------------------------------------------- */
 /* Sub-components                                                            */
@@ -103,6 +106,7 @@ export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(
       title,
       description,
       icon,
+      iconVariant,
       action,
       className,
       iconClassName,
@@ -133,10 +137,17 @@ export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(
               // h-6 matches the title's leading-6, so the icon is optically
               // centered on the title line whether or not a description exists
               // (a fixed mt nudge previously left it visibly high).
-              className={cn(
-                "flex h-6 shrink-0 items-center text-primary [&_svg]:h-5 [&_svg]:w-5",
-                iconClassName,
-              )}
+              className={
+                iconVariant
+                  ? iconBoxClass(iconVariant, {
+                      size: "md",
+                      className: cn(iconVariant === "plain" && "h-6 [&_svg]:h-5 [&_svg]:w-5", iconClassName),
+                    })
+                  : cn(
+                      "flex h-6 shrink-0 items-center text-primary [&_svg]:h-5 [&_svg]:w-5",
+                      iconClassName,
+                    )
+              }
             >
               {icon}
             </span>
@@ -211,3 +222,6 @@ export const CardFooter = forwardRef<HTMLDivElement, CardSectionProps>(
 );
 
 CardFooter.displayName = "CardFooter";
+
+/** Card with its parts: <Card.Header>, <Card.Body>, <Card.Footer>. The named exports (CardHeader, CardBody, CardFooter) still work. */
+export const Card = Object.assign(CardRoot, { Header: CardHeader, Body: CardBody, Footer: CardFooter });

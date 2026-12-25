@@ -3,6 +3,7 @@
 import React, { forwardRef } from "react";
 import { Check } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { iconBoxClass, type IconTone, type IconVariant } from "../../lib/iconBox";
 
 export interface TimelineItem {
   /** Entry heading. */
@@ -23,6 +24,8 @@ export interface TimelineProps
   items: TimelineItem[];
   /** Density of the list — spacing and dot/icon size. */
   size?: "sm" | "md";
+  /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). */
+  iconVariant?: IconVariant;
 
   /** Each `<li>` row. */
   itemClassName?: string;
@@ -46,11 +49,18 @@ const DOT = {
   pending: "bg-muted text-muted-foreground border-border",
 } as const;
 
+const TONE: Record<NonNullable<TimelineItem["status"]>, IconTone> = {
+  done: "success",
+  active: "primary",
+  pending: "neutral",
+};
+
 export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
   function Timeline(
     {
       items,
       size = "md",
+      iconVariant,
       className,
       itemClassName,
       connectorClassName,
@@ -97,19 +107,35 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
               {/* Dot */}
               <span
                 aria-hidden="true"
-                className={cn(
-                  "relative z-10 flex shrink-0 items-center justify-center rounded-full border",
-                  compact ? "h-7 w-7 [&_svg]:h-3 [&_svg]:w-3" : "h-8 w-8 [&_svg]:h-3.5 [&_svg]:w-3.5",
-                  DOT[status],
-                  dotClassName,
-                )}
+                className={
+                  iconVariant
+                    ? iconBoxClass(iconVariant, {
+                        tone: TONE[status],
+                        size: "sm",
+                        // Keep the dot's size so the connector still meets its centre.
+                        className: cn(
+                          "relative z-10 justify-center",
+                          compact ? "size-7 [&_svg]:size-3" : "size-8 [&_svg]:size-3.5",
+                          iconVariant === "plain" && "bg-background",
+                          dotClassName,
+                        ),
+                      })
+                    : cn(
+                        "relative z-10 flex shrink-0 items-center justify-center rounded-full border",
+                        compact ? "h-7 w-7 [&_svg]:h-3 [&_svg]:w-3" : "h-8 w-8 [&_svg]:h-3.5 [&_svg]:w-3.5",
+                        DOT[status],
+                        dotClassName,
+                      )
+                }
               >
                 {item.icon ?? (status === "done" ? <Check /> : (
                   <span
                     className={cn(
                       "rounded-full",
                       compact ? "h-1.5 w-1.5" : "h-2 w-2",
-                      status === "active" ? "bg-primary" : "bg-muted-foreground/50",
+                      iconVariant
+                        ? "bg-current"
+                        : status === "active" ? "bg-primary" : "bg-muted-foreground/50",
                     )}
                   />
                 ))}

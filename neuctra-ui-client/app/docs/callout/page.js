@@ -1,5 +1,8 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import calloutModes from "@/lib/modeProps/Callout.json";
+import Link from "next/link";
 import React from "react";
 import { Callout } from "@neuctra/ui";
 import { Rocket, Accessibility } from "lucide-react";
@@ -43,6 +46,90 @@ const CalloutDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { Callout } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="Callout-modes">
+          <h2
+            id="Callout-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            Set <code>banner</code> to render a full-width announcement strip instead of an inline callout. It then takes AnnouncementBar&apos;s props: <code>tone</code>, <code>variant</code>, <code>dismissible</code>, <code>storageKey</code> and <code>action</code>.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            banner
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use a banner for site-wide news at the top of the page, such as a launch or planned downtime. With <code>storageKey</code> a dismissed banner stays hidden on the next visit.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<Callout
+  banner
+  tone="info"
+  variant="soft"
+  dismissible
+  storageKey="launch-banner-v2"
+  action={<a href="/changelog" className="font-medium underline">Read more</a>}
+>
+  Neuctra UI 1.1.5 is out with mode props on 18 components.
+</Callout>`}
+            previewContent={
+              <div className="w-full py-4">
+                <Callout
+                  banner
+                  tone="info"
+                  variant="soft"
+                  dismissible
+                  action={
+                    <a href="#modes" className="font-medium underline">
+                      Read more
+                    </a>
+                  }
+                >
+                  Neuctra UI 1.1.5 is out with mode props on 18 components.
+                </Callout>
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/announcement-bar" className="text-primary font-medium underline">
+              AnnouncementBar
+            </Link>
+            .
+          </p>
+          <ModeProps component="Callout" modes={calloutModes} />
+        </section>
+
+        {/* Icon styles */}
+        <section id="icon-styles" aria-labelledby="Callout-icon-styles">
+          <h2
+            id="Callout-icon-styles"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Icon styles
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            New in 1.1.6. Set <code>iconVariant</code> to put the icon in a tinted (<code>soft</code>) or filled (<code>solid</code>) rounded box in the type&apos;s colour. Leave it unset for the default icon.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<Callout type="success" iconVariant="plain" title="Plain">Icon only.</Callout>
+<Callout type="success" iconVariant="soft" title="Soft">Tinted box.</Callout>
+<Callout type="success" iconVariant="solid" title="Solid">Filled box.</Callout>`}
+            previewContent={
+              <div className="grid w-full gap-3 py-4 sm:grid-cols-3">
+                <Callout type="success" iconVariant="plain" title="Plain">Icon only.</Callout>
+                <Callout type="success" iconVariant="soft" title="Soft">Tinted box.</Callout>
+                <Callout type="success" iconVariant="solid" title="Solid">Filled box.</Callout>
+              </div>
+            }
+          />
         </section>
 
         {/* Example: Types */}
@@ -147,6 +234,16 @@ const CalloutDocs = () => {
               <tbody className="divide-y divide-border text-secondary">
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    banner
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    boolean
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">false</td>
+                  <td className="p-3">Full-width strip mode (former AnnouncementBar). Takes tone: info | warning | success | destructive, variant: solid | soft, size, dismissible, storageKey, open, action, onDismiss.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
                     type
                   </td>
                   <td className="p-3 font-mono text-xs text-secondary">
@@ -225,6 +322,17 @@ const CalloutDocs = () => {
                   <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
                   <td className="p-3">Fired when dismissed</td>
                 </tr>
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    iconVariant
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    {'"plain" | "soft" | "solid"'}
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">{'Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). Unset keeps the default look.'}</td>
+                </tr>
+
                 <tr>
                   <td className="p-3 font-medium text-primary whitespace-nowrap">
                     iconClassName

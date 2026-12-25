@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -7,7 +8,7 @@ import DocsFooter from "@/components/DocsFooter";
 import ComponentFaq from "@/components/ComponentFaq";
 import { buildComponentFaq } from "@/lib/seo/schemas/faqSchema";
 import { Accessibility, RefreshCw, Loader2 } from "lucide-react";
-import { LoadingOverlay, Button, Card, CardBody, Badge, Input } from "@neuctra/ui";
+import { LoadingOverlay, Button, Card, CardBody, Badge, Input, Callout } from "@neuctra/ui";
 
 // Recomputed locally rather than imported from ./layout.js: layout.js is a
 // Server Component module and this page.js is a Client Component.
@@ -98,6 +99,21 @@ const LoadingOverlayDocs = () => {
             Covers a region, or the whole viewport, with a scrim, spinner and label while its content loads. Children stay mounted so layout and form state are kept, covered controls are taken out of the tab order, and the label is announced to screen readers.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>LoadingOverlay</code> is now a mode of{" "}
+            <Link href="/docs/spinner#modes" className="text-primary font-medium underline">
+              Spinner
+            </Link>
+            : use <code>{"<Spinner overlay>"}</code>. It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<LoadingOverlay active={loading}>\n  <Report />\n</LoadingOverlay>\n\n// After (1.1.5+)\n<Spinner overlay active={loading}>\n  <Report />\n</Spinner>"}
+          />
+        </Callout>
 
         {/* Import */}
         <section aria-labelledby="LoadingOverlay-import">

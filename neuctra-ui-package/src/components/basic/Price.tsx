@@ -41,6 +41,12 @@ export interface PriceProps {
   periodClassName?: string;
   /** Styles the installment line. */
   installmentClassName?: string;
+  /** Caption shown above the amount, e.g. "Sale price". When set, Price renders inside a compact bordered card (the former `PriceTag` layout). */
+  label?: React.ReactNode;
+  /** Styles the caption. Only used when `label` is set. */
+  labelClassName?: string;
+  /** Styles the inner price row. Only used when `label` is set. */
+  priceClassName?: string;
 }
 
 const sizeConfig = {
@@ -68,7 +74,7 @@ function formatAmount(
   }
 }
 
-export const Price = forwardRef<HTMLDivElement, PriceProps>(function Price(
+const PriceBase = forwardRef<HTMLDivElement, PriceProps>(function PriceBase(
   {
     value,
     currency = "USD",
@@ -156,18 +162,24 @@ export const Price = forwardRef<HTMLDivElement, PriceProps>(function Price(
     </div>
   );
 });
+PriceBase.displayName = "PriceBase";
+
+export const Price = forwardRef<HTMLDivElement, PriceProps>(function Price(props, ref) {
+  return props.label !== undefined ? (
+    <PriceTag ref={ref} {...props} />
+  ) : (
+    <PriceBase ref={ref} {...props} />
+  );
+});
 Price.displayName = "Price";
 
-export interface PriceTagProps extends PriceProps {
-  /** Optional caption shown above the amount, e.g. "Sale price". */
-  label?: React.ReactNode;
-  /** Styles the caption. */
-  labelClassName?: string;
-  /** Styles the inner `Price` root. */
-  priceClassName?: string;
-}
+/** @deprecated Use <Price label=...> instead. Kept for 1.x, removed in 2.0. */
+export type PriceTagProps = PriceProps;
 
-/** A `Price` inside a compact bordered card surface with an optional caption. */
+/**
+ * A `Price` inside a compact bordered card surface with an optional caption.
+ * @deprecated Use <Price label=...> instead. Kept for 1.x, removed in 2.0.
+ */
 export const PriceTag = forwardRef<HTMLDivElement, PriceTagProps>(
   function PriceTag(
     { label, labelClassName, priceClassName, className, style, ...rest },
@@ -186,7 +198,7 @@ export const PriceTag = forwardRef<HTMLDivElement, PriceTagProps>(
               {label}
             </span>
           )}
-          <Price {...rest} className={priceClassName} />
+          <PriceBase {...rest} className={priceClassName} />
         </CardBody>
       </Card>
     );

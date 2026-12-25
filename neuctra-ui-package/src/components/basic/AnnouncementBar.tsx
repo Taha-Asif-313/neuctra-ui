@@ -6,6 +6,7 @@ import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { IconButton } from "./IconButton";
 
+/** @deprecated Use <Callout banner> instead. Kept for 1.x, removed in 2.0. */
 export interface AnnouncementBarProps
   extends React.HTMLAttributes<HTMLDivElement> {
   /** Announcement copy. */
@@ -74,7 +75,10 @@ const sizeConfig = {
   md: { root: "min-h-11 px-4 py-2 text-sm", icon: "mt-0.5 sm:mt-0 [&_svg]:h-4 [&_svg]:w-4", close: "size-7" },
 } as const;
 
-/** Full-width status strip for product news, maintenance, or promotions. */
+/**
+ * Full-width status strip for product news, maintenance, or promotions.
+ * @deprecated Use <Callout banner> instead. Kept for 1.x, removed in 2.0.
+ */
 export const AnnouncementBar = forwardRef<HTMLDivElement, AnnouncementBarProps>(
   function AnnouncementBar(
     {

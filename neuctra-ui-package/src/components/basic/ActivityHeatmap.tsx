@@ -203,7 +203,7 @@ type Cell = { date: Date; count: number; inRange: boolean };
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-export const ActivityHeatmap = forwardRef<HTMLDivElement, ActivityHeatmapProps>(
+const ActivityHeatmapRoot = forwardRef<HTMLDivElement, ActivityHeatmapProps>(
   function ActivityHeatmap(
     {
       data,
@@ -393,4 +393,7 @@ export const ActivityHeatmap = forwardRef<HTMLDivElement, ActivityHeatmapProps>(
     );
   },
 );
-ActivityHeatmap.displayName = "ActivityHeatmap";
+ActivityHeatmapRoot.displayName = "ActivityHeatmap";
+
+/** ActivityHeatmap with its part: <ActivityHeatmap.Day>. The named exports (HeatmapDay) still work. */
+export const ActivityHeatmap = Object.assign(ActivityHeatmapRoot, { Day: HeatmapDay });

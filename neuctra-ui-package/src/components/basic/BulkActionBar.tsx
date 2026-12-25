@@ -26,6 +26,7 @@ export interface BulkAction {
   destructive?: boolean;
 }
 
+/** @deprecated Use <FloatingToolbar selection> instead. Kept for 1.x, removed in 2.0. */
 export interface BulkActionBarProps
   extends React.HTMLAttributes<HTMLDivElement> {
   /** Number of currently selected items. The bar hides when this is 0. */
@@ -63,6 +64,7 @@ const sizeConfig = {
 
 const FOCUSABLE = "button:not(:disabled)";
 
+/** @deprecated Use <FloatingToolbar selection> instead. Kept for 1.x, removed in 2.0. */
 export const BulkActionBar = forwardRef<HTMLDivElement, BulkActionBarProps>(
   function BulkActionBar(
     {

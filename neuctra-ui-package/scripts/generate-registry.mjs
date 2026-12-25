@@ -2,7 +2,7 @@
 // public @neuctra/ui API (components, props, defaults, one usage example
 // each). This is the source of truth an MCP server / AI tooling reads from,
 // instead of re-deriving it by hand or by hallucinating from memory.
-import { Project } from "ts-morph";
+import { Node, Project } from "ts-morph";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -331,7 +331,7 @@ function mapMember(m, defaults) {
   const typeText = typeNode ? typeNode.getText() : m.getType().getText();
   const jsDoc = m.getJsDocs()[0]?.getDescription().trim() || "";
   return {
-    name: m.getName(),
+    name: m.getName().replace(/^["']|["']$/g, ""), // quoted keys like "aria-label"
     type: typeText.replace(/\s+/g, " ").trim(),
     required: !m.hasQuestionToken(),
     default: defaults[m.getName()] ?? null,
@@ -461,10 +461,101 @@ function scrapeDocsPage(componentName, moduleName) {
     if (!fs.existsSync(file)) continue;
     const text = fs.readFileSync(file, "utf8");
     if (!description) description = extractDescription(text);
-    if (!example) example = extractExample(text, componentName);
+    // The Modes and Icon styles sections show variations (drawer, combobox, iconVariant); the main example must be the plain use.
+    if (!example) example = extractExample(text.replace(/<section id="(?:modes|icon-styles)"[\s\S]*?<\/section>/g, ""), componentName);
     if (description && example) break;
   }
   return { description, example };
+}
+
+/** The @deprecated note on an export (e.g. "Use <Checkbox appearance=\"switch\"> instead."), or "". */
+function deprecationOf(sourceFile, name) {
+  const decl = sourceFile.getExportedDeclarations().get(name)?.[0];
+  const holder = decl && Node.isVariableDeclaration(decl) ? decl.getVariableStatement() : decl;
+  const tag = holder?.getJsDocs?.().flatMap((doc) => doc.getTags()).find((t) => t.getTagName() === "deprecated");
+  return tag ? (tag.getCommentText() || "Deprecated.").trim() : "";
+}
+
+// Merged components: the main one takes a mode prop and renders the old partner in that
+// mode. Its registry entry lists the mode prop and every partner prop, so tools and
+// validators accept <Checkbox appearance="switch" ...> with Switch's props.
+const MERGED = {
+  Checkbox: { prop: "appearance", type: '"checkbox" | "switch" | "button"', modes: { switch: "Switch", button: "Toggle" } },
+  Slider: { prop: "range", type: "boolean", modes: { true: "RangeSlider" } },
+  DatePicker: { prop: "mode", type: '"single" | "range" | "datetime"', modes: { range: "DateRangePicker", datetime: "DateTimePicker" } },
+  TimePicker: { prop: "range", type: "boolean", modes: { true: "TimeRangePicker" } },
+  Select: { prop: "combobox", type: "boolean", modes: { true: "Combobox" } },
+  Modal: { prop: "placement", type: '"center" | "left" | "right" | "top" | "bottom" | "sheet"', modes: { "left|right|top|bottom": "Drawer", sheet: "ActionSheet" }, omit: { Drawer: ["position"], ActionSheet: ["open", "defaultOpen", "onOpenChange", "closeOnOverlayClick", "closeOnEscape"] } },
+  Popover: { prop: "openOn", type: '"click" | "hover"', modes: { hover: "HoverCard" }, pick: { HoverCard: ["openDelay", "closeDelay"] } },
+  Dropdown: { prop: "openOn", type: '"click" | "contextmenu"', modes: { contextmenu: "ContextMenu" }, omit: { ContextMenu: ["children"] } },
+  Lightbox: { prop: "gallery", type: "boolean", modes: { true: "ImageGallery" } },
+  Price: { prop: "label", type: "ReactNode", modes: { "(any)": "PriceTag" } },
+  Table: { prop: "columns", type: "DataTableColumn<T>[]", modes: { "(with data)": "DataTable" } },
+  Badge: { prop: "removable", type: "boolean", modes: { true: "Chip" } },
+  Button: { prop: "icon", type: "ReactNode", modes: { "(icon only, needs aria-label)": "IconButton" }, omit: { IconButton: ["children"] }, also: { prop: "copyValue", type: "string", modes: { "(any)": "CopyButton" }, omit: { CopyButton: ["value"] } } },
+  Callout: { prop: "banner", type: "boolean", modes: { true: "AnnouncementBar" } },
+  FloatingToolbar: { prop: "selection", type: "boolean", modes: { true: "BulkActionBar" } },
+  Wizard: { prop: "stepsOnly", type: "boolean", modes: { true: "Stepper" } },
+  Spinner: { prop: "overlay", type: "boolean", modes: { true: "LoadingOverlay" } },
+  List: { prop: "tree", type: "boolean", modes: { true: "TreeView" } },
+};
+
+// Sub-parts and hooks: not listed as components of their own, only under their parent.
+// The value is how to write it (dot-component where one exists).
+const PARTS = {
+  Modal: { ModalContent: "Modal.Content", ModalHeader: "Modal.Header", ModalBody: "Modal.Body", ModalFooter: "Modal.Footer", ModalButton: "Modal.Button", ModalTriggerButton: "ModalTriggerButton" },
+  Drawer: { DrawerContent: "DrawerContent", DrawerHeader: "DrawerHeader", DrawerBody: "DrawerBody", DrawerFooter: "DrawerFooter", DrawerButton: "DrawerButton", DrawerTriggerButton: "DrawerTriggerButton" },
+  Card: { CardHeader: "Card.Header", CardBody: "Card.Body", CardFooter: "Card.Footer" },
+  Table: { THead: "Table.Head", TBody: "Table.Body", TRow: "Table.Row", TH: "Table.Th", TD: "Table.Td" },
+  Tabs: { TabList: "Tabs.List", Tab: "Tabs.Tab", TabPanels: "Tabs.Panels", TabPanel: "Tabs.Panel" },
+  List: { ListItem: "List.Item" },
+  FloatingToolbar: { FloatingToolbarItem: "FloatingToolbar.Item" },
+  Menubar: { MenubarMenu: "Menubar.Menu" },
+  ActivityHeatmap: { HeatmapDay: "ActivityHeatmap.Day" },
+  ResizablePanelGroup: { ResizablePanel: "ResizablePanelGroup.Panel", ResizableHandle: "ResizablePanelGroup.Handle" },
+  ChatMessage: { MessageList: "ChatMessage.List" },
+  ThemeProvider: { useTheme: "useTheme()", useOptionalTheme: "useOptionalTheme()" },
+  ToastProvider: { useToast: "useToast()", toast: "toast()" },
+};
+
+function applyParts(components) {
+  const byName = new Map(components.map((c) => [c.name, c]));
+  for (const [parent, parts] of Object.entries(PARTS)) {
+    const main = byName.get(parent);
+    if (!main) continue;
+    main.parts = [];
+    for (const [name, use] of Object.entries(parts)) {
+      const part = byName.get(name);
+      if (!part) continue;
+      Object.assign(part, { partOf: parent, use });
+      if (!part.deprecated) main.parts.push(use); // e.g. ModalTriggerButton: still validated, never suggested
+    }
+  }
+}
+
+function applyMerged(components) {
+  const byName = new Map(components.map((c) => [c.name, c]));
+  for (const [name, spec] of Object.entries(MERGED)) {
+    const main = byName.get(name);
+    if (!main) continue;
+    main.modes = [];
+    for (const { prop, type, modes, omit = {}, pick = {} } of [spec, spec.also].filter(Boolean)) {
+      const doc = `Mode switch. ${Object.entries(modes).map(([value, partner]) => `${prop}=${value}: ${partner}'s props apply`).join("; ")}.`;
+      const existing = main.props.find((p) => p.name === prop);
+      // The base component types this prop with its own value only (e.g. placement?: "center"); widen it to every mode.
+      if (existing) Object.assign(existing, { type, description: [existing.description, doc].filter(Boolean).join(" ") });
+      else main.props.push({ name: prop, type, required: false, description: doc });
+      for (const [value, partnerName] of Object.entries(modes)) {
+        const partner = byName.get(partnerName);
+        if (!partner) { main.modes.push({ prop, value, replaces: partnerName }); continue; }
+        // The props this mode really accepts: the partner's, minus what the dispatcher renames or drops.
+        const accepted = partner.props.filter((p) => (pick[partnerName] ? pick[partnerName].includes(p.name) : !(omit[partnerName] || []).includes(p.name)));
+        main.modes.push({ prop, value, replaces: partnerName, props: accepted.map((p) => p.name) });
+        const have = new Set(main.props.map((p) => p.name));
+        main.props.push(...accepted.filter((p) => !have.has(p.name)).map((p) => ({ ...p, required: false, description: `(${prop}=${value} mode) ${p.description}`.trim() })));
+      }
+    }
+  }
 }
 
 function main() {
@@ -483,7 +574,8 @@ function main() {
 
     for (const name of compNames) {
       if (NON_COMPONENT_EXPORTS.has(name)) continue;
-      const defaults = findDefaults(sourceFile, name);
+      // Merged components keep their old code in an internal `<Name>Base`; its defaults are the real ones.
+      const defaults = { ...findDefaults(sourceFile, `${name}Base`), ...findDefaults(sourceFile, `${name}Root`), ...findDefaults(sourceFile, name) };
 
       let ifaceName = INTERFACE_ALIAS[name] && types.includes(INTERFACE_ALIAS[name])
         ? INTERFACE_ALIAS[name]
@@ -497,6 +589,7 @@ function main() {
         : null;
 
       const { description, example } = scrapeDocsPage(name, file);
+      const deprecated = deprecationOf(sourceFile, name);
 
       components.push({
         name,
@@ -508,10 +601,13 @@ function main() {
         props: extracted?.props ?? [],
         extends: extracted?.extends ?? [],
         example,
+        ...(deprecated && { deprecated }),
       });
     }
   }
 
+  applyMerged(components);
+  applyParts(components);
   components.sort((a, b) => a.name.localeCompare(b.name));
 
   const registry = {

@@ -137,6 +137,31 @@ const ResizablePanelDocs = () => {
           />
         </section>
 
+        {/* Dot syntax */}
+        <section id="dot-syntax" aria-labelledby="ResizablePanel-dot-syntax">
+          <h2
+            id="ResizablePanel-dot-syntax"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Dot syntax
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            The panel and the handle are also available on <code>ResizablePanelGroup</code>, so one import is enough. The named exports (<code>ResizablePanel</code>, <code>ResizableHandle</code>) still work and are the same components.
+          </p>
+          <CodeBlock
+            language="jsx"
+            code={`import { ResizablePanelGroup } from "@neuctra/ui";
+
+<ResizablePanelGroup>
+  <ResizablePanelGroup.Panel defaultSize={30} minSize={20}>
+    Sidebar
+  </ResizablePanelGroup.Panel>
+  <ResizablePanelGroup.Handle withHandle />
+  <ResizablePanelGroup.Panel minSize={40}>Content</ResizablePanelGroup.Panel>
+</ResizablePanelGroup>`}
+          />
+        </section>
+
         <section aria-labelledby="ResizablePanel-example-0">
           <h2 id="ResizablePanel-example-0" className="text-xl sm:text-2xl font-semibold mb-2 text-foreground">
             Basic Usage

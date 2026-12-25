@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -7,7 +8,7 @@ import DocsFooter from "@/components/DocsFooter";
 import ComponentFaq from "@/components/ComponentFaq";
 import { buildComponentFaq } from "@/lib/seo/schemas/faqSchema";
 import { Accessibility } from "lucide-react";
-import { DataTable, Badge, Button, Avatar } from "@neuctra/ui";
+import { DataTable, Badge, Button, Avatar, Callout } from "@neuctra/ui";
 
 const dataTableFaq = buildComponentFaq("DataTable", {
   sizes: ["sm", "md", "lg"],
@@ -192,6 +193,21 @@ const DataTableDocs = () => {
             density sizes and optional pagination.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>DataTable</code> is now a mode of{" "}
+            <Link href="/docs/table#modes" className="text-primary font-medium underline">
+              Table
+            </Link>
+            : use <code>{"<Table columns data>"}</code>. It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<DataTable columns={columns} data={rows} />\n\n// After (1.1.5+)\n<Table columns={columns} data={rows} />"}
+          />
+        </Callout>
 
         {/* Import */}
         <section aria-labelledby="DataTable-import">

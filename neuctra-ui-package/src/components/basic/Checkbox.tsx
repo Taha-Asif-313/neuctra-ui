@@ -3,6 +3,8 @@
 import React, { useState, useId, useRef, useEffect } from "react";
 import clsx from "clsx";
 import { cn } from "../../lib/cn";
+import { Switch, type SwitchGroupProps } from "./Switch";
+import { Toggle, type ToggleProps } from "./Toggle";
 
 /* =========================
    Types
@@ -103,7 +105,7 @@ export interface CheckboxGroupProps {
 /* =========================
    Component
 ========================= */
-export const Checkbox: React.FC<CheckboxGroupProps> = ({
+const CheckboxBase: React.FC<CheckboxGroupProps> = ({
   mode = "single",
 
   name,
@@ -404,4 +406,31 @@ export const Checkbox: React.FC<CheckboxGroupProps> = ({
       )}
     </div>
   );
+};
+
+/**
+ * Props for `<Checkbox>`. `appearance` picks the control:
+ * - omitted / `"checkbox"`: the classic checkbox (`CheckboxGroupProps`).
+ * - `"switch"`: an on/off switch; same `mode`/`options`/`checked` API (`SwitchGroupProps`).
+ * - `"button"`: a pressable two-state button (`ToggleProps`: `pressed`, `onPressedChange`, `children`).
+ */
+export type CheckboxProps =
+  | (CheckboxGroupProps & {
+      /** Visual form of the control: `"checkbox"` (default), `"switch"` or `"button"` (pressable toggle; takes `ToggleProps`). */
+      appearance?: "checkbox";
+    })
+  | (SwitchGroupProps & { appearance: "switch" })
+  | (ToggleProps & { appearance: "button" });
+
+export const Checkbox: React.FC<CheckboxProps> = (props) => {
+  if (props.appearance === "switch") {
+    const { appearance: _appearance, ...switchProps } = props;
+    return <Switch {...switchProps} />;
+  }
+  if (props.appearance === "button") {
+    const { appearance: _appearance, ...toggleProps } = props;
+    return <Toggle {...toggleProps} />;
+  }
+  const { appearance: _appearance, ...checkboxProps } = props;
+  return <CheckboxBase {...checkboxProps} />;
 };

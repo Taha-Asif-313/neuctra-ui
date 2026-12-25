@@ -2,6 +2,8 @@
 
 import React, { forwardRef } from "react";
 import { cn } from "../../lib/cn";
+// Render-time cycle only (LoadingOverlay imports Spinner); safe in the single bundle.
+import { LoadingOverlay, type LoadingOverlayProps } from "./LoadingOverlay";
 
 export interface SpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** Spinner diameter; the stroke width scales with it. */
@@ -22,8 +24,8 @@ const SIZES = {
   xl: "w-12 h-12 border-4",
 } as const;
 
-export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(
-  function Spinner(
+const SpinnerBase = forwardRef<HTMLSpanElement, SpinnerProps>(
+  function SpinnerBase(
     {
       size = "md",
       label = "Loading…",
@@ -54,5 +56,24 @@ export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(
     );
   },
 );
+
+/** Props of `<Spinner overlay>`: a loading scrim over `children` (LoadingOverlay's props). */
+export type SpinnerOverlayProps = LoadingOverlayProps & {
+  /** Wraps `children` and covers them with a spinner scrim while `active` is true: `<Spinner overlay active={loading}>...</Spinner>`. */
+  overlay: true;
+};
+
+export const Spinner = forwardRef<
+  HTMLSpanElement,
+  (SpinnerProps & { overlay?: false }) | SpinnerOverlayProps
+>(function Spinner(props, ref) {
+  if (props.overlay) {
+    const { overlay: _overlay, ...scrim } = props;
+    // Overlay mode renders a <div> wrapper, so the ref points at that div.
+    return <LoadingOverlay ref={ref as unknown as React.Ref<HTMLDivElement>} {...scrim} />;
+  }
+  const { overlay: _overlay, ...base } = props;
+  return <SpinnerBase ref={ref} {...base} />;
+});
 
 Spinner.displayName = "Spinner";

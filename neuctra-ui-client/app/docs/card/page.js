@@ -47,6 +47,57 @@ const CardDocs = () => {
           />
         </section>
 
+        {/* Icon styles */}
+        <section id="icon-styles" aria-labelledby="Card-icon-styles">
+          <h2
+            id="Card-icon-styles"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Icon styles
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            New in 1.1.6. Set <code>iconVariant</code> on <code>CardHeader</code> to put its icon in a tinted (<code>soft</code>) or filled (<code>solid</code>) rounded box in the primary colour.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`<Card><CardHeader icon={<Settings />} iconVariant="plain" title="Plain" /></Card>
+<Card><CardHeader icon={<Settings />} iconVariant="soft" title="Soft" /></Card>
+<Card><CardHeader icon={<Settings />} iconVariant="solid" title="Solid" /></Card>`}
+            previewContent={
+              <div className="grid w-full gap-4 py-4 sm:grid-cols-3">
+                <Card><CardHeader icon={<Settings />} iconVariant="plain" title="Plain" /></Card>
+                <Card><CardHeader icon={<Settings />} iconVariant="soft" title="Soft" /></Card>
+                <Card><CardHeader icon={<Settings />} iconVariant="solid" title="Solid" /></Card>
+              </div>
+            }
+          />
+        </section>
+
+        {/* Dot syntax */}
+        <section id="dot-syntax" aria-labelledby="Card-dot-syntax">
+          <h2
+            id="Card-dot-syntax"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Dot syntax
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            The parts are also available on <code>Card</code>, so one import is enough. The named exports (<code>CardHeader</code>, <code>CardBody</code>, <code>CardFooter</code>) still work and are the same components.
+          </p>
+          <CodeBlock
+            language="jsx"
+            code={`import { Card, Button } from "@neuctra/ui";
+
+<Card>
+  <Card.Header title="Project settings" description="Manage your project configuration" />
+  <Card.Body>...</Card.Body>
+  <Card.Footer>
+    <Button>Save</Button>
+  </Card.Footer>
+</Card>`}
+          />
+        </section>
+
         {/* Basic Usage */}
         <section aria-labelledby="Card-example-0">
           <h2
@@ -285,6 +336,17 @@ const CardDocs = () => {
                   <td className="p-3">
                     Right-aligned action slot (menu, button…)
                   </td>
+                </tr>
+
+                <tr>
+                  <td className="p-3 font-medium text-primary whitespace-nowrap">
+                    CardHeader.iconVariant
+                  </td>
+                  <td className="p-3 font-mono text-xs text-secondary">
+                    {'"plain" | "soft" | "solid"'}
+                  </td>
+                  <td className="p-3 text-muted-foreground whitespace-nowrap">-</td>
+                  <td className="p-3">{'Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). Unset keeps the default look.'}</td>
                 </tr>
 
                 <tr>

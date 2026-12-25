@@ -13,8 +13,11 @@ import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button, type ButtonProps } from "./Button";
 import { cn } from "../../lib/cn";
+import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 import { useScrollLock } from "../../lib/useScrollLock";
 import { useFocusTrap } from "../../lib/useFocusTrap";
+import { Drawer, type DrawerProps } from "./Drawer";
+import { ActionSheet, type ActionSheetProps } from "./ActionSheet";
 
 /* =========================
    Modal Root
@@ -41,9 +44,50 @@ export interface ModalProps {
   style?: CSSProperties;
   /** The `role="dialog"` wrapper around `children`. */
   dialogClassName?: string;
+  /** Where the dialog appears. `"center"` (default) is the classic modal; `left`/`right`/`top`/`bottom` slide a drawer from that edge; `"sheet"` shows a bottom action sheet. */
+  placement?: "center";
 }
 
-export function Modal({
+/** `<Modal placement="left|right|top|bottom">`: an edge drawer (props of Drawer, `placement` replaces `position`). */
+export type ModalDrawerProps = Omit<DrawerProps, "position"> & {
+  placement: "left" | "right" | "top" | "bottom";
+};
+
+/** `<Modal placement="sheet">`: a bottom action sheet driven by Modal's `isOpen`/`onClose`/`disable*Close` names. */
+export type ModalSheetProps = Omit<
+  ActionSheetProps,
+  "open" | "defaultOpen" | "onOpenChange" | "closeOnOverlayClick" | "closeOnEscape"
+> & {
+  placement: "sheet";
+  isOpen: boolean;
+  onClose: () => void;
+  /** Prevents closing on overlay click; also blocks Escape unless `disableEscapeClose` overrides it. */
+  disableOverlayClose?: boolean;
+  /** Also block Escape. Defaults to `disableOverlayClose`. */
+  disableEscapeClose?: boolean;
+};
+
+export function Modal(props: ModalProps | ModalDrawerProps | ModalSheetProps) {
+  if (props.placement === "sheet") {
+    const { placement: _p, isOpen, onClose, disableOverlayClose = false, disableEscapeClose, ...rest } = props;
+    return (
+      <ActionSheet
+        {...rest}
+        open={isOpen}
+        onOpenChange={(open) => !open && onClose()}
+        closeOnOverlayClick={!disableOverlayClose}
+        closeOnEscape={!(disableEscapeClose ?? disableOverlayClose)}
+      />
+    );
+  }
+  if (props.placement && props.placement !== "center") {
+    const { placement, ...rest } = props;
+    return <Drawer {...rest} position={placement} />;
+  }
+  return <ModalBase {...props} />;
+}
+
+function ModalBase({
   isOpen,
   onClose,
   children,
@@ -205,6 +249,8 @@ export interface ModalHeaderProps {
   title?: string;
   /** Optional leading icon rendered before the title. */
   icon?: ReactNode;
+  /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). */
+  iconVariant?: IconVariant;
   /** Renders a close button in the header when provided. */
   onClose?: () => void;
 
@@ -226,6 +272,7 @@ export interface ModalHeaderProps {
 export function ModalHeader({
   title,
   icon,
+  iconVariant,
   onClose,
   className,
   style,
@@ -248,7 +295,15 @@ export function ModalHeader({
           titleWrapperClassName,
         )}
       >
-        {icon && <span className={iconClassName}>{icon}</span>}
+        {icon && (
+          <span
+            className={
+              iconVariant ? iconBoxClass(iconVariant, { size: "sm", className: iconClassName }) : iconClassName
+            }
+          >
+            {icon}
+          </span>
+        )}
         {title && <h3 className={cn("text-sm", titleClassName)}>{title}</h3>}
       </div>
 
@@ -390,6 +445,7 @@ export interface ModalTriggerButtonProps extends ButtonProps {
   modalProps?: Omit<ModalProps, "isOpen" | "onClose" | "children">;
 }
 
+/** @deprecated Keep your own open state and render <Modal isOpen onClose>. Kept for 1.x, removed in 2.0. */
 export function ModalTriggerButton({
   children,
   modalContent,
@@ -419,3 +475,11 @@ export function ModalTriggerButton({
     </>
   );
 }
+
+// Modal's parts: <Modal.Content>, <Modal.Header>, <Modal.Body>, <Modal.Footer>, <Modal.Button>.
+// In the edge placements (placement="left" etc.) use Header/Body/Footer straight inside the panel.
+Modal.Content = ModalContent;
+Modal.Header = ModalHeader;
+Modal.Body = ModalBody;
+Modal.Footer = ModalFooter;
+Modal.Button = ModalButton;

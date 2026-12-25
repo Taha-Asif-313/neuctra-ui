@@ -447,7 +447,7 @@ export interface MenubarProps {
   itemClassName?: string;
 }
 
-export const Menubar = forwardRef<HTMLDivElement, MenubarProps>(function Menubar(
+const MenubarRoot = forwardRef<HTMLDivElement, MenubarProps>(function Menubar(
   {
     menus,
     activeMenuId,
@@ -629,4 +629,7 @@ export const Menubar = forwardRef<HTMLDivElement, MenubarProps>(function Menubar
     </div>
   );
 });
-Menubar.displayName = "Menubar";
+MenubarRoot.displayName = "Menubar";
+
+/** Menubar with its part: <Menubar.Menu>. The named exports (MenubarMenu) still work. */
+export const Menubar = Object.assign(MenubarRoot, { Menu: MenubarMenu });

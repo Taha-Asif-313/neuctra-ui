@@ -1,5 +1,9 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import tableModes from "@/lib/modeProps/Table.json";
+import { useState } from "react";
+import Link from "next/link";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
 import { Table, THead, TBody, TRow, TH, TD } from "@neuctra/ui";
@@ -13,6 +17,36 @@ import { buildComponentFaq } from "@/lib/seo/schemas/faqSchema";
 // module (including its default export) into the client bundle. Both files
 // call the same pure function with the same args, so they stay in sync.
 const tableFaq = buildComponentFaq("Table");
+
+const invoiceColumns = [
+  { key: "number", header: "Invoice", sortable: true },
+  { key: "client", header: "Client", sortable: true },
+  { key: "amount", header: "Amount", sortable: true, align: "right" },
+];
+
+const invoiceRows = [
+  { id: "1", number: "INV-1001", client: "Acme Co.", amount: 1200 },
+  { id: "2", number: "INV-1002", client: "Globex", amount: 860 },
+  { id: "3", number: "INV-1003", client: "Initech", amount: 2450 },
+];
+
+const DataModeDemo = () => {
+  const [selected, setSelected] = useState([]);
+  return (
+    <div className="w-full space-y-2">
+      <Table
+        caption="Invoices"
+        columns={invoiceColumns}
+        data={invoiceRows}
+        getRowId={(row) => row.id}
+        selectable
+        selectedIds={selected}
+        onSelectedIdsChange={setSelected}
+      />
+      <p className="text-xs text-muted-foreground">{selected.length} selected</p>
+    </div>
+  );
+};
 
 const TableDocs = () => {
   return (
@@ -39,6 +73,95 @@ const TableDocs = () => {
           </h2>
           <CodeBlock
             code={`import { Table, THead, TBody, TRow, TH, TD } from "@neuctra/ui";`}
+          />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="Table-modes">
+          <h2
+            id="Table-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            Pass <code>columns</code> and <code>data</code> instead of children to get a data-driven table with sorting, row selection, loading rows and pagination. Children markup stays the default.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            columns + data
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use data mode when rows come from an array or an API and people need to sort or select them. Each column has a <code>key</code>, a <code>header</code> and an optional <code>cell</code> renderer.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const columns = [
+  { key: "number", header: "Invoice", sortable: true },
+  { key: "client", header: "Client", sortable: true },
+  { key: "amount", header: "Amount", sortable: true, align: "right" },
+];
+const rows = [
+  { id: "1", number: "INV-1001", client: "Acme Co.", amount: 1200 },
+  { id: "2", number: "INV-1002", client: "Globex", amount: 860 },
+  { id: "3", number: "INV-1003", client: "Initech", amount: 2450 },
+];
+const [selected, setSelected] = useState([]);
+
+<Table
+  caption="Invoices"
+  columns={columns}
+  data={rows}
+  getRowId={(row) => row.id}
+  selectable
+  selectedIds={selected}
+  onSelectedIdsChange={setSelected}
+/>`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <DataModeDemo />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/data-table" className="text-primary font-medium underline">
+              DataTable
+            </Link>
+            .
+          </p>
+          <ModeProps component="Table" modes={tableModes} />
+        </section>
+
+        {/* Dot syntax */}
+        <section id="dot-syntax" aria-labelledby="Table-dot-syntax">
+          <h2
+            id="Table-dot-syntax"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Dot syntax
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+            The parts are also available on <code>Table</code>, so one import is enough. The named exports (<code>THead</code>, <code>TBody</code>, <code>TRow</code>, <code>TH</code>, <code>TD</code>) still work and are the same components.
+          </p>
+          <CodeBlock
+            language="jsx"
+            code={`import { Table } from "@neuctra/ui";
+
+<Table>
+  <Table.Head>
+    <Table.Row>
+      <Table.Th>Name</Table.Th>
+      <Table.Th>Role</Table.Th>
+    </Table.Row>
+  </Table.Head>
+  <Table.Body>
+    <Table.Row>
+      <Table.Td>Sara Ali</Table.Td>
+      <Table.Td>Designer</Table.Td>
+    </Table.Row>
+  </Table.Body>
+</Table>`}
           />
         </section>
 
@@ -270,6 +393,12 @@ function BasicExample() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border text-secondary">
+                    <tr>
+                      <td className="p-3">columns / data</td>
+                      <td className="p-3">&#123; key, header, cell?, sortable?, align? &#125;[] / object[]</td>
+                      <td className="p-3">-</td>
+                      <td className="p-3">Data mode (former DataTable): renders rows from data. Adds getRowId, sort, onSort, selectable, selectedIds, onSelectedIdsChange, pagination, loading, emptyState, caption.</td>
+                    </tr>
                     <tr>
                       <td className="p-3">responsive</td>
                       <td className="p-3">boolean</td>

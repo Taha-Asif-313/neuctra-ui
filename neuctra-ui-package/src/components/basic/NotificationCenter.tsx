@@ -3,6 +3,7 @@
 import React, { forwardRef, useEffect, useMemo, useRef } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 import { useControllableState } from "../../lib/useControllableState";
 import { Popover } from "./Popover";
 import { Avatar } from "./Avatar";
@@ -24,6 +25,8 @@ export interface NotificationItemData {
   read?: boolean;
   /** Leading icon, usually a small lucide icon. */
   icon?: React.ReactNode;
+  /** Icon style for this row; overrides the NotificationCenter's `iconVariant`. */
+  iconVariant?: IconVariant;
   /** Image URL of the person behind the notification; renders a leading Avatar (takes precedence over `icon`). */
   avatarSrc?: string;
   /** Name of the person behind the notification; used for the Avatar's initials fallback. */
@@ -70,6 +73,8 @@ export interface NotificationCenterProps
   panelClassName?: string;
   /** Styles every notification row. */
   itemClassName?: string;
+  /** Icon style of every row's icon: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). An item's own `iconVariant` wins. */
+  iconVariant?: IconVariant;
 }
 
 /** Bell button with an unread badge that opens a grouped notification inbox. */
@@ -95,6 +100,7 @@ export const NotificationCenter = forwardRef<HTMLDivElement, NotificationCenterP
       triggerClassName,
       panelClassName,
       itemClassName,
+      iconVariant,
       ...rest
     },
     ref,
@@ -178,7 +184,15 @@ export const NotificationCenter = forwardRef<HTMLDivElement, NotificationCenterP
         ) : item.icon && (
           <span
             aria-hidden="true"
-            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:h-4 [&_svg]:w-4"
+            className={
+              item.iconVariant || iconVariant
+                ? iconBoxClass((item.iconVariant ?? iconVariant) as IconVariant, {
+                    size: "sm",
+                    // same 32px box as the Avatar rows
+                    className: "mt-0.5 justify-center size-8 [&_svg]:size-4",
+                  })
+                : "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:h-4 [&_svg]:w-4"
+            }
           >
             {item.icon}
           </span>

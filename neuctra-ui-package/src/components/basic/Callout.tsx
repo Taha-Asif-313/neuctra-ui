@@ -9,6 +9,8 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
+import { AnnouncementBar, type AnnouncementBarProps } from "./AnnouncementBar";
 
 /**
  * Static inline alert / banner. Unlike the toast system (ToastProvider),
@@ -26,6 +28,8 @@ export interface CalloutProps
   children?: React.ReactNode;
   /** Override the default type icon; pass null to hide it. */
   icon?: React.ReactNode | null;
+  /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). */
+  iconVariant?: IconVariant;
   /** Renders a close button; the callout removes itself unless controlled. */
   dismissible?: boolean;
   /** Fired when the callout is dismissed, before it hides itself. */
@@ -51,37 +55,43 @@ const STYLES = {
     soft: "border-info/30 bg-info/10 text-info",
     outline: "border-info/50 text-info",
     icon: Info,
+    tone: "info",
   },
   success: {
     soft: "border-success/30 bg-success/10 text-success",
     outline: "border-success/50 text-success",
     icon: CheckCircle,
+    tone: "success",
   },
   warning: {
     soft: "border-warning/30 bg-warning/10 text-warning",
     outline: "border-warning/50 text-warning",
     icon: AlertTriangle,
+    tone: "warning",
   },
   error: {
     soft: "border-destructive/30 bg-destructive/10 text-destructive",
     outline: "border-destructive/50 text-destructive",
     icon: AlertCircle,
+    tone: "destructive",
   },
   neutral: {
     soft: "border-border bg-muted text-foreground",
     outline: "border-border text-foreground",
     icon: Info,
+    tone: "neutral",
   },
 } as const;
 
-export const Callout = forwardRef<HTMLDivElement, CalloutProps>(
-  function Callout(
+const CalloutBase = forwardRef<HTMLDivElement, CalloutProps>(
+  function CalloutBase(
     {
       type = "info",
       variant = "soft",
       title,
       children,
       icon,
+      iconVariant,
       dismissible = false,
       onDismiss,
       className,
@@ -117,10 +127,19 @@ export const Callout = forwardRef<HTMLDivElement, CalloutProps>(
             aria-hidden="true"
             // h-5 matches the title's text-sm line-height, so the icon centers
             // on the first line instead of hanging low from an mt nudge.
-            className={cn(
-              "flex h-5 shrink-0 items-center [&_svg]:h-5 [&_svg]:w-5",
-              iconClassName,
-            )}
+            className={
+              iconVariant
+                ? iconBoxClass(iconVariant, {
+                    tone: config.tone,
+                    size: "sm",
+                    // plain keeps the default size and first-line alignment
+                    className: cn(iconVariant === "plain" && "h-5 [&_svg]:h-5 [&_svg]:w-5", iconClassName),
+                  })
+                : cn(
+                    "flex h-5 shrink-0 items-center [&_svg]:h-5 [&_svg]:w-5",
+                    iconClassName,
+                  )
+            }
           >
             {icon ?? <DefaultIcon />}
           </span>
@@ -165,5 +184,23 @@ export const Callout = forwardRef<HTMLDivElement, CalloutProps>(
     );
   },
 );
+
+/** Props of `<Callout banner>`: the full-width announcement strip (AnnouncementBar's props). */
+export type CalloutBannerProps = AnnouncementBarProps & {
+  /** Renders a full-width announcement strip (uses `tone`, `variant: "solid" | "soft"`, `storageKey`, `action`) instead of an inline callout. */
+  banner: true;
+};
+
+export const Callout = forwardRef<
+  HTMLDivElement,
+  (CalloutProps & { banner?: false }) | CalloutBannerProps
+>(function Callout(props, ref) {
+  if (props.banner) {
+    const { banner: _banner, ...bar } = props;
+    return <AnnouncementBar ref={ref} {...bar} />;
+  }
+  const { banner: _banner, ...base } = props;
+  return <CalloutBase ref={ref} {...base} />;
+});
 
 Callout.displayName = "Callout";

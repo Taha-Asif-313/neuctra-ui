@@ -1,5 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { loadDataFromDisk } from "./load-data.mjs";
+import { activeRegistry, loadDataFromDisk } from "./load-data.mjs";
 import { registerNeuctraUiSetupTool } from "./tools/neuctra-ui-setup/register.mjs";
 import { registerGetNeuctraUiComponentTool } from "./tools/get-neuctra-ui-component/index.mjs";
 import { registerNeuctraUiDesignTool } from "./tools/neuctra-ui-design/index.mjs";
@@ -34,7 +34,7 @@ Neuctra UI components render every control and surface, coloured by its theme to
 Context: plan each page once and keep short notes (layout id, components, signature ids). On later calls pass includeFoundation: false and sharedRules: false. With a small context window pass budget: "small".`;
 
 export function createServer(inputData = loadDataFromDisk()) {
-  const data = withEmbeddedComponentRules(inputData);
+  const data = withEmbeddedComponentRules({ ...inputData, registry: activeRegistry(inputData.registry) });
   const server = new McpServer({ name: "neuctra-ui", version: "0.5.0" }, { instructions: SERVER_INSTRUCTIONS });
 
   registerNeuctraUiSetupTool(server, data);

@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import React, { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
-import { Chip } from "@neuctra/ui";
+import { Chip, Callout } from "@neuctra/ui";
 import { Tag, Accessibility } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
 import DocsFooter from "@/components/DocsFooter";
@@ -131,6 +132,21 @@ const ChipDocs = () => {
             state - built with Tailwind CSS.
           </p>
         </header>
+
+        <Callout type="warning" title="Deprecated in 1.1.5" className="mt-6">
+          <p className="text-sm leading-relaxed">
+            <code>Chip</code> is now a mode of{" "}
+            <Link href="/docs/badge#modes" className="text-primary font-medium underline">
+              Badge
+            </Link>
+            : use <code>{"<Badge removable>"}</code>. It
+            will be removed in 2.0; the examples below still work in 1.x.
+          </p>
+          <CodeBlock
+            className="mt-3"
+            code={"// Before (deprecated)\n<Chip label=\"React\" onRemove={remove} />\n\n// After (1.1.5+)\n<Badge removable label=\"React\" onRemove={remove} />"}
+          />
+        </Callout>
 
         {/* Import */}
         <section aria-labelledby="Chip-import">

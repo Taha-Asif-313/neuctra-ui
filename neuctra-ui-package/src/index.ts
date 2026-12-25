@@ -520,3 +520,24 @@ export type {
 // Utilities
 export { cn } from "./lib/cn";
 
+// Merged components: the extra modes of each one (the old names stay as deprecated aliases).
+export type { CheckboxProps } from "./components/basic/Checkbox";
+export type { SliderAllProps } from "./components/basic/Slider";
+export type { DatePickerAllProps } from "./components/basic/DatePicker";
+export type { TimePickerAllProps } from "./components/basic/TimePicker";
+export type { SelectAllProps } from "./components/basic/Select";
+export type { ModalDrawerProps, ModalSheetProps } from "./components/basic/Modal";
+export type { PopoverHoverProps } from "./components/basic/Popover";
+export type { DropdownContextMenuProps } from "./components/basic/Dropdown";
+export type { LightboxGalleryProps } from "./components/basic/Lightbox";
+export type { BadgeRemovableProps } from "./components/basic/Badge";
+export type { ButtonIconModeProps, ButtonCopyModeProps } from "./components/basic/Button";
+export type { CalloutBannerProps } from "./components/basic/Callout";
+export type { FloatingToolbarSelectionProps } from "./components/basic/FloatingToolbar";
+export type { WizardStepsOnlyProps } from "./components/basic/Wizard";
+export type { SpinnerOverlayProps } from "./components/basic/Spinner";
+export type { ListTreeProps } from "./components/basic/List";
+
+// Shared icon box style: the `iconVariant` prop ("plain" | "soft" | "solid") on components with a decorative icon.
+export { iconBoxClass } from "./lib/iconBox";
+export type { IconVariant, IconTone, IconBoxSize } from "./lib/iconBox";

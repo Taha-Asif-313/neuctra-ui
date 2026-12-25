@@ -18,6 +18,7 @@ import { cn } from "../../lib/cn";
 import { useScrollLock } from "../../lib/useScrollLock";
 import { useFocusTrap } from "../../lib/useFocusTrap";
 
+/** @deprecated Use <Modal placement="left|right|top|bottom"> instead. Kept for 1.x, removed in 2.0. */
 export interface DrawerProps {
   /** Whether the drawer is mounted and visible. */
   isOpen: boolean;
@@ -45,6 +46,7 @@ export interface DrawerProps {
   panelClassName?: string;
 }
 
+/** @deprecated Use <Modal placement="left|right|top|bottom"> instead. Kept for 1.x, removed in 2.0. */
 export function Drawer({
   isOpen,
   onClose,
@@ -202,6 +204,7 @@ export interface DrawerContentProps {
   style?: CSSProperties;
 }
 
+/** @deprecated Not needed: the panel is already a column. Put <Modal.Header>, <Modal.Body>, <Modal.Footer> inside <Modal placement="right">. Kept for 1.x, removed in 2.0. */
 export function DrawerContent({
   children,
   className,
@@ -226,6 +229,7 @@ export interface DrawerBodyProps {
   style?: CSSProperties;
 }
 
+/** @deprecated Use <Modal.Body> inside <Modal placement="right">. Kept for 1.x, removed in 2.0. */
 export function DrawerBody({
   children,
   className,
@@ -263,6 +267,7 @@ export interface DrawerHeaderProps {
   closeButtonClassName?: string;
 }
 
+/** @deprecated Use <Modal.Header> inside <Modal placement="right">. Kept for 1.x, removed in 2.0. */
 export function DrawerHeader({
   title,
   icon,
@@ -330,6 +335,7 @@ export interface DrawerFooterProps {
   style?: CSSProperties;
 }
 
+/** @deprecated Use <Modal.Footer> inside <Modal placement="right">. Kept for 1.x, removed in 2.0. */
 export function DrawerFooter({
   children,
   className,
@@ -363,6 +369,7 @@ export interface DrawerTriggerProps
   >;
 }
 
+/** @deprecated Keep your own open state and render <Modal placement="right" isOpen onClose>. Kept for 1.x, removed in 2.0. */
 export function DrawerTriggerButton({
   children,
   drawerContent,
@@ -423,6 +430,7 @@ export interface DrawerButtonProps {
   iconClassName?: string;
 }
 
+/** @deprecated Use <Button>. Kept for 1.x, removed in 2.0. */
 export const DrawerButton: React.FC<
   DrawerButtonProps
 > = ({

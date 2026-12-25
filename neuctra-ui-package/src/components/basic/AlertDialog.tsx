@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { TriangleAlert } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 import { useScrollLock } from "../../lib/useScrollLock";
 import { useFocusTrap } from "../../lib/useFocusTrap";
 import { useControllableState } from "../../lib/useControllableState";
@@ -54,6 +55,8 @@ export interface AlertDialogProps {
   style?: React.CSSProperties;
   /** Styles the dimmed overlay behind the card. */
   overlayClassName?: string;
+  /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). */
+  iconVariant?: IconVariant;
   /** Styles the round icon badge. */
   iconClassName?: string;
   /** Styles the title heading. */
@@ -88,6 +91,7 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(
       className,
       style,
       overlayClassName,
+      iconVariant,
       iconClassName,
       titleClassName,
       descriptionClassName,
@@ -236,13 +240,21 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(
                 {resolvedIcon && (
                   <span
                     aria-hidden="true"
-                    className={cn(
-                      "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-                      tone === "destructive"
-                        ? "bg-destructive/10 text-destructive"
-                        : "bg-primary/10 text-primary",
-                      iconClassName,
-                    )}
+                    className={
+                      iconVariant
+                        ? iconBoxClass(iconVariant, {
+                            tone: tone === "destructive" ? "destructive" : "primary",
+                            size: "md",
+                            className: iconClassName,
+                          })
+                        : cn(
+                            "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+                            tone === "destructive"
+                              ? "bg-destructive/10 text-destructive"
+                              : "bg-primary/10 text-primary",
+                            iconClassName,
+                          )
+                    }
                   >
                     {resolvedIcon}
                   </span>

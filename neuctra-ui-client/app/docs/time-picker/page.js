@@ -1,5 +1,8 @@
 "use client";
 
+import ModeProps from "@/components/docs/ModeProps";
+import timePickerModes from "@/lib/modeProps/TimePicker.json";
+import Link from "next/link";
 import { useState } from "react";
 import CodePreviewBlock from "@/components/CodePreviewBlock";
 import CodeBlock from "@/components/CodeBlock";
@@ -94,6 +97,7 @@ function BookCallDemo() {
 }
 
 const timePickerProps = [
+  ["range", "boolean", "false", "Start/end mode: value becomes { start, end } (\"HH:mm\" strings) and TimeRangePicker props apply (separator, startLabel, endLabel, startName, endName)."],
   ["value", "Date | null", "-", "Controlled selected time; null means no selection."],
   ["defaultValue", "Date | null", "null", "Initial selected time when uncontrolled."],
   ["onChange", "(date: Date | null) => void", "-", "Fired with a Date carrying the picked hour and minute. An existing value keeps its date; only hours and minutes change."],
@@ -129,6 +133,21 @@ const timePickerProps = [
   ["helperClassName", "string", "-", "Additional classes for the helper/error text."],
 ];
 
+function RangeModeDemo() {
+  const [hours, setHours] = useState({ start: "09:00", end: "17:00" });
+  return (
+    <div className="w-full max-w-md">
+      <TimePicker
+        range
+        label="Opening hours"
+        value={hours}
+        onChange={setHours}
+        step={30}
+      />
+    </div>
+  );
+}
+
 const TimePickerDocs = () => {
   return (
     <div className="font-primary min-h-screen">
@@ -151,6 +170,51 @@ const TimePickerDocs = () => {
             Import
           </h2>
           <CodeBlock code={`import { TimePicker } from "@neuctra/ui";`} />
+        </section>
+
+        {/* Modes */}
+        <section id="modes" aria-labelledby="TimePicker-modes">
+          <h2
+            id="TimePicker-modes"
+            className="text-xl sm:text-2xl font-semibold mb-2 text-foreground"
+          >
+            Modes
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
+            Set <code>range</code> to pick a start and an end time with two linked lists.
+          </p>
+
+          <h3 className="text-lg font-semibold mb-2 text-foreground">
+            range
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3 max-w-3xl">
+            Use range mode for spans like opening hours or a shift. The value is <code>{`{ start, end }`}</code> with 24-hour <code>{`"HH:mm"`}</code> strings, not Dates.
+          </p>
+          <CodePreviewBlock
+            language="jsx"
+            code={`const [hours, setHours] = useState({ start: "09:00", end: "17:00" });
+
+<TimePicker
+  range
+  label="Opening hours"
+  value={hours}
+  onChange={setHours}
+  step={30}
+/>`}
+            previewContent={
+              <div className="flex w-full py-4">
+                <RangeModeDemo />
+              </div>
+            }
+          />
+          <p className="text-sm text-muted-foreground mt-2 mb-8">
+            Replaces{" "}
+            <Link href="/docs/time-range-picker" className="text-primary font-medium underline">
+              TimeRangePicker
+            </Link>
+            .
+          </p>
+          <ModeProps component="TimePicker" modes={timePickerModes} />
         </section>
 
         <section aria-labelledby="TimePicker-example-0">
