@@ -1,5 +1,5 @@
 // The Neuctra UI server (neuctra-ui-server): accounts, API keys, plans and the hosted MCP.
-export const API_URL = (process.env.NEXT_PUBLIC_NEUCTRA_API_URL || "https://api.ui.neuctra.com").replace(/\/$/, "");
+export const API_URL = (process.env.NEXT_PUBLIC_NEUCTRA_API_URL || "https://server.ui.neuctra.com").replace(/\/$/, "");
 export const MCP_URL = `${API_URL}/mcp`;
 
 /** JSON call with the session cookie. Throws an Error with .status and .code on failure. */

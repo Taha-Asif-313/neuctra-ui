@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "@neuctra/authix": "^3.0.4",
+    "@neuctra/authix": "^3.0.6",
     "@neuctra/ui-mcp": "^1.0.11",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",

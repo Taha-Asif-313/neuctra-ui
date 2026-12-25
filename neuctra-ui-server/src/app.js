@@ -9,13 +9,14 @@ import { PLANS } from "./plans.js";
 import { mcpHandler } from "./mcp.js";
 import { StudioError, createStudioAI } from "./studio.js";
 import { registerStudioRoutes } from "./studio-routes.js";
+import { isVerified, registerOAuthRoutes } from "./oauth.js";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const text = (value, max) => (typeof value === "string" && value.trim() && value.length <= max ? value.trim() : null);
 const password = (value) => (typeof value === "string" && value.length >= 8 && value.length <= 128 ? value : null);
 const otp = (value) => (typeof value === "string" && /^[0-9A-Za-z]{4,10}$/.test(value) ? value : null);
 
-/** Builds the app. Tests pass a fake Authix client and a fake Studio AI. */
+/** Builds the app. Tests pass a fake Authix client, a fake Studio AI. */
 export function createApp({ config = loadConfig(), authix, studioAI } = {}) {
   authix ??= new NeuctraAuthix(config.authix);
   studioAI ??= createStudioAI(config.groq);
@@ -104,9 +105,13 @@ export function createApp({ config = loadConfig(), authix, studioAI } = {}) {
       throw error;
     }
     if (!result?.user) return fail(res, 401, "That email and password do not match.", "INVALID_CREDENTIALS");
-    startSession(res, result.user);
-    res.json({ user: { id: result.user.id, name: result.user.name, email: result.user.email, isVerified: Boolean(result.user.isVerified) } });
+    // Accounts made through Google/GitHub are verified by the provider (extraInfo.emailVerifiedBy).
+    const verified = isVerified(result.user);
+    startSession(res, { ...result.user, isVerified: verified });
+    res.json({ user: { id: result.user.id, name: result.user.name, email: result.user.email, isVerified: verified } });
   }));
+
+  registerOAuthRoutes(app, { authix, config, startSession });
 
   app.post("/auth/logout", (req, res) => {
     res.clearCookie(COOKIE, { ...cookieOptions(config), maxAge: undefined });
@@ -122,7 +127,7 @@ export function createApp({ config = loadConfig(), authix, studioAI } = {}) {
     if (!user || user.isActive === false) return res.json({ user: null });
     const used = await accounts.getUsage(user.id);
     res.json({
-      user: { id: user.id, name: user.name, email: user.email, isVerified: Boolean(user.isVerified) },
+      user: { id: user.id, name: user.name, email: user.email, isVerified: isVerified(user) },
       plan,
       usage: { used, limit: plan.monthlyCalls },
     });

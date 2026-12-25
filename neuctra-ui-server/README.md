@@ -33,8 +33,14 @@ The site (`neuctra-ui-client`) needs `NEXT_PUBLIC_NEUCTRA_API_URL=http://localho
 
 1. New project, root directory `neuctra-ui-server`, Framework Preset **Express**. The MCP comes from npm (`@neuctra/ui-mcp`), so nothing outside this folder is needed.
 2. Set the variables from `.env.example`, with `NODE_ENV=production`.
-3. Put the API on a subdomain of the site, such as `api.ui.neuctra.com`, so the session cookie works with `COOKIE_SAMESITE=lax`. On a different domain use `COOKIE_SAMESITE=none` (HTTPS only).
+3. Put the API on a subdomain of the site, such as `server.ui.neuctra.com`, so the session cookie works with `COOKIE_SAMESITE=lax`. On a different domain use `COOKIE_SAMESITE=none` (HTTPS only).
 4. Vercel uses `src/app.js` as the entry: its default export is the request handler.
+
+### Continue with Google / GitHub
+
+Turn Google and/or GitHub on in the Authix dashboard (Sign-in methods); each button appears only when Authix reports it enabled (`GET /auth/providers`). Set `API_URL` and add `<API_URL>/auth/oauth/callback` (e.g. `https://server.ui.neuctra.com/auth/oauth/callback`) to the app's Redirect URLs.
+
+Authix runs the provider flow and redirects back with a one-time `authix_code`; this server swaps it with its secret key (`exchangeSignInCode`) for the user and starts its own session. A signed nonce cookie ties the callback to the browser that started it.
 
 On any other Node host: `npm start` (`PORT` defaults to 4000).
 
@@ -45,6 +51,8 @@ On any other Node host: `npm start` (`PORT` defaults to 4000).
 | POST | `/auth/signup` | `{ name, email, password }`; emails a verification code |
 | POST | `/auth/login` | `{ email, password }` |
 | POST | `/auth/logout` | |
+| GET | `/auth/providers` | `{ providers: ["google", "github"] }`: the configured OAuth providers |
+| GET | `/auth/oauth/:provider?next=/path` | starts Google/GitHub sign-in; the callback returns to the site at `next` |
 | GET | `/auth/me` | `{ user, plan, usage }`, or `{ user: null }` when signed out |
 | POST | `/auth/verify-email/send` | resend the code |
 | POST | `/auth/verify-email` | `{ otp }` |
@@ -63,7 +71,7 @@ Every non-GET call from the browser must send `x-neuctra-client: 1` (CSRF guard)
 Set `ADMIN_TOKEN` (32+ random characters), then:
 
 ```bash
-curl -X POST https://api.ui.neuctra.com/admin/plan \
+curl -X POST https://server.ui.neuctra.com/admin/plan \
   -H "authorization: Bearer $ADMIN_TOKEN" -H "x-neuctra-client: 1" -H "content-type: application/json" \
   -d '{"userId":"<authix user id>","plan":"pro","expiresAt":"2027-01-31"}'
 ```

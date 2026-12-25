@@ -1,5 +1,6 @@
 // Every setting comes from the environment. Missing required values fail at
 // startup, so a misconfigured deploy never serves half-working auth.
+
 const env = process.env;
 
 function required(name) {
@@ -20,12 +21,15 @@ export function loadConfig() {
     sessionSecret,
     // Sites allowed to call the account API with cookies, e.g. https://ui.neuctra.com
     clientOrigins: required("CLIENT_ORIGINS").split(",").map((origin) => origin.trim()).filter(Boolean),
-    // "lax" when the client and this API share a site (ui.neuctra.com + api.ui.neuctra.com); "none" across sites.
+    // "lax" when the client and this API share a site (ui.neuctra.com + server.ui.neuctra.com); "none" across sites.
     cookieSameSite: env.COOKIE_SAMESITE === "none" ? "none" : "lax",
     cookieDomain: env.COOKIE_DOMAIN || undefined,
     // Optional until payments are connected: lets you set plans by hand (POST /admin/plan).
     adminToken: env.ADMIN_TOKEN && env.ADMIN_TOKEN.length >= 32 ? env.ADMIN_TOKEN : null,
     accountUrl: env.ACCOUNT_URL || "https://ui.neuctra.com/account",
+    // "Continue with Google / GitHub": a provider is on when its client id and secret are set.
+    // This API's public URL, for the OAuth callback (defaults to the request's host).
+    apiUrl: env.API_URL ? env.API_URL.replace(/\/$/, "") : null,
     // Studio's AI. Without a key the rest of the server runs and Studio answers "not configured".
     groq: {
       apiKey: env.GROQ_API_KEY || null,

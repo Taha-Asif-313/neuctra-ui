@@ -6,10 +6,23 @@ export function fakeAuthix() {
   let next = 1;
   const otps = new Map();
   const fail = (status, message, code) => Promise.reject({ status, message, code });
+  const codes = new Map();
   return {
-    async signupUser({ name, email, password }) {
+    signInMethods: { password: true, google: true, github: true },
+    async getSignInMethods() { return { success: true, methods: this.signInMethods }; },
+    oauthSignInUrl({ provider, redirectUrl }) { return `https://authix.test/api/signin/${provider}/start?appId=app&redirect_url=${encodeURIComponent(redirectUrl)}`; },
+    // Test helper: what Authix does after Google/GitHub sign-in succeeds for userId.
+    issueSignInCode(userId) { const code = `c${next++}`.padEnd(43, "x"); codes.set(code, userId); return code; },
+    async exchangeSignInCode({ code }) {
+      const userId = codes.get(code);
+      codes.delete(code);
+      if (!userId) return fail(400, "Sign-in code is invalid or expired.", "INVALID_SIGNIN_CODE");
+      users.get(userId).isVerified = true; // Authix verifies the account on Google/GitHub sign-in.
+      return { success: true, method: "google", user: users.get(userId) };
+    },
+    async signupUser({ name, email, password, avatarUrl = null }) {
       if ([...users.values()].some((u) => u.email === email)) return fail(409, "Email is already registered for this app.", "EMAIL_ALREADY_EXISTS");
-      const user = { id: `u${next++}`, name, email, password, isVerified: false, isActive: true, packageInfo: null };
+      const user = { id: `u${next++}`, name, email, password, avatarUrl, isVerified: false, isActive: true, packageInfo: null };
       users.set(user.id, user);
       return { success: true, user };
     },
@@ -29,9 +42,10 @@ export function fakeAuthix() {
       return { success: true, data };
     },
     async getUserProfile({ userId }) { return { success: true, user: users.get(userId) }; },
-    async updateUser({ userId, appId, packageInfo }) {
+    async updateUser({ userId, appId, ...fields }) {
       if (!appId) throw new Error("updateUser: 'appId' is required");
-      users.get(userId).packageInfo = packageInfo; return { success: true }; },
+      for (const key of ["packageInfo", "password", "extraInfo"]) if (key in fields) users.get(userId)[key] = fields[key];
+      return { success: true }; },
     async addUserData({ userId, dataCategory, data }) {
       if (!users.get(userId).isVerified) return fail(403, "Verify the user's email first.");
       const item = { id: `d${next++}`, userId, dataCategory, version: 1, createdAt: new Date(Date.now() + next).toISOString(), ...data };

@@ -290,3 +290,18 @@ html[data-motion="paused"] *::after {
     stroke-dashoffset: -1.2;
   }
 }
+
+/* Auth screens (components/auth): typing caret, a component chip landing, the success burst. */
+@keyframes auth-blink { 50% { opacity: 0; } }
+@keyframes auth-pop { from { opacity: 0; transform: translateY(6px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes auth-burst {
+  from { opacity: 1; transform: rotate(var(--angle)) translateY(0); }
+  to { opacity: 0; transform: rotate(var(--angle)) translateY(-56px); }
+}
+.auth-caret { animation: auth-blink 1s steps(1) infinite; }
+.auth-pop { animation: auth-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.auth-burst { animation: auth-burst 0.8s ease-out 0.15s both; }
+@media (prefers-reduced-motion: reduce) {
+  .auth-caret, .auth-pop, .auth-burst { animation: none; }
+  .auth-burst { display: none; }
+}
