@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Button, ChatMessage, CodeBlock, MessageList, Skeleton, Textarea, ToggleGroup } from "@neuctra/ui";
-import { ArrowUp, Braces, Check, Eye, ChevronDown, History, Lightbulb, Monitor, Smartphone, Tablet, Wand2, X } from "lucide-react";
+import { Button, ChatMessage, CodeBlock, Input, MessageList, Skeleton, Textarea, ToggleGroup } from "@neuctra/ui";
+import { ArrowUp, Braces, Check, Eye, ChevronDown, History, Lightbulb, Monitor, MousePointer2, Play, Smartphone, Tablet, Wand2, X } from "lucide-react";
 import { AppScreen, AppTheme } from "@/components/studio/app/AppScreens";
 import ArchDiagram from "@/components/studio/architecture/ArchDiagram";
 import Site from "@/components/studio/site/Site";
+import Sketch from "@/components/studio/Sketch";
 import { ACCENTS } from "@/components/studio/site/options";
 import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
 import { isUsedUp } from "@/lib/limits";
-import { buildHtml, loadThemes } from "@/lib/studio/html";
+import { buildHtml, loadThemes, pageData } from "@/lib/studio/html";
+import { FONTS, RADII, TONES, SOLID_TOGGLE, brandOf, styleCss } from "@/lib/studio/theme";
 import { kindOf } from "@/lib/studio/download";
 
 // What changes per project kind: wording, chat suggestions, build stages and the free design switches.
@@ -45,7 +47,12 @@ export const KIND_INFO = {
 };
 export const EDIT_STAGES = ["Reading your request", "Rewriting the plan", "Checking the result"];
 // HTML-mode projects (websites and apps written as Neuctra UI code) switch only the theme for free.
-const HTML_SWITCHES = [{ key: "theme", label: "Theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }] }];
+const choices = (names) => Object.entries(names).map(([value, label]) => ({ value, label }));
+const HTML_SWITCHES = [
+  { key: "theme", label: "Theme", options: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }] },
+  { key: "tone", label: "Page", options: choices(TONES), start: "plain" },
+  { key: "radius", label: "Corners", options: choices(RADII), start: "soft" },
+];
 // Real device widths: the site lays out at exactly this width (its breakpoints follow its own
 // width), then the frame is scaled down to fit, like a browser's device mode.
 // Viewport sizes in CSS px: a 1440×900 laptop, an 11" iPad in portrait, an iPhone 15.
@@ -79,7 +86,7 @@ export function useStage(active, count, every = 3500) {
 }
 
 const AgentAvatar = () => (
-  <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/60 text-primary-foreground shadow-lg shadow-primary/30">
+  <span className="flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
     <Wand2 size={15} aria-hidden="true" />
   </span>
 );
@@ -115,12 +122,12 @@ export function WorkingMessage({ stages, stage, title }) {
 function PlanCard({ plan, kind }) {
   return (
     <>
-    {plan.design && <p className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-xs leading-5 text-foreground"><span className="font-semibold">Design: </span>{plan.design}</p>}
+    {plan.design && <p className="mt-3 rounded-xl border border-primary bg-primary p-3 text-xs leading-5 text-primary-foreground"><span className="font-semibold">Design: </span>{plan.design}</p>}
     <ol className="mt-3 space-y-2">
       {plan.sections.map((item, index) => (
         <li key={item.id} className="rounded-xl border border-border bg-background p-3">
           <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-primary/10 text-[11px] font-semibold text-primary tabular-nums">{index + 1}</span>
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-semibold text-primary-foreground tabular-nums">{index + 1}</span>
             {item.name}
             {kind === "app" && item.inNav && <span className="ml-auto text-[11px] font-normal text-secondary">tab</span>}
           </p>
@@ -129,7 +136,7 @@ function PlanCard({ plan, kind }) {
           {item.components?.length > 0 && (
             <ul className="mt-2 flex flex-wrap gap-1" aria-label="Neuctra UI components">
               {item.components.map((name) => (
-                <li key={name} className="rounded-md bg-foreground/5 px-1.5 py-0.5 font-mono text-[11px] text-foreground">{name}</li>
+                <li key={name} className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground">{name}</li>
               ))}
             </ul>
           )}
@@ -179,13 +186,13 @@ export function OptionsDrawer({ id = "studio-options", title, options, multi = f
       animate={{ y: 0, opacity: 1, clipPath: "inset(-20% 0 0 0)" }}
       exit={{ y: 24, opacity: 0, clipPath: "inset(100% 0 0 0)" }}
       transition={{ type: "spring", stiffness: 380, damping: 34 }}
-      className="absolute -inset-x-px bottom-full z-20 rounded-t-2xl border border-b-0 border-border bg-background shadow-[0_-12px_32px_-16px_rgb(0_0_0/0.35)]"
+      className="absolute -inset-x-px bottom-full z-20 rounded-t-2xl border border-b-0 border-border bg-background"
     >
-      <span aria-hidden="true" className="mx-auto mt-2 block h-1 w-9 rounded-full bg-foreground/15" />
+      <span aria-hidden="true" className="mx-auto mt-2 block h-1 w-9 rounded-full bg-border" />
       <div className="flex items-center gap-2 px-4 pb-2 pt-2">
         <Lightbulb size={15} aria-hidden="true" className="shrink-0 text-primary" />
         <p id={`${id}-title`} className="flex-1 text-left text-sm font-medium">{title}</p>
-        <button type="button" onClick={onClose} aria-label="Close options" className="flex size-7 items-center justify-center rounded-md text-secondary hover:bg-foreground/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
+        <button type="button" onClick={onClose} aria-label="Close options" className="flex size-7 items-center justify-center rounded-md text-secondary hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
           <X size={15} aria-hidden="true" />
         </button>
       </div>
@@ -203,15 +210,15 @@ export function OptionsDrawer({ id = "studio-options", title, options, multi = f
                 aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
                 onMouseEnter={() => setActive(index)}
                 onClick={() => onPick(label)}
-                className={`group flex min-h-10 w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm outline-none transition-colors ${on ? "border-primary/50 bg-primary/8 text-foreground" : "border-transparent text-secondary"}`}
+                className={`group flex min-h-10 w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm outline-none transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-transparent text-secondary"}`}
               >
-                <span className={`flex size-6 shrink-0 items-center justify-center rounded-md border text-xs font-medium tabular-nums transition-colors ${picked || on ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
+                <span className={`flex size-6 shrink-0 items-center justify-center rounded-md border text-xs font-medium tabular-nums transition-colors ${on ? "border-primary-foreground bg-primary-foreground text-primary" : picked ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
                   {picked ? <Check size={13} aria-hidden="true" /> : index < 9 ? index + 1 : ""}
                 </span>
-                {Icon && <Icon size={15} aria-hidden="true" className="shrink-0 text-primary" />}
+                {Icon && <Icon size={15} aria-hidden="true" className={`shrink-0 ${on ? "" : "text-primary"}`} />}
                 <span className="min-w-0 flex-1">
                   <span className="block">{label}</span>
-                  {description && <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{description}</span>}
+                  {description && <span className={`mt-0.5 line-clamp-2 block text-xs ${on ? "" : "text-muted-foreground"}`}>{description}</span>}
                 </span>
                 {!multi && <ArrowUp size={14} aria-hidden="true" className={`shrink-0 rotate-90 transition-opacity ${on ? "opacity-100" : "opacity-0"}`} />}
               </button>
@@ -256,7 +263,7 @@ export function ChatPanel({ kind, messages, onSend, onBuild, onRestore, busy, cr
               role={message.role}
               author={message.role === "user" ? "You" : "Studio"}
               avatar={message.role === "assistant" ? <AgentAvatar /> : undefined}
-              bubbleClassName={message.error ? "border border-red-500/40" : undefined}
+              bubbleClassName={message.error ? "border border-red-500" : undefined}
               actions={
                 message.snapshot && index !== messages.length - 1 ? (
                   <Button variant="ghost" size="xs" onClick={() => onRestore(message.snapshot)} disabled={busy} iconBefore={<History size={13} aria-hidden="true" />}>
@@ -266,7 +273,7 @@ export function ChatPanel({ kind, messages, onSend, onBuild, onRestore, busy, cr
               }
             >
               {/* Only the newest agent reply "types" in; older ones are already read. */}
-              {message.role === "assistant" && index === messages.length - 1 && !message.error ? <TextGenerateEffect words={message.text} className="text-sm leading-6" /> : <p className="whitespace-pre-line text-sm leading-6">{message.text}</p>}
+              {message.role === "assistant" && index === messages.length - 1 && !message.error ? <TextGenerateEffect words={message.text} filter={false} className="text-sm leading-6" /> : <p className="whitespace-pre-line text-sm leading-6">{message.text}</p>}
               {message.plan && <PlanCard plan={message.plan} kind={kind} />}
               {message.build && onBuild && (
                 <div className="mt-3 space-y-1.5">
@@ -328,7 +335,7 @@ export function ChatPanel({ kind, messages, onSend, onBuild, onRestore, busy, cr
             maxRows={6}
             maxLength={600}
             disabled={busy || usedUp}
-            className="border-0 bg-transparent pr-14 shadow-none focus-visible:ring-0"
+            className="border-0 bg-transparent pl-3 pr-14 pt-2 text-xs leading-5 shadow-none focus-visible:ring-0"
           />
           <Button type="submit" size="sm" variant={instruction.trim() && !usedUp ? "default" : "secondary"} aria-label="Send (1 credit)" title="Send · 1 credit" disabled={!instruction.trim() || busy || usedUp} loading={busy} iconBefore={<ArrowUp size={16} aria-hidden="true" />} className="absolute bottom-2 right-2 rounded-full opacity-100" />
         </div>
@@ -338,12 +345,29 @@ export function ChatPanel({ kind, messages, onSend, onBuild, onRestore, busy, cr
   );
 }
 
+/** Any brand colour, from the picker or typed as a hex code. */
+function BrandColor({ value, onChange, disabled }) {
+  const [text, setText] = useState(value);
+  const set = (next) => {
+    setText(next);
+    if (/^#[0-9a-f]{6}$/i.test(next)) onChange(next.toLowerCase());
+  };
+  return (
+    <div className="mt-4 flex items-end gap-2">
+      <input type="color" aria-label="Pick your brand colour" value={value} disabled={disabled} onChange={(event) => set(event.target.value)} className="h-8 w-11 shrink-0 cursor-pointer rounded-lg border border-border bg-background p-1 focus-visible:outline-2 focus-visible:outline-primary" />
+      <Input size="sm" label="Your brand colour" value={text} disabled={disabled} maxLength={7} spellCheck={false} onChange={(event) => set(event.target.value)} wrapperClassName="flex-1" />
+    </div>
+  );
+}
+
 /** Left panel, design tab: free colour and layout switches. */
 export function DesignPanel({ spec, onChange, busy }) {
   const switches = spec.format === "html" ? HTML_SWITCHES : KIND_INFO[kindOf(spec)].switches;
-  const setStyle = (key, value) => onChange({ ...spec, style: { ...spec.style, [key]: value } });
+  const html = spec.format === "html";
+  // One undo step per control, however far a colour is dragged.
+  const setStyle = (key, value) => onChange({ ...spec, style: { ...spec.style, ...(key === "accent" && { color: "" }), [key]: value } }, { merge: `style:${key}` });
   return (
-    <div className="space-y-8 overflow-y-auto p-5">
+    <div className="space-y-6 overflow-y-auto p-3">
       <section>
         <h2 className="text-xs font-semibold uppercase tracking-wider text-secondary">Colour · free</h2>
         <div role="radiogroup" aria-label="Accent colour" className="mt-3 grid grid-cols-7 gap-1">
@@ -352,7 +376,7 @@ export function DesignPanel({ spec, onChange, busy }) {
               key={name}
               type="button"
               role="radio"
-              aria-checked={spec.style.accent === name}
+              aria-checked={!spec.style.color && spec.style.accent === name}
               aria-label={name}
               title={name}
               disabled={busy}
@@ -360,103 +384,54 @@ export function DesignPanel({ spec, onChange, busy }) {
               className="flex aspect-square items-center justify-center rounded-full border-2 border-transparent transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-primary aria-checked:border-foreground motion-reduce:transition-none"
             >
               {/* The swatch shows the colour itself, so it is the one place a literal colour is right. */}
-              <span className="flex size-7 items-center justify-center rounded-full text-white" style={{ background: hex }}>
-                {spec.style.accent === name && <Check size={14} aria-hidden="true" />}
+              <span className="flex size-6 items-center justify-center rounded-full text-white" style={{ background: hex }}>
+                {!spec.style.color && spec.style.accent === name && <Check size={14} aria-hidden="true" />}
               </span>
             </button>
           ))}
         </div>
+        {html && <BrandColor key={brandOf(spec.style)} value={brandOf(spec.style)} disabled={busy} onChange={(color) => setStyle("color", color)} />}
       </section>
+
+      {html && (
+        <section>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-secondary">Font · free</h2>
+          <div role="radiogroup" aria-label="Font" className="mt-3 grid grid-cols-2 gap-2">
+            {Object.entries(FONTS).map(([key, { label }]) => (
+              <button key={key} type="button" role="radio" aria-checked={(spec.style.font || "system") === key} disabled={busy} onClick={() => setStyle("font", key)} className="min-h-8 rounded-md border border-border px-3 text-left text-xs font-medium transition-colors hover:border-primary aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground focus-visible:outline-2 focus-visible:outline-primary">
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {switches.length > 0 && <section>
         <h2 className="text-xs font-semibold uppercase tracking-wider text-secondary">Style · free</h2>
         <div className="mt-3 space-y-3">
-          {switches.map(({ key, label, options }) => (
+          {switches.map(({ key, label, options, start }) => (
             <div key={key} className="flex items-center gap-3">
-              <span className="w-16 text-sm text-secondary">{label}</span>
-              <ToggleGroup aria-label={`${label} layout`} options={options} value={spec.style[key]} onChange={(value) => value && setStyle(key, value)} size="sm" fullWidth disabled={busy} className="flex-1" />
+              <span className="w-14 text-xs text-secondary">{label}</span>
+              <ToggleGroup itemClassName={SOLID_TOGGLE} aria-label={`${label} layout`} options={options} value={spec.style[key] || start} onChange={(value) => value && setStyle(key, value)} size="sm" fullWidth disabled={busy} className="flex-1" />
             </div>
           ))}
         </div>
       </section>}
 
       <p className="rounded-xl border border-dashed border-border p-4 text-xs leading-5 text-secondary">
-        Want different words, screens or parts? Switch to Chat and ask. Changes here never use a credit.
+        {html ? "Want different words or sections? Open Build to change them yourself, or Chat to ask the AI." : "Want different words, screens or parts? Switch to Chat and ask."} Changes here never use a credit.
       </p>
     </div>
   );
 }
 
-/** Reveals its children once the build reaches `step`. */
-function Step({ stage, step, className, children }) {
-  return (
-    <motion.div initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={stage >= step ? { opacity: 1, y: 0, scale: 1 } : {}} transition={{ duration: 0.5 }} className={className}>
-      {children}
-    </motion.div>
-  );
-}
-
-const bone = (className) => <Skeleton variant="rectangular" className={`rounded-lg ${className}`} />;
-const Beam = () => (
-  // A scanning beam sweeps the wireframe while the agent works.
-  <motion.div className="pointer-events-none absolute inset-x-0 h-32 bg-gradient-to-b from-transparent via-primary/15 to-transparent" initial={{ top: "-20%" }} animate={{ top: "110%" }} transition={{ duration: 2.4, repeat: Infinity, ease: "linear" }} />
+/** The sketch from the brief, grown to fill the preview and kept moving while the plan is written. */
+const Blueprint = ({ kind, words }) => (
+  <div aria-hidden="true" className="relative flex h-full items-center justify-center overflow-hidden [container-type:size]">
+    <Sketch kind={kind} words={words} working frame={kind !== "site"} className="w-[min(94cqw,122cqh)] shrink-0" />
+    <motion.div className="pointer-events-none absolute inset-x-0 h-0.5 bg-primary" initial={{ top: "0%" }} animate={{ top: "100%" }} transition={{ duration: 2.4, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }} />
+  </div>
 );
-
-/** A wireframe of the kind being built, assembling as the stages tick by. */
-function Blueprint({ kind, stage, name }) {
-  if (kind === "app") {
-    return (
-      <div aria-hidden="true" className="relative flex h-full items-center justify-center overflow-hidden p-6">
-        <div className="light relative flex h-[min(42rem,100%)] w-[22rem] max-w-full flex-col gap-4 overflow-hidden rounded-[2.25rem] border-[5px] border-foreground/70 bg-white p-5 text-zinc-900">
-          <Step stage={stage} step={0} className="text-xl font-bold">{name ? <TextGenerateEffect words={name} /> : bone("h-6 w-32")}</Step>
-          <Step stage={stage} step={1}>{bone("h-10 w-full rounded-full")}</Step>
-          <Step stage={stage} step={2}>{bone("h-32 w-full rounded-2xl")}</Step>
-          <Step stage={stage} step={2} className="flex gap-3">{bone("h-28 flex-1 rounded-2xl")}{bone("h-28 flex-1 rounded-2xl")}</Step>
-          <Step stage={stage} step={3} className="space-y-3">{[0, 1, 2].map((n) => <div key={n} className="flex items-center gap-3">{bone("size-11 rounded-xl")}<div className="flex-1 space-y-2">{bone("h-3 w-3/4")}{bone("h-2.5 w-1/2")}</div></div>)}</Step>
-          <Step stage={stage} step={4} className="mt-auto flex justify-around border-t border-zinc-200 pt-3">{[0, 1, 2, 3].map((n) => <span key={n}>{bone("size-6 rounded-md")}</span>)}</Step>
-          <Beam />
-        </div>
-      </div>
-    );
-  }
-  if (kind === "architecture") {
-    return (
-      <div aria-hidden="true" className="light relative h-full overflow-hidden bg-white p-8 text-zinc-900">
-        <Step stage={stage} step={0} className="text-lg font-semibold">{name ? <TextGenerateEffect words={`${name} architecture`} /> : bone("h-6 w-48")}</Step>
-        <div className="mt-10 grid h-[70%] grid-cols-4 gap-8">
-          {[2, 1, 3, 2].map((count, col) => (
-            <Step key={col} stage={stage} step={Math.min(col + 1, 4)} className="flex flex-col justify-center gap-6 rounded-2xl bg-zinc-50 p-4">
-              {Array.from({ length: count }, (_, n) => <div key={n} className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3">{bone("size-9 rounded-lg")}<div className="flex-1 space-y-2">{bone("h-3 w-3/4")}{bone("h-2.5 w-1/2")}</div></div>)}
-            </Step>
-          ))}
-        </div>
-        <Beam />
-      </div>
-    );
-  }
-  return (
-    <div aria-hidden="true" className="light relative h-full overflow-hidden bg-white p-6 text-zinc-900 sm:p-10">
-      <Step stage={stage} step={0} className="flex items-center justify-between">
-        <span className="text-lg font-semibold">{name ? <TextGenerateEffect words={name} /> : bone("h-5 w-32")}</span>
-        {bone("h-9 w-24")}
-      </Step>
-      <Step stage={stage} step={2} className="mt-16 max-w-xl space-y-4">
-        {bone("h-3 w-1/3")}
-        {bone("h-10 w-11/12")}
-        {bone("h-10 w-2/3")}
-        {bone("h-3.5 w-4/5")}
-        <div className="flex gap-3 pt-2">{bone("h-11 w-32")}{bone("h-11 w-28")}</div>
-      </Step>
-      <Step stage={stage} step={3} className="mt-16 grid grid-cols-3 gap-4">
-        {[0, 1, 2].map((key) => (
-          <div key={key} className="space-y-3 rounded-2xl border border-zinc-200 p-5">{bone("size-10 rounded-xl")}{bone("h-3.5 w-2/3")}{bone("h-2.5 w-full")}</div>
-        ))}
-      </Step>
-      <Step stage={stage} step={4} className="mt-10 h-40 rounded-3xl bg-zinc-100" />
-      <Beam />
-    </div>
-  );
-}
 
 /** The app in a phone, with a strip to jump to any screen. Taps inside navigate like the real app. */
 function AppPreview({ spec }) {
@@ -474,8 +449,8 @@ function AppPreview({ spec }) {
           </li>
         ))}
       </ul>
-      <div className="relative min-h-0 w-[24rem] max-w-full flex-1 overflow-hidden rounded-[2.25rem] border-[5px] border-foreground/70 bg-background">
-        <span aria-hidden="true" className="absolute left-1/2 top-2 z-10 h-3.5 w-16 -translate-x-1/2 rounded-full bg-foreground/70" />
+      <div className="relative min-h-0 w-[24rem] max-w-full flex-1 overflow-hidden rounded-[2.25rem] border-[5px] border-foreground bg-background">
+        <span aria-hidden="true" className="absolute left-1/2 top-2 z-10 h-3.5 w-16 -translate-x-1/2 rounded-full bg-foreground" />
         <AppTheme spec={spec} className="pt-8">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={screen.id} className="h-full" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }}>
@@ -532,35 +507,69 @@ function ArchPreview({ spec }) {
   );
 }
 
-/** The project's single HTML page in a sandboxed frame: scripts run, but it cannot reach this site. */
-function HtmlFrame({ spec, width, height, scale, name }) {
+/**
+ * The project's page in a sandboxed frame: scripts run, but it cannot reach this site.
+ * The page loads once; later changes are sent to it, so nothing flashes while editing.
+ */
+function HtmlFrame({ spec, width, height, scale, name, builder }) {
   const themes = useThemes();
-  // Errors belong to the page that reported them, so a rebuilt page starts clean.
-  const [failed, setFailed] = useState({ page: "", ids: [] });
-  const frameRef = useRef(null);
-  const page = useMemo(() => (themes ? buildHtml(spec, themes[spec.style.accent] ?? themes.green) : ""), [spec, themes]);
-  const pageRef = useRef(page);
-  useEffect(() => {
-    pageRef.current = page;
-  }, [page]);
-  useEffect(() => {
-    const onMessage = (event) => {
-      if (event.source !== frameRef.current?.contentWindow || event.data?.type !== "studio-error") return;
-      const current = pageRef.current;
-      setFailed((value) => {
-        const ids = value.page === current ? value.ids : [];
-        return ids.includes(event.data.id) ? value : { page: current, ids: [...ids, event.data.id] };
-      });
+  const [first] = useState(spec);
+  const page = useMemo(() => (themes ? buildHtml(first, themes.green, { live: true }) : ""), [first, themes]);
+  const [ready, setReady] = useState(false);
+  // Section id → the code that failed, so a rewritten section starts clean.
+  const [failed, setFailed] = useState({});
+  const [layout, setLayout] = useState([]);
+  const [dropAt, setDropAt] = useState(null);
+  const { frame, send, onMessage, mode, selected, dragging, screen } = builder;
+
+  // The listener stays subscribed while its handler follows the latest render.
+  const handler = useRef(null);
+  useLayoutEffect(() => {
+    handler.current = (data) => {
+      if (data.type === "studio-ready") setReady(true);
+      else if (data.type === "studio-layout") setLayout(Array.isArray(data.parts) ? data.parts : []);
+      else if (data.type === "studio-error") setFailed((value) => ({ ...value, [data.id]: spec.sections.find((item) => item.id === data.id)?.code }));
+      else onMessage(data);
     };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, []);
-  const names = (failed.page === page ? failed.ids : []).map((id) => spec.sections.find((item) => item.id === id)?.name).filter(Boolean);
+  });
+  useEffect(() => {
+    const listen = (event) => {
+      if (event.source === frame.current?.contentWindow && typeof event.data?.type === "string") handler.current(event.data);
+    };
+    window.addEventListener("message", listen);
+    return () => window.removeEventListener("message", listen);
+  }, [frame]);
+
+  useEffect(() => {
+    if (ready) send({ type: "studio-update", data: pageData(spec), css: styleCss(spec.style), theme: spec.style.theme });
+  }, [ready, send, spec]);
+  useEffect(() => {
+    if (ready && screen) send({ type: "studio-goto", id: screen });
+  }, [ready, send, screen, spec]);
+  useEffect(() => {
+    // The tools stay the same size on screen however far the page is scaled down.
+    if (ready) send({ type: "studio-ui", mode, selected, zoom: 1 / scale, drop: dragging ? dropAt : null });
+  }, [ready, send, mode, selected, scale, dragging, dropAt]);
+
+  const names = spec.sections.filter((item) => item.code && failed[item.id] === item.code).map((item) => item.name);
+  const onDragOver = (event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    const box = event.currentTarget.getBoundingClientRect();
+    const y = (event.clientY - box.top) / scale;
+    if (event.clientY - box.top < 50) send({ type: "studio-scroll", by: -30 });
+    else if (box.bottom - event.clientY < 50) send({ type: "studio-scroll", by: 30 });
+    const index = layout.findIndex(([top, bottom]) => y < (top + bottom) / 2);
+    const at = index < 0 ? layout.length : index;
+    setDropAt(spec.kind === "app" ? Math.max(1, at) : at); // the screen itself stays first
+  };
+
   return (
-    <div className="relative h-full overflow-hidden">
+    // clip, not hidden: scrolling inside the frame must never scroll this box sideways.
+    <div className="relative h-full overflow-clip">
       {page && (
         <iframe
-          ref={frameRef}
+          ref={frame}
           title={`${name || "Project"} preview`}
           sandbox="allow-scripts"
           srcDoc={page}
@@ -568,8 +577,24 @@ function HtmlFrame({ spec, width, height, scale, name }) {
           style={{ width, height, transform: `scale(${scale})` }}
         />
       )}
+      {!ready && <Skeleton variant="rectangular" className="absolute inset-0 size-full rounded-none" />}
+      {dragging && (
+        // A frame swallows drag events, so a sheet over it catches them and works out the place.
+        <div
+          data-dropzone=""
+          className="absolute inset-0 z-20 ring-2 ring-inset ring-primary"
+          onDragOver={onDragOver}
+          onDragLeave={() => setDropAt(null)}
+          onDrop={(event) => {
+            event.preventDefault();
+            builder.add(dragging, dropAt ?? undefined);
+            builder.setDragging(null);
+            setDropAt(null);
+          }}
+        />
+      )}
       {names.length > 0 && (
-        <p role="status" className="absolute inset-x-3 bottom-3 rounded-xl border border-red-500/40 bg-background/95 px-3 py-2 text-xs text-foreground shadow-lg">
+        <p role="status" className="absolute inset-x-3 bottom-3 rounded-xl border border-red-500 bg-background px-3 py-2 text-xs text-foreground">
           {names.join(", ")} could not render. Ask in chat, e.g. &ldquo;Fix the {names[0]} section&rdquo;.
         </p>
       )}
@@ -597,7 +622,7 @@ function useThemes() {
 }
 
 /** Right side: the view switch, then the project in its frame (browser, phone or canvas). */
-export function PreviewStage({ spec, kind, name, building, stage, busy, flash, progress }) {
+export function PreviewStage({ spec, kind, name, building, words, busy, flash, progress, builder }) {
   const [chosenDevice, setDevice] = useState("desktop");
   const [view, setView] = useState("preview");
   const info = KIND_INFO[kind];
@@ -610,16 +635,18 @@ export function PreviewStage({ spec, kind, name, building, stage, busy, flash, p
   const tablet = site && device === "tablet";
   const ready = spec && !building;
   const [stageRef, area] = useSize();
-  const { width: deviceWidth, height: deviceHeight } = DEVICES[device];
+  const { width: deviceWidth, height: screenHeight } = DEVICES[device];
   const bezel = phone || tablet ? 10 : 2; // the frame's borders, both sides together
   const chrome = phone || tablet ? 24 : 41; // the status bar, or the browser's address bar
   // Fit the whole device screen, width and height, never scaling up. Until measured, full size.
-  const scale = site && area.width ? Math.min(1, (area.width - bezel) / deviceWidth, (area.height - bezel - chrome) / deviceHeight) : 1;
+  const scale = site && area.width ? Math.min(1, (area.width - bezel) / deviceWidth, (area.height - bezel - chrome) / screenHeight) : 1;
+  // A browser window can be taller than the preset, so it fills the space left below it. A phone cannot.
+  const deviceHeight = device === "desktop" && area.height ? Math.min(1200, Math.max(screenHeight, (area.height - bezel - chrome) / scale)) : screenHeight;
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <ToggleGroup
+        <ToggleGroup itemClassName={SOLID_TOGGLE}
           aria-label="View"
           size="sm"
           value={view}
@@ -627,8 +654,18 @@ export function PreviewStage({ spec, kind, name, building, stage, busy, flash, p
           disabled={building}
           options={[{ value: "preview", label: "Preview", icon: <Eye size={15} aria-hidden="true" /> }, { value: "plan", label: html ? "Code" : "Plan", icon: <Braces size={15} aria-hidden="true" /> }]}
         />
+        {html && view === "preview" && (
+          <ToggleGroup itemClassName={SOLID_TOGGLE}
+            aria-label="Click to"
+            size="sm"
+            value={builder.mode}
+            onChange={(value) => value && builder.setMode(value)}
+            disabled={building}
+            options={[{ value: "edit", label: "Edit", icon: <MousePointer2 size={15} aria-hidden="true" /> }, { value: "try", label: "Try it", icon: <Play size={15} aria-hidden="true" /> }]}
+          />
+        )}
         {site && (
-          <ToggleGroup
+          <ToggleGroup itemClassName={SOLID_TOGGLE}
             aria-label="Device"
             size="sm"
             value={device}
@@ -646,25 +683,25 @@ export function PreviewStage({ spec, kind, name, building, stage, busy, flash, p
       {view === "plan" && ready ? (
         html ? <HtmlCode spec={spec} /> : <CodeBlock code={JSON.stringify(spec, null, 2)} language="json" filename={info.file} showLineNumbers copyable maxHeight="100%" className="min-h-0 flex-1" />
       ) : (
-        <div ref={stageRef} className={`flex min-h-0 flex-1 justify-center ${site ? "items-center" : ""}`}>
+        <div ref={stageRef} className={`flex min-h-0 flex-1 justify-center ${site ? "items-start" : ""}`}>
           <motion.div
             layout
             animate={site ? { width: Math.round(deviceWidth * scale) + bezel, height: Math.round(deviceHeight * scale) + bezel + chrome } : { width: "100%", height: "100%" }}
             transition={{ type: "spring", stiffness: 260, damping: 30 }}
-            className={`relative flex max-w-full flex-col overflow-hidden ${phone ? "rounded-[2rem] border-[5px] border-foreground/70 bg-background" : tablet ? "rounded-[1.5rem] border-[5px] border-foreground/70 bg-background" : kind === "app" ? "" : "rounded-xl border border-border bg-background"}`}
+            className={`relative flex max-w-full flex-col overflow-hidden ${phone ? "rounded-[2rem] border-[5px] border-foreground bg-background" : tablet ? "rounded-[1.5rem] border-[5px] border-foreground bg-background" : kind === "app" ? "" : "rounded-xl border border-border bg-background"}`}
           >
             {(phone || tablet) && (
               // Device status bar: a notch on the phone, a camera dot on the tablet.
               <div aria-hidden="true" className="flex h-6 shrink-0 items-center justify-center bg-background">
-                <span className={phone ? "h-3.5 w-16 rounded-full bg-foreground/70" : "size-2 rounded-full bg-foreground/40"} />
+                <span className={phone ? "h-3.5 w-16 rounded-full bg-foreground" : "size-2 rounded-full bg-foreground"} />
               </div>
             )}
             {site && device === "desktop" && (
-              <div className="flex h-[41px] shrink-0 items-center gap-2 border-b border-border bg-foreground/5 px-4" aria-hidden="true">
-                <span className="size-2.5 rounded-full bg-red-400/80" />
-                <span className="size-2.5 rounded-full bg-amber-400/80" />
-                <span className="size-2.5 rounded-full bg-green-400/80" />
-                <span className="ml-3 max-w-xs flex-1 truncate rounded-md bg-background px-3 py-0.5 text-center text-xs text-secondary">{name || "Untitled site"}</span>
+              <div className="flex h-[41px] shrink-0 items-center gap-2 border-b border-border bg-muted px-4 dark:bg-background" aria-hidden="true">
+                <span className="size-2.5 rounded-full bg-red-400" />
+                <span className="size-2.5 rounded-full bg-amber-400" />
+                <span className="size-2.5 rounded-full bg-green-400" />
+                <span className="ml-3 max-w-xs flex-1 truncate rounded-md bg-background px-3 py-0.5 dark:bg-muted text-center text-xs text-secondary">{name || "Untitled site"}</span>
                 <span className="ml-auto shrink-0 font-mono text-[11px] tabular-nums text-secondary">
                   {deviceWidth}px{scale < 1 ? ` · ${Math.round(scale * 100)}%` : ""}
                 </span>
@@ -673,13 +710,13 @@ export function PreviewStage({ spec, kind, name, building, stage, busy, flash, p
             <div className={`relative min-h-0 flex-1 ${html ? "overflow-hidden" : site ? "overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : "overflow-hidden"}`}>
               <AnimatePresence mode="wait">
                 {!ready ? (
-                  <motion.div key="blueprint" className="h-full" exit={{ opacity: 0, filter: "blur(6px)" }} transition={{ duration: 0.4 }}>
-                    <Blueprint kind={kind} stage={stage} name={name} />
+                  <motion.div key="blueprint" className="h-full" exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
+                    <Blueprint kind={kind} words={words} />
                   </motion.div>
                 ) : (
-                  <motion.div key="project" className="h-full" initial={{ opacity: 0, scale: 0.98, filter: "blur(6px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} transition={{ duration: 0.6 }}>
+                  <motion.div key="project" className="h-full" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
                     {html ? (
-                      <HtmlFrame spec={spec} width={deviceWidth} height={deviceHeight} scale={scale} name={name} />
+                      <HtmlFrame spec={spec} width={deviceWidth} height={deviceHeight} scale={scale} name={name} builder={builder} />
                     ) : kind === "app" ? (
                       <AppPreview spec={spec} />
                     ) : kind === "architecture" ? (
@@ -697,13 +734,13 @@ export function PreviewStage({ spec, kind, name, building, stage, busy, flash, p
 
             {/* HTML builds land section by section, so the page stays visible under a small status pill. */}
             {busy && html && (
-              <span className="pointer-events-none absolute left-1/2 top-4 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-background/95 px-4 py-2 text-xs font-medium text-foreground shadow-lg">
+              <span className="pointer-events-none absolute left-1/2 top-4 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-medium text-foreground">
                 <Wand2 size={14} aria-hidden="true" className="text-primary motion-safe:animate-pulse" /> {progress || `Updating your ${info.noun}`}
               </span>
             )}
             {busy && !html && (
               <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[inherit] bg-background/30">
-                <motion.div className="absolute inset-x-0 h-40 bg-gradient-to-b from-transparent via-primary/25 to-transparent" initial={{ top: "-25%" }} animate={{ top: "110%" }} transition={{ duration: 1.8, repeat: Infinity, ease: "linear" }} />
+                <motion.div className="absolute inset-x-0 h-0.5 bg-primary" initial={{ top: "0%" }} animate={{ top: "100%" }} transition={{ duration: 1.8, repeat: Infinity, ease: "linear" }} />
                 <span className="absolute left-1/2 top-6 flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-medium text-foreground">
                   <Wand2 size={14} aria-hidden="true" className="text-primary motion-safe:animate-pulse" /> Updating your {info.noun}
                 </span>

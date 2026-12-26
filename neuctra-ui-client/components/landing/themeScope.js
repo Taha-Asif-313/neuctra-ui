@@ -10,13 +10,13 @@ export function themeScope(tokens) {
   );
 }
 
-// The primary colors offered by @neuctra/ui-cli.
+// Demo swatches. The first one is the site's own --primary (app/globals.css) and the starting colour.
 export const BRAND_COLORS = [
-  { label: "Neuctra Green", value: "#00c214" },
+  { label: "Neuctra Orange", value: "#f25c0a" },
+  { label: "Green", value: "#00c214" },
   { label: "Blue", value: "#2563eb" },
   { label: "Violet", value: "#7c3aed" },
   { label: "Rose", value: "#e11d48" },
-  { label: "Amber", value: "#d97706" },
   { label: "Teal", value: "#0d9488" },
 ];
 
@@ -24,9 +24,9 @@ export const BRAND_COLORS = [
 export const LIGHT_TOKENS = {
   background: "#ffffff",
   foreground: "#09090b",
-  secondary: "#3f3f46",
+  secondary: "#18181b",
   muted: "#f4f4f5",
-  "muted-foreground": "#71717a",
+  "muted-foreground": "#27272a",
   accent: "#e4e4e7",
   "accent-foreground": "#09090b",
   border: "#e4e4e7",

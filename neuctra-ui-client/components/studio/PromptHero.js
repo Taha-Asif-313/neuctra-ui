@@ -4,14 +4,17 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button, ChatMessage, Input, MessageList, Textarea } from "@neuctra/ui";
 import { Activity, ArrowUp, ChevronDown, Dumbbell, Globe, GraduationCap, Hammer, Leaf, MessageCircle, Network, Pencil, PawPrint, Lightbulb, Receipt, Scissors, ShoppingBag, SkipForward, Smartphone, Stethoscope, Utensils, Wallet, Wand2 } from "lucide-react";
-import ShinyText from "@/components/ShinyText";
 import FormError from "@/components/account/FormError";
 import { OptionsDrawer } from "@/components/studio/StudioControls";
-import { studioCall } from "@/lib/studio/pipeline";
-import { GlowingEffect } from "@/components/ui/glowing-effect";
-import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
+import Sketch from "@/components/studio/Sketch";
+import { useMotionStill } from "@/components/patterns/MotionPreference";
+import { useLoopingStages } from "@/components/patterns/useLoopingStages";
 import { useLiteEffects } from "@/lib/use-lite-effects";
-import { useThemeColor } from "@/lib/use-theme-color";
+import { studioCall } from "@/lib/studio/pipeline";
+import { BorderTrace } from "@/components/ui/border-trace";
+import { Starfield } from "@/components/ui/starfield";
+import { TextFlip } from "@/components/ui/text-flip";
+import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
 
 // Starters only fill the answer box: examples to edit, never content we publish for the user.
 const starters = (items) => items.map(({ Icon, label, text }) => ({ label, description: text, Icon, text }));
@@ -86,12 +89,20 @@ export function briefForServer(brief, questions = []) {
   return { ...fields, extras };
 }
 
+/** The answers so far, as words for the blocks of the sketch. */
+export function sketchWords(brief, kind) {
+  const said = (...names) => names.map((name) => brief[name]?.trim()).filter(Boolean).join(" · ");
+  const words = { brand: said("name") };
+  if (kind === "architecture") return { ...words, title: said("scale"), text: said("x_auth"), button: said("stack"), photo: said("x_realtime"), foot: said("integrations") };
+  return { ...words, title: said("offer").split(/[.!?\n]/)[0], ...(kind === "site" && { foot: said("phone", "email", "location") }) };
+}
+
 const Agent = ({ children }) => (
   <ChatMessage
     role="assistant"
     author="Studio"
     avatar={
-      <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/60 text-primary-foreground shadow-lg shadow-primary/30">
+      <span className="flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
         <Wand2 size={15} aria-hidden="true" />
       </span>
     }
@@ -102,9 +113,10 @@ const Agent = ({ children }) => (
 
 /** A new project, briefed as a chat: the kind first, then one question at a time (options in a drawer), then the AI's follow-ups. */
 export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, ownKey }) {
-  const still = useLiteEffects();
-  const primary = useThemeColor("--primary", "#00c214");
-  const foreground = useThemeColor("--foreground", "#fafafa");
+  const still = useMotionStill();
+  const lite = useLiteEffects();
+  const [pointed, setPointed] = useState(null); // the kind under the pointer, shown in the sketch before it is picked
+  const { stage: shown } = useLoopingStages({ count: KINDS.length, durationMs: 2600, inView: !brief.kind && !pointed });
   const [questions, setQuestions] = useState(null); // the AI's follow-ups: null until asked
   const [asking, setAsking] = useState(false);
   const fixed = [KIND_STEP, ...FLOWS[brief.kind || "site"]];
@@ -118,6 +130,7 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
   const [closedAt, setClosedAt] = useState(null);
   const formRef = useRef(null);
   const current = steps[step];
+  const sketchKind = (current?.kind && pointed) || brief.kind || KINDS[shown].value;
   const valueOf = (name) => brief[name] ?? "";
   const canSend = current && (!current.required || current.fields.every((field) => valueOf(field.name).trim()));
   const set = (name, value) => onChange({ ...brief, [name]: value });
@@ -187,30 +200,27 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
   const cost = ownKey ? "your AI key" : "1 credit";
 
   return (
-    <div className="relative isolate flex min-h-0 flex-1 flex-col items-center px-3 pb-3 pt-4 sm:px-4 sm:pt-6">
-      {/* Aurora (Aceternity) in the theme colour, and a faint grid; decoration only. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        {!still && <div className="aurora-layer [mask-image:radial-gradient(ellipse_at_50%_0%,black_10%,transparent_60%)]" />}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:56px_56px] opacity-40 [mask-image:radial-gradient(ellipse_at_50%_20%,black_20%,transparent_70%)]" />
-      </div>
+    <div className="relative isolate flex min-h-0 flex-1 flex-col items-center px-3 pb-3 pt-4 sm:px-6 sm:pb-6 sm:pt-6">
+      <Starfield disabled={lite} />
 
-      <div className="flex w-full max-w-3xl shrink-0 flex-col items-center gap-3 text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          What are we <ShinyText text="building today?" className="-mb-[0.2em] pb-[0.2em]" color={primary} shineColor={foreground} speed={3} trigger={still ? "hover" : "loop"} />
+      <div className="w-full max-w-7xl shrink-0">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <span className="sr-only">What are we building today?</span>
+          <span aria-hidden="true" className="flex flex-wrap gap-x-[0.25em]">Let&apos;s build <TextFlip text={brief.kind ? `your ${kindLabel(brief.kind).toLowerCase()}` : "something new"} className="text-primary" /></span>
         </h1>
-        <div className="w-full" aria-label="Brief progress">
-          <div className="flex items-center justify-between text-xs text-secondary">
-            <span>{current ? `Question ${step + 1} of ${steps.length}${questions === null && step > 0 && brief.kind === "architecture" ? "+" : ""} · ${current.label}` : "Ready to plan"}</span>
-            <span className="tabular-nums">{Math.round((Math.min(step, REVIEW) / REVIEW) * 100)}%</span>
-          </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-foreground/10" role="progressbar" aria-valuemin={0} aria-valuemax={REVIEW} aria-valuenow={Math.min(step, REVIEW)} aria-label="Questions answered">
-            <motion.div className="h-full rounded-full bg-primary" animate={{ width: `${(Math.min(step, REVIEW) / REVIEW) * 100}%` }} transition={{ type: "spring", stiffness: 200, damping: 30 }} />
-          </div>
+        <p className="mt-3 text-xs text-secondary">{current ? `Question ${step + 1} of ${steps.length}${questions === null && step > 0 && brief.kind === "architecture" ? "+" : ""} · ${current.label}` : "Ready to plan"}</p>
+        <div className="mt-1.5 flex gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={REVIEW} aria-valuenow={Math.min(step, REVIEW)} aria-label="Questions answered">
+          {steps.map((item, index) => (
+            <span key={item.label} className="h-1 flex-1 overflow-hidden rounded-full bg-border">
+              <motion.span className="block h-full origin-left bg-primary" initial={false} animate={{ scaleX: index < step ? 1 : 0 }} transition={{ type: "spring", stiffness: 160, damping: 26 }} />
+            </span>
+          ))}
         </div>
       </div>
 
-      <div className="relative mt-4 flex min-h-0 w-full max-w-3xl flex-1 flex-col rounded-3xl border border-border bg-background/80 shadow-2xl shadow-primary/10 backdrop-blur">
-        <GlowingEffect disabled={still} glow proximity={80} spread={40} inactiveZone={0.01} borderWidth={2} />
+      <div className="mt-4 flex min-h-0 w-full max-w-7xl flex-1 gap-6">
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col rounded-2xl border border-border bg-background [view-transition-name:studio-chat]">
+        {asking && !still && <BorderTrace />}
 
         {/* Only the thread scrolls; the question box stays in view. */}
         <MessageList ariaLabel="Brief conversation" className="relative min-h-0 flex-1 gap-4 overflow-y-auto rounded-none border-0 bg-transparent p-4 sm:p-5">
@@ -219,6 +229,7 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
               <Agent>
                 <p className="text-sm leading-6">{item.ask(brief)}</p>
               </Agent>
+              <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 240, damping: 24 }}>
               <ChatMessage
                 role="user"
                 author="You"
@@ -230,18 +241,19 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
               >
                 <p className={`line-clamp-4 whitespace-pre-line text-sm leading-6 ${answerOf(item, brief) ? "" : "italic opacity-70"}`}>{answerOf(item, brief) || "Skipped"}</p>
               </ChatMessage>
+              </motion.div>
             </div>
           ))}
 
-          <motion.div key={`${step}-${asking}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} aria-live="polite">
+          <motion.div key={`${step}-${asking}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 200, damping: 24, delay: step ? 0.15 : 0 }} aria-live="polite">
             <Agent>
               {asking ? (
                 <p className="text-sm leading-6 motion-safe:animate-pulse">Reading your answers to see what else I should ask…</p>
               ) : current ? (
-                <TextGenerateEffect words={current.ask(brief)} className="text-sm leading-6" />
+                <TextGenerateEffect words={current.ask(brief)} filter={false} className="text-sm leading-6" />
               ) : (
                 <div className="space-y-3">
-                  <TextGenerateEffect words={BUILD_COPY[brief.kind](brief.name)} className="text-sm leading-6" />
+                  <TextGenerateEffect words={BUILD_COPY[brief.kind](brief.name)} filter={false} className="text-sm leading-6" />
                   <Button size="lg" onClick={() => onSubmit(briefForServer(brief, questions ?? []))} disabled={usedUp && !ownKey} iconBefore={<Wand2 size={18} aria-hidden="true" />}>
                     {usedUp && !ownKey ? "No credits left this month" : brief.kind === "architecture" ? `Design my system · ${cost}` : `Plan my ${kindLabel(brief.kind).toLowerCase()} · ${cost}`}
                   </Button>
@@ -259,23 +271,32 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
 
         {current?.kind && (
           <div role="radiogroup" aria-label="What are we making?" className="relative grid shrink-0 gap-2 border-t border-border p-3 sm:grid-cols-3">
-            {KINDS.map(({ value, label, Icon, hint }) => (
-              <button
+            {KINDS.map(({ value, label, Icon, hint }, index) => (
+              <motion.button
                 key={value}
                 type="button"
                 role="radio"
                 aria-checked={brief.kind === value}
                 onClick={() => pickKind(value)}
-                className="group flex items-start gap-3 rounded-2xl border border-border p-3 text-left transition-colors hover:border-primary aria-checked:border-primary aria-checked:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary"
+                onPointerEnter={() => setPointed(value)}
+                onPointerLeave={() => setPointed(null)}
+                onFocus={() => setPointed(value)}
+                onBlur={() => setPointed(null)}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 200, damping: 22, delay: 0.25 + index * 0.07 }}
+                className="group relative flex items-start gap-3 rounded-2xl border border-border p-3 text-left aria-checked:border-primary aria-checked:bg-primary focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                {/* One outline that slides to the kind under the pointer (Aceternity Card Hover Effect). */}
+                {pointed === value && <motion.span layoutId="kind-outline" aria-hidden="true" className="absolute -inset-px rounded-2xl border-2 border-primary" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border text-primary transition-transform duration-300 group-hover:scale-110 group-aria-checked:border-primary-foreground group-aria-checked:text-primary-foreground motion-reduce:transform-none">
                   <Icon size={19} aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-foreground">{label}</span>
-                  <span className="block text-xs leading-5 text-secondary">{hint}</span>
+                  <span className="block text-sm font-semibold text-foreground group-aria-checked:text-primary-foreground">{label}</span>
+                  <span className="block text-xs leading-5 text-secondary group-aria-checked:text-primary-foreground">{hint}</span>
                 </span>
-              </button>
+              </motion.button>
             ))}
           </div>
         )}
@@ -353,6 +374,13 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
             </p>
           </form>
         )}
+      </div>
+
+        {/* The project takes shape beside the chat as the answers come in. */}
+        <div className="hidden w-[38%] shrink-0 flex-col justify-center lg:flex">
+          <Sketch kind={sketchKind} words={brief.kind === sketchKind ? sketchWords(brief, sketchKind) : undefined} done={!current} className="w-full [view-transition-name:studio-canvas]" />
+          <p className="mt-3 text-center text-xs leading-5 text-secondary">{brief.kind ? "A sketch of your answers. The real design comes with the plan." : "Pick what to make, and watch it take shape here."}</p>
+        </div>
       </div>
     </div>
   );

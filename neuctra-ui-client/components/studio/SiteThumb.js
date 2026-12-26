@@ -3,7 +3,7 @@ import { ACCENTS } from "@/components/studio/site/options";
 
 /** A small drawn preview of a saved project: a mini site, a phone or a diagram, in its accent. */
 export default function SiteThumb({ kind = "site", accent, headline, name }) {
-  const color = ACCENTS[accent] || ACCENTS.green;
+  const color = accent?.startsWith("#") ? accent : ACCENTS[accent] || ACCENTS.green;
   const frame = "block overflow-hidden rounded-2xl border border-border bg-background transition duration-300 group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0";
   const badge = (Icon, label) => (
     <span className="absolute left-3 top-3 z-10 flex items-center gap-1 rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-700">
@@ -44,10 +44,10 @@ export default function SiteThumb({ kind = "site", accent, headline, name }) {
 
   return (
     <span aria-hidden="true" className={`${frame} relative`}>
-      <span className="flex items-center gap-1.5 border-b border-border bg-foreground/5 px-3 py-2">
-        <span className="size-2 rounded-full bg-foreground/20" />
-        <span className="size-2 rounded-full bg-foreground/20" />
-        <span className="size-2 rounded-full bg-foreground/20" />
+      <span className="flex items-center gap-1.5 border-b border-border bg-muted px-3 py-2">
+        <span className="size-2 rounded-full bg-border" />
+        <span className="size-2 rounded-full bg-border" />
+        <span className="size-2 rounded-full bg-border" />
       </span>
       {/* A light mini-site in any theme, like the real preview. */}
       <span className="light block bg-white p-5 text-zinc-900">

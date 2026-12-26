@@ -1,26 +1,28 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronRight, FileText, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { CommandPalette, Kbd } from "@neuctra/ui";
+import Logo from "@/components/Logo";
 import { useTheme } from "@/contexts/ThemeContext";
 import { isCurrent, sidebarSections } from "@/lib/docs-pages";
 
 const TOP_LINKS = [
   { label: "Get started", href: "/docs/full-setup" },
   { label: "Components", href: "/docs/button" },
+  { label: "Blocks", href: "/blocks" },
+  { label: "Templates", href: "/templates" },
+  { label: "Layouts", href: "/layouts" },
   { label: "MCP", href: "/docs/mcp" },
-  { label: "Blog", href: "/blog" },
 ];
 
 // Sections open on first visit; the section holding the current page always opens too.
 const DEFAULT_OPEN = new Set(["Getting Started", "AI & Integrations"]);
 
-/** Docs header, sidebar (drawer below lg) and the Ctrl/Cmd+K search. */
-export default function DocsChrome() {
+/** Docs header, sidebar (drawer below lg) and the Ctrl/Cmd+K search. The gallery passes its own sections. */
+export default function DocsChrome({ sections = sidebarSections, searchSections = sections, label = "Docs", noun = "documentation", allOpen = false }) {
   const pathname = usePathname();
   const router = useRouter();
   const { isDark, toggleTheme } = useTheme();
@@ -60,7 +62,7 @@ export default function DocsChrome() {
 
   const searchGroups = useMemo(
     () =>
-      sidebarSections.map((section) => ({
+      searchSections.map((section) => ({
         heading: section.title,
         items: section.links.map((link) => ({
           id: link.href,
@@ -73,21 +75,21 @@ export default function DocsChrome() {
           },
         })),
       })),
-    [router],
+    [router, searchSections],
   );
 
   const searchButton = (wide) => (
     <button
       type="button"
       onClick={() => setSearchOpen(true)}
-      aria-label="Search documentation"
+      aria-label={`Search ${label.toLowerCase()}… Ctrl K`}
       className={`flex h-9 items-center gap-2 rounded-lg border border-border bg-card text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
         wide ? "w-full px-3" : "w-9 justify-center sm:w-56 sm:justify-start sm:px-3"
       }`}
     >
       <Search size={15} aria-hidden="true" className="shrink-0" />
-      <span className={wide ? "flex-1 text-left" : "hidden flex-1 text-left sm:inline"}>Search docs…</span>
-      <Kbd size="sm" className={wide ? "" : "hidden sm:inline-flex"}>
+      <span className={wide ? "flex-1 text-left" : "hidden flex-1 truncate text-left sm:inline"}>Search {label.toLowerCase()}…</span>
+      <Kbd size="sm" className={`text-secondary ${wide ? "" : "hidden sm:inline-flex"}`}>
         Ctrl K
       </Kbd>
     </button>
@@ -108,7 +110,7 @@ export default function DocsChrome() {
             type="button"
             ref={menuButtonRef}
             onClick={() => setMenuOpen(true)}
-            aria-label="Open documentation menu"
+            aria-label={`Open ${noun} menu`}
             aria-expanded={menuOpen}
             aria-controls="docs-sidebar"
             className="-ml-1 grid size-9 place-items-center rounded-lg text-secondary hover:bg-muted hover:text-foreground lg:hidden"
@@ -117,22 +119,16 @@ export default function DocsChrome() {
           </button>
 
           <Link href="/" className="flex shrink-0 items-center gap-2">
-            <Image
-              src="/logo.png"
-              alt=""
-              width={32}
-              height={32}
-              className="size-8 invert hue-rotate-180 dark:invert-0 dark:hue-rotate-0"
-            />
+            <Logo className="h-3.5" />
             <span className="text-base font-bold tracking-tight text-foreground">
               Neuctra <span className="text-primary">UI</span>
             </span>
             <span className="rounded-md border border-border px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-              Docs
+              {label}
             </span>
           </Link>
 
-          <nav aria-label="Main" className="ml-6 hidden items-center gap-1 md:flex">
+          <nav aria-label="Main" className="ml-6 hidden items-center gap-1 xl:flex">
             {TOP_LINKS.map((link) => (
               <Link
                 key={link.href}
@@ -168,18 +164,18 @@ export default function DocsChrome() {
 
       <aside
         id="docs-sidebar"
-        aria-label="Documentation"
+        aria-label={label}
         className={`fixed bottom-0 left-0 z-50 flex w-72 flex-col border-r border-border bg-background transition-transform duration-300 lg:top-14 lg:z-30 lg:w-64 lg:translate-x-0 ${
           menuOpen ? "top-0 translate-x-0" : "top-0 -translate-x-full"
         }`}
       >
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4 lg:hidden">
-          <span className="text-sm font-semibold text-foreground">Documentation</span>
+          <span className="text-sm font-semibold text-foreground">{label}</span>
           <button
             type="button"
             ref={closeButtonRef}
             onClick={closeMenu}
-            aria-label="Close documentation menu"
+            aria-label={`Close ${noun} menu`}
             className="grid size-9 place-items-center rounded-lg text-secondary hover:bg-muted hover:text-foreground"
           >
             <X size={18} aria-hidden="true" />
@@ -189,9 +185,9 @@ export default function DocsChrome() {
         <div className="shrink-0 p-3 lg:hidden">{searchButton(true)}</div>
 
         <nav ref={navRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-10 pt-3 lg:pt-5">
-          {sidebarSections.map((section) => {
+          {sections.map((section) => {
             const holdsCurrent = section.links.some((link) => isCurrent(pathname, link.href));
-            const open = toggled[section.title] ?? (holdsCurrent || DEFAULT_OPEN.has(section.title));
+            const open = toggled[section.title] ?? (allOpen || holdsCurrent || DEFAULT_OPEN.has(section.title));
             const listId = `docs-nav-${section.title.replace(/\W+/g, "-").toLowerCase()}`;
             return (
               <div key={section.title} className="mb-1">
@@ -244,9 +240,9 @@ export default function DocsChrome() {
         onOpenChange={setSearchOpen}
         hotkey="k"
         groups={searchGroups}
-        placeholder="Search components, guides and tools…"
-        emptyMessage="No docs page matches that."
-        ariaLabel="Search documentation"
+        placeholder={sections === sidebarSections ? "Search components, guides and tools…" : "Search blocks, templates and layouts…"}
+        emptyMessage="Nothing matches that."
+        ariaLabel={`Search ${noun}`}
       />
     </>
   );

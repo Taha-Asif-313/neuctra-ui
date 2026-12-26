@@ -1,4 +1,5 @@
 import DashboardShell from "@/components/dashboard/DashboardShell";
+import { MotionPreferenceProvider } from "@/components/patterns/MotionPreference";
 import { buildMetadata } from "@/lib/seo/buildMetadata";
 
 export const metadata = buildMetadata({
@@ -10,5 +11,9 @@ export const metadata = buildMetadata({
 
 // Outside the (site) group on purpose: the dashboard has its own shell, not the public Navbar and Footer.
 export default function DashboardLayout({ children }) {
-  return <DashboardShell>{children}</DashboardShell>;
+  return (
+    <MotionPreferenceProvider app>
+      <DashboardShell>{children}</DashboardShell>
+    </MotionPreferenceProvider>
+  );
 }

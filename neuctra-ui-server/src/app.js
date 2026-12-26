@@ -4,7 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NeuctraAuthix } from "@neuctra/authix";
 import { loadConfig } from "./config.js";
 import { COOKIE, cookieOptions, createToken, readToken } from "./session.js";
-import { createAccounts } from "./accounts.js";
+import { createAccounts, USAGE } from "./accounts.js";
 import { PLANS } from "./plans.js";
 import { mcpHandler } from "./mcp.js";
 import { StudioError, createStudioAI } from "./studio.js";
@@ -131,6 +131,12 @@ export function createApp({ config = loadConfig(), authix, studioAI } = {}) {
       plan,
       usage: { used, limit: plan.monthlyCalls },
     });
+  }));
+
+  // The dashboard's charts. Apart from /auth/me, which every page load waits for.
+  app.get("/usage", signedIn, route(async (req, res) => {
+    const [mcp, studio] = await Promise.all([accounts.usageHistory(req.session.id), accounts.usageHistory(req.session.id, USAGE.studio)]);
+    res.json({ mcp, studio });
   }));
 
   app.post("/auth/verify-email/send", signedIn, route(async (req, res) => {

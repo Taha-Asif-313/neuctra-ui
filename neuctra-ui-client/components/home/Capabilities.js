@@ -55,7 +55,7 @@ export default function Capabilities({ componentCount }) {
   return (
     <section
       aria-labelledby="home-capabilities-heading"
-      className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8"
+      className="mx-auto max-w-6xl px-4 md:px-8 xl:px-0 py-20 sm:py-28"
     >
       <SectionHeading
         id="home-capabilities-heading"

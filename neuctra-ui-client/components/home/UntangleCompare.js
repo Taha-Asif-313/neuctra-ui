@@ -16,7 +16,7 @@ export default function UntangleCompare() {
   return (
     <section
       aria-labelledby="home-untangle-heading"
-      className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8"
+      className="mx-auto max-w-6xl px-4 md:px-8 xl:px-0 py-20 sm:py-28"
     >
       <FadeContent data-fade blur duration={0.7}>
         <SectionHeading
@@ -32,8 +32,8 @@ export default function UntangleCompare() {
           <Compare
             firstImage="/assets/untangle-before.webp"
             secondImage="/assets/untangle-after.webp"
-            firstImageAlt="Tangled, inconsistent interface pieces in grey."
-            secondImageAlt="The same interface pieces organised into one consistent system, highlighted in green."
+            firstImageAlt="A crowd of interface pieces, all in grey."
+            secondImageAlt="The same interface pieces sharing one consistent orange accent."
             label="Compare an interface before and after Neuctra UI"
             slideMode="drag"
             autoplay={!still}

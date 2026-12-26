@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createBudget, createChat, readUserAI } from "../src/ai-client.js";
-import { cleanSection, issueTicket, normalizeHtmlSpec, normalizePlan, normalizeRoute, ticketAllows } from "../src/studio-html.js";
+import { cleanSection, issueTicket, normalizeHtmlSpec, normalizePlan, normalizeRoute, sectionMessages, ticketAllows } from "../src/studio-html.js";
 import { normalizeAny } from "../src/studio.js";
 
 test("budget: waits when the minute is full, frees tokens as it rolls", () => {
@@ -88,4 +88,24 @@ test("route and saved spec stay inside the project", () => {
   assert.equal(saved.sections[0].code, "");
   assert.equal(saved.brief.junk, undefined);
   assert.deepEqual(saved.brief.extras, [{ q: "Q", a: "A" }]);
+});
+
+test("builder projects keep their look and app screens; bad values never reach the page", () => {
+  const part = (id, extra) => ({ id, name: id, code: "function Section() {}", ...extra });
+  const saved = normalizeHtmlSpec({
+    kind: "app",
+    style: { accent: "blue", theme: "dark", color: "#AB12cd", tone: "warm", radius: "round", font: "serif" },
+    sections: [part("home", { name: "" }), part("card", { screen: "home" }), part("lost", { screen: "gone" })],
+  });
+  assert.deepEqual(saved.style, { accent: "blue", theme: "dark", color: "#ab12cd", tone: "warm", radius: "round", font: "serif" });
+  assert.deepEqual(saved.sections.map((item) => [item.id, item.name, item.screen]), [["home", "Section", undefined], ["card", "card", "home"], ["lost", "lost", undefined]]);
+  assert.deepEqual(normalizeHtmlSpec({ style: { color: "red;}</style>", font: "x", tone: 1 } }).style, { accent: "green", theme: "light" });
+  assert.equal(normalizeHtmlSpec({ sections: Array.from({ length: 30 }, (_, i) => part(`s${i}`)) }).sections.length, 24);
+});
+
+test("changing a builder section tells the AI to keep its components", () => {
+  const plan = { title: "Shop", summary: "", style: { theme: "light" }, sections: [] };
+  const ask = (code) => sectionMessages({ kind: "site", facts: "", plan, section: { id: "a", name: "A" }, code, change: "shorter" })[1].content;
+  assert.match(ask("function Section() { return <Button><Price /></Button>; }"), /keep using them, with an import line: Button, Price\./);
+  assert.doesNotMatch(ask("function Section() { return <p />; }"), /keep using them/);
 });

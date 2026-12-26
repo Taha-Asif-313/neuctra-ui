@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import AgentShowcase from "@/components/home/AgentShowcase";
+import ConnectedSections from "@/components/home/ConnectedSections";
+import StudioShowcase from "@/components/home/StudioShowcase";
+import VisualBuilder from "@/components/home/VisualBuilder";
 import Capabilities from "@/components/home/Capabilities";
 import FinalCta from "@/components/home/FinalCta";
 import HomeFaq from "@/components/home/HomeFaq";
@@ -47,7 +50,7 @@ const FAQS = [
     question:
       "Does Neuctra UI include complete dashboard or authentication templates?",
     answer:
-      "Neuctra UI provides components you can compose into dashboards and authentication screens. Your app supplies the page structure, data, validation, authentication, and business logic.",
+      "Yes. The Templates, Blocks and Layouts galleries hold complete websites, page sections, dashboards and sign-in screens with copyable code. They run on sample data: your app supplies the real data, validation, authentication and business logic.",
   },
   {
     question: "Which React frameworks can the Neuctra UI CLI set up?",
@@ -89,17 +92,20 @@ export default function LandingPage() {
         <HomeHero facts={FACTS} />
         <WorksWith />
         <WhatIsNeuctra componentCount={FACTS.components} />
+        <StudioShowcase />
+        <VisualBuilder />
         <UntangleCompare />
         <LiveShowcase />
         <SceneScroll />
         <AgentShowcase />
+        <ConnectedSections />
         <Capabilities componentCount={FACTS.components} />
         <GetStarted />
         <HomeFaq faqs={FAQS} />
 
         <section
           aria-labelledby="react-ui-guides-heading"
-          className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8"
+          className="mx-auto max-w-6xl px-4 md:px-8 xl:px-0 pb-20 sm:pb-28"
         >
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <SectionHeading

@@ -57,13 +57,14 @@ export async function planProject(kind, brief, { onWait }) {
 /** A chat edit: the AI picks the parts to change (1 credit), then each is rewritten. */
 export async function routeEdit(spec, instruction, { onWait }) {
   const { route, ticket, credits } = await studioCall("/studio/route", { spec: { ...outline(spec), kind: spec.kind, format: "html" }, instruction }, { onWait });
-  let sections = spec.sections.filter((item) => !route.remove.includes(item.id));
+  let sections = spec.sections.filter((item) => !route.remove.includes(item.id) && !route.remove.includes(item.screen));
   for (const { after, ...added } of route.add) {
     const fresh = { ...added, code: "", uses: { ui: [], icons: [] } };
     const index = after ? sections.findIndex((item) => item.id === after) + 1 : sections.length;
     sections = [...sections.slice(0, index), fresh, ...sections.slice(index)];
   }
-  const style = { accent: route.style.accent || spec.style.accent, theme: route.style.theme || spec.style.theme };
+  // Asking for one of the named colours replaces a custom one.
+  const style = { ...spec.style, ...(route.style.accent && { accent: route.style.accent, color: "" }), theme: route.style.theme || spec.style.theme };
   const jobs = [...route.change.map((item) => ({ id: item.id, change: item.what })), ...route.add.map((item) => ({ id: item.id }))];
   return { spec: { ...spec, style, sections }, ticket, jobs, route, credits };
 }

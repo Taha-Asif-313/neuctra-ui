@@ -7,7 +7,7 @@ module.exports = {
   siteUrl: SITE_URL,
   generateRobotsTxt: true,
   // Account pages are private (and noindex).
-  exclude: ["/login", "/signup", "/forgot-password", "/account", "/dashboard", "/dashboard/*", "/studio"],
+  exclude: ["/login", "/signup", "/forgot-password", "/account", "/dashboard", "/dashboard/*", "/studio", "/preview/*", "/gallery-code/*"],
   transform: async (config, path) => {
     let priority = 0.7;
     let changefreq = "monthly";
@@ -27,6 +27,9 @@ module.exports = {
       changefreq = "daily";
     } else if (path === "/blog" || path.startsWith("/blog/")) {
       priority = path === "/blog" ? 0.8 : 0.7;
+      changefreq = "weekly";
+    } else if (/^\/(blocks|templates|layouts)(\/|$)/.test(path)) {
+      priority = 0.8;
       changefreq = "weekly";
     } else if (["/about", "/contact"].includes(path)) {
       priority = 0.6;

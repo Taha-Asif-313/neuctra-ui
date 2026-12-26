@@ -6,6 +6,10 @@
 // Each section compiles and renders on its own, so one broken section shows a notice
 // instead of blanking the page, and tells the parent window which one failed.
 
+import { SITE_URL } from "@/lib/seo/site";
+import { LIVE } from "./live";
+import { styleCss } from "./theme";
+
 const VERSIONS = { react: "19.2.0", ui: "1.1.6", lucide: "0.548.0" };
 
 const IMPORT_MAP = {
@@ -33,7 +37,7 @@ import { createRoot } from "react-dom/client";
 import * as N from "@neuctra/ui";
 import * as Icons from "lucide-react";
 
-const data = JSON.parse(document.getElementById("studio-data").textContent);
+let data = JSON.parse(document.getElementById("studio-data").textContent);
 const h = React.createElement;
 const report = (id, message) => window.parent !== window && window.parent.postMessage({ type: "studio-error", id, message: String(message).slice(0, 300) }, "*");
 const Icon = (name) => Icons[name] || Icons[name + "Icon"] || Icons.Circle;
@@ -64,41 +68,71 @@ function compile(section) {
   }
 }
 
-const compiled = Object.fromEntries(data.sections.map((s) => [s.id, compile(s)]));
-const part = (s, props) => h(Boundary, { key: s.id, id: s.id, name: s.name }, h(compiled[s.id], props));
+// Compiled once per version of the code, so changing one section leaves the others (and what
+// a visitor typed in them) alone.
+const cache = new Map();
+function componentOf(s) {
+  const key = s.id + "\\n" + s.code;
+  if (!cache.has(key)) cache.set(key, { Section: compile(s), version: cache.size });
+  return cache.get(key);
+}
+let Frame = null, DropLine = null, Empty = null, rerender = () => {}, goTo = () => {}, ui = {};
+/*LIVE*/
+const part = (s, props, screen) => {
+  const { Section, version } = componentOf(s);
+  const body = h(Boundary, { key: version, id: s.id, name: s.name }, h(Section, props));
+  return Frame ? h(Frame, { key: s.id, part: s, screen }, body) : h(React.Fragment, { key: s.id }, body);
+};
+const withDrop = (nodes) => ui.drop == null ? nodes : [...nodes.slice(0, ui.drop), h(DropLine, { key: "drop" }), ...nodes.slice(ui.drop)];
 
 function Site() {
-  return h("div", { className: "min-h-dvh bg-background text-foreground" }, data.sections.map((s) => part(s)));
+  return h("div", { className: "min-h-dvh bg-background text-foreground" }, data.sections.length || !Empty ? withDrop(data.sections.map((s) => part(s))) : h(Empty));
 }
 
 function App() {
-  const tabs = data.sections.filter((s) => s.inNav);
-  const [current, setCurrent] = React.useState((tabs[0] || data.sections[0]).id);
-  const go = (id) => data.sections.some((s) => s.id === id) && setCurrent(id);
-  const screen = data.sections.find((s) => s.id === current) || data.sections[0];
+  const screens = data.sections.filter((s) => !s.screen);
+  const tabs = screens.filter((s) => s.inNav);
+  const [current, setCurrent] = React.useState((tabs[0] || screens[0] || {}).id);
+  const go = (id) => data.sections.some((s) => s.id === id && !s.screen) && setCurrent(id);
+  goTo = go;
+  const screen = screens.find((s) => s.id === current) || screens[0];
+  React.useEffect(() => { if (Frame && screen) window.parent.postMessage({ type: "studio-screen", id: screen.id }, "*"); }, [screen && screen.id]);
+  if (!screen) return Empty ? h(Empty) : null;
+  const parts = [screen, ...data.sections.filter((s) => s.screen === screen.id)];
   return h("div", { className: "flex h-dvh flex-col bg-background text-foreground" },
-    h("main", { className: "min-h-0 flex-1 overflow-y-auto" }, part(screen, { go })),
-    tabs.length > 1 && h(N.BottomNavigation, {
+    h("main", { key: screen.id, "data-app": "", className: "min-h-0 flex-1 overflow-y-auto" }, withDrop(parts.map((s, i) => part(s, { go }, i === 0)))),
+    tabs.length > 1 && h("div", { "data-tabs": "" }, h(N.BottomNavigation, {
       items: tabs.map((t) => ({ id: t.id, label: t.name, icon: h(Icon(t.icon), { size: 20, "aria-hidden": true }) })),
       activeId: tabs.some((t) => t.id === current) ? current : "",
       onChange: go,
       position: "static",
       ariaLabel: "Screens",
-    }));
+    })));
 }
 
-createRoot(document.getElementById("root")).render(h(data.kind === "app" ? App : Site));
+function Root() {
+  const [, tick] = React.useReducer((n) => n + 1, 0);
+  React.useEffect(() => { rerender = tick; if (Frame) window.parent.postMessage({ type: "studio-ready" }, "*"); }, []);
+  return h(data.kind === "app" ? App : Site);
+}
+createRoot(document.getElementById("root")).render(h(Root));
 `;
+
+/** What the page needs from a spec. */
+export const pageData = (spec) => ({
+  kind: spec.kind,
+  sections: spec.sections.map(({ id, name, inNav, icon, screen, code, uses }) => ({ id, name, inNav, icon, screen, code, uses: uses ?? { ui: [], icons: [] } })),
+});
 
 /**
  * buildHtml(spec, themeCss) → the whole page as a string.
  * themeCss: the accent's CSS from templates.json (what `npx @neuctra/ui-cli init` writes).
+ * live: adds the builder's editing tools, for the Studio preview only.
  */
-export function buildHtml(spec, themeCss) {
-  const data = {
-    kind: spec.kind,
-    sections: spec.sections.map(({ id, name, inNav, icon, code, uses }) => ({ id, name, inNav, icon, code, uses: uses ?? { ui: [], icons: [] } })),
-  };
+export function buildHtml(spec, themeCss, { live = false } = {}) {
+  const loader = LOADER.replace("/*LIVE*/", () => (live ? LIVE : ""));
+  // The preview runs on this site; a download is opened anywhere, so its photos need full addresses.
+  const data = live ? scriptJson(pageData(spec)) : scriptJson(pageData(spec)).replaceAll("/gallery/photos/", `${SITE_URL}/gallery/photos/`);
   return `<!doctype html>
 <html lang="en" class="${spec.style.theme === "dark" ? "dark" : "light"}">
 <head>
@@ -110,12 +144,14 @@ ${spec.summary ? `<meta name="description" content="${escapeHtml(spec.summary)}"
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@neuctra/ui@${VERSIONS.ui}/dist/style.css" />
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <style type="text/tailwindcss">${browserTheme(themeCss)}</style>
+<style>main[data-app]{container-type:size}main[data-app] .h-dvh{height:100cqh}main[data-app] .min-h-dvh{min-height:100cqh}</style>
+<style id="studio-style">${styleCss(spec.style)}</style>
 <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7/babel.min.js"></script>
 </head>
 <body>
 <div id="root"></div>
-<script type="application/json" id="studio-data">${scriptJson(data)}</script>
-<script type="module">${LOADER}</script>
+<script type="application/json" id="studio-data">${data}</script>
+<script type="module">${loader}</script>
 </body>
 </html>
 `;

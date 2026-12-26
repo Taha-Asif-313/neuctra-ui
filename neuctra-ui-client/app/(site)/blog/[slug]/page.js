@@ -58,7 +58,7 @@ export default async function BlogArticlePage({ params }) {
         },
       ]} />
 
-      <article className="mx-auto max-w-6xl px-4 sm:px-6">
+      <article className="mx-auto max-w-6xl px-4 md:px-8 xl:px-0">
         <Link href="/blog" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-secondary hover:text-primary">
           <ArrowLeft size={15} /> All articles
         </Link>

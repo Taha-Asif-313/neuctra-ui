@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, BookOpen, Bot, ChevronDown, CircleUser, Cloud, Info, Mail, Menu, Moon, Newspaper, Plug, Sun, Terminal, X } from "lucide-react";
+import { ArrowRight, BookOpen, Bot, ChevronDown, CircleUser, Cloud, Component, Info, LayoutTemplate, Mail, Menu, Moon, Newspaper, PanelsTopLeft, Plug, Sun, Terminal, X } from "lucide-react";
+import Logo from "@/components/Logo";
 import { useTheme } from "@/contexts/ThemeContext";
 
 // At most five top-level entries; everything else lives in a dropdown.
@@ -16,6 +17,14 @@ const NAV = [
       { label: "Local MCP", href: "/docs/mcp", icon: Plug, description: "Run the MCP server on your machine" },
       { label: "Remote MCP", href: "/docs/mcp-http", icon: Cloud, description: "Connect to the hosted MCP server" },
       { label: "CLI", href: "/docs/cli", icon: Terminal, description: "Set up the theme from the terminal" },
+    ],
+  },
+  {
+    label: "Browse",
+    items: [
+      { label: "Blocks", href: "/blocks", icon: Component, description: "Page sections with live previews and code" },
+      { label: "Templates", href: "/templates", icon: PanelsTopLeft, description: "Complete websites, ready to rename" },
+      { label: "Layouts", href: "/layouts", icon: LayoutTemplate, description: "Dashboards, apps and page structures" },
     ],
   },
   { label: "Studio", href: "/studio" },
@@ -128,9 +137,9 @@ export default function Navbar() {
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 border-b text-foreground transition-colors duration-300 ${mobileOpen ? "border-border bg-background" : scrolled ? "border-border bg-background/85 backdrop-blur-md" : "border-transparent bg-transparent"}`}>
-      <nav aria-label="Main" className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto] items-center gap-6 px-4 md:px-8 lg:grid-cols-[1fr_auto_1fr] lg:px-0">
+      <nav aria-label="Main" className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto] items-center gap-6 px-4 md:px-8 lg:grid-cols-[1fr_auto_1fr] xl:px-0">
         <Link href="/" onClick={closeMobile} className={`flex items-center gap-2 justify-self-start rounded-md ${focusRing}`}>
-          <img src="/logo.png" width={36} height={36} className="size-9 invert hue-rotate-180 dark:invert-0 dark:hue-rotate-0" alt="" />
+          <Logo className="h-4" />
           <span className="text-base font-bold tracking-tight">
             Neuctra <span className="text-primary">UI</span>
           </span>

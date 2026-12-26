@@ -87,11 +87,17 @@ test("sign up, verify, create a key, then use the hosted MCP", async () => {
     const usage = await call("GET", "/auth/me");
     assert.equal(usage.body.usage.used, 2, "only tools/call counts, not tools/list");
 
+    const history = await call("GET", "/usage");
+    const today = new Date().toISOString().slice(0, 10);
+    assert.deepEqual(history.body.mcp, { months: [{ month: today.slice(0, 7), count: 2 }], days: [{ date: today, count: 2 }] });
+    assert.deepEqual(history.body.studio, { months: [], days: [] });
+
     assert.equal((await call("DELETE", `/keys/${created.body.record.id}`)).status, 200);
     assert.equal((await mcp(key, { method: "tools/list" })).status, 401, "revoked key stops working");
 
     await call("POST", "/auth/logout");
     assert.equal((await call("GET", "/auth/me")).body.user, null, "signed out");
+    assert.equal((await call("GET", "/usage")).status, 401, "usage needs a session");
     assert.equal((await call("POST", "/auth/login", { email: "ada@example.com", password: "wrong password" })).status, 401);
     assert.equal((await call("POST", "/auth/login", { email: "ada@example.com", password: "correct horse" })).status, 200);
   } finally {

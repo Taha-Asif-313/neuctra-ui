@@ -60,7 +60,7 @@ export default function LiveShowcase() {
       <section
         id="try"
         aria-labelledby="live-components-heading"
-        className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8"
+        className="relative z-10 mx-auto max-w-6xl px-4 md:px-8 xl:px-0 py-20 sm:py-28"
       >
         <SectionHeading
           id="live-components-heading"

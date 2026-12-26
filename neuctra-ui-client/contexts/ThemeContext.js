@@ -12,16 +12,7 @@ export const ThemeProvider = ({ children }) => {
   // state to match, and re-checks storage in case it changed between paint
   // and mount (e.g. hydration on a slow connection).
   useEffect(() => {
-    const saved = localStorage.getItem("theme");
-
-    if (saved) {
-      setIsDark(saved === "dark");
-    } else {
-      const systemDark = window.matchMedia(
-        "(prefers-color-scheme: dark)",
-      ).matches;
-      setIsDark(systemDark);
-    }
+    setIsDark(localStorage.getItem("theme") === "dark");
   }, []);
 
   const applyTheme = (dark) => {

@@ -76,23 +76,35 @@ export function createAccounts(authix) {
     return (await usageRecord(userId, currentMonth(), category))?.count ?? 0;
   }
 
+  /** The last six months, and each day of this month. Months from before days were counted have a total only. */
+  async function usageHistory(userId, category = USAGE.mcp) {
+    const { data = [] } = await authix.getUserData({ userId, category, limit: 6 });
+    const days = data.find((item) => item.month === currentMonth())?.days ?? {};
+    return {
+      months: data.map(({ month, count }) => ({ month, count })).sort((a, b) => a.month.localeCompare(b.month)),
+      days: Object.entries(days).map(([date, count]) => ({ date, count })).sort((a, b) => a.date.localeCompare(b.date)),
+    };
+  }
+
   /** Counts one use this month. Returns false, counting nothing, once the limit is reached. */
   async function useCall(userId, limit, category = USAGE.mcp) {
     const month = currentMonth();
+    const today = new Date().toISOString().slice(0, 10);
     const record = await usageRecord(userId, month, category);
     const count = record?.count ?? 0;
     if (!withinLimit(count, limit)) return false;
     if (!record) {
-      await authix.addUserData({ userId, dataCategory: category, data: { month, count: 1 } });
+      await authix.addUserData({ userId, dataCategory: category, data: { month, count: 1, days: { [today]: 1 } } });
       return true;
     }
+    const days = { ...record.days, [today]: (record.days?.[today] ?? 0) + 1 };
     // shortcut: a lost race (409) drops one count instead of retrying, so heavy parallel
     // use can slightly undercount; move to an atomic counter if limits must be exact.
-    await authix.updateUserData({ userId, dataId: record.id, data: { month, count: count + 1 }, version: record.version }).catch((error) => {
+    await authix.updateUserData({ userId, dataId: record.id, data: { month, count: count + 1, days }, version: record.version }).catch((error) => {
       if (error?.status !== 409) throw error;
     });
     return true;
   }
 
-  return { profile, listKeys, createKey, revokeKey, resolveKey, getUsage, useCall };
+  return { profile, listKeys, createKey, revokeKey, resolveKey, getUsage, usageHistory, useCall };
 }

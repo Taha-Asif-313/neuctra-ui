@@ -1,8 +1,8 @@
 // Builds data/landing-patterns.json, the source code served by the
 // neuctra-ui-design tool (landing signatures). The tool has to work on Cloudflare Workers,
 // which cannot read files at runtime, so the code ships as JSON. The real
-// landing page stays the single source of truth; patterns/ holds the portable
-// components that page does not use.
+// landing page stays the single source of truth; components/patterns/ holds the
+// portable components that page does not use (shown in the site's Blocks gallery).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const site = path.resolve(root, "..", "neuctra-ui-client");
 const fromSite = (file) => path.join(site, file);
-const fromPatterns = (file) => path.join(root, "patterns", file);
+const fromPatterns = (file) => fromSite(`components/patterns/${file}`);
 
 const FOUNDATION = {
   "MotionPreference.jsx": fromSite("components/patterns/MotionPreference.js"),

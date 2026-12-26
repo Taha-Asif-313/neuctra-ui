@@ -4,7 +4,7 @@ import Link from "next/link";
 const Footer = () => {
   return (
     <footer className="border-t border-border bg-background text-secondary">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-center sm:gap-4 md:flex-row md:text-left">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-center sm:gap-4 md:px-8 xl:px-0 md:flex-row md:text-left">
         {/* Copyright */}
         <p className="text-muted-foreground text-sm">
           &copy; {new Date().getFullYear()} Neuctra UI. All rights reserved.

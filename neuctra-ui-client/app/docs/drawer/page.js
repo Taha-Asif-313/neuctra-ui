@@ -277,7 +277,7 @@ const [open, setOpen] = useState(false);
 
       <button
         onClick={close}
-        className="px-4 py-2 rounded bg-primary text-white hover:opacity-90"
+        className="px-4 py-2 rounded bg-primary text-primary-foreground hover:opacity-90"
       >
         Close Drawer
       </button>

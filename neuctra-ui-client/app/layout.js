@@ -77,7 +77,8 @@ export default function RootLayout({ children }) {
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', '${GA_MEASUREMENT_ID}');
+            // Gallery previews run inside frames; they are not page views.
+            if (!location.pathname.startsWith('/preview/')) gtag('config', '${GA_MEASUREMENT_ID}');
           `}
         </Script>
       </body>

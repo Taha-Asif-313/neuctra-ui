@@ -3,13 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MotionConfig } from "framer-motion";
+import { flushSync } from "react-dom";
 import { Badge, Button, ChatMessage, ResizableHandle, ResizablePanel, ResizablePanelGroup, Spinner, ToggleGroup } from "@neuctra/ui";
-import { ArrowLeft, Download, MessagesSquare, Palette, Save, Undo2, Wand2 } from "lucide-react";
+import { ArrowLeft, Blocks, Download, MessagesSquare, Palette, Pause, Play, Save, Undo2, Wand2 } from "lucide-react";
 import FormError from "@/components/account/FormError";
-import PromptHero from "@/components/studio/PromptHero";
+import { useMotionPreference } from "@/components/patterns/MotionPreference";
+import BuildPanel from "@/components/studio/builder/BuildPanel";
+import StartScreen from "@/components/studio/builder/StartScreen";
+import { useBuilder, useLibrary } from "@/components/studio/builder/useBuilder";
+import PromptHero, { sketchWords } from "@/components/studio/PromptHero";
 import { ChatPanel, DesignPanel, EDIT_STAGES, KIND_INFO, PreviewStage, WorkingMessage, useStage } from "@/components/studio/StudioControls";
+import { SOLID_TOGGLE } from "@/lib/studio/theme";
 import { api } from "@/lib/account-api";
+import { blankSpec, fromStarter } from "@/lib/studio/builder";
 import { creditsLeft, hasStudio, isUnlimited, isUsedUp } from "@/lib/limits";
 import { downloadProject, kindOf } from "@/lib/studio/download";
 import { planProject, routeEdit, studioCall, usingOwnKey, writeSections } from "@/lib/studio/pipeline";
@@ -38,39 +44,51 @@ function readyText(spec) {
 
 function CreditsBadge({ credits }) {
   const left = creditsLeft(credits);
-  return <Badge text={isUnlimited(credits.limit) ? "Unlimited credits" : `${left} of ${credits.limit} credits`} variant={left === 0 ? "outline" : "soft"} size="sm" />;
+  return <Badge text={isUnlimited(credits.limit) ? "Unlimited credits" : `${left} of ${credits.limit} credits`} variant={left === 0 ? "outline" : "solid"} size="sm" />;
 }
 
 function TopBar({ children, onBack }) {
+  const { paused, reduced, toggle } = useMotionPreference();
+  const label = paused ? "Play animations" : "Pause animations";
   return (
-    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/80 px-3 backdrop-blur sm:gap-3 sm:px-4">
+    <header className="[view-transition-name:studio-bar] sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-3 sm:gap-3 sm:px-4">
       <Link
         href={BACK}
         onClick={onBack}
-        className="flex h-9 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-secondary transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
+        className="flex h-9 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-secondary transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
       >
         <ArrowLeft size={16} aria-hidden="true" />
         <span className="hidden sm:inline">Websites</span>
       </Link>
       <span aria-hidden="true" className="h-6 w-px bg-border" />
-      <span aria-hidden="true" className="hidden size-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/60 text-primary-foreground sm:flex">
+      <span aria-hidden="true" className="hidden size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground sm:flex">
         <Wand2 size={14} />
       </span>
       {children}
+      {!reduced && (
+        <button type="button" onClick={toggle} aria-label={label} title={label} className="flex size-9 shrink-0 items-center justify-center rounded-md text-secondary transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
+          {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
+        </button>
+      )}
     </header>
   );
 }
 
 export default function StudioPage() {
   const router = useRouter();
-  const [phase, setPhase] = useState("loading"); // loading | brief | generating | editor | error
+  const [phase, setPhase] = useState("loading"); // loading | start | brief | generating | editor | error
   const [route, setRoute] = useState(null);
+  // Moves to another step with a view transition: elements that share a view-transition-name in both steps morph into each other.
+  const changePhase = (next) => {
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setPhase(next);
+    document.startViewTransition(() => flushSync(() => setPhase(next))).ready.catch(() => {}); // skipped (hidden tab, a newer step): the step still changes
+  };
   const [site, setSite] = useState(null); // { id?, name, spec }
   const [brief, setBrief] = useState(EMPTY_BRIEF);
   const [credits, setCredits] = useState({ used: 0, limit: 0 });
   const [past, setPast] = useState([]); // earlier specs, for undo
   const [messages, setMessages] = useState([]);
-  const [tab, setTab] = useState("chat");
+  const [tab, setTab] = useState("chat"); // build | chat | design
   const [flash, setFlash] = useState(0);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -91,7 +109,7 @@ export default function StudioPage() {
 
   // The site to open lives in the hash: #new or #<siteId>.
   useEffect(() => {
-    const read = () => setRoute(window.location.hash.slice(1) || null);
+    const read = () => setRoute(window.location.hash.slice(1));
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
@@ -113,11 +131,12 @@ export default function StudioPage() {
         setDirty(false);
         if (loaded) {
           setSite(loaded.site);
-          setMessages([message("assistant", `Welcome back to ${loaded.site.name}. Tell me what to change, or open Design to switch colours and styles for free.`, { snapshot: loaded.site.spec })]);
+          setMessages([message("assistant", `Welcome back to ${loaded.site.name}. Tell me what to change, or open Build and Design to change it yourself for free.`, { snapshot: loaded.site.spec })]);
+          setTab(loaded.site.spec.format === "html" ? "build" : "chat");
           setPhase("editor");
         } else {
           setSite(null);
-          setPhase("brief");
+          setPhase("start");
         }
       } catch (err) {
         if (cancelled) return;
@@ -169,14 +188,21 @@ export default function StudioPage() {
   }, [dirty, phase, save]);
 
   // Reads the ref, not a render's copy, so a reply that lands after other changes still applies to the latest site.
-  const changeSpec = useCallback((spec) => {
+  // merge: small changes with the same name in a row (typing, dragging a colour) are one undo step.
+  const lastMerge = useRef({ name: null, at: 0 });
+  const changeSpec = useCallback((spec, { merge = null } = {}) => {
     const current = siteRef.current;
-    setPast((items) => [...items, current.spec].slice(-MAX_UNDO));
-    setSite({ ...current, spec });
+    const same = merge && lastMerge.current.name === merge && Date.now() - lastMerge.current.at < 1500;
+    lastMerge.current = { name: merge, at: Date.now() };
+    if (!same) setPast((items) => [...items, current.spec].slice(-MAX_UNDO));
+    // Set at once, not after the render: two changes in one moment must both count.
+    siteRef.current = { ...current, spec };
+    setSite(siteRef.current);
     setDirty(true);
     setStatus("");
   }, []);
   const undo = () => {
+    lastMerge.current = { name: null, at: 0 };
     setSite({ ...site, spec: past.at(-1) });
     setPast((items) => items.slice(0, -1));
     setDirty(true);
@@ -185,6 +211,20 @@ export default function StudioPage() {
   const confirmLeave = (event) => {
     if (dirty && !window.confirm("Leave without saving your changes?")) event.preventDefault();
   };
+
+  const handMade = site?.spec?.format === "html";
+  const [library, retryLibrary] = useLibrary(phase === "start" || handMade);
+  const builder = useBuilder({ spec: handMade ? site.spec : null, changeSpec, busy });
+
+  // Building by hand starts from a blank page or a ready-made one, and never uses a credit.
+  function startByHand(spec) {
+    setSite({ name: spec.title, spec });
+    setMessages([message("assistant", "You are building this by hand. Ask me here whenever you want something written, added or changed for you.")]);
+    setPast([]);
+    setTab("build");
+    setDirty(spec.sections.length > 1);
+    changePhase("editor");
+  }
 
   const ownKey = usingOwnKey();
   const onWait = (wait) => setBuild((value) => (value ? { ...value, wait } : value));
@@ -209,30 +249,30 @@ export default function StudioPage() {
     setError("");
     const kind = brief.kind || "site";
     if (kind !== "architecture") return generateHtml(kind, payload);
-    setPhase("generating");
+    changePhase("generating");
     try {
       const { spec, credits: balance } = await studioCall("/studio/generate", { brief: payload, kind });
       const created = { name: brief.name, spec };
       setCredits(balance);
       setSite(created);
       setMessages([message("user", brief.offer), message("assistant", readyText(spec), { snapshot: spec })]);
-      setPhase("editor");
+      changePhase("editor");
       save(created); // the credit is spent, so keep the result straight away
     } catch (err) {
       setError(err.message);
-      setPhase("brief"); // the brief is kept as typed
+      changePhase("brief"); // the brief is kept as typed
     }
   }
 
   // Websites and apps: the plan (1 credit, or the user's own key), then one call per section.
   async function generateHtml(kind, payload) {
-    setPhase("generating");
+    changePhase("generating");
     let planned;
     try {
       planned = await planProject(kind, payload, { onWait: (wait) => setStatus(wait ? `Waiting ${wait}s for the free AI…` : "") });
     } catch (err) {
       setError(err.message);
-      setPhase("brief");
+      changePhase("brief");
       return;
     } finally {
       setStatus("");
@@ -243,7 +283,7 @@ export default function StudioPage() {
     setCredits(balance);
     setSite(created);
     setMessages([message("user", payload.offer), message("assistant", planText(spec), { plan: spec, build: true })]);
-    setPhase("editor");
+    changePhase("editor");
     save(created); // the credit is spent, so keep the plan straight away
   }
 
@@ -321,10 +361,30 @@ export default function StudioPage() {
     );
   }
 
+  // A new project starts on black in either theme; the editor follows the site theme.
+  if (phase === "start") {
+    return (
+      <div className="dark flex h-dvh flex-col overflow-hidden bg-background text-foreground [color-scheme:dark]">
+        <TopBar>
+          <span className="truncate text-sm font-medium">New project</span>
+          <span className="ml-auto"><CreditsBadge credits={credits} /></span>
+        </TopBar>
+        <main className="flex min-h-0 flex-1 flex-col">
+          <StartScreen
+            library={library}
+            retry={retryLibrary}
+            onAI={() => changePhase("brief")}
+            onBuild={(kind) => startByHand(blankSpec(kind))}
+            onStarter={(starter) => startByHand({ ...fromStarter(starter, library), title: `My ${starter.title.toLowerCase()}` })}
+          />
+        </main>
+      </div>
+    );
+  }
+
   if (phase === "brief") {
     return (
-      <MotionConfig reducedMotion="user">
-        <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+        <div className="dark flex h-dvh flex-col overflow-hidden bg-background text-foreground [color-scheme:dark]">
           <TopBar>
             <span className="truncate text-sm font-medium">New project</span>
             <span className="ml-auto">
@@ -335,7 +395,6 @@ export default function StudioPage() {
             <PromptHero brief={brief} onChange={setBrief} onSubmit={generate} error={error} usedUp={isUsedUp(credits)} ownKey={ownKey} />
           </main>
         </div>
-      </MotionConfig>
     );
   }
 
@@ -344,7 +403,6 @@ export default function StudioPage() {
   const name = building ? brief.name : site.name;
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="flex min-h-dvh flex-col bg-background text-foreground lg:h-dvh">
         <TopBar onBack={building ? undefined : confirmLeave}>
           {building ? (
@@ -357,11 +415,12 @@ export default function StudioPage() {
                 value={site.name}
                 maxLength={80}
                 onChange={(event) => {
-                  setSite({ ...site, name: event.target.value });
+                  // Hand-made pages take their page title from the name.
+                  setSite({ ...site, name: event.target.value, ...(handMade && { spec: { ...site.spec, title: event.target.value.trim() || "Untitled" } }) });
                   setDirty(true);
                   setStatus("");
                 }}
-                className="h-9 min-w-0 max-w-64 flex-1 rounded-md bg-transparent px-2 text-sm font-semibold hover:bg-foreground/5 focus:bg-foreground/5 focus:outline-2 focus:outline-primary"
+                className="h-9 min-w-0 max-w-64 flex-1 rounded-md bg-transparent px-2 text-sm font-semibold hover:bg-muted focus:bg-muted focus:outline-2 focus:outline-primary"
               />
               <span aria-live="polite" className="hidden whitespace-nowrap text-xs text-secondary md:inline">
                 {saving ? "Saving…" : dirty ? "Unsaved changes" : status}
@@ -389,16 +448,17 @@ export default function StudioPage() {
         {/* Resizable on desktop; below lg the panels stack in normal page flow with the preview first. */}
         <ResizablePanelGroup className="min-h-0 flex-1 max-lg:h-auto max-lg:flex-col max-lg:overflow-visible">
           <ResizablePanel defaultSize={30} minSize={22} maxSize={55} className="max-lg:order-2 max-lg:flex-none! max-lg:overflow-visible">
-          <aside aria-label="Studio assistant" className="flex h-full min-h-[28rem] flex-col border-t border-border bg-background lg:min-h-0 lg:border-t-0">
+          <aside aria-label="Studio assistant" className="[view-transition-name:studio-chat] flex h-full min-h-[28rem] flex-col border-t border-border bg-background lg:min-h-0 lg:border-t-0">
             <div className="shrink-0 border-b border-border p-3">
               <ToggleGroup
+                itemClassName={SOLID_TOGGLE}
                 aria-label="Panel"
                 size="sm"
                 fullWidth
                 value={tab}
                 onChange={(value) => value && setTab(value)}
                 disabled={building}
-                options={[{ value: "chat", label: "Chat", icon: <MessagesSquare size={15} aria-hidden="true" /> }, { value: "design", label: "Design", icon: <Palette size={15} aria-hidden="true" /> }]}
+                options={[...(handMade ? [{ value: "build", label: "Build", icon: <Blocks size={15} aria-hidden="true" /> }] : []), { value: "chat", label: "Chat", icon: <MessagesSquare size={15} aria-hidden="true" /> }, { value: "design", label: "Design", icon: <Palette size={15} aria-hidden="true" /> }]}
               />
             </div>
             {error && (
@@ -413,7 +473,20 @@ export default function StudioPage() {
                 </ChatMessage>
                 <WorkingMessage title={status || (kind === "architecture" ? `Designing ${brief.name || `your ${info.noun}`}. This takes about 20 seconds.` : `Planning ${brief.name || `your ${info.noun}`}: choosing the ${kind === "app" ? "screens" : "sections"}, the look and the layouts.`)} stages={info.stages} stage={buildStage} />
               </div>
-            ) : tab === "chat" ? (
+            ) : tab === "build" && handMade ? (
+              <BuildPanel
+                builder={builder}
+                spec={site.spec}
+                library={library}
+                retry={retryLibrary}
+                busy={busy}
+                canAsk={ownKey || !isUsedUp(credits)}
+                onAsk={(text) => {
+                  setTab("chat");
+                  sendEdit(text);
+                }}
+              />
+            ) : tab !== "design" ? (
               <ChatPanel
                 kind={kind}
                 messages={messages}
@@ -440,12 +513,11 @@ export default function StudioPage() {
           <ResizableHandle withHandle aria-label="Resize assistant panel" className="max-lg:hidden" />
 
           <ResizablePanel className="max-lg:order-1 max-lg:flex-none!">
-          <main className="h-[70dvh] min-w-0 bg-foreground/3 p-3 sm:p-5 lg:h-full">
-            <PreviewStage spec={site?.spec} kind={kind} name={name} building={building} stage={buildStage} busy={busy} flash={flash} progress={buildTitle} />
+          <main className="[view-transition-name:studio-canvas] h-[70dvh] min-w-0 bg-muted p-3 dark:bg-background sm:p-5 lg:h-full">
+            <PreviewStage spec={site?.spec} kind={kind} name={name} building={building} words={building ? sketchWords(brief, kind) : undefined} busy={busy} flash={flash} progress={buildTitle} builder={builder} />
           </main>
           </ResizablePanel>
         </ResizablePanelGroup>
       </div>
-    </MotionConfig>
   );
 }

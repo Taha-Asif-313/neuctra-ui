@@ -9,7 +9,7 @@ export default function HomeFaq({ faqs }) {
   return (
     <section
       aria-labelledby="home-faq-heading"
-      className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16 lg:px-8"
+      className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:py-28 md:px-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16 xl:px-0"
     >
       <div className="lg:sticky lg:top-28 lg:self-start">
         <SectionHeading

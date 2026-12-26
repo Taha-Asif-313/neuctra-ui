@@ -15,15 +15,17 @@ const STORAGE_KEY = "neuctra-motion";
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 
 // In memory first, so the toggle still works when storage is blocked.
-let storedPaused = null;
+// undefined: not read yet. null: the visitor has not chosen, so the page's default applies.
+let storedPaused;
 const pauseListeners = new Set();
 
 function readPaused() {
-  if (storedPaused === null) {
+  if (storedPaused === undefined) {
     try {
-      storedPaused = localStorage.getItem(STORAGE_KEY) === "paused";
+      const saved = localStorage.getItem(STORAGE_KEY);
+      storedPaused = saved && saved === "paused";
     } catch {
-      storedPaused = false;
+      storedPaused = null;
     }
   }
   return storedPaused;
@@ -34,8 +36,8 @@ function subscribePaused(listener) {
   return () => pauseListeners.delete(listener);
 }
 
-function togglePaused() {
-  storedPaused = !readPaused();
+function setPaused(paused) {
+  storedPaused = paused;
   try {
     localStorage.setItem(STORAGE_KEY, storedPaused ? "paused" : "running");
   } catch {
@@ -52,6 +54,7 @@ function subscribeReduced(listener) {
 
 const readReduced = () => window.matchMedia(REDUCED_QUERY).matches;
 const onServer = () => false;
+const noChoice = () => null;
 
 const MotionPreferenceContext = createContext({
   paused: false,
@@ -59,31 +62,33 @@ const MotionPreferenceContext = createContext({
   toggle: () => {},
 });
 
-export function MotionPreferenceProvider({ children }) {
-  const paused = useSyncExternalStore(subscribePaused, readPaused, onServer);
+/** `app` is for screens with their own pause control in the top bar. They hold still until the user presses play, unless `startPaused` is false. */
+export function MotionPreferenceProvider({ children, app = false, startPaused = app }) {
+  const paused = useSyncExternalStore(subscribePaused, readPaused, noChoice) ?? startPaused;
   const reduced = useSyncExternalStore(subscribeReduced, readReduced, onServer);
 
   // CSS loops are paused from one attribute, so they never re-render React.
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.motion = paused ? "paused" : "running";
+    // "still" stops only decoration: an app needs its spinners and drawers to keep moving.
+    root.dataset.motion = !paused ? "running" : app ? "still" : "paused";
     return () => {
       delete root.dataset.motion;
     };
-  }, [paused]);
+  }, [paused, app]);
 
   const value = useMemo(
-    () => ({ paused, reduced, toggle: togglePaused }),
+    () => ({ paused, reduced, toggle: () => setPaused(!paused) }),
     [paused, reduced],
   );
 
   return (
     <MotionPreferenceContext.Provider value={value}>
       <MotionConfig reducedMotion="user">{children}</MotionConfig>
-      {!reduced && (
+      {!app && !reduced && (
         <button
           type="button"
-          onClick={togglePaused}
+          onClick={value.toggle}
           aria-pressed={paused}
           aria-label={paused ? "Play animations" : "Pause animations"}
           title={paused ? "Play animations" : "Pause animations"}

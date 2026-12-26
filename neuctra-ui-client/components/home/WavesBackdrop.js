@@ -16,10 +16,13 @@ export default function WavesBackdrop({ className = "", waveMask, aurora = true 
   const ref = useRef(null);
   const inView = useInView(ref);
   // Static glow until the first interaction, so WebGL never slows page load.
-  const lite = useLiteEffects() || !useEngaged();
+  // Two lines on purpose: `||` between hook calls would skip the second one.
+  const still = useLiteEffects();
+  const engaged = useEngaged();
+  const lite = still || !engaged;
   const isDark = useIsDark();
   // Waves draws on a canvas, so it needs a real colour, not a CSS variable.
-  const primary = useThemeColor("--primary", "#00c214");
+  const primary = useThemeColor("--primary", "#f25c0a");
 
   return (
     <div ref={ref} aria-hidden="true" className={`pointer-events-none absolute inset-0 -z-10 ${className}`}>

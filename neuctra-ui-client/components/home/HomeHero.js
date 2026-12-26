@@ -17,7 +17,7 @@ export default function HomeHero({ facts }) {
   const still = useLiteEffects();
   const engaged = useEngaged();
   // Canvas effects need real colours; these fallbacks only show before the theme is read.
-  const primary = useThemeColor("--primary", "#00c214");
+  const primary = useThemeColor("--primary", "#f25c0a");
   const foreground = useThemeColor("--foreground", "#fafafa");
 
   const stats = [
@@ -35,7 +35,7 @@ export default function HomeHero({ facts }) {
       <WavesBackdrop waveMask="[mask-image:linear-gradient(to_bottom,transparent,black_35%,black_70%,transparent)]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-background" />
 
-      <div className="mx-auto max-w-5xl px-4 pb-24 pt-28 text-center sm:px-6 sm:pt-36 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 md:px-8 xl:px-0 pb-24 pt-28 text-center sm:pt-36">
         <Badge
           text="Free & MIT · React + Tailwind CSS v4"
           variant="outline"

@@ -106,7 +106,7 @@ function MessToOrder() {
       <div ref={ref} className="relative mx-auto aspect-[600/334] w-full max-w-2xl">
         <img
           src="/assets/untangle-before.webp"
-          alt="Interface panels tangled in wires, turning neat and green as you scroll."
+          alt="Interface panels joined by wires, turning from grey to one orange accent as you scroll."
           width="600"
           height="334"
           loading="lazy"

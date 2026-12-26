@@ -52,16 +52,15 @@ button {
 ========================= */
 :root,
 .light {
-  /* Darker green than dark mode so text-primary keeps 4.5:1 on the background and on primary/10 tints. */
-  --primary: #00780d;
+  --primary: #f25c0a;
   --primary-foreground: #ffffff;
 
   --background: #ffffff;
   --foreground: #09090b;
-  --secondary: #3f3f46;
+  --secondary: #18181b;
 
   --muted: #f4f4f5;
-  --muted-foreground: #71717a;
+  --muted-foreground: #27272a;
 
   --accent: #f4f4f5;
   --accent-foreground: #09090b;
@@ -93,7 +92,7 @@ button {
    DARK THEME (pure black)
 ========================= */
 .dark {
-  --primary: #00c214;
+  --primary: #f25c0a;
   --primary-foreground: #ffffff;
 
   --background: #000000;
@@ -129,10 +128,9 @@ button {
   --info-foreground: #eff6ff;
 }
 
-/* System preference is applied in JS (see components/ThemeScript.jsx +
-   contexts/ThemeContext.jsx, which set the .dark class), so a
-   prefers-color-scheme block here would fight the toggle: a dark-OS user
-   switching to light kept getting dark tokens. */
+/* Light is the default whatever the device prefers. The .dark class is set only
+   from the saved choice (components/ThemeScript.js, contexts/ThemeContext.js),
+   so don't add a prefers-color-scheme block here. */
 
 /* NEUCTRA_THEME_END */
 
@@ -222,7 +220,10 @@ body {
 
 html[data-motion="paused"] *,
 html[data-motion="paused"] *::before,
-html[data-motion="paused"] *::after {
+html[data-motion="paused"] *::after,
+html[data-motion="still"] .aurora-layer,
+html[data-motion="still"] .aurora-layer::before,
+html[data-motion="still"] .aurora-layer::after {
   animation-play-state: paused !important;
 }
 
@@ -304,4 +305,15 @@ html[data-motion="paused"] *::after {
 @media (prefers-reduced-motion: reduce) {
   .auth-caret, .auth-pop, .auth-burst { animation: none; }
   .auth-burst { display: none; }
+}
+
+/* Dashboard: cards rise in one after another, progress lines grow from zero. */
+@keyframes dash-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes dash-grow { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="running"] .dash-enter > * { animation: dash-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .dash-enter > :nth-child(2) { animation-delay: 60ms !important; }
+  .dash-enter > :nth-child(3) { animation-delay: 120ms !important; }
+  .dash-enter > :nth-child(n + 4) { animation-delay: 180ms !important; }
+  html[data-motion="running"] .dash-grow { transform-origin: left; animation: dash-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 }

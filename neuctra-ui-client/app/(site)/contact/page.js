@@ -29,7 +29,7 @@ const contactOptions = [
 export default function ContactPage() {
   return (
     <div className="min-h-screen bg-background pb-20 pt-28 text-foreground">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 md:px-8 xl:px-0">
         <header className="max-w-4xl border-b border-border pb-10 sm:pb-14">
           <p className="mb-4 text-sm font-medium uppercase tracking-wider text-primary">
             Contact

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import Logo from "@/components/Logo";
 import WavesBackdrop from "@/components/home/WavesBackdrop";
 import { GlowingEffect } from "@/components/ui/glowing-effect";
 import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
@@ -23,7 +24,7 @@ const TABS = [
  */
 export default function AuthScreen({ mode, title, subtitle, children, footer, name = "", celebrate = false }) {
   const lite = useLiteEffects();
-  const spark = useThemeColor("--primary", "#00c214");
+  const spark = useThemeColor("--primary", "#f25c0a");
   const tabIndex = TABS.findIndex((tab) => tab.mode === mode);
 
   return (
@@ -33,7 +34,7 @@ export default function AuthScreen({ mode, title, subtitle, children, footer, na
       <main className="relative flex h-dvh flex-col overflow-hidden px-4 py-3 sm:px-8 sm:py-4 lg:px-10">
         <header className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-            <img src="/logo.png" width={32} height={32} className="size-8 invert hue-rotate-180 dark:invert-0 dark:hue-rotate-0" alt="" />
+            <Logo className="h-3.5" />
             <span className="text-base font-semibold tracking-tight">Neuctra UI</span>
           </Link>
           <Link href="/" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-3 py-1.5 text-xs text-secondary backdrop-blur transition-colors hover:border-primary/50 hover:text-foreground">

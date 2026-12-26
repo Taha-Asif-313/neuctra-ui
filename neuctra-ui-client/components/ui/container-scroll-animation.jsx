@@ -24,7 +24,7 @@ export const ContainerScroll = ({
   }, []);
 
   const scaleDimensions = () => {
-    return isMobile ? [0.7, 0.9] : [1.05, 1];
+    return isMobile ? [0.7, 0.9] : [0.9, 1];
   };
 
   const rotate = useTransform(scrollYProgress, [0, 1], [20, 0]);
@@ -33,7 +33,7 @@ export const ContainerScroll = ({
 
   return (
     <div
-      className="h-[46rem] md:h-[60rem] flex items-center justify-center relative p-2 md:p-20"
+      className="h-[46rem] md:h-[60rem] flex items-center justify-center relative p-2 md:px-8 md:py-20 xl:px-0"
       ref={containerRef}
     >
       <div
@@ -78,7 +78,7 @@ export const Card = ({
         rotateX: rotate,
         scale,
       }}
-      className="max-w-5xl -mt-12 mx-auto w-full border-4 border-border p-2 md:p-6 bg-card rounded-[30px]"
+      className="max-w-6xl -mt-12 mx-auto w-full border-4 border-border p-2 md:p-6 bg-card rounded-[30px]"
     >
       <div className=" h-full w-full  overflow-hidden rounded-2xl bg-background md:rounded-2xl md:p-4 ">
         {children}

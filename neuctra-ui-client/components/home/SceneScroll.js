@@ -7,19 +7,19 @@ import LazyImage from "@/components/home/LazyImage";
 const SCENES = [
   {
     src: "/assets/scene-components.webp",
-    alt: "Switches, inputs, buttons, a checkbox and a slider floating as separate dark glass pieces.",
+    alt: "Switches, inputs, buttons, a checkbox and a slider floating as separate dark pieces.",
     title: "Start from real components",
     text: "Buttons, inputs, switches and sliders that already share one theme and one set of tokens.",
   },
   {
     src: "/assets/scene-assemble.webp",
-    alt: "The same pieces wired into a single page layout by glowing green lines.",
+    alt: "The same pieces wired into a single page layout by orange lines.",
     title: "Assemble them into a page",
     text: "Compose layouts from those pieces. The MCP plans each section with props that exist.",
   },
   {
     src: "/assets/scene-flow.webp",
-    alt: "Several app screens connected to each other by glowing green paths.",
+    alt: "Several app screens connected to each other by orange paths.",
     title: "Connect every screen",
     text: "Pages link into one product, and a single token change still reaches all of them.",
   },
@@ -44,7 +44,7 @@ export default function SceneScroll() {
   return (
     <section
       aria-labelledby="home-scenes-heading"
-      className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8"
+      className="mx-auto max-w-6xl px-4 md:px-8 xl:px-0 py-20 sm:py-28"
     >
       <SectionHeading
         id="home-scenes-heading"
@@ -66,7 +66,7 @@ export default function SceneScroll() {
                   active === index ? "lg:opacity-100" : "lg:opacity-75"
                 }`}
               >
-                {/* Dimmed steps keep AA contrast: 75% opacity, and a grey number instead of a faded green one. */}
+                {/* Dimmed steps keep AA contrast: 75% opacity, and a grey number instead of a faded orange one. */}
                 <span className={`font-mono text-xs text-primary ${active === index ? "" : "lg:text-secondary"}`}>0{index + 1}</span>
                 <h3 className="mt-2 text-balance text-2xl font-semibold text-foreground">{scene.title}</h3>
                 <p className="mt-3 max-w-md text-pretty leading-7 text-secondary">{scene.text}</p>

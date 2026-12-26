@@ -48,7 +48,7 @@ export default function AgentShowcase() {
       <FadeRule className="top-0" />
       <FadeRule className="bottom-0" />
       {still ? (
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 md:px-8 xl:px-0 py-20 sm:py-28">
           {heading}
           <div className="mt-12 rounded-3xl border-4 border-border bg-card p-2 md:p-4">
             <div className="rounded-2xl bg-background">
@@ -57,7 +57,7 @@ export default function AgentShowcase() {
           </div>
         </div>
       ) : (
-        <div className="-my-24 overflow-hidden">
+        <div className="-mt-24 -mb-8 overflow-hidden">
           <ContainerScroll titleComponent={<div className="mb-16 px-4">{heading}</div>}>
             <AgentScene />
           </ContainerScroll>

@@ -1,3 +1,4 @@
+import { MotionPreferenceProvider } from "@/components/patterns/MotionPreference";
 import { buildMetadata } from "@/lib/seo/buildMetadata";
 
 export const metadata = buildMetadata({
@@ -8,5 +9,9 @@ export const metadata = buildMetadata({
 });
 
 export default function StudioLayout({ children }) {
-  return children;
+  return (
+    <MotionPreferenceProvider app startPaused={false}>
+      {children}
+    </MotionPreferenceProvider>
+  );
 }

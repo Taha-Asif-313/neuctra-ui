@@ -32,6 +32,11 @@ const COMPONENTS = new Map(registry.components.filter((c) => !NOT_FOR_SECTIONS.h
 
 export const HTML_KINDS = ["site", "app"];
 const THEMES = ["light", "dark"];
+// The free look options. Keep in sync with neuctra-ui-client/lib/studio/theme.js.
+const TONES = ["plain", "warm", "cool", "brand"];
+const RADII = ["sharp", "soft", "round"];
+const FONTS = ["system", "inter", "poppins", "grotesk", "serif", "mono"];
+const MAX_PARTS = 24; // the builder's limit too (neuctra-ui-client/lib/studio/builder.js)
 
 const FACT_RULES = `- Use only facts the user gave. Never invent prices, numbers, years in business, awards, reviews, testimonials, client names or contact details.
 - Write like a person talking to a customer: plain, specific, warm. No buzzwords (cutting-edge, seamless, elevate, unlock, world-class, solutions, leverage, empower).`;
@@ -157,9 +162,12 @@ const PROPS = {
 };
 
 export function sectionMessages({ kind, facts, plan, section, code, change }) {
+  // Builder sections come from the Neuctra UI library, which freshly written ones do not use.
+  const used = [...new Set([...String(code ?? "").matchAll(/<([A-Z][A-Za-z0-9]*)[\s/>.]/g)].map((m) => m[1]))].filter((name) => COMPONENTS.has(name));
+  const kept = used.length ? `\nIt already uses these @neuctra/ui components; keep using them, with an import line: ${used.join(", ")}.` : "";
   const others = plan.sections.map((item) => `${item.id}: ${item.name}`).join(", ");
   const task = code
-    ? `Update this existing code for the change below. Keep everything else as it is.\nChange: ${fence(change)}\nCurrent code:\n${code}`
+    ? `Update this existing code for the change below. Keep everything else as it is, including photo addresses.${kept}\nChange: ${fence(change)}\nCurrent code:\n${code}`
     : `Write it now.`;
   return [
     { role: "system", content: CODE_RULES.replace("PROPS", kind === "app" ? "{ go }" : "") },
@@ -287,28 +295,39 @@ export function ticketAllows(secret, ticket, userId, id, now = Date.now()) {
 
 // ---------- The saved project ----------
 
+/** The look: only known options and a real hex colour ever reach the page's CSS. */
+function normalizeStyle(raw) {
+  const color = typeof raw?.color === "string" && /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color.toLowerCase() : "";
+  const extra = { color, tone: oneOf(raw?.tone, TONES, ""), radius: oneOf(raw?.radius, RADII, ""), font: oneOf(raw?.font, FONTS, "") };
+  return { accent: oneOf(raw?.accent, ACCENTS, "green"), theme: oneOf(raw?.theme, THEMES, "light"), ...Object.fromEntries(Object.entries(extra).filter(([, value]) => value)) };
+}
+
 /** A saved HTML-mode project, made safe: same shape as the plan, plus each part's code. */
 export function normalizeHtmlSpec(raw = {}) {
   const r = raw && typeof raw === "object" ? raw : {};
   const kind = oneOf(r.kind, HTML_KINDS, "site");
   const seen = new Set();
-  const sections = list(r.sections, kind === "app" ? 8 : 12, (item) => {
-    const section = normalizeItem(kind, seen)(item);
+  const sections = list(r.sections, MAX_PARTS, (item) => {
+    // A part whose name was cleared in the builder is kept, not dropped.
+    const section = item && typeof item === "object" ? normalizeItem(kind, seen)({ ...item, name: str(item.name, 40) || "Section" }) : null;
     if (!section) return null;
     const code = typeof item.code === "string" ? item.code.slice(0, 16_000) : "";
     const uses = {
       ui: list(item.uses?.ui, 30, (name) => (COMPONENTS.has(name) ? name : null)),
       icons: list(item.uses?.icons, 40, (name) => (identifier(name) ? name : null)),
     };
-    return { ...section, code, uses };
+    return { ...section, ...(kind === "app" && slug(item.screen) && { screen: slug(item.screen) }), code, uses };
   });
+  // A part belongs to a screen that exists; otherwise it becomes a screen itself.
+  const screens = new Set(sections.filter((item) => !item.screen).map((item) => item.id));
+  for (const item of sections) if (item.screen && !screens.has(item.screen)) delete item.screen;
   return {
     kind,
     format: "html",
     version: 1,
     title: str(r.title, 80) || "Untitled",
     summary: str(r.summary, 240),
-    style: { accent: oneOf(r.style?.accent, ACCENTS, "green"), theme: oneOf(r.style?.theme, THEMES, "light") },
+    style: normalizeStyle(r.style),
     design: str(r.design, 600),
     brief: r.brief && typeof r.brief === "object" ? r.brief : {},
     sections,

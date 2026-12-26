@@ -2,13 +2,11 @@
    Imported before the Neuctra theme block, so Neuctra colour tokens always win.
    Do not add :root or .dark colour tokens here. */
 
-/* Aceternity Aurora, recoloured from the theme. The stripes use the page
-   background, so the same layer works in light and dark. It moves with a
-   transform only (no blur filter, no fixed background), so it stays on the
-   compositor and costs almost nothing on low-end machines. */
+/* Aceternity Aurora, recoloured from the theme. Brand colour fading
+   to transparent, so the page shows through in light and dark. Don't mix in
+   other hues: orange with cyan turns into pale grey streaks. It moves with a
+   transform only, so it stays on the compositor. */
 .aurora-layer {
-  --aurora-stripes: repeating-linear-gradient(100deg, var(--background) 0%, var(--background) 7%, transparent 10%, transparent 12%, var(--background) 16%);
-  --aurora-colors: repeating-linear-gradient(100deg, var(--primary) 10%, color-mix(in oklab, var(--primary) 55%, #22d3ee) 15%, color-mix(in oklab, var(--primary) 50%, #a3e635) 20%, color-mix(in oklab, var(--primary) 60%, #14b8a6) 25%, var(--primary) 30%);
   position: absolute;
   inset: -40px 0 0;
   overflow: hidden;
@@ -22,9 +20,9 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 300%;
-  background-image: var(--aurora-stripes), var(--aurora-colors);
-  /* Tiles of 2x and 1x the hero width; moving two widths loops seamlessly. */
-  background-size: 66.666% 100%, 33.333% 100%;
+  background-image: repeating-linear-gradient(100deg, transparent 0%, transparent 7%, var(--primary) 10%, var(--primary) 12%, transparent 16%);
+  /* Each tile is 2x the hero width; moving two widths loops seamlessly. */
+  background-size: 66.666% 100%;
   /* The blur softens the stripe edges into glow. It sits on the moving layer
      itself, so the browser blurs once and then only slides the result. */
   filter: blur(18px);
@@ -40,4 +38,22 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .aurora-layer::after { animation: none; }
+}
+
+/* Studio: the panel someone picks grows into the next step (native View Transitions, see changePhase in app/studio/page.js).
+   Names: studio-bar stays put, studio-chat is the conversation, studio-canvas the thing being made. */
+::view-transition { pointer-events: none; }
+::view-transition-group(studio-bar),
+::view-transition-group(studio-chat),
+::view-transition-group(studio-canvas) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-group(studio-chat),
+::view-transition-group(studio-canvas) { overflow: clip; border-radius: 1rem; }
+::view-transition-old(studio-chat), ::view-transition-new(studio-chat),
+::view-transition-old(studio-canvas), ::view-transition-new(studio-canvas) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
 }

@@ -15,6 +15,9 @@ Disclaimer: https://ui.neuctra.com/disclaimer
 
 - [About](https://ui.neuctra.com/about)
 - [Contact](https://ui.neuctra.com/contact)
+- [Blocks: page sections with live previews and code](https://ui.neuctra.com/blocks)
+- [Templates: complete React websites](https://ui.neuctra.com/templates)
+- [Layouts: dashboards, apps, website pages and section grids](https://ui.neuctra.com/layouts)
 - [Build a React SaaS dashboard with reusable UI components](https://ui.neuctra.com/blog/react-saas-dashboard-components-cards-stats-tables)
 - [Set up dark mode in React with Tailwind CSS theme tokens](https://ui.neuctra.com/blog/react-tailwind-dark-mode-semantic-theme-tokens)
 - [Fix missing Tailwind CSS styles in a React component library](https://ui.neuctra.com/blog/tailwind-v4-react-component-library-styles)
@@ -53,7 +56,6 @@ Disclaimer: https://ui.neuctra.com/disclaimer
 - [Avatar](https://ui.neuctra.com/docs/avatar)
 - [Avatar Group](https://ui.neuctra.com/docs/avatar-group)
 - [Badge](https://ui.neuctra.com/docs/badge)
-- [Chip](https://ui.neuctra.com/docs/chip)
 - [Kbd](https://ui.neuctra.com/docs/kbd)
 
 ## Data Display
@@ -77,7 +79,6 @@ Disclaimer: https://ui.neuctra.com/disclaimer
 ## Overlay
 
 - [Modal](https://ui.neuctra.com/docs/modal)
-- [Drawer](https://ui.neuctra.com/docs/drawer)
 - [Dropdown](https://ui.neuctra.com/docs/dropdown)
 - [Tooltip](https://ui.neuctra.com/docs/tooltip)
 - [Popover](https://ui.neuctra.com/docs/popover)
@@ -87,7 +88,6 @@ Disclaimer: https://ui.neuctra.com/disclaimer
 - [Tabs](https://ui.neuctra.com/docs/tabs)
 - [Breadcrumb](https://ui.neuctra.com/docs/breadcrumb)
 - [Pagination](https://ui.neuctra.com/docs/pagination)
-- [Stepper](https://ui.neuctra.com/docs/stepper)
 
 ## Form Components
 
@@ -96,9 +96,7 @@ Disclaimer: https://ui.neuctra.com/disclaimer
 - [Select](https://ui.neuctra.com/docs/select)
 - [Checkbox](https://ui.neuctra.com/docs/checkbox)
 - [Radio](https://ui.neuctra.com/docs/radio)
-- [Switch](https://ui.neuctra.com/docs/switch)
 - [Button](https://ui.neuctra.com/docs/button)
-- [Icon Button](https://ui.neuctra.com/docs/icon-button)
 - [Slider](https://ui.neuctra.com/docs/slider)
 - [Number Input](https://ui.neuctra.com/docs/number-input)
 - [Rating](https://ui.neuctra.com/docs/rating)
@@ -116,38 +114,25 @@ Disclaimer: https://ui.neuctra.com/disclaimer
 - [App Shell](https://ui.neuctra.com/docs/app-shell)
 - [Sidebar](https://ui.neuctra.com/docs/sidebar)
 - [Alert Dialog](https://ui.neuctra.com/docs/alert-dialog)
-- [Context Menu](https://ui.neuctra.com/docs/context-menu)
-- [Loading Overlay](https://ui.neuctra.com/docs/loading-overlay)
 - [Error Boundary](https://ui.neuctra.com/docs/error-boundary)
 - [Onboarding Tour](https://ui.neuctra.com/docs/onboarding-tour)
-- [Announcement Bar](https://ui.neuctra.com/docs/announcement-bar)
 - [Skip Link](https://ui.neuctra.com/docs/skip-link)
 
 ## Advanced Data & Forms
 
-- [Data Table](https://ui.neuctra.com/docs/data-table)
-- [Date Range Picker](https://ui.neuctra.com/docs/date-range-picker)
 - [Filter Bar](https://ui.neuctra.com/docs/filter-bar)
-- [Combobox](https://ui.neuctra.com/docs/combobox)
-- [Range Slider](https://ui.neuctra.com/docs/range-slider)
 - [Wizard](https://ui.neuctra.com/docs/wizard)
 - [Notification Center](https://ui.neuctra.com/docs/notification-center)
 - [Sparkline](https://ui.neuctra.com/docs/sparkline)
-- [Bulk Action Bar](https://ui.neuctra.com/docs/bulk-action-bar)
-- [Hover Card](https://ui.neuctra.com/docs/hover-card)
 - [Code Block](https://ui.neuctra.com/docs/code-block)
 
 ## AI, Mobile & Content
 
 - [Chat Message](https://ui.neuctra.com/docs/chat-message)
 - [Virtual List](https://ui.neuctra.com/docs/virtual-list)
-- [Tree View](https://ui.neuctra.com/docs/tree-view)
 - [Table Of Contents](https://ui.neuctra.com/docs/table-of-contents)
 - [Scroll Area](https://ui.neuctra.com/docs/scroll-area)
 - [Color Picker](https://ui.neuctra.com/docs/color-picker)
-- [Date Time Picker](https://ui.neuctra.com/docs/date-time-picker)
-- [Time Range Picker](https://ui.neuctra.com/docs/time-range-picker)
-- [Action Sheet](https://ui.neuctra.com/docs/action-sheet)
 - [Bottom Navigation](https://ui.neuctra.com/docs/bottom-navigation)
 - [Swipe Actions](https://ui.neuctra.com/docs/swipe-actions)
 
@@ -164,7 +149,3 @@ Disclaimer: https://ui.neuctra.com/disclaimer
 - [Floating Toolbar](https://ui.neuctra.com/docs/floating-toolbar)
 - [Menubar](https://ui.neuctra.com/docs/menubar)
 - [Resizable Panel](https://ui.neuctra.com/docs/resizable-panel)
-
-## Utilities
-
-- [Copy Button](https://ui.neuctra.com/docs/copy-button)

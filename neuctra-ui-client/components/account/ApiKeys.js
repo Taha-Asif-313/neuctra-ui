@@ -1,10 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Callout, CodeBlock, CopyButton, EmptyState, Input, Spinner } from "@neuctra/ui";
-import { KeyRound } from "lucide-react";
+import { Button, CodeBlock, CopyButton, EmptyState, Input, Spinner } from "@neuctra/ui";
+import { KeyRound, Plus } from "lucide-react";
+import Panel from "@/components/dashboard/Panel";
+import ProgressLine from "@/components/dashboard/ProgressLine";
 import FormError from "@/components/account/FormError";
 import { api, MCP_URL } from "@/lib/account-api";
+import { MAX_KEYS } from "@/lib/limits";
+
+const PROMPT = "Design a landing page for my business with Neuctra UI.";
 
 const connectTabs = (key) => {
   const token = key || "YOUR_API_KEY";
@@ -54,64 +59,73 @@ export default function ApiKeys({ keys, reload, canCreate }) {
   const tabs = connectTabs(newKey);
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
-      <section aria-labelledby="keys-heading" className="rounded-2xl border border-border p-6">
-        <h2 id="keys-heading" className="text-lg font-semibold tracking-tight">Your keys</h2>
-        <p className="mt-1 text-sm leading-6 text-secondary">Each key connects one tool or machine. Anyone with a key uses your plan, so keep it secret.</p>
-        <div className="mt-6 space-y-6">
+    <div className="dash-enter grid gap-4 xl:grid-cols-2">
+      <Panel aria-labelledby="keys-heading">
+        <h2 id="keys-heading" className="text-sm font-semibold">Your keys</h2>
+        <p className="mt-1 text-xs leading-5 text-secondary">Use one key per tool or machine. Anyone with a key uses your plan, so keep it secret.</p>
+        <div className="mt-5 space-y-4">
+          {keys && <ProgressLine label="Keys" used={keys.length} limit={MAX_KEYS} />}
+          {canCreate && (
+            <form onSubmit={create} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <div className="flex-1">
+                <Input size="sm" id="key-name" name="name" label="New key name" placeholder="e.g. Work laptop" maxLength={60} />
+              </div>
+              <Button type="submit" size="xs" loading={creating} loadingText="Creating" iconBefore={<Plus size={14} aria-hidden="true" />}>Create key</Button>
+            </form>
+          )}
           <FormError error={error} />
 
           {newKey && (
-            <Callout type="success" variant="soft" title="Copy your new key now">
-              <p className="text-sm">It is shown only once. If you lose it, revoke it and create another.</p>
+            <div role="status" className="rounded-xl border border-primary p-4 ring-1 ring-primary">
+              <p className="text-sm font-medium">Copy your new key now</p>
+              <p className="mt-1 text-xs leading-5 text-secondary">It is shown only once. If you lose it, revoke it and create another.</p>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <code className="break-all rounded-md bg-foreground/5 px-3 py-2 font-mono text-sm">{newKey}</code>
+                <code className="min-w-0 flex-1 break-all rounded-md bg-muted px-3 py-2 font-mono text-xs">{newKey}</code>
                 <CopyButton value={newKey} label="Copy key" />
               </div>
-            </Callout>
+            </div>
           )}
 
           {keys === null ? (
             <Spinner size="sm" label="Loading keys" />
           ) : keys.length === 0 ? (
-            <EmptyState size="sm" icon={<KeyRound size={24} aria-hidden="true" />} title="No keys yet" description={canCreate ? "Create one to connect your AI tool." : "Verify your email to create keys."} />
+            <EmptyState size="sm" icon={<KeyRound size={24} aria-hidden="true" />} title="No keys yet" description={canCreate ? "Name your first key above to connect your AI tool." : "Verify your email to create keys."} />
           ) : (
-            <ul className="divide-y divide-border rounded-xl border border-border">
+            <ul className="space-y-2">
               {keys.map((key) => (
-                <li key={key.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-9 items-center justify-center rounded-lg bg-foreground/5 text-secondary">
-                      <KeyRound size={16} aria-hidden="true" />
-                    </span>
-                    <div>
-                      <p className="font-medium">{key.name}</p>
-                      <p className="font-mono text-xs text-secondary">{key.prefix}… · created {new Date(key.createdAt).toLocaleDateString()}</p>
-                    </div>
+                <li key={key.id} className="flex items-center gap-3 rounded-xl bg-muted px-3 py-2.5">
+                  <span className="hidden size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground sm:flex">
+                    <KeyRound size={14} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-medium">{key.name}</p>
+                    <p className="mt-0.5 text-[11px] text-secondary"><span className="block font-mono sm:mr-2 sm:inline">{key.prefix}…</span>Created {new Date(key.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</p>
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => revoke(key.id, key.name)}>Revoke</Button>
+                  <Button variant="outline" size="xs" aria-label={`Revoke ${key.name}`} onClick={() => revoke(key.id, key.name)}>Revoke</Button>
                 </li>
               ))}
             </ul>
           )}
-
-          {canCreate && (
-            <form onSubmit={create} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-              <div className="flex-1">
-                <Input id="key-name" name="name" label="New key name" placeholder="e.g. Work laptop" maxLength={60} />
-              </div>
-              <Button type="submit" loading={creating} loadingText="Creating">Create key</Button>
-            </form>
-          )}
         </div>
-      </section>
+      </Panel>
 
-      <section aria-labelledby="connect-heading" className="rounded-2xl border border-border p-6">
-        <h2 id="connect-heading" className="text-lg font-semibold tracking-tight">Connect your AI tool</h2>
-        <p className="mt-1 text-sm leading-6 text-secondary">Run this once. {newKey ? "Your new key is already filled in." : "Replace YOUR_API_KEY with a key."} Then ask your assistant to design a page with Neuctra UI.</p>
-        <div className="mt-6">
-          <CodeBlock code={tabs[0].code} tabs={tabs} copyable wrap size="sm" />
+      <Panel aria-labelledby="connect-heading">
+        <h2 id="connect-heading" className="text-sm font-semibold">Connect your AI tool</h2>
+        <p className="mt-1 text-xs leading-5 text-secondary">{newKey ? "Your new key is already filled in below." : "Replace YOUR_API_KEY with one of your keys."}</p>
+        <div className="mt-5 space-y-5">
+          <div>
+            <h3 className="mb-2 text-xs font-medium">Run or paste this once</h3>
+            <CodeBlock code={tabs[0].code} tabs={tabs} copyable wrap size="sm" />
+          </div>
+          <div>
+            <h3 className="mb-2 text-xs font-medium">Then ask your assistant</h3>
+            <div className="flex items-center gap-3 rounded-xl bg-muted py-1.5 pl-3 pr-1.5">
+              <p className="min-w-0 flex-1 text-xs leading-5">{PROMPT}</p>
+              <CopyButton value={PROMPT} />
+            </div>
+          </div>
         </div>
-      </section>
+      </Panel>
     </div>
   );
 }

@@ -9,10 +9,7 @@ import Script from "next/script";
 const THEME_INIT_SCRIPT = `
 (function () {
   try {
-    var stored = localStorage.getItem("theme");
-    var dark = stored
-      ? stored === "dark"
-      : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var dark = localStorage.getItem("theme") === "dark";
     document.documentElement.classList.toggle("dark", dark);
   } catch (e) {}
 })();

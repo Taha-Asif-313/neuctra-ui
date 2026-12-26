@@ -6,7 +6,7 @@ import { PLANS } from "@/lib/plans";
 export default function PricingPage() {
   return (
     <main className="min-h-screen bg-background pb-20 pt-28 text-foreground">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 md:px-8 xl:px-0">
         <header className="max-w-3xl">
           <p className="text-sm font-medium uppercase tracking-wider text-primary">Pricing</p>
           <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">Free to build with. Pro when your AI needs more.</h1>

@@ -37,10 +37,10 @@ const STEPS = [
 function BrowserFrame({ label, children }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border">
-      <div className="flex items-center gap-2 border-b border-border bg-foreground/5 px-4 py-2.5" aria-hidden="true">
-        <span className="size-2.5 rounded-full bg-foreground/20" />
-        <span className="size-2.5 rounded-full bg-foreground/20" />
-        <span className="size-2.5 rounded-full bg-foreground/20" />
+      <div className="flex items-center gap-2 border-b border-border bg-muted px-4 py-2.5" aria-hidden="true">
+        <span className="size-2.5 rounded-full bg-border" />
+        <span className="size-2.5 rounded-full bg-border" />
+        <span className="size-2.5 rounded-full bg-border" />
         <span className="ml-3 truncate rounded-md bg-background px-3 py-0.5 text-xs text-secondary">{label}</span>
       </div>
       {children}
@@ -53,37 +53,36 @@ export default function StudioTab({ account, credits, sites, reloadSites }) {
 
   if (!user.isVerified) {
     return (
-      <div className="rounded-2xl border border-border p-10 text-center">
+      <div className="rounded-2xl border border-border p-6 text-center sm:p-10">
         <MailCheck size={28} aria-hidden="true" className="mx-auto text-primary" />
-        <h2 className="mt-4 text-xl font-semibold tracking-tight">Verify your email to use Studio</h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-secondary">Studio saves sites to your account, which needs a verified email.</p>
-        <Link href="/dashboard" className="mt-6 inline-flex min-h-10 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Verify now</Link>
+        <h2 className="mt-4 text-sm font-semibold">Verify your email to use Studio</h2>
+        <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-secondary">Studio saves sites to your account, which needs a verified email.</p>
+        <Link href="/dashboard" className="mt-6 inline-flex min-h-9 items-center rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90">Verify now</Link>
       </div>
     );
   }
 
   if (!hasStudio(plan)) {
     return (
-      <div className="grid gap-10 xl:grid-cols-[1fr_1.3fr] xl:items-start">
+      <div className="dash-enter grid gap-8 xl:grid-cols-[1fr_1.3fr] xl:items-start">
         <div>
-          <p className="text-sm font-medium uppercase tracking-wider text-primary">Studio · Pro</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight">A website for any business, from a few sentences</h2>
-          <ol className="mt-8 space-y-5">
+          <h2 className="text-xl font-semibold tracking-tight">A website for any business, from a few sentences</h2>
+          <ol className="mt-6 space-y-4">
             {STEPS.map(({ icon: Icon, title, body }, index) => (
-              <li key={title} className="flex gap-4">
-                <span className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Icon size={18} aria-hidden="true" />
-                  <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-background text-[10px] font-semibold ring-1 ring-border">{index + 1}</span>
+              <li key={title} className="flex gap-3">
+                <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <Icon size={16} aria-hidden="true" />
+                  <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-background text-[10px] font-semibold text-foreground ring-1 ring-border">{index + 1}</span>
                 </span>
                 <span>
-                  <span className="block font-medium">{title}</span>
-                  <span className="mt-0.5 block text-sm leading-6 text-secondary">{body}</span>
+                  <span className="block text-sm font-medium">{title}</span>
+                  <span className="mt-0.5 block text-xs leading-5 text-secondary">{body}</span>
                 </span>
               </li>
             ))}
           </ol>
-          <Link href="/dashboard/plan" className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
-            <Sparkles size={16} aria-hidden="true" /> Unlock Studio with Pro
+          <Link href="/dashboard/plan" className="mt-6 inline-flex min-h-9 items-center gap-2 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90">
+            <Sparkles size={14} aria-hidden="true" /> Unlock Studio with Pro
           </Link>
         </div>
         <div>
