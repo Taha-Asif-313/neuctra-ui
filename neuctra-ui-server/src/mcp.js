@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { registerStudioProjectTool } from "./studio-mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createServer } from "@neuctra/ui-mcp";
 // Static JSON imports (not disk reads by path) so serverless bundlers include the data.
@@ -27,7 +28,7 @@ const proData = {
 const rpcError = (res, status, code, message) => res.status(status).json({ jsonrpc: "2.0", error: { code, message }, id: null });
 const isToolCall = (body) => (Array.isArray(body) ? body : [body]).some((message) => message?.method === "tools/call");
 
-export function mcpHandler(accounts, config) {
+export function mcpHandler(accounts, config, authix) {
   return async (req, res) => {
     // Stateless Streamable HTTP: one server and transport per request, so it runs on serverless.
     if (req.method !== "POST") return rpcError(res, 405, -32000, "Method not allowed. This MCP server is stateless: POST JSON-RPC to /mcp.");
@@ -42,6 +43,7 @@ export function mcpHandler(accounts, config) {
     }
 
     const server = createServer(account.plan.proSections ? proData : baseData);
+    registerStudioProjectTool(server, { authix, userId: account.userId });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on("close", () => {
       transport.close();

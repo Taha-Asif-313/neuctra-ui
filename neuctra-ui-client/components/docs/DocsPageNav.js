@@ -4,27 +4,32 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Breadcrumb } from "@neuctra/ui";
+import ConnectButton from "@/components/ConnectButton";
 import { findDocsPage } from "@/lib/docs-pages";
 
-/** Docs / Section / Page, above the article. */
-export function DocsBreadcrumb() {
-  const page = findDocsPage(usePathname());
+/** Docs / Section / Page above the article, with the AI link on component pages. */
+export function DocsBreadcrumb({ connectIds }) {
+  const pathname = usePathname();
+  const page = findDocsPage(pathname);
   const router = useRouter();
   if (!page) return null;
+  const id = pathname.replace(/\/$/, "").split("/").pop();
   const go = (href) => (event) => {
     event.preventDefault();
     router.push(href);
   };
   return (
-    <Breadcrumb
-      size="sm"
-      className="mb-6"
-      items={[
-        { label: "Docs", href: "/docs", onClick: go("/docs") },
-        { label: page.section },
-        { label: page.label },
-      ]}
-    />
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <Breadcrumb
+        size="sm"
+        items={[
+          { label: "Docs", href: "/docs", onClick: go("/docs") },
+          { label: page.section },
+          { label: page.label },
+        ]}
+      />
+      {connectIds.includes(id) && <ConnectButton key={id} id={id} />}
+    </div>
   );
 }
 

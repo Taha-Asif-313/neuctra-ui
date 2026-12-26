@@ -8,7 +8,7 @@ export const mcpFaq = [
   {
     question: "What can the AI do once Neuctra UI MCP is connected?",
     answer:
-      "It can set up a project with Neuctra UI and the Aceternity UI and React Bits effects layer, ask you about style and goals, plan complete pages with components, design rules, SEO and per-section effects, look up exact component props, and validate the code it writes. The server has 7 tools, including neuctra-ui-setup, neuctra-ui-design, get-neuctra-ui-component and validate-ui-code.",
+      "It can set up a project with Neuctra UI and the Aceternity UI and React Bits effects layer, ask you about style and goals, plan complete pages with components, design rules, SEO and per-section effects, look up exact component props, and validate the code it writes. The server has 9 tools, including open-neuctra-ui-link, neuctra-ui-setup, neuctra-ui-design, get-neuctra-ui-component and validate-ui-code.",
   },
   {
     question: "Do I need the local MCP server or the hosted one?",

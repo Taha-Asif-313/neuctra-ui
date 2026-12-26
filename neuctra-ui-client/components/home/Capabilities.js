@@ -33,7 +33,7 @@ export default function Capabilities({ componentCount }) {
     {
       icon: "/assets/icon-agent.webp",
       title: "An MCP design agent",
-      text: "Seven tools that set up, ask, plan, build and validate pages with real component APIs instead of guessed props.",
+      text: "Nine tools that set up, ask, plan, build and validate pages with real component APIs instead of guessed props.",
       href: "/docs/mcp",
       span: "md:col-span-2",
     },

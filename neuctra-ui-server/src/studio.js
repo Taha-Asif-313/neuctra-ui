@@ -8,6 +8,7 @@ import { normalizeHtmlSpec } from "./studio-html.js";
 import { ACCENTS, APP_RULES, ARCH_RULES, normalizeApp, normalizeAppBrief, normalizeArch, normalizeArchBrief } from "./studio-kinds.js";
 
 export { ACCENTS };
+export const SITES = "studio_sites"; // the Authix user data category of saved projects
 export const KINDS = ["site", "app", "architecture"];
 export const ICONS = ["Sparkles", "Wrench", "HeartPulse", "Scale", "House", "Briefcase", "Camera", "Car", "Scissors", "Utensils", "GraduationCap", "Stethoscope", "Leaf", "Paintbrush", "Hammer", "ShieldCheck", "Truck", "Calculator", "Code", "Dumbbell", "PawPrint", "Baby", "Building2", "Plane", "Music", "Lightbulb"];
 const LAYOUTS = { hero: ["split", "centered"], services: ["grid", "list"] };

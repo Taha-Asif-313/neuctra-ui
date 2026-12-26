@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import ConnectButton from "@/components/ConnectButton";
 import JsonLd from "@/components/JsonLd";
 import PreviewFrame from "@/components/gallery/PreviewFrame";
 import { sidebarSections } from "@/lib/docs-pages";
@@ -38,7 +39,10 @@ export function itemPage(area) {
         <nav aria-label="Breadcrumb" className="text-sm text-secondary">
           <Link href={areaHref} className="hover:text-primary">{areaTitle}</Link> <span aria-hidden="true">/</span> {item.group}
         </nav>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{item.title}</h1>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{item.title}</h1>
+          <ConnectButton key={item.id} id={item.id} />
+        </div>
         <p className="mb-8 mt-3 max-w-2xl leading-7 text-secondary">{item.description}</p>
         <PreviewFrame key={item.id} id={item.id} title={item.title} fitContent={area === "blocks" && !item.motion} />
 

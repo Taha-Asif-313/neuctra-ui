@@ -47,8 +47,8 @@ export function createApp({ config = loadConfig(), authix, studioAI } = {}) {
   app.post("/mcp", express.json({ limit: "1mb" }), (req, res, next) => {
     res.set("Access-Control-Allow-Origin", "*");
     next();
-  }, route(mcpHandler(accounts, config)));
-  app.all("/mcp", route(mcpHandler(accounts, config)));
+  }, route(mcpHandler(accounts, config, authix)));
+  app.all("/mcp", route(mcpHandler(accounts, config, authix)));
 
   // The account API: cookies, from the Neuctra UI site only.
   app.use((req, res, next) => {

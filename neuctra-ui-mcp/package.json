@@ -56,7 +56,7 @@
     "enrich-search-data": "node scripts/enrich-search-data.mjs",
     "sync-landing-patterns": "node scripts/sync-landing-patterns.mjs",
     "start": "node bin/cli.mjs",
-    "test": "node scripts/check-pagespeed-validation.mjs && node scripts/check-sections.mjs && node scripts/check-component-search.mjs",
+    "test": "node scripts/check-pagespeed-validation.mjs && node scripts/check-sections.mjs && node scripts/check-component-search.mjs && node scripts/check-links.mjs",
     "prepublishOnly": "npm run merge-local-components && npm run sync-landing-patterns && npm run sync-sections",
     "sync-sections": "node scripts/sync-sections.mjs"
   },

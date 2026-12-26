@@ -7,7 +7,7 @@ module.exports = {
   siteUrl: SITE_URL,
   generateRobotsTxt: true,
   // Account pages are private (and noindex).
-  exclude: ["/login", "/signup", "/forgot-password", "/account", "/dashboard", "/dashboard/*", "/studio", "/preview/*", "/gallery-code/*"],
+  exclude: ["/login", "/signup", "/forgot-password", "/account", "/dashboard", "/dashboard/*", "/studio", "/preview/*", "/gallery-code/*", "/connect/*"],
   transform: async (config, path) => {
     let priority = 0.7;
     let changefreq = "monthly";

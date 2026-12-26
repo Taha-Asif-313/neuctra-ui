@@ -350,6 +350,16 @@ The section library: pre-built sections with working code, some already wired to
 
 `npm test` and `prepublishOnly` run the sync too, so the published package always has every section.
 
+### `open-neuctra-ui-link`
+
+Returns the current code of one block, template, layout or component from its link. On ui.neuctra.com, press **Connect to AI** on any block or component page, copy the link and paste it into your assistant.
+
+```json
+{ "link": "https://ui.neuctra.com/connect/hero-booking.md" }
+```
+
+It reads the site on every call, so an updated block needs no new MCP release. It needs an internet connection and only ever opens ui.neuctra.com.
+
 ### `get_design_rules`
 
 Pass `numbers` (for example `{ "numbers": [1, 43] }`) for the full text of specific numbered rules that the plan or a component lists. Without it, it returns Neuctra UI’s design guidance, including component composition requirements, theme usage, accessibility, responsive behavior, spacing, hierarchy, and visual consistency. Use it when planning or reviewing an interface. `neuctra-ui-design` includes the rules most relevant to its selected page layout.

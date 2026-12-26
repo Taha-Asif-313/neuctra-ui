@@ -5,14 +5,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AppShell, Avatar, Badge, Skeleton } from "@neuctra/ui";
 import { ArrowUpRight, BookOpen, Bot, Cpu, Gauge, Home, KeyRound, LayoutDashboard, LogOut, Moon, Newspaper, Pause, Play, Plus, Sparkles, Sun, Tag, Wand2 } from "lucide-react";
-import ProgressLine from "@/components/dashboard/ProgressLine";
 import { useMotionPreference } from "@/components/patterns/MotionPreference";
 import FormError from "@/components/account/FormError";
 import Logo from "@/components/Logo";
 import { useTheme } from "@/contexts/ThemeContext";
 import { api } from "@/lib/account-api";
 import { creditsLeft, hasStudio, isUnlimited, isUsedUp } from "@/lib/limits";
-import { monthProgress } from "@/lib/usage";
 
 // The signed-in app: its own shell (sidebar + top bar), never the public Navbar and Footer.
 // Account data loads once here and every dashboard page reads it with useDashboard().
@@ -63,9 +61,8 @@ function NavSection({ title, items, pathname, counts, external }) {
   );
 }
 
-function SidebarContent({ account, counts, credits, pathname, onSignOut }) {
-  const { user, plan, usage } = account;
-  const month = monthProgress();
+function SidebarContent({ account, counts, pathname, onSignOut }) {
+  const { user, plan } = account;
   return (
     <div className="flex h-full flex-col gap-4 overflow-hidden rounded-2xl border border-border bg-background p-3">
       <Link href="/dashboard" className="flex items-center gap-2 rounded-md px-1 focus-visible:outline-2 focus-visible:outline-primary">
@@ -88,12 +85,6 @@ function SidebarContent({ account, counts, credits, pathname, onSignOut }) {
         <NavSection title="Explore" items={EXPLORE} pathname={pathname} counts={counts} external />
       </nav>
 
-      <div className="space-y-3 rounded-xl bg-muted p-3">
-        <ProgressLine label="This month" used={month.day} limit={month.days} value={`Day ${month.day} of ${month.days}`} />
-        <ProgressLine label="MCP calls" used={usage.used} limit={usage.limit} />
-        {hasStudio(plan) && <ProgressLine label="Studio credits" used={credits.used} limit={credits.limit} />}
-      </div>
-
       {plan.id === "free" && (
         <Link href="/dashboard/plan" className="rounded-xl bg-primary p-3 text-xs text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           <span className="flex items-center gap-2 font-semibold">
@@ -104,7 +95,7 @@ function SidebarContent({ account, counts, credits, pathname, onSignOut }) {
       )}
 
       <div>
-        <button type="button" onClick={onSignOut} className={`w-full ${linkClass}`}>
+        <button type="button" onClick={onSignOut} className="flex min-h-9 w-full items-center gap-2.5 rounded-lg bg-red-600 px-2.5 text-[13px] font-medium text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
           <LogOut size={15} aria-hidden="true" /> Sign out
         </button>
       </div>
@@ -208,7 +199,7 @@ export default function DashboardShell({ children }) {
 
   const counts = { sites: sites?.length || null, keys: keys?.length || null };
   const page = WORKSPACE.find((item) => isCurrent(pathname, item.href));
-  const sidebar = <SidebarContent account={account} counts={counts} credits={credits} pathname={pathname} onSignOut={signOut} />;
+  const sidebar = <SidebarContent account={account} counts={counts} pathname={pathname} onSignOut={signOut} />;
 
   return (
     <DashboardContext.Provider value={{ account, keys, sites, credits, history, reload: load, reloadKeys: loadKeys, reloadSites: loadSites }}>

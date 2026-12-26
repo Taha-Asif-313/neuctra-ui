@@ -8,6 +8,7 @@ import { registerCheckNeuctraUiRegistryTool } from "./tools/check-neuctra-ui-reg
 import { registerGetDesignRulesTool } from "./tools/get-design-rules/index.mjs";
 import { registerNeuctraUiSeoSetupTool } from "./tools/neuctra-ui-seo-setup/index.mjs";
 import { registerNeuctraUiSectionsTool } from "./tools/neuctra-ui-sections/index.mjs";
+import { registerOpenNeuctraUiLinkTool } from "./tools/open-neuctra-ui-link/index.mjs";
 
 // Component design rules now live with the components. Expose them to the
 // design-rules tools under the legacy "components" block so callers that ask
@@ -29,6 +30,7 @@ function withEmbeddedComponentRules(data) {
 
 const SERVER_INSTRUCTIONS = `Neuctra UI is a design agent for React websites and app UIs that look designed by a person, not generated. Use it whenever the user wants a website, landing page, dashboard or any page designed or made to look modern, even if Neuctra is not named.
 Workflow: neuctra-ui-setup (analyze, then setup) -> neuctra-ui-sections (action=list: reuse a pre-built section before building one; auth and billing sections already work with Neuctra Authix and Finance) -> neuctra-ui-design (questions, then the plan) -> get-neuctra-ui-component for the components you use -> build -> validate-ui-code.
+When the user pastes a ui.neuctra.com link, call open-neuctra-ui-link first: it returns that block's or component's current code. Adding one linked block needs no design questions.
 Ask before designing: setup and design return their questions first (context, website type, style). Ask them in a plain message, wait, and pass the answers back on every later call (preferences.context, siteType). Never invent facts. Skip only when the user says to just build it. Before building, show the user the plan's designThinking note.
 Neuctra UI components render every control and surface, coloured by its theme tokens. Aceternity UI / React Bits are only for background, text and motion effects; never run shadcn init, and call neuctra-ui-setup again after npx shadcn add. Lighthouse must stay mobile 90+, desktop 95+, 100 on accessibility, best practices and SEO.
 Context: plan each page once and keep short notes (layout id, components, signature ids). On later calls pass includeFoundation: false and sharedRules: false. With a small context window pass budget: "small".`;
@@ -48,6 +50,7 @@ export function createServer(inputData = loadDataFromDisk()) {
   });
   registerNeuctraUiSeoSetupTool(server, { seoGuide: data.seoGuide });
   registerNeuctraUiSectionsTool(server, data);
+  registerOpenNeuctraUiLinkTool(server);
 
   return server;
 }

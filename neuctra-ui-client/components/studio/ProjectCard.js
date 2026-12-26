@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { IconButton } from "@neuctra/ui";
 import { Trash2 } from "lucide-react";
+import { ConnectProject } from "@/components/ConnectButton";
 import { Spotlight } from "@/components/ui/spotlight";
 import SiteThumb from "@/components/studio/SiteThumb";
 
@@ -25,6 +26,7 @@ export default function ProjectCard({ item, onDelete }) {
           <p className="truncate text-xs font-medium">{item.name}</p>
           {when && <p className="mt-0.5 truncate text-[11px] text-secondary">Edited {when}</p>}
         </div>
+        <ConnectProject item={item} />
         {onDelete && <IconButton size="sm" variant="ghost" aria-label={`Delete ${item.name}`} title="Delete" onClick={() => onDelete(item)} icon={<Trash2 size={14} aria-hidden="true" />} />}
       </div>
     </div>

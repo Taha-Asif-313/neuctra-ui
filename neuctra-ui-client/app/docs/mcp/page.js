@@ -574,7 +574,7 @@ AI generates Neuctra UI code`}
         <DocSection
           icon={Wrench}
           title="Available MCP Tools"
-          description="Neuctra UI MCP has 7 tools. Your assistant chooses them itself; the inputs below show what it sends."
+          description="Neuctra UI MCP has 9 tools. Your assistant chooses them itself; the inputs below show what it sends."
         >
           <FrameworkTitle>Project setup</FrameworkTitle>
 
@@ -639,6 +639,27 @@ AI generates Neuctra UI code`}
   "numbers": [43, 56]
 }`}
             useCase="Use it for broader design questions. neuctra-ui-design already includes the rules each page needs."
+          />
+
+          <FrameworkTitle>Ready-made blocks</FrameworkTitle>
+
+          <ToolCard
+            name="open-neuctra-ui-link"
+            description="Get the current code of one block, template, layout or component from its link. Press Connect to AI on any block or component page, copy the link and paste it into your assistant. It reads this site on every call, so you always get the latest version."
+            input={`{
+  "link": "https://ui.neuctra.com/connect/hero-booking.md"
+}`}
+            useCase="Paste a link and say where the block should go. An assistant without MCP can open the same link as a web page."
+          />
+
+          <ToolCard
+            name="neuctra-ui-sections"
+            description="List and fetch pre-built sections, some already wired to Neuctra Authix sign-in or Neuctra Finance invoices. Pro sections need a Pro API key on the hosted server."
+            input={`{
+  "action": "list",
+  "query": "login page"
+}`}
+            useCase="Use it before building a section from scratch, then call it again with action: get and the ids you chose."
           />
 
           <FrameworkTitle>Quality and SEO</FrameworkTitle>

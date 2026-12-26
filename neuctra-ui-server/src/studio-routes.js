@@ -1,10 +1,9 @@
-import { KINDS, briefFacts, kindOf, normalizeAny, normalizeAnyBrief } from "./studio.js";
+import { KINDS, SITES, briefFacts, kindOf, normalizeAny, normalizeAnyBrief } from "./studio.js";
 import { readUserAI } from "./ai-client.js";
 import { HTML_KINDS, cleanSection, issueTicket, normalizeHtmlSpec, normalizePlan, normalizeQuestions, normalizeRoute, parseJson, planMessages, questionMessages, routeMessages, sectionMessages, ticketAllows } from "./studio-html.js";
 import { USAGE } from "./accounts.js";
 import { withinLimit } from "./plans.js";
 
-const SITES = "studio_sites";
 const MAX_SITES = 20;
 const text = (value, max) => (typeof value === "string" && value.trim() && value.length <= max ? value.trim() : null);
 
