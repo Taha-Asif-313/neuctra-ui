@@ -23,7 +23,7 @@ const NAV = [
     label: "Browse",
     items: [
       { label: "Blocks", href: "/blocks", icon: Component, description: "Page sections with live previews and code" },
-      { label: "Templates", href: "/templates", icon: PanelsTopLeft, description: "Complete websites, ready to rename" },
+      { label: "Templates", href: "/templates", icon: PanelsTopLeft, description: "Complete websites and dashboards" },
       { label: "Layouts", href: "/layouts", icon: LayoutTemplate, description: "Dashboards, apps and page structures" },
     ],
   },

@@ -95,7 +95,7 @@ function StageList({ stages, stage }) {
   return (
     <ol className="space-y-2">
       {stages.map((label, index) => (
-        <li key={label} className={`flex items-center gap-2.5 text-sm transition-opacity duration-500 ${index > stage ? "opacity-40" : ""}`}>
+        <li key={label} className={`flex items-center gap-2.5 text-xs transition-opacity duration-500 ${index > stage ? "opacity-40" : ""}`}>
           <span className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${index < stage ? "border-primary bg-primary text-primary-foreground" : index === stage ? "border-primary" : "border-border"}`}>
             {index < stage ? <Check size={11} aria-hidden="true" /> : index === stage ? <span className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse" /> : null}
           </span>
@@ -111,7 +111,7 @@ export function WorkingMessage({ stages, stage, title }) {
   return (
     <div role="status" aria-live="polite">
       <ChatMessage role="assistant" author="Studio" avatar={<AgentAvatar />}>
-        <p className="mb-3 text-sm font-medium text-foreground">{title}</p>
+        <p className="mb-3 text-xs font-medium text-foreground">{title}</p>
         <StageList stages={stages} stage={stage} />
       </ChatMessage>
     </div>
@@ -126,7 +126,7 @@ function PlanCard({ plan, kind }) {
     <ol className="mt-3 space-y-2">
       {plan.sections.map((item, index) => (
         <li key={item.id} className="rounded-xl border border-border bg-background p-3">
-          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+          <p className="flex items-center gap-2 text-xs font-medium text-foreground">
             <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-semibold text-primary-foreground tabular-nums">{index + 1}</span>
             {item.name}
             {kind === "app" && item.inNav && <span className="ml-auto text-[11px] font-normal text-secondary">tab</span>}
@@ -191,7 +191,7 @@ export function OptionsDrawer({ id = "studio-options", title, options, multi = f
       <span aria-hidden="true" className="mx-auto mt-2 block h-1 w-9 rounded-full bg-border" />
       <div className="flex items-center gap-2 px-4 pb-2 pt-2">
         <Lightbulb size={15} aria-hidden="true" className="shrink-0 text-primary" />
-        <p id={`${id}-title`} className="flex-1 text-left text-sm font-medium">{title}</p>
+        <p id={`${id}-title`} className="flex-1 text-left text-xs font-medium">{title}</p>
         <button type="button" onClick={onClose} aria-label="Close options" className="flex size-7 items-center justify-center rounded-md text-secondary hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
           <X size={15} aria-hidden="true" />
         </button>
@@ -210,15 +210,15 @@ export function OptionsDrawer({ id = "studio-options", title, options, multi = f
                 aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
                 onMouseEnter={() => setActive(index)}
                 onClick={() => onPick(label)}
-                className={`group flex min-h-10 w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm outline-none transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-transparent text-secondary"}`}
+                className={`group flex min-h-10 w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-xs outline-none transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-transparent text-secondary"}`}
               >
-                <span className={`flex size-6 shrink-0 items-center justify-center rounded-md border text-xs font-medium tabular-nums transition-colors ${on ? "border-primary-foreground bg-primary-foreground text-primary" : picked ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
+                <span className={`flex size-6 shrink-0 items-center justify-center rounded-md border text-[11px] font-medium tabular-nums transition-colors ${on ? "border-primary-foreground bg-primary-foreground text-primary" : picked ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
                   {picked ? <Check size={13} aria-hidden="true" /> : index < 9 ? index + 1 : ""}
                 </span>
                 {Icon && <Icon size={15} aria-hidden="true" className={`shrink-0 ${on ? "" : "text-primary"}`} />}
                 <span className="min-w-0 flex-1">
                   <span className="block">{label}</span>
-                  {description && <span className={`mt-0.5 line-clamp-2 block text-xs ${on ? "" : "text-muted-foreground"}`}>{description}</span>}
+                  {description && <span className={`mt-0.5 line-clamp-2 block text-[11px] ${on ? "" : "text-muted-foreground"}`}>{description}</span>}
                 </span>
                 {!multi && <ArrowUp size={14} aria-hidden="true" className={`shrink-0 rotate-90 transition-opacity ${on ? "opacity-100" : "opacity-0"}`} />}
               </button>
@@ -273,11 +273,11 @@ export function ChatPanel({ kind, messages, onSend, onBuild, onRestore, busy, cr
               }
             >
               {/* Only the newest agent reply "types" in; older ones are already read. */}
-              {message.role === "assistant" && index === messages.length - 1 && !message.error ? <TextGenerateEffect words={message.text} filter={false} className="text-sm leading-6" /> : <p className="whitespace-pre-line text-sm leading-6">{message.text}</p>}
+              {message.role === "assistant" && index === messages.length - 1 && !message.error ? <TextGenerateEffect words={message.text} filter={false} className="text-xs leading-5" /> : <p className="whitespace-pre-line text-xs leading-5">{message.text}</p>}
               {message.plan && <PlanCard plan={message.plan} kind={kind} />}
               {message.build && onBuild && (
                 <div className="mt-3 space-y-1.5">
-                  <Button onClick={onBuild} disabled={busy} fullWidth iconBefore={<Wand2 size={16} aria-hidden="true" />}>
+                  <Button size="sm" className="text-xs" onClick={onBuild} disabled={busy} fullWidth iconBefore={<Wand2 size={14} aria-hidden="true" />}>
                     Implement the whole {kind === "app" ? "app" : "site"}
                   </Button>
                   <p className="text-[11px] text-secondary">No extra credit: the plan paid for it.{ownKey ? "" : " The free AI is paced, so this takes a few minutes."}</p>
@@ -475,28 +475,28 @@ function ArchPreview({ spec }) {
       </div>
       <div className="grid gap-6 p-5 md:grid-cols-2">
         <section>
-          <h2 className="text-lg font-semibold">{spec.system.name}</h2>
-          {spec.system.summary && <p className="mt-2 text-sm leading-6 text-secondary">{spec.system.summary}</p>}
+          <h2 className="text-sm font-semibold">{spec.system.name}</h2>
+          {spec.system.summary && <p className="mt-2 text-xs leading-5 text-secondary">{spec.system.summary}</p>}
           <div aria-live="polite" className="mt-4 rounded-2xl border border-border p-4">
             {node ? (
               <>
-                <p className="text-sm font-semibold">{node.label}</p>
-                {node.tech && <p className="text-xs text-primary">{node.tech}</p>}
-                {node.description && <p className="mt-2 text-sm leading-6 text-secondary">{node.description}</p>}
+                <p className="text-xs font-semibold">{node.label}</p>
+                {node.tech && <p className="text-[11px] text-primary">{node.tech}</p>}
+                {node.description && <p className="mt-2 text-xs leading-5 text-secondary">{node.description}</p>}
               </>
             ) : (
-              <p className="text-sm text-secondary">Click any part of the diagram to see what it does and how it connects.</p>
+              <p className="text-xs leading-5 text-secondary">Click any part of the diagram to see what it does and how it connects.</p>
             )}
           </div>
         </section>
         {spec.notes.length > 0 && (
           <section>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-secondary">Decisions and trade-offs</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-secondary">Decisions and trade-offs</h2>
             <ul className="mt-3 space-y-3">
               {spec.notes.map((note) => (
                 <li key={note.title} className="rounded-2xl border border-border p-4">
-                  <p className="text-sm font-semibold">{note.title}</p>
-                  <p className="mt-1 text-sm leading-6 text-secondary">{note.body}</p>
+                  <p className="text-xs font-semibold">{note.title}</p>
+                  <p className="mt-1 text-xs leading-5 text-secondary">{note.body}</p>
                 </li>
               ))}
             </ul>

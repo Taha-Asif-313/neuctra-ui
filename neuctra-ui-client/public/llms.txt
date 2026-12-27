@@ -16,7 +16,7 @@ Disclaimer: https://ui.neuctra.com/disclaimer
 - [About](https://ui.neuctra.com/about)
 - [Contact](https://ui.neuctra.com/contact)
 - [Blocks: page sections with live previews and code](https://ui.neuctra.com/blocks)
-- [Templates: complete React websites](https://ui.neuctra.com/templates)
+- [Templates: complete React websites and dashboards](https://ui.neuctra.com/templates)
 - [Layouts: dashboards, apps, website pages and section grids](https://ui.neuctra.com/layouts)
 - [Build a React SaaS dashboard with reusable UI components](https://ui.neuctra.com/blog/react-saas-dashboard-components-cards-stats-tables)
 - [Set up dark mode in React with Tailwind CSS theme tokens](https://ui.neuctra.com/blog/react-tailwind-dark-mode-semantic-theme-tokens)

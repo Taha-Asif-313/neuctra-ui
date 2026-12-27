@@ -204,7 +204,7 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
       <Starfield disabled={lite} />
 
       <div className="w-full max-w-7xl shrink-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
           <span className="sr-only">What are we building today?</span>
           <span aria-hidden="true" className="flex flex-wrap gap-x-[0.25em]">Let&apos;s build <TextFlip text={brief.kind ? `your ${kindLabel(brief.kind).toLowerCase()}` : "something new"} className="text-primary" /></span>
         </h1>
@@ -227,7 +227,7 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
           {steps.slice(0, Math.min(step, reached)).map((item, index) => (
             <div key={item.label} className="space-y-4">
               <Agent>
-                <p className="text-sm leading-6">{item.ask(brief)}</p>
+                <p className="text-xs leading-5">{item.ask(brief)}</p>
               </Agent>
               <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 240, damping: 24 }}>
               <ChatMessage
@@ -239,7 +239,7 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
                   </Button>
                 }
               >
-                <p className={`line-clamp-4 whitespace-pre-line text-sm leading-6 ${answerOf(item, brief) ? "" : "italic opacity-70"}`}>{answerOf(item, brief) || "Skipped"}</p>
+                <p className={`line-clamp-4 whitespace-pre-line text-xs leading-5 ${answerOf(item, brief) ? "" : "italic opacity-70"}`}>{answerOf(item, brief) || "Skipped"}</p>
               </ChatMessage>
               </motion.div>
             </div>
@@ -248,13 +248,13 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
           <motion.div key={`${step}-${asking}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 200, damping: 24, delay: step ? 0.15 : 0 }} aria-live="polite">
             <Agent>
               {asking ? (
-                <p className="text-sm leading-6 motion-safe:animate-pulse">Reading your answers to see what else I should ask…</p>
+                <p className="text-xs leading-5 motion-safe:animate-pulse">Reading your answers to see what else I should ask…</p>
               ) : current ? (
-                <TextGenerateEffect words={current.ask(brief)} filter={false} className="text-sm leading-6" />
+                <TextGenerateEffect words={current.ask(brief)} filter={false} className="text-xs leading-5" />
               ) : (
                 <div className="space-y-3">
-                  <TextGenerateEffect words={BUILD_COPY[brief.kind](brief.name)} filter={false} className="text-sm leading-6" />
-                  <Button size="lg" onClick={() => onSubmit(briefForServer(brief, questions ?? []))} disabled={usedUp && !ownKey} iconBefore={<Wand2 size={18} aria-hidden="true" />}>
+                  <TextGenerateEffect words={BUILD_COPY[brief.kind](brief.name)} filter={false} className="text-xs leading-5" />
+                  <Button size="sm" className="text-xs" onClick={() => onSubmit(briefForServer(brief, questions ?? []))} disabled={usedUp && !ownKey} iconBefore={<Wand2 size={14} aria-hidden="true" />}>
                     {usedUp && !ownKey ? "No credits left this month" : brief.kind === "architecture" ? `Design my system · ${cost}` : `Plan my ${kindLabel(brief.kind).toLowerCase()} · ${cost}`}
                   </Button>
                 </div>
@@ -293,8 +293,8 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
                   <Icon size={19} aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-foreground group-aria-checked:text-primary-foreground">{label}</span>
-                  <span className="block text-xs leading-5 text-secondary group-aria-checked:text-primary-foreground">{hint}</span>
+                  <span className="block text-xs font-semibold text-foreground group-aria-checked:text-primary-foreground">{label}</span>
+                  <span className="block text-[11px] leading-4 text-secondary group-aria-checked:text-primary-foreground">{hint}</span>
                 </span>
               </motion.button>
             ))}
@@ -354,19 +354,19 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
                     autoFocus: index === 0 && !current.options,
                   };
                   return field.long ? (
-                    <Textarea key={field.name} {...shared} minRows={2} maxRows={5} required onKeyDown={(event) => event.key === "Enter" && !event.shiftKey && send(event)} />
+                    <Textarea key={field.name} {...shared} className="px-3 py-1.5 text-xs leading-5" minRows={2} maxRows={5} required onKeyDown={(event) => event.key === "Enter" && !event.shiftKey && send(event)} />
                   ) : (
-                    <Input key={field.name} {...shared} type={field.type} autoComplete={field.autoComplete} required={current.required} />
+                    <Input size="sm" key={field.name} {...shared} type={field.type} autoComplete={field.autoComplete} required={current.required} />
                   );
                 })}
               </div>
               {!current.required && (
-                <Button type="button" variant="ghost" onClick={skip} disabled={asking} iconBefore={<SkipForward size={16} aria-hidden="true" />}>
+                <Button type="button" size="sm" className="text-xs" variant="ghost" onClick={skip} disabled={asking} iconBefore={<SkipForward size={14} aria-hidden="true" />}>
                   <span className="hidden sm:inline">Skip</span>
                   <span className="sr-only sm:hidden">Skip</span>
                 </Button>
               )}
-              <Button type="submit" variant={canSend ? "default" : "secondary"} disabled={!canSend || asking} loading={asking} aria-label="Send answer" title="Send (Enter)" iconBefore={<ArrowUp size={16} aria-hidden="true" />} className="rounded-full opacity-100" />
+              <Button type="submit" size="sm" variant={canSend ? "default" : "secondary"} disabled={!canSend || asking} loading={asking} aria-label="Send answer" title="Send (Enter)" iconBefore={<ArrowUp size={16} aria-hidden="true" />} className="rounded-full opacity-100" />
             </div>
             <p className="mt-1.5 px-1 text-[11px] text-secondary">
               Enter to send{current.fields[0].long ? " · Shift+Enter for a new line" : ""}

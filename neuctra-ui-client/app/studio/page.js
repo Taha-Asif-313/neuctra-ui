@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { flushSync } from "react-dom";
 import { Badge, Button, ChatMessage, ResizableHandle, ResizablePanel, ResizablePanelGroup, Spinner, ToggleGroup } from "@neuctra/ui";
-import { ArrowLeft, Blocks, Download, MessagesSquare, Palette, Pause, Play, Save, Undo2, Wand2 } from "lucide-react";
+import { ArrowLeft, Blocks, Download, MessagesSquare, Palette, Pause, Play, Save, Undo2 } from "lucide-react";
 import FormError from "@/components/account/FormError";
 import { useMotionPreference } from "@/components/patterns/MotionPreference";
+import Logo from "@/components/Logo";
 import BuildPanel from "@/components/studio/builder/BuildPanel";
 import StartScreen from "@/components/studio/builder/StartScreen";
 import { useBuilder, useLibrary } from "@/components/studio/builder/useBuilder";
@@ -55,15 +56,13 @@ function TopBar({ children, onBack }) {
       <Link
         href={BACK}
         onClick={onBack}
-        className="flex h-9 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-secondary transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
+        className="flex h-9 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-secondary transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
       >
         <ArrowLeft size={16} aria-hidden="true" />
         <span className="hidden sm:inline">Websites</span>
       </Link>
       <span aria-hidden="true" className="h-6 w-px bg-border" />
-      <span aria-hidden="true" className="hidden size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground sm:flex">
-        <Wand2 size={14} />
-      </span>
+      <Logo className="hidden h-3 sm:block" />
       {children}
       {!reduced && (
         <button type="button" onClick={toggle} aria-label={label} title={label} className="flex size-9 shrink-0 items-center justify-center rounded-md text-secondary transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
@@ -434,10 +433,10 @@ export default function StudioPage() {
             {!building && (
               <>
                 <Button variant="ghost" size="sm" onClick={undo} disabled={!past.length || busy} aria-label="Undo" title="Undo" iconBefore={<Undo2 size={16} aria-hidden="true" />} />
-                <Button variant="outline" size="sm" onClick={() => downloadProject(site.spec)} iconBefore={<Download size={16} aria-hidden="true" />}>
+                <Button variant="outline" size="sm" className="text-xs" onClick={() => downloadProject(site.spec)} iconBefore={<Download size={14} aria-hidden="true" />}>
                   <span className="hidden sm:inline">Download</span>
                 </Button>
-                <Button size="sm" onClick={() => save()} loading={saving} loadingText="Saving" disabled={!dirty && Boolean(site.id)} iconBefore={<Save size={16} aria-hidden="true" />} title="Save (Ctrl+S)">
+                <Button size="sm" className="text-xs" onClick={() => save()} loading={saving} loadingText="Saving" disabled={!dirty && Boolean(site.id)} iconBefore={<Save size={14} aria-hidden="true" />} title="Save (Ctrl+S)">
                   Save
                 </Button>
               </>
@@ -469,7 +468,7 @@ export default function StudioPage() {
             {building ? (
               <div className="flex-1 space-y-4 overflow-y-auto p-4">
                 <ChatMessage role="user" author="You">
-                  <p className="line-clamp-6 whitespace-pre-line text-sm leading-6">{brief.offer}</p>
+                  <p className="line-clamp-6 whitespace-pre-line text-xs leading-5">{brief.offer}</p>
                 </ChatMessage>
                 <WorkingMessage title={status || (kind === "architecture" ? `Designing ${brief.name || `your ${info.noun}`}. This takes about 20 seconds.` : `Planning ${brief.name || `your ${info.noun}`}: choosing the ${kind === "app" ? "screens" : "sections"}, the look and the layouts.`)} stages={info.stages} stage={buildStage} />
               </div>

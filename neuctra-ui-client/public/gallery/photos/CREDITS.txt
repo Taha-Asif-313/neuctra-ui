@@ -50,3 +50,142 @@ person-3.webp  https://images.unsplash.com/photo-1438761681033-6461ffad8d80
 person-4.webp  https://images.unsplash.com/photo-1500648767791-00dcc994a43e
 person-5.webp  https://images.unsplash.com/photo-1472099645785-5658abf4ff4e
 person-6.webp  https://images.unsplash.com/photo-1544005313-94ddf0286df2
+burger.webp  https://images.unsplash.com/photo-1568901346375-23c9450c58cd
+burger-fries.webp  https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5
+margherita.webp  https://images.unsplash.com/photo-1574071318508-1cdbab80d002
+pizza.webp  https://images.unsplash.com/photo-1513104890138-7c749659a591
+skewers.webp  https://images.unsplash.com/photo-1555939594-58d7cb561ad1
+wings.webp  https://images.unsplash.com/photo-1527477396000-e27163b481c2
+fried-chicken.webp  https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec
+fries.webp  https://images.unsplash.com/photo-1573080496219-bb080dd4f877
+chicken-bun.webp  https://images.unsplash.com/photo-1606755962773-d324e0a13086
+penne.webp  https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9
+cake.webp  https://images.unsplash.com/photo-1578985545062-69928b1d9587
+mint-soda.webp  https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd
+iced-tea.webp  https://images.unsplash.com/photo-1556679343-c7306c1976bc
+green-bowl.webp  https://images.unsplash.com/photo-1512621776951-a57141f2eefd
+rider.webp  https://images.unsplash.com/photo-1526367790999-0150786686a2
+chef-fire.webp  https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf
+chef-plating.webp  https://images.unsplash.com/photo-1577219491135-ce391730fb2c
+diner.webp  https://images.unsplash.com/photo-1555396273-367ea4eb4db5
+burger-lift.webp  https://images.unsplash.com/photo-1530554764233-e79e16c91d08
+counter.webp  https://images.unsplash.com/photo-1556742049-0cfed4f6a45d
+buffet.webp  https://images.unsplash.com/photo-1555244162-803834f70033
+burger-basket.webp  https://images.unsplash.com/photo-1551782450-a2132b4ba21d
+pizza-pull.webp  https://images.unsplash.com/photo-1593504049359-74330189a345
+pizza-party.webp  https://images.unsplash.com/photo-1604382354936-07c5d9983bd3
+friends.webp  https://images.unsplash.com/photo-1528605248644-14dd04022da1
+sleeping-cat.webp  https://images.unsplash.com/photo-1541781774459-bb2af2f05b55
+shop-till.webp  https://images.unsplash.com/photo-1556740738-b6a63e27c4df
+pair-debug.webp  https://images.unsplash.com/photo-1531482615713-2afd69097998
+laptop-hands.webp  https://images.unsplash.com/photo-1515378960530-7c0da6231fb1
+sticky-notes.webp  https://images.unsplash.com/photo-1552664730-d307ca884978
+server-rack.webp  https://images.unsplash.com/photo-1558494949-ef010cbdcc31
+network-cables.webp  https://images.unsplash.com/photo-1544197150-b99a580bb7a8
+dental-chairs.webp  https://images.unsplash.com/photo-1445527815219-ecbfec67492e
+held-hands.webp  https://images.unsplash.com/photo-1584515933487-779824d29309
+tooth-model.webp  https://images.unsplash.com/photo-1593022356769-11f762e25ed9
+treatment-room.webp  https://images.unsplash.com/photo-1629909613654-28e377c37b09
+blue-chair.webp  https://images.unsplash.com/photo-1629909615184-74f495363b67
+garden-room.webp  https://images.unsplash.com/photo-1609207825181-52d3214556dd
+orange-chair.webp  https://images.unsplash.com/photo-1598256989800-fe5f95da9787
+xray-tablet.webp  https://images.unsplash.com/photo-1600170311833-c2cf5280ce49
+dental-mirror.webp  https://images.unsplash.com/photo-1606811856475-5e6fcdc6e509
+toothbrushes.webp  https://images.unsplash.com/photo-1607613009820-a29f7bb81c04
+dentist-glasses.webp  https://images.unsplash.com/photo-1612349317150-e413f6a5b16d
+dentist-blue.webp  https://images.unsplash.com/photo-1622253692010-333f2da6031d
+dentist-explains.webp  https://www.pexels.com/photo/6627412/ (Pexels License)
+boy-brushing.webp  https://www.pexels.com/photo/28357241/ (Pexels License)
+boy-sink.webp  https://www.pexels.com/photo/8762973/ (Pexels License)
+dentist-mask.webp  https://www.pexels.com/photo/6627421/ (Pexels License)
+dentist-lamp.webp  https://www.pexels.com/photo/6627378/ (Pexels License)
+man-smile.webp  https://www.pexels.com/photo/9775432/ (Pexels License)
+man-smile-close.webp  https://www.pexels.com/photo/9775440/ (Pexels License)
+aligner-hand.webp  https://www.pexels.com/photo/3845985/ (Pexels License)
+dentist-light.webp  https://www.pexels.com/photo/6627447/ (Pexels License)
+dentist-exam.webp  https://www.pexels.com/photo/6627419/ (Pexels License)
+dentist-bench.webp  https://www.pexels.com/photo/6627826/ (Pexels License)
+dentist-white.webp  https://www.pexels.com/photo/17792882/ (Pexels License)
+dentist-visit.webp  https://www.pexels.com/photo/6627466/ (Pexels License)
+dentist-chat.mp4, dentist-chat.webp  https://www.pexels.com/video/dentist-talking-to-his-patient-6630547 (Kaboompics, Pexels License; mirrored and cropped)
+studio-duo.webp  https://www.pexels.com/photo/7180811/ (Pexels License)
+studio-build.webp  https://www.pexels.com/photo/7180815/ (Pexels License)
+studio-hands.webp  https://www.pexels.com/photo/7180818/ (Pexels License)
+studio-measure.webp  https://www.pexels.com/photo/7180814/ (Pexels License)
+drawing-hands.webp  https://www.pexels.com/photo/17062260/ (Pexels License)
+paper-swatches.webp  https://www.pexels.com/photo/37663439/ (Pexels License)
+studio-room.webp  https://www.pexels.com/photo/4348298/ (Pexels License)
+screen-print.webp  https://www.pexels.com/photo/3966272/ (Pexels License)
+print-frame.webp  https://www.pexels.com/photo/27893067/ (Pexels License)
+letterpress.webp  https://www.pexels.com/photo/6620972/ (Pexels License)
+studio-listen.webp  https://www.pexels.com/photo/6322358/ (Pexels License)
+box-pair.webp  https://images.unsplash.com/photo-1595246007497-15e0ed4b8d96
+box-open.webp  https://images.unsplash.com/photo-1595246135406-803418233494
+store-*.webp product tiles: backgrounds evened out to one flat colour, then centred.
+store-fold.webp  https://images.unsplash.com/photo-1505740420928-5e560c06d30e
+store-brick.webp  https://www.pexels.com/photo/34241799/ (Pexels License)
+store-headset.webp  https://www.pexels.com/photo/41581086/ (Pexels License)
+store-hush.webp  https://www.pexels.com/photo/33034333/ (Pexels License)
+store-daylight.webp  https://www.pexels.com/photo/3394650/ (Pexels License)
+store-buds.webp  https://www.pexels.com/photo/41302025/ (Pexels License)
+store-case.webp  https://www.pexels.com/photo/33298189/ (Pexels License)
+store-slab.webp  https://www.pexels.com/photo/41806768/ (Pexels License)
+store-glass.webp  https://images.unsplash.com/photo-1583291023438-41cef6453b1f
+store-loop.webp  https://images.unsplash.com/photo-1660844817855-3ecc7ef21f12
+store-miles.webp  https://www.pexels.com/photo/38571414/ (Pexels License)
+store-mouse.webp  https://images.unsplash.com/photo-1527864550417-7fd91fc51a46
+store-cable.webp  https://images.unsplash.com/photo-1595756630452-736bc8ef3693
+store-pad.webp  https://images.unsplash.com/photo-1780595970491-9c5e27b9a95f
+store-moon.webp  https://www.pexels.com/photo/1034653/ (Pexels License)
+store-keys.webp  https://www.pexels.com/photo/34030131/ (Pexels License)
+store-run.webp  https://www.pexels.com/photo/38571414/ (Pexels License)
+store-desk.webp  https://images.unsplash.com/photo-1647790292957-c7f3b44b3973
+store-listen.webp  https://www.pexels.com/photo/16591967/ (Pexels License)
+store-pair.webp  https://www.pexels.com/photo/8001240/ (Pexels License)
+store-repair.webp  https://www.pexels.com/photo/6755064/ (Pexels License)
+store-bench.webp  https://www.pexels.com/photo/38709533/ (Pexels License)
+clean-counter.webp  https://www.pexels.com/photo/5591854/ (Pexels License)
+clean-floor.webp  https://www.pexels.com/photo/4792772/ (Pexels License)
+clean-glass.webp  https://www.pexels.com/photo/31435403/ (Pexels License)
+clean-light.webp  https://images.unsplash.com/photo-1632829882891-5047ccc421bc
+clean-room.webp  https://images.unsplash.com/photo-1780427670049-43aa7921e3f0
+clean-sofa.webp  https://images.unsplash.com/photo-1783125127015-bf513362480b
+clean-vac.webp  https://www.pexels.com/photo/5591455/ (Pexels License)
+event-bites.webp  https://www.pexels.com/photo/7245472/ (Pexels License)
+event-confetti.webp  https://images.unsplash.com/photo-1785703285535-08ef6dc53b29
+event-dusk.webp  https://www.pexels.com/photo/34597474/ (Pexels License)
+event-formal.webp  https://images.unsplash.com/photo-1643066873547-bb968527969d
+event-glass.webp  https://www.pexels.com/photo/2814828/ (Pexels License)
+event-lights.webp  https://www.pexels.com/photo/20281151/ (Pexels License)
+event-long.webp  https://www.pexels.com/photo/19125478/ (Pexels License)
+event-night.webp  https://images.unsplash.com/photo-1757283584283-7b0f22032265
+event-plate.webp  https://images.unsplash.com/photo-1768594407433-40b4b11039e8
+fix-breaker.webp  https://www.pexels.com/photo/27928762/ (Pexels License)
+fix-drill.webp  https://www.pexels.com/photo/6790821/ (Pexels License)
+fix-paint.webp  https://www.pexels.com/photo/7218579/ (Pexels License)
+fix-roller.webp  https://www.pexels.com/photo/6474483/ (Pexels License)
+fix-wall.webp  https://www.pexels.com/photo/18369835/ (Pexels License)
+garden-bloom.webp  https://images.unsplash.com/photo-1768678146122-2e7be59b0375
+garden-cut.webp  https://www.pexels.com/photo/5163443/ (Pexels License)
+garden-hedge.webp  https://images.unsplash.com/photo-1761637824120-cc56577081cc
+garden-lawn.webp  https://images.unsplash.com/photo-1458245201577-fc8a130b8829
+garden-mow.webp  https://www.pexels.com/photo/20727438/ (Pexels License)
+garden-path.webp  https://images.unsplash.com/photo-1730745480287-833bae46f312
+garden-rake.webp  https://www.pexels.com/photo/39795170/ (Pexels License)
+garden-trim.webp  https://www.pexels.com/photo/40582861/ (Pexels License)
+garden-work.webp  https://www.pexels.com/photo/24595772/ (Pexels License)
+map-bergen.webp  https://www.pexels.com/photo/33528046/ (Pexels License)
+map-compass.webp  https://www.pexels.com/photo/4905088/ (Pexels License)
+map-europe.webp  https://images.unsplash.com/photo-1779293109056-6480ad0116ec
+map-hand.webp  https://www.pexels.com/photo/8828440/ (Pexels License)
+map-lake.webp  https://images.unsplash.com/photo-1759234916949-162e88b577ea
+map-old.webp  https://images.unsplash.com/photo-1518065896235-a4c93e088e7a
+map-speaker.webp  https://images.unsplash.com/photo-1757876598502-aee97f90eb7e
+map-table.webp  https://images.unsplash.com/photo-1723074832961-397744da2380
+map-wharf.webp  https://www.pexels.com/photo/28583376/ (Pexels License)
+move-empty.webp  https://www.pexels.com/photo/4246119/ (Pexels License)
+move-man.webp  https://www.pexels.com/photo/7309884/ (Pexels License)
+move-sofa.webp  https://www.pexels.com/photo/7464266/ (Pexels License)
+move-talk.webp  https://www.pexels.com/photo/7464244/ (Pexels License)
+move-van.webp  https://www.pexels.com/photo/5025665/ (Pexels License)
+*-phone.webp  middle part of the photo with the same name, for phones

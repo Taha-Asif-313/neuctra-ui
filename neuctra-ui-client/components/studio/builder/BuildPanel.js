@@ -60,7 +60,7 @@ function LibraryList({ builder, spec, library, retry, busy }) {
         </p>
       </div>
       <div className="min-h-0 flex-1 space-y-7 overflow-y-auto p-3">
-        {!items.length && <p className="py-10 text-center text-sm text-secondary">Nothing matches &ldquo;{query.trim()}&rdquo;.</p>}
+        {!items.length && <p className="py-10 text-center text-xs text-secondary">Nothing matches &ldquo;{query.trim()}&rdquo;.</p>}
         {groups.map((group) => (
           <section key={group} aria-label={group}>
             <h3 className="mb-2.5 text-sm font-semibold">{group}</h3>
@@ -123,11 +123,11 @@ function Outline({ builder, spec, busy }) {
               </li>
             ))}
           </ul>
-          <Button variant="outline" size="sm" fullWidth className="mt-3" onClick={builder.addScreen} disabled={busy || builder.full} iconBefore={<Plus size={15} aria-hidden="true" />}>New screen</Button>
+          <Button variant="outline" size="sm" fullWidth className="mt-3 text-xs" onClick={builder.addScreen} disabled={busy || builder.full} iconBefore={<Plus size={15} aria-hidden="true" />}>New screen</Button>
         </section>
       )}
       {app && base && <h3 className="mb-2 text-sm font-semibold">On {base.name}</h3>}
-      {!movable.length && <p className="rounded-xl border border-dashed border-border p-5 text-sm leading-6 text-secondary">{app ? "Nothing added to this screen yet." : "The page is empty."} Open Add to choose something.</p>}
+      {!movable.length && <p className="rounded-xl border border-dashed border-border p-5 text-xs leading-5 text-secondary">{app ? "Nothing added to this screen yet." : "The page is empty."} Open Add to choose something.</p>}
       <Reorder.Group axis="y" values={movable.map((item) => item.id)} onReorder={(ids) => !busy && builder.reorder(ids)} className="space-y-1.5">
         {movable.map((item) => <Row key={item.id} item={item} builder={builder} busy={busy} />)}
       </Reorder.Group>
@@ -191,7 +191,7 @@ function Inspector({ builder, spec, library, busy, onAsk, canAsk }) {
           {list?.map((field, index) => (
             <Field key={index} field={field} focus={index === clicked} photos={library?.photos} disabled={busy} onChange={(value) => builder.editField(index, value)} onDone={() => builder.readFields(part)} />
           ))}
-          {(list?.length === 0 || !part.code) && <p className="text-sm leading-6 text-secondary">{part.code ? "Nothing to type here." : "This section is planned but not written yet. Build it from the chat."}</p>}
+          {(list?.length === 0 || !part.code) && <p className="text-xs leading-5 text-secondary">{part.code ? "Nothing to type here." : "This section is planned but not written yet. Build it from the chat."}</p>}
         </section>
       </div>
       <form
@@ -202,7 +202,7 @@ function Inspector({ builder, spec, library, busy, onAsk, canAsk }) {
         }}
       >
         <Textarea name="ask" label="Ask the AI to change this part" value={ask} onChange={(event) => setAsk(event.target.value)} placeholder="For example: add a fourth photo" minRows={1} maxRows={4} maxLength={480} className="px-3 pt-1.5 text-xs leading-5" disabled={busy || !canAsk} />
-        <Button type="submit" size="sm" variant="outline" fullWidth disabled={!ask.trim() || busy || !canAsk} iconBefore={<Wand2 size={15} aria-hidden="true" />}>{canAsk ? "Ask the AI · 1 credit" : "No credits left this month"}</Button>
+        <Button type="submit" size="sm" className="text-xs" variant="outline" fullWidth disabled={!ask.trim() || busy || !canAsk} iconBefore={<Wand2 size={15} aria-hidden="true" />}>{canAsk ? "Ask the AI · 1 credit" : "No credits left this month"}</Button>
       </form>
     </div>
   );

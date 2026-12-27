@@ -114,7 +114,7 @@ export default function GalleryIndex({ area }) {
             <h2 id={`group-${name.replaceAll(" ", "-")}`} className={groups.length > 1 ? "mb-6 text-xl font-semibold tracking-tight text-foreground" : "sr-only"}>{name}</h2>
             <ul className={GRID[area]}>
               {items.filter((item) => item.group === name).map((item, index) => {
-                if (area === "templates") return <TemplateCard key={item.id} item={item} eager={index === 0} />;
+                if (area === "templates") return <TemplateCard key={item.id} item={item} eager={index === 0 && name === groups[0]} />;
                 return area === "layouts" ? <LayoutCard key={item.id} item={item} built={built === "built"} /> : <BlockCard key={item.id} item={item} />;
               })}
             </ul>

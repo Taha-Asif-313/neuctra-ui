@@ -63,11 +63,11 @@ export default function StartScreen({ library, retry, onAI, onBuild, onStarter }
       <Starfield disabled={lite} />
       <div className="h-full overflow-y-auto">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 xl:py-6">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
+          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
             <span className="sr-only">How do you want to start?</span>
             <span aria-hidden="true" className="flex flex-wrap gap-x-[0.25em]">Start with <TextFlip text={WAYS[way]} className="text-primary" /></span>
           </h1>
-          <p className="mt-3 text-secondary">You can switch at any time. A page you build by hand can be changed by the AI, and the other way round.</p>
+          <p className="mt-1 text-xs leading-5 text-secondary">You can switch at any time. A page you build by hand can be changed by the AI, and the other way round.</p>
 
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <motion.div {...rise(0)} {...point(0)} className="flex">
@@ -75,9 +75,9 @@ export default function StartScreen({ library, retry, onAI, onBuild, onStarter }
                 {way === 0 && !still && <BorderTrace />}
                 <ChatDemo />
                 <span className="flex flex-1 flex-col p-6 xl:px-5 xl:py-4">
-                  <span className="text-xl font-semibold">Chat with AI</span>
-                  <span className="mt-2 flex-1 text-sm leading-6 text-secondary">Answer a few questions about your website, app or system. The AI plans it and writes it for you.</span>
-                  <span className="mt-5 flex h-10 items-center xl:mt-3 gap-2 text-sm font-medium text-primary">Start the chat <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1.5" /></span>
+                  <span className="text-sm font-semibold">Chat with AI</span>
+                  <span className="mt-2 flex-1 text-xs leading-5 text-secondary">Answer a few questions about your website, app or system. The AI plans it and writes it for you.</span>
+                  <span className="mt-5 flex h-10 items-center xl:mt-3 gap-2 text-xs font-medium text-primary">Start the chat <ArrowRight size={14} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1.5" /></span>
                 </span>
               </button>
             </motion.div>
@@ -86,11 +86,11 @@ export default function StartScreen({ library, retry, onAI, onBuild, onStarter }
                 {way === 1 && !still && <BorderTrace />}
                 <div className="h-52 border-b border-border p-5 xl:h-auto xl:w-[44%] xl:shrink-0 xl:self-stretch xl:border-b-0 xl:border-r"><DropDemo className="h-full" /></div>
                 <div className="flex flex-1 flex-col p-6 xl:px-5 xl:py-4">
-                  <h2 className="text-xl font-semibold">Drag and drop</h2>
-                  <p className="mt-2 flex-1 text-sm leading-6 text-secondary">Put ready-made sections and components on the page, then change the words, photos and colours. Uses no AI credits.</p>
+                  <h2 className="text-sm font-semibold">Drag and drop</h2>
+                  <p className="mt-2 flex-1 text-xs leading-5 text-secondary">Put ready-made sections and components on the page, then change the words, photos and colours. Uses no AI credits.</p>
                   <div className="mt-5 flex flex-wrap gap-2 xl:mt-3">
-                    <Button onClick={() => onBuild("site")} iconBefore={<Globe size={16} aria-hidden="true" />}>Blank website</Button>
-                    <Button variant="outline" onClick={() => onBuild("app")} iconBefore={<Smartphone size={16} aria-hidden="true" />}>Blank app</Button>
+                    <Button size="sm" className="text-xs" onClick={() => onBuild("site")} iconBefore={<Globe size={14} aria-hidden="true" />}>Blank website</Button>
+                    <Button size="sm" className="text-xs" variant="outline" onClick={() => onBuild("app")} iconBefore={<Smartphone size={14} aria-hidden="true" />}>Blank app</Button>
                   </div>
                 </div>
               </div>
@@ -99,7 +99,7 @@ export default function StartScreen({ library, retry, onAI, onBuild, onStarter }
 
           <div {...point(2)}>
             <motion.div {...rise(2)} className="mt-10 flex flex-wrap xl:mt-7 items-center justify-between gap-3">
-              <h2 className="relative pb-1 text-xl font-semibold tracking-tight">
+              <h2 className="relative pb-1 text-sm font-semibold tracking-tight">
                 Or begin with a finished page
                 <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-0.5 origin-left bg-primary transition-transform duration-500 ease-out motion-reduce:transition-none ${way === 2 ? "scale-x-100" : "scale-x-0"}`} />
               </h2>
@@ -115,13 +115,13 @@ export default function StartScreen({ library, retry, onAI, onBuild, onStarter }
                       <button type="button" onClick={(event) => openStarter(event, starter)} className={`${card} overflow-hidden`}>
                         <Collage starter={starter} />
                         <span className="p-4">
-                          <span className="flex items-center gap-2 font-semibold">
+                          <span className="flex items-center gap-2 text-sm font-semibold">
                             {/* The starter's own brand colour, so the literal value is the point. */}
                             <span aria-hidden="true" className="size-3 rounded-full" style={{ background: starter.style.color }} />
                             {starter.title}
-                            <ArrowRight size={16} aria-hidden="true" className="ml-auto -translate-x-2 text-primary opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100" />
+                            <ArrowRight size={14} aria-hidden="true" className="ml-auto -translate-x-2 text-primary opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100" />
                           </span>
-                          <span className="mt-1 block text-sm leading-6 text-secondary">{starter.text}</span>
+                          <span className="mt-1 block text-xs leading-5 text-secondary">{starter.text}</span>
                         </span>
                       </button>
                     </motion.li>
