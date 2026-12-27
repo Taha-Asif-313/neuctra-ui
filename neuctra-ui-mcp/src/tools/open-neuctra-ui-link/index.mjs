@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const SITE = "https://ui.neuctra.com";
+export const SITE = "https://ui.neuctra.com";
 
 /** "hero-booking" from a Connect link, a block or docs page address, or the id itself. Null for anything else. */
 export function linkId(link) {

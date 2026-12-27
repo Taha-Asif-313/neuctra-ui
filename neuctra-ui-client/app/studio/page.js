@@ -19,7 +19,7 @@ import { api } from "@/lib/account-api";
 import { blankSpec, fromStarter } from "@/lib/studio/builder";
 import { creditsLeft, hasStudio, isUnlimited, isUsedUp } from "@/lib/limits";
 import { downloadProject, kindOf } from "@/lib/studio/download";
-import { planProject, routeEdit, studioCall, usingOwnKey, writeSections } from "@/lib/studio/pipeline";
+import { matchBlocks, planProject, routeEdit, studioCall, usingOwnKey, writeSections } from "@/lib/studio/pipeline";
 
 const BACK = "/dashboard/websites";
 const MAX_UNDO = 20;
@@ -30,12 +30,12 @@ const message = (role, text, extra) => ({ id: ++nextId, role, text, ...extra });
 
 const partsNoun = (spec) => (spec.kind === "app" ? "screens" : "sections");
 const planText = (spec) =>
-  `Here's my plan for ${spec.title}: ${spec.sections.length} ${partsNoun(spec)}, each with its own layout, in a design made for this business. Ask me to change anything, or press Implement to build the whole thing.`;
+  `Here's my plan for ${spec.title}: ${spec.sections.length} ${partsNoun(spec)}, in a design made for this business. I use a ready-made Neuctra UI section where one fits and write the rest from scratch. Ask me to change anything, or press Implement to build the whole thing.`;
 
 function readyText(spec) {
   const kind = kindOf(spec);
   if (spec.format === "html") {
-    return `${spec.title} is ready: ${spec.sections.length} ${partsNoun(spec)}, hand-coded in HTML and Tailwind, in one responsive page.${kind === "app" ? " Tap around the phone to try it." : ""} What should we change?`;
+    return `${spec.title} is ready: ${spec.sections.length} ${partsNoun(spec)}, in one responsive page.${kind === "app" ? " Tap around the phone to try it." : ""} What should we change?`;
   }
   if (kind === "app") return `${spec.app.name} is ready: ${spec.screens.length} screens (${spec.screens.map((screen) => screen.title).join(", ")}). Tap around the phone to try it. What should we change?`;
   if (kind === "architecture") return `${spec.system.name}'s architecture is ready: ${spec.nodes.length} parts and ${spec.edges.length} connections, with ${spec.notes.length} notes on the trade-offs. Click any part to see what it does. What should we change?`;
@@ -231,9 +231,11 @@ export default function StudioPage() {
   /** Writes the listed sections in turn, showing each as it lands. Returns the final spec. */
   async function runBuild(spec, ticket, jobs) {
     const names = jobs.map((job) => spec.sections.find((item) => item.id === job.id)?.name ?? job.id);
+    setBuild({ names: ["Choosing ready-made sections"], index: 0, wait: 0 });
+    const matched = await matchBlocks(spec, ticket, jobs, library, { onWait });
     setBuild({ names, index: 0, wait: 0 });
     let done = 0;
-    return writeSections(spec, ticket, jobs, {
+    return writeSections(spec, ticket, matched, {
       onWait,
       onStart: () => setBuild({ names, index: done, wait: 0 }),
       onSection: (next) => {

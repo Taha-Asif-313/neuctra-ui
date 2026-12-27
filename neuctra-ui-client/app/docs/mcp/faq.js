@@ -8,7 +8,7 @@ export const mcpFaq = [
   {
     question: "What can the AI do once Neuctra UI MCP is connected?",
     answer:
-      "It can set up a project with Neuctra UI and the Aceternity UI and React Bits effects layer, ask you about style and goals, plan complete pages with components, design rules, SEO and per-section effects, look up exact component props, and validate the code it writes. The server has 9 tools, including open-neuctra-ui-link, neuctra-ui-setup, neuctra-ui-design, get-neuctra-ui-component and validate-ui-code.",
+      "It can set up a project with Neuctra UI and the Aceternity UI and React Bits effects layer, ask you about style and goals, plan complete pages with components, design rules, SEO and per-section effects, look up exact component props, and validate the code it writes. The server has 9 tools, including open-neuctra-ui-link, neuctra-ui-setup, neuctra-ui-design-plan, neuctra-ui-design, get-neuctra-ui-component and validate-ui-code.",
   },
   {
     question: "Do I need the local MCP server or the hosted one?",
@@ -18,7 +18,7 @@ export const mcpFaq = [
   {
     question: "Why does the assistant ask me questions before building a page?",
     answer:
-      "neuctra-ui-design first asks for the full context (what you are building, for whom, your offer, pages, existing assets and sites you like), then what kind of website it is (product landing page, services, business, WordPress-style, classic, e-commerce store or product page, web app, or custom), then about style, animation, visuals, the main action, the audience and brand colour. If you choose image placeholders, it offers image-generation prompts and tells you where to put each file. The site then matches what you want instead of a default template. Say \"just build it\" to skip the questions; the assistant then states the assumptions it made.",
+      "neuctra-ui-design-plan first asks for the full context (what you are building, for whom, your offer, pages, existing assets and sites you like), then what kind of website it is (product landing page, services, business, WordPress-style, classic, e-commerce store or product page, web app, or custom), then about style, animation, visuals, the main action, the audience and brand colour. If you choose image placeholders, it offers image-generation prompts and tells you where to put each file. The site then matches what you want instead of a default template. Say \"just build it\" to skip the questions; the assistant then states the assumptions it made.",
   },
   {
     question: "How much of the AI's context does Neuctra UI MCP use?",

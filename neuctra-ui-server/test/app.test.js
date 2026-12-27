@@ -72,11 +72,11 @@ test("sign up, verify, create a key, then use the hosted MCP", async () => {
 
     assert.equal((await mcp("nui_live_" + "z".repeat(32), { method: "tools/list" })).status, 401, "unknown key");
     const tools = await mcp(key, { method: "tools/list" });
-    assert.ok(tools.body.result.tools.some((t) => t.name === "neuctra-ui-sections"));
+    assert.ok(tools.body.result.tools.some((t) => t.name === "neuctra-ui-design-plan"));
 
-    const getPro = { method: "tools/call", params: { name: "neuctra-ui-sections", arguments: { action: "get", ids: ["authix-sign-in-split"] } } };
+    const getPro = { method: "tools/call", params: { name: "neuctra-ui-design", arguments: { sections: ["authix-sign-in-split"] } } };
     const lockedResult = JSON.parse((await mcp(key, getPro)).body.result.content[0].text);
-    assert.equal(lockedResult.locked?.[0]?.id, "authix-sign-in-split", "free plan: pro section is locked");
+    assert.equal(lockedResult.locked?.[0], "authix-sign-in-split", "free plan: pro section is locked");
 
     const userId = me.body.user.id;
     assert.equal((await call("POST", "/admin/plan", { userId, plan: "pro" }, { authorization: "Bearer wrong" })).status, 401);

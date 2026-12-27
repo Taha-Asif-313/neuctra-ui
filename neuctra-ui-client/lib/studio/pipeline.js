@@ -30,17 +30,39 @@ export const usingOwnKey = () => Boolean(readAISettings());
 /** The plan without code: what the server needs to write one section. */
 const outline = (spec) => ({ title: spec.title, summary: spec.summary, style: spec.style, design: spec.design, sections: spec.sections.map(({ code, uses, ...item }) => item) });
 
+// The free key's minute has to hold a block's code twice: once read, once rewritten.
+const MAX_BLOCK = { own: 16_000, free: 3_000 };
+
+/**
+ * Finds a ready-made block for each new section, by the catalogue's "when to use" text.
+ * Returns the jobs, with the block's code on those that have a fit. Never fails a build:
+ * without a match the section is written from scratch.
+ */
+export async function matchBlocks(spec, ticket, jobs, library, { onWait } = {}) {
+  const fresh = jobs.filter((job) => !job.change).map((job) => job.id);
+  const limit = usingOwnKey() ? MAX_BLOCK.own : MAX_BLOCK.free;
+  const usable = (library?.items ?? []).filter((item) => item.whenUse && item.code.length <= limit && (spec.kind === "app" ? item.screen : item.type === "section"));
+  if (!fresh.length || !usable.length) return jobs;
+  try {
+    const { match } = await studioCall("/studio/match", { kind: spec.kind, ticket, plan: outline(spec), ids: fresh, blocks: usable.map(({ id, whenUse }) => ({ id, whenUse })) }, { onWait });
+    return jobs.map((job) => ({ ...job, block: usable.find((item) => item.id === match[job.id])?.code }));
+  } catch {
+    return jobs;
+  }
+}
+
 /** Writes each listed section's code in turn; onSection(section) after each one lands. */
 export async function writeSections(spec, ticket, jobs, { onSection, onWait, onStart }) {
   for (const job of jobs) {
     const current = spec.sections.find((item) => item.id === job.id);
     if (!current) continue;
     onStart?.(current);
-    const { section } = await studioCall(
-      "/studio/section",
-      { kind: spec.kind, ticket, brief: spec.brief, plan: outline(spec), section: { id: current.id }, ...(job.change && { code: current.code, change: job.change }) },
-      { onWait },
-    );
+    const body = { kind: spec.kind, ticket, brief: spec.brief, plan: outline(spec), section: { id: current.id }, ...(job.change && { code: current.code, change: job.change }) };
+    const { section } = await studioCall("/studio/section", job.block ? { ...body, code: job.block, block: true } : body, { onWait }).catch((error) => {
+      // The adapted block did not fit in one answer: write this section from scratch.
+      if (job.block && error.code === "AI_CUT") return studioCall("/studio/section", body, { onWait });
+      throw error;
+    });
     spec = { ...spec, sections: spec.sections.map((item) => (item.id === section.id ? section : item)) };
     onSection(spec, section);
   }

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createBudget, createChat, readUserAI } from "../src/ai-client.js";
-import { cleanSection, issueTicket, normalizeHtmlSpec, normalizePlan, normalizeRoute, sectionMessages, ticketAllows } from "../src/studio-html.js";
+import { createBudget, createChat, estimateTokens, readUserAI } from "../src/ai-client.js";
+import { cleanSection, issueTicket, keepPhotos, matchMessages, normalizeBlocks, normalizeHtmlSpec, normalizeMatch, normalizePlan, normalizeRoute, sectionMessages, ticketAllows } from "../src/studio-html.js";
 import { normalizeAny } from "../src/studio.js";
 
 test("budget: waits when the minute is full, frees tokens as it rolls", () => {
@@ -63,6 +63,7 @@ export default function Hero() {
   assert.match(code, /const Section = Hero;/);
   assert.deepEqual(uses.ui.sort(), ["Badge", "Button", "Card"]);
   assert.deepEqual(uses.icons.sort(), ["ArrowRight", "Star"]);
+  assert.deepEqual(cleanSection("function Section() { return <Fragment key=\"a\"><Star /></Fragment>; }").uses.icons, ["Star"], "Fragment comes from the page");
   assert.throws(() => cleanSection("no code here"), /without a component/);
 });
 
@@ -108,4 +109,28 @@ test("changing a builder section tells the AI to keep its components", () => {
   const ask = (code) => sectionMessages({ kind: "site", facts: "", plan, section: { id: "a", name: "A" }, code, change: "shorter" })[1].content;
   assert.match(ask("function Section() { return <Button><Price /></Button>; }"), /keep using them, with an import line: Button, Price\./);
   assert.doesNotMatch(ask("function Section() { return <p />; }"), /keep using them/);
+});
+
+test("ready-made blocks: only planned sections and offered blocks, each once, inside the free key's budget", () => {
+  const plan = normalizeHtmlSpec({ sections: [{ id: "hero", name: "Hero" }, { id: "menu", name: "Menu" }, { id: "end", name: "End" }] });
+  const blocks = normalizeBlocks([{ id: "order-hero", whenUse: "Food shops." }, { id: "food-menu", whenUse: "Dishes." }, { id: "Bad Id", whenUse: "x" }, { id: "no-text" }], { shared: true });
+  assert.deepEqual(blocks.map(({ id }) => id), ["order-hero", "food-menu"]);
+  assert.deepEqual(normalizeMatch({ match: { hero: "order-hero", menu: "order-hero", end: "invented", ghost: "food-menu" } }, plan.sections, blocks), { hero: "order-hero" });
+  assert.deepEqual(normalizeMatch(null, plan.sections, blocks), {});
+  const many = Array.from({ length: 400 }, (_, i) => ({ id: `block-${i}`, whenUse: "x".repeat(110) }));
+  const shared = matchMessages({ kind: "site", plan, sections: plan.sections, blocks: normalizeBlocks(many, { shared: true }) });
+  assert.ok(estimateTokens(shared) < 3000, "leaves room for the answer in 4,000 tokens");
+  assert.equal(normalizeBlocks(many, { shared: false }).length, 400);
+});
+
+test("a block is adapted, not rewritten, and a cut-off answer is refused", async () => {
+  const plan = { title: "Crumb", summary: "", style: { theme: "light" }, sections: [] };
+  const [, user] = sectionMessages({ kind: "site", facts: "", plan, section: { id: "a", name: "A", layout: "three columns" }, code: "function Section() { return <Button>Sample</Button>; }", block: true });
+  assert.match(user.content, /Adapt this ready-made block[\s\S]*Button\.[\s\S]*Sample/);
+  assert.doesNotMatch(user.content, /three columns|Change:/);
+  const block = '<img src="/gallery/photos/a.webp" /><img src="/gallery/photos/b.webp" />';
+  assert.equal(keepPhotos('<img src="/images/made-up.jpg" /><img src="/gallery/photos/b.webp" />', block), block, "made-up photos are replaced");
+  assert.equal(keepPhotos('<img src="/x.png" />', "no photos"), '<img src="/x.png" />');
+  const { chat } = createChat({ apiKey: "k", model: "m", fetchImpl: async () => Response.json({ choices: [{ finish_reason: "length", message: { content: "function Sec" } }] }) });
+  await assert.rejects(chat([{ role: "user", content: "hi" }], { whole: true }), { code: "AI_CUT" });
 });

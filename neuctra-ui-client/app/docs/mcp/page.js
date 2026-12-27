@@ -430,7 +430,7 @@ AI generates Neuctra UI code`}
         >
           <p className="text-foreground text-sm leading-6">
             The first call to{" "}
-            <code className="text-primary">neuctra-ui-design</code>{" "}
+            <code className="text-primary">neuctra-ui-design-plan</code>{" "}
             returns open questions instead of a plan: what you are building and
             for whom, what you offer, why customers choose you, the pages you
             need, what you already have and sites you like. The next call asks
@@ -598,8 +598,27 @@ AI generates Neuctra UI code`}
           <FrameworkTitle>Plan pages</FrameworkTitle>
 
           <ToolCard
+            name="neuctra-ui-design-plan"
+            description="Start here. It asks for the full context first (what you build, for whom, your offer, pages, assets, references), then the website type, then style, animation, visuals, main action, audience and brand colour. With your answers it gives the assistant the whole catalogue of blocks, templates, layouts and sections wired to Neuctra Authix or Finance, with when to use each one. The assistant writes a full design plan from it: every page, its sections in order, why each is there and what it says."
+            input={`{
+  "request": "A website for a neighbourhood bakery that takes orders",
+  "preferences": {
+    "context": { "summary": "Crumb, a bakery in Leeds that takes orders for pickup" },
+    "siteType": "business-landing",
+    "visuals": "own",
+    "effectsMood": "elegant",
+    "effects": "balanced",
+    "primaryAction": "Order for pickup",
+    "audience": "local customers",
+    "brandColor": "keep"
+  }
+}`}
+            useCase="Use it for any new website, landing page, dashboard or app screen. Read the plan and change what you like before the assistant builds it."
+          />
+
+          <ToolCard
             name="neuctra-ui-design"
-            description="The one design tool. It asks for the full context first (what you build, for whom, your offer, pages, assets, references), then the website type, then style, animation, visuals, main action, audience and brand colour. With image placeholders it offers image-generation prompts and tells you which file goes where. Then it returns the full plan in one response: UX rules, layout, components, design rules, effects, SEO notes and the gaps Neuctra UI cannot fill. Landing-style sites also get a story plan with section signatures, and a second call with signature ids returns their Framer Motion code. With output: code it adds a starting JSX skeleton. budget (small, normal or full) sets how much of the assistant's context the plan uses."
+            description="Builds the design. Pass sections with the ids from your design plan to get their working code; Pro sections need a Pro API key on the hosted server. Pass a request and the same answers to get the brief for a page in one response: UX rules, layout, components, design rules, effects, SEO notes and the gaps Neuctra UI cannot fill. Landing-style sites also get a story plan with section signatures, and a second call with signature ids returns their Framer Motion code. With output: code it adds a starting JSX skeleton. budget (small, normal or full) sets how much of the assistant's context the plan uses."
             input={`{
   "request": "Landing page for an open-source API testing tool for backend developers",
   "budget": "normal",
@@ -618,7 +637,7 @@ AI generates Neuctra UI code`}
   },
   "output": "code"
 }`}
-            useCase="Start here for any website, landing page, dashboard or app screen. Use output: plan for a lighter page plan only. Pass earlier usedIds as avoid for a different page shape, then call again with signatures to get section code."
+            useCase="Use it after the design plan: first output: plan for the rules, components and effects of a page, then sections with the planned ids for the code. Pass earlier usedIds as avoid for a different page shape, then call again with signatures to get section code."
           />
 
           <FrameworkTitle>Components and rules</FrameworkTitle>
@@ -650,16 +669,6 @@ AI generates Neuctra UI code`}
   "link": "https://ui.neuctra.com/connect/hero-booking.md"
 }`}
             useCase="Paste a link and say where the block should go. An assistant without MCP can open the same link as a web page."
-          />
-
-          <ToolCard
-            name="neuctra-ui-sections"
-            description="List and fetch pre-built sections, some already wired to Neuctra Authix sign-in or Neuctra Finance invoices. Pro sections need a Pro API key on the hosted server."
-            input={`{
-  "action": "list",
-  "query": "login page"
-}`}
-            useCase="Use it before building a section from scratch, then call it again with action: get and the ids you chose."
           />
 
           <FrameworkTitle>Quality and SEO</FrameworkTitle>
@@ -899,15 +908,21 @@ bg-info`}
         ↓
 neuctra-ui-setup          analyze, then set up Neuctra UI + effects
         ↓
-neuctra-ui-design         asks for context, the website
+neuctra-ui-design-plan    asks for context, the website
                           type, then the design questions
         ↓
 AI asks you               what you build and for whom; website
                           type; style, animation, visuals, main
                           action, audience, colour; image prompts?
         ↓
-neuctra-ui-design         with your answers: layout, components,
-                          rules, SEO, effects and landing plan
+neuctra-ui-design-plan    with your answers: the catalogue of
+                          ready-made sections
+        ↓
+AI writes the plan        pages, sections and content; you
+                          approve or change it
+        ↓
+neuctra-ui-design         page rules and effects, then the code
+                          of the planned sections
         ↓
 get-neuctra-ui-component  exact props for each component it uses
         ↓
@@ -1125,7 +1140,7 @@ AI assistant`}
 
           <Trouble
             title="The AI wrote code without asking me anything"
-            description="Make sure it called neuctra-ui-design and answered the questions it returns. Ask it to use neuctra-ui-design and ask you the design questions first."
+            description="Make sure it called neuctra-ui-design-plan and answered the questions it returns. Ask it to use neuctra-ui-design-plan and ask you the design questions first."
           />
 
           <Trouble

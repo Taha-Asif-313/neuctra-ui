@@ -103,6 +103,7 @@ test("studio HTML mode: plan spends a credit, sections need its ticket, own key 
       const system = messages[0].content;
       if (system.includes("follow-up")) return JSON.stringify({ questions: [{ question: "Booking online?", options: ["Yes", "No"] }] });
       if (system.includes("senior product designer planning")) return JSON.stringify({ title: "Invented", accent: "blue", design: "Calm serif, soft shapes", sections: [{ id: "hero", name: "Hero", layout: "Split screen", components: ["Button", "Fake"] }, { id: "faq", name: "FAQ", components: ["Accordion"] }] });
+      if (system.includes("choose ready-made blocks")) return JSON.stringify({ match: { hero: "video-hero", faq: "not-offered" } });
       if (system.includes("decide how to apply")) return JSON.stringify({ change: [{ id: "hero", what: "shorter" }] });
       return 'import { Button } from "@neuctra/ui";\nexport default function Hero() { return <Button>Go</Button>; }';
     },
@@ -137,6 +138,9 @@ test("studio HTML mode: plan spends a credit, sections need its ticket, own key 
 
     const noTicket = await call("/studio/section", { kind: "site", brief, plan, section: { id: "hero" } });
     assert.equal(noTicket.body.error.code, "NO_TICKET");
+    const match = { kind: "site", plan, ids: ["hero"], blocks: [{ id: "video-hero", whenUse: "Clinics with a video." }] };
+    assert.equal((await call("/studio/match", match)).body.error.code, "NO_TICKET");
+    assert.deepEqual((await call("/studio/match", { ...match, ticket })).body.match, { hero: "video-hero" });
     const section = await call("/studio/section", { kind: "site", brief, plan, section: { id: "hero" }, ticket });
     assert.equal(section.status, 200);
     assert.match(section.body.section.code, /const Section = Hero;/);

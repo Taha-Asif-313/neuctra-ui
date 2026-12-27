@@ -1,4 +1,5 @@
-// Builds the pre-built sections served by the neuctra-ui-sections tool, as JSON
+// Builds the sections wired to Neuctra Authix and Finance, listed by neuctra-ui-design-plan
+// and served by neuctra-ui-design, as JSON
 // (Cloudflare Workers and serverless bundles cannot read folders at runtime).
 //   sections/<id>/                      free: code ships in data/sections.json (public npm package)
 //   ../neuctra-ui-server/sections-pro/  pro: data/sections.json lists them without code; the code

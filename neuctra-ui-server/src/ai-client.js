@@ -78,7 +78,8 @@ export function parseJson(text) {
 }
 
 /**
- * chat(messages, { json, maxTokens, user, reasoning }) → reply text. `reasoning` is gpt-oss's
+ * chat(messages, { json, maxTokens, user, reasoning, whole }) → reply text. `whole` refuses a reply
+ * that was cut off at maxTokens (code AI_CUT). `reasoning` is gpt-oss's
  * effort (low | medium | high); its thinking tokens count against maxTokens and the budget.
  * Without `user` it uses the server's Groq key under the shared budget; a 429 carries
  * `extra.retryAfter` (seconds) so the client can wait and call again.
@@ -86,7 +87,7 @@ export function parseJson(text) {
 export function createChat({ apiKey, model, tokensPerMinute = 4000, fetchImpl = fetch, now = Date.now } = {}) {
   const budget = createBudget(tokensPerMinute, now);
 
-  async function chat(messages, { json = false, maxTokens = 2000, user = null, reasoning = "low" } = {}) {
+  async function chat(messages, { json = false, maxTokens = 2000, user = null, reasoning = "low", whole = false } = {}) {
     const target = user ?? (apiKey ? { provider: "groq", model, apiKey } : null);
     if (!target) throw new StudioError(503, "Studio is not configured on this server yet. Add your own AI key in Settings to use it.", "STUDIO_OFF");
     const provider = PROVIDERS[target.provider];
@@ -131,6 +132,7 @@ export function createChat({ apiKey, model, tokensPerMinute = 4000, fetchImpl = 
     const data = await res.json();
     // Most replies are shorter than the cap: give the unused tokens back to the minute.
     if (reserved && data.usage?.total_tokens) reserved.tokens = data.usage.total_tokens;
+    if (whole && data.choices?.[0]?.finish_reason === "length") throw new StudioError(502, "The AI ran out of room for this section. Try again.", "AI_CUT");
     return data.choices?.[0]?.message?.content ?? "";
   }
 

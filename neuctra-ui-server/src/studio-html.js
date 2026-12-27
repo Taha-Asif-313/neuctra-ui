@@ -142,6 +142,37 @@ export function normalizePlan(kind, raw) {
   };
 }
 
+// ---------- Ready-made blocks for the planned sections ----------
+// The client sends its library's ids with the site's "when to use" text, so a block added
+// to the site is offered here at once. That text is untrusted, like the brief.
+
+/** shortcut: the free key sees the first 10,000 characters of blocks; shortlist by category once they outgrow that. */
+export function normalizeBlocks(raw, { shared }) {
+  let size = 0;
+  return (Array.isArray(raw) ? raw.slice(0, 400) : [])
+    .filter((item) => /^[a-z0-9-]{1,60}$/.test(item?.id) && str(item?.whenUse, 300))
+    .map((item) => ({ id: item.id, whenUse: str(item.whenUse, 300) }))
+    .filter(({ id, whenUse }) => (size += id.length + whenUse.length + 5) <= (shared ? 10_000 : 80_000));
+}
+
+export function matchMessages({ kind, plan, sections, blocks }) {
+  const noun = kind === "app" ? "screen" : "section";
+  return [
+    {
+      role: "system",
+      content: `You choose ready-made blocks for a planned ${kind === "app" ? "mobile app" : "website"}. Each block's text says when to use it. For every ${noun}, give the id of the block that does the same job for this kind of business, or null when none truly fits. Use a block once at most. Skip a block that needs facts, quotes, photos or videos the plan does not mention. Reply with JSON only:
+{"match":{"<${noun} id>":"<block id or null>"}}`,
+    },
+    { role: "user", content: `Project: ${plan.title}. ${plan.summary}\n\nThe ${noun}s:\n${sections.map((item) => `- ${item.id}: ${item.name}. ${item.goal} ${item.content.slice(0, 160)}`).join("\n")}\n\nThe blocks:\n${blocks.map(({ id, whenUse }) => `- ${id}: ${whenUse}`).join("\n")}` },
+  ];
+}
+
+/** { sectionId: blockId }: only planned sections and offered blocks, each block once. */
+export function normalizeMatch(raw, sections, blocks) {
+  const free = new Set(blocks.map(({ id }) => id));
+  return Object.fromEntries(sections.map(({ id }) => [id, raw?.match?.[id]]).filter(([, block]) => free.delete(block)));
+}
+
 // ---------- 3. One section's code ----------
 
 const CODE_RULES = `You are a senior front-end designer-developer hand-coding one part of a page in React and Tailwind CSS v4. No component library: build everything from plain HTML elements.
@@ -161,12 +192,14 @@ const PROPS = {
   app: "{ go }. go(screenId) opens another screen. It renders the whole phone screen content (the tab bar is outside it), scrollable, with p-4 padding.",
 };
 
-export function sectionMessages({ kind, facts, plan, section, code, change }) {
+export function sectionMessages({ kind, facts, plan, section, code, change, block = false }) {
   // Builder sections come from the Neuctra UI library, which freshly written ones do not use.
   const used = [...new Set([...String(code ?? "").matchAll(/<([A-Z][A-Za-z0-9]*)[\s/>.]/g)].map((m) => m[1]))].filter((name) => COMPONENTS.has(name));
   const kept = used.length ? `\nIt already uses these @neuctra/ui components; keep using them, with an import line: ${used.join(", ")}.` : "";
   const others = plan.sections.map((item) => `${item.id}: ${item.name}`).join(", ");
-  const task = code
+  const task = code && block
+    ? `Adapt this ready-made block to the project. Keep its structure, layout, interactions, photo addresses and every class name: the page theme already gives it this project's colours and font. Its content is a made-up sample for another business: replace every name, text and link with this project's content. Any price, time, distance, offer or promise in the block that is not in the facts is false here, so delete it, with the option or part that needs it.${kept}\nCode of the block:\n${code}`
+    : code
     ? `Update this existing code for the change below. Keep everything else as it is, including photo addresses.${kept}\nChange: ${fence(change)}\nCurrent code:\n${code}`
     : `Write it now.`;
   return [
@@ -180,7 +213,7 @@ All ${kind === "app" ? "screens" : "sections"}: ${others}.
 Write the ${kind === "app" ? "screen" : "section"} "${section.name}" (id "${section.id}").
 Goal: ${section.goal}
 Content: ${section.content}
-Layout: ${section.layout || "your own, different from the other parts."}
+Layout: ${code && block ? "the block's own." : section.layout || "your own, different from the other parts."}
 Section takes ${PROPS[kind]}
 ${task}`,
     },
@@ -216,7 +249,8 @@ export function cleanSection(reply) {
     .replace(/^\s*export\s+default\s+\w+;?\s*$/gm, "")
     .trim();
 
-  const local = new Set([...code.matchAll(/(?:function|const|let|class)\s+([A-Z]\w*)/g)].map((m) => m[1]));
+  // The page provides Fragment, like the hooks: it is not an icon.
+  const local = new Set(["Fragment", ...[...code.matchAll(/(?:function|const|let|class)\s+([A-Z]\w*)/g)].map((m) => m[1])]);
   if (!local.has("Section")) {
     const main = exported ?? [...code.matchAll(/(?:function\s+([A-Z]\w*)|const\s+([A-Z]\w*)\s*=\s*\()/g)].map((m) => m[1] ?? m[2]).at(-1);
     if (!main) throw new StudioError(502, "The AI returned code without a component. Try again.");
@@ -233,6 +267,14 @@ export function cleanSection(reply) {
   }
   if (code.length > 16_000) throw new StudioError(502, "The AI returned too much code for one section. Try again.");
   return { code, uses: { ui: [...ui], icons: [...icons] } };
+}
+
+const PHOTO = /(?<=["'`])[^"'`\s]+\.(?:webp|avif|png|jpe?g)(?=["'`])/g;
+
+/** An adapted block shows only the block's own photos: models make up addresses that do not exist. */
+export function keepPhotos(code, block) {
+  const photos = block.match(PHOTO) ?? [];
+  return photos.length ? code.replace(PHOTO, (address) => (photos.includes(address) ? address : photos[0])) : code;
 }
 
 // ---------- 4. Edits: which sections a request touches ----------

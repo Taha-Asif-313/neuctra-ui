@@ -6,6 +6,7 @@ import { siteTypeBrief, SITE_TYPES } from "../neuctra-ui-page-builder/discovery.
 import { buildDesignFromPrompt } from "./plan.mjs";
 import { getLandingGuidance, getLandingSignatures, getLandingTechniques } from "./landing.mjs";
 import { buildVisualPlan } from "./visuals.mjs";
+import { getPlannedSections } from "./sections.mjs";
 import { DESIGN_THINKING, PAGESPEED_RULES } from "../../utils/craft-rules.mjs";
 import { applyDesignBudget, applyPlanBudget, BUDGETS, defaultBudget } from "../../utils/context-budget.mjs";
 
@@ -50,7 +51,7 @@ export function designPage(data, input) {
       : { techniques: getLandingTechniques(data.landingDesign, techniques) };
   }
   if (!request || request.trim().length < 8) {
-    return { error: "Describe the page or website to design in request (at least 8 characters), or pass signatures/techniques for section code." };
+    return { error: "Describe the page or website to design in request (at least 8 characters), or pass sections/signatures/techniques for section code." };
   }
 
   const discovery = getDiscovery(data, { request, pageType, preferences, skipQuestions });
@@ -102,51 +103,54 @@ function withVisuals(data, result, preferences) {
   return visuals ? { ...result, visuals } : result;
 }
 
-export function registerNeuctraUiDesignTool(server, data) {
+/** The user's answers, shared with neuctra-ui-design-plan. */
+export const PREFERENCES = z.object({
+  siteType: z.enum(Object.keys(SITE_TYPES)).optional().describe("Answer to the website type question."),
+  siteTypeDetails: z.string().optional().describe("For siteType custom: the user's own description of the site."),
+  context: z.object({
+    summary: z.string().min(1),
+    offer: z.string().optional(),
+    differentiator: z.string().optional(),
+    pages: z.string().optional(),
+    assets: z.string().optional(),
+    references: z.string().optional(),
+  }).optional().describe("Answers to the context questions, in the user's words."),
+  visuals: z.enum(["mix", "diagrams", "placeholders", "own"]).optional(),
+  imagePrompts: z.boolean().optional(),
+  visualDirection: z.string().optional(),
+  density: z.enum(["compact", "balanced", "spacious"]).optional(),
+  primaryAction: z.string().optional(),
+  platform: z.enum(["desktop", "mobile", "responsive"]).default("responsive"),
+  audience: z.string().optional(),
+  effects: z.enum(["auto", "none", "subtle", "balanced", "expressive"]).default("auto"),
+  effectsMood: z.enum(["technical", "elegant", "playful", "trust", "modern"]).optional(),
+  brandColor: z.string().optional().describe("keep, suggest, or a hex."),
+  variants: z.object({
+    navigationShell: z.string(),
+    pageHeader: z.string(),
+    statCard: z.string(),
+    dashboardBody: z.string(),
+  }).partial().optional(),
+}).default({}).describe("The user's answers to the questions.");
 
+export function registerNeuctraUiDesignTool(server, data) {
   server.registerTool(
     "neuctra-ui-design",
     {
       title: "Design a website or page with Neuctra UI",
       description:
-        "Design a website, landing page or app screen with Neuctra UI. First returns questions (context, website type, then style, animation, visuals, audience, brand colour): ask them and pass every answer on each later call. Then returns the plan: layout, components, design rules, effects plan, SEO notes, pageSpeed rules, designThinking (write that note before building) and, for landing sites, landingPlan with section signature ids; call again with signatures for their code. output=plan is lighter, output=code adds a skeleton.",
+        "Build a design made with neuctra-ui-design-plan. With sections (ids from that plan) it returns their working code. With request and the same preferences it returns the page brief (or the questions still open): layout, components, design rules, effects plan, SEO notes, pageSpeed rules, designThinking (write that note before building) and, for landing sites, landingPlan with section signature ids; call again with signatures for their code. output=plan is lighter and enough when you already have a design plan, output=code adds a skeleton.",
       inputSchema: {
-        request: z.string().optional().describe("What to design: the product or business, who it is for, and what the page should achieve. Required unless you only ask for signatures or techniques."),
+        request: z.string().optional().describe("What to design: the product or business, who it is for, and what the page should achieve. Required unless you only ask for sections, signatures or techniques."),
         pageType: z.string().default("auto").describe("auto, or a layout id to force (e.g. landing-page, pricing-page, dashboard); an unknown id returns the list."),
         framework: z.enum(["auto", ...FRAMEWORKS, "remix"]).default("auto").describe("Framework and router for framework-specific SEO guidance."),
-        preferences: z.object({
-          siteType: z.enum(Object.keys(SITE_TYPES)).optional().describe("Answer to the website type question."),
-          siteTypeDetails: z.string().optional().describe("For siteType custom: the user's own description of the site."),
-          context: z.object({
-            summary: z.string().min(1),
-            offer: z.string().optional(),
-            differentiator: z.string().optional(),
-            pages: z.string().optional(),
-            assets: z.string().optional(),
-            references: z.string().optional(),
-          }).optional().describe("Answers to the context questions, in the user's words."),
-          visuals: z.enum(["mix", "diagrams", "placeholders", "own"]).optional(),
-          imagePrompts: z.boolean().optional(),
-          visualDirection: z.string().optional(),
-          density: z.enum(["compact", "balanced", "spacious"]).optional(),
-          primaryAction: z.string().optional(),
-          platform: z.enum(["desktop", "mobile", "responsive"]).default("responsive"),
-          audience: z.string().optional(),
-          effects: z.enum(["auto", "none", "subtle", "balanced", "expressive"]).default("auto"),
-          effectsMood: z.enum(["technical", "elegant", "playful", "trust", "modern"]).optional(),
-          brandColor: z.string().optional().describe("keep, suggest, or a hex."),
-          variants: z.object({
-            navigationShell: z.string(),
-            pageHeader: z.string(),
-            statCard: z.string(),
-            dashboardBody: z.string(),
-          }).partial().optional(),
-        }).default({}).describe("The user's answers to the questions."),
+        preferences: PREFERENCES,
         budget: z.enum(BUDGETS).optional().describe("normal (default, ~15k tokens), small (low-context models, ~7k), full (~40k, everything)."),
         sharedRules: z.boolean().optional().describe("false for later pages in a session: theme and anti-AI rules are not resent."),
         skipQuestions: z.boolean().default(false).describe("Only when the user explicitly asked to skip questions or to just build it. Otherwise the first calls return questions for the user."),
         variation: z.number().int().min(0).max(50).optional().describe("0 gives the best match; any other number gives a different archetype, direction, sections and hero background/interaction."),
         avoid: z.array(z.string()).optional().describe("Archetype, direction, signature or effect ids to avoid (e.g. aurora-waves-hero, aurora-background, Aurora), usually the usedIds of earlier pages."),
+        sections: z.array(z.string()).max(12).optional().describe("Section ids from the approved design plan, in page order. Returns their code instead of a brief."),
         signatures: z.array(z.string()).optional().describe("Follow-up: signature ids from landingPlan or visuals. Returns their code and motion techniques instead of a plan."),
         techniques: z.array(z.string()).optional().describe("Follow-up: motion technique ids. Returns their Framer Motion snippets."),
         includeFoundation: z.boolean().optional().describe("With signatures, also return the shared motion code and CSS. Defaults to true; set false if the project already has them."),
@@ -165,7 +169,7 @@ export function registerNeuctraUiDesignTool(server, data) {
       },
     },
     async (input) => {
-      const result = designPage(data, input);
+      const result = input.sections?.length ? await getPlannedSections(data, input.sections) : designPage(data, input);
       return result.error ? { isError: true, content: [{ type: "text", text: result.error }] } : json(result);
     },
   );

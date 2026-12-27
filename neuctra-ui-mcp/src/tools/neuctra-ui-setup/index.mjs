@@ -331,7 +331,7 @@ export async function setupNeuctraUi(input, { theme } = {}) {
     seo: seoResult,
     ...(configFile && { savedChoices: configFile }),
     nextSteps: [
-      ...(choices.siteType ? [`Design pages with neuctra-ui-design and pass preferences.siteType "${choices.siteType}" so it skips asking the website type again.`] : []),
+      ...(choices.siteType ? [`Plan pages with neuctra-ui-design-plan and pass preferences.siteType "${choices.siteType}" so it skips asking the website type again.`] : []),
       'Use components from "@neuctra/ui"; <ThemeToggleButton /> works with no props inside the ThemeProvider.',
       ...(effects.length ? ["Restart the agent so it loads the shadcn MCP server, then search the @aceternity / @react-bits registries for effects only (see effects.rules)."] : []),
       "Run the dev server and check the page in light and dark mode.",

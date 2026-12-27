@@ -38,6 +38,7 @@
     "./data/landing-design.json": "./data/landing-design.json",
     "./data/landing-patterns.json": "./data/landing-patterns.json",
     "./data/sections.json": "./data/sections.json",
+    "./data/ai-catalog.json": "./data/ai-catalog.json",
     "./utils/component-search": "./src/utils/component-search.mjs",
     "./utils/search-taxonomy": "./src/utils/search-taxonomy.mjs",
     "./utils/ui-policy": "./src/utils/ui-policy.mjs",
@@ -56,9 +57,10 @@
     "enrich-search-data": "node scripts/enrich-search-data.mjs",
     "sync-landing-patterns": "node scripts/sync-landing-patterns.mjs",
     "start": "node bin/cli.mjs",
-    "test": "node scripts/check-pagespeed-validation.mjs && node scripts/check-sections.mjs && node scripts/check-component-search.mjs && node scripts/check-links.mjs",
-    "prepublishOnly": "npm run merge-local-components && npm run sync-landing-patterns && npm run sync-sections",
-    "sync-sections": "node scripts/sync-sections.mjs"
+    "test": "node scripts/check-pagespeed-validation.mjs && node scripts/check-design-plan.mjs && node scripts/check-component-search.mjs && node scripts/check-links.mjs",
+    "prepublishOnly": "npm run merge-local-components && npm run sync-landing-patterns && npm run sync-sections && npm run sync-catalog",
+    "sync-sections": "node scripts/sync-sections.mjs",
+    "sync-catalog": "node -e \"fs.copyFileSync('../neuctra-ui-client/public/ai-catalog.json', 'data/ai-catalog.json')\""
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",

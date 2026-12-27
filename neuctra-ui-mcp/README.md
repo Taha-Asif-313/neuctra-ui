@@ -5,7 +5,7 @@ Give your AI coding assistant accurate, ready-to-use knowledge of [`@neuctra/ui`
 ## What you can do
 
 - Set up Neuctra UI in a React project with the guided setup tool.
-- Plan a tool page, blog, dashboard, form, store page, and more with `neuctra-ui-design`.
+- Plan a website, dashboard, store or app from a catalogue of ready-made sections with `neuctra-ui-design-plan`, then build it with `neuctra-ui-design`.
 - Find the right prebuilt component from a natural-language description and get its exact import, props, and example.
 - Retrieve Neuctra UI theme tokens and design rules.
 - Get SEO, AEO, and GEO rules with implementation guidance for your framework.
@@ -52,11 +52,12 @@ Restart or reload your AI client after changing its MCP settings. On first launc
 ## Recommended workflow
 
 1. Ask your assistant to analyze the current project with `neuctra-ui-setup`. Analyze now reports the detected framework, whether Neuctra UI is installed, its declared version, and likely theme files.
-2. Use `neuctra-ui-design`. It asks the website type and the design questions first, then resolves UX rules, then selects the layout and real components. The default `sourcePolicy: "neuctra-first"` keeps Neuctra UI as the default source while allowing narrowly scoped fallbacks for returned gaps.
-3. Use `output: "code"` when you want a starting JSX skeleton with verified imports, followed by `validate-ui-code` on the generated code. Fix reported errors before presenting the result.
-4. If you only need the page recipe, use `neuctra-ui-design` with `output: "plan"`. If you only need component discovery, use `get-neuctra-ui-component`.
-5. Use `neuctra-ui-setup` with `action: "theme"` and `get_design_rules` for theme tokens and broader design topics. Component-level composition and usage rules already come with every component search result.
-6. For public pages, use `neuctra-ui-seo-setup` with the project’s framework so the assistant can apply the right SEO steps.
+2. Use `neuctra-ui-design-plan`. It asks the questions first, then gives your assistant the section catalogue to write a full design plan from. Approve or change that plan.
+3. Build it with `neuctra-ui-design`: `output: "plan"` for a page's rules, components and effects, then `sections` with the ids from the plan for their code. The default `sourcePolicy: "neuctra-first"` keeps Neuctra UI as the default source while allowing narrowly scoped fallbacks for returned gaps.
+4. Use `output: "code"` when you want a starting JSX skeleton with verified imports, followed by `validate-ui-code` on the generated code. Fix reported errors before presenting the result.
+5. If you only need the page recipe, use `neuctra-ui-design` with `output: "plan"`. If you only need component discovery, use `get-neuctra-ui-component`.
+6. Use `neuctra-ui-setup` with `action: "theme"` and `get_design_rules` for theme tokens and broader design topics. Component-level composition and usage rules already come with every component search result.
+7. For public pages, use `neuctra-ui-seo-setup` with the project’s framework so the assistant can apply the right SEO steps.
 
 The assistant writes the final application code. `output: "code"` supplies a scaffold, not a production-complete page; the design brief, contract, and validator are guardrails for accuracy and consistency.
 
@@ -101,9 +102,56 @@ Example setup request after selecting Next.js and CLI setup:
 }
 ```
 
+### `neuctra-ui-design-plan`
+
+Call it first for any new website, page or app screen. It replaces `neuctra-ui-sections`.
+
+1. It asks the questions described under `neuctra-ui-design`: context, website type, then the design details.
+2. With the answers it returns the full catalogue, read live from https://ui.neuctra.com/ai-catalog.json (`data/ai-catalog.json` is the offline fallback): every block, template and layout on ui.neuctra.com with its id and when to use it, plus the sections wired to Neuctra Authix or Neuctra Finance. It also returns the steps and the format for a complete design plan.
+3. The assistant writes the plan (pages, section ids, why each is there, real content) and shows it to you for approval.
+
+```json
+{ "request": "A website for a neighbourhood bakery that takes orders" }
+```
+
+Then `neuctra-ui-design` builds it:
+
+```json
+{ "sections": ["order-header", "order-hero", "food-menu", "authix-app-header", "footer-hours"] }
+```
+
+This returns each section's code in the plan's order. Blocks, templates and layouts are read from ui.neuctra.com on every call, so it needs an internet connection. Answers over about 60,000 characters are split: `remaining` lists the ids to ask for next. Pro sections come back as `locked` without a Pro API key.
+
+A section added or changed on the site needs no MCP release: deploying the site is enough, and running servers pick it up within about 5 minutes. `npm run sync-catalog` refreshes the offline copy (publishing runs it too); `npm test` fails when it is old.
+
+#### Adding a wired section
+
+1. Make a folder `sections/<kebab-case-id>/`.
+2. Add the code (`.jsx`/`.js`; relative imports between them are fine) and a `section.json`:
+
+   ```json
+   {
+     "name": "Pricing with plan toggle",
+     "category": "pricing",
+     "backend": null,
+     "description": "What it shows and does.",
+     "bestFor": ["pricing", "saas", "plans"],
+     "packages": ["lucide-react"],
+     "env": {},
+     "setup": [],
+     "adapt": "What to change for each product.",
+     "props": {}
+   }
+   ```
+
+   `category` is one of hero, navigation, features, pricing, social-proof, cta, faq, footer, auth, account, billing, dashboard, commerce, content, contact. `backend` is `authix`, `finance` or `null`.
+3. Run `npm run sync-sections`. It fails if the metadata is incomplete, if an import is not shipped or listed in `packages`, or if `validate-ui-code` reports an error. Otherwise it writes `data/sections.json`.
+
+`npm test` and `prepublishOnly` run the sync too, so the published package always has every section.
+
 ### `neuctra-ui-design`
 
-The one design tool for websites, landing pages and app screens. It replaces `neuctra-ui-design-from-prompt` and `neuctra-ui-landing-design`.
+Builds the design: section code for the ids in your design plan (`sections`), or the brief for one page. It replaces `neuctra-ui-design-from-prompt` and `neuctra-ui-landing-design`.
 
 The first call returns open context questions: what is being built and for whom, the offer, why customers choose it, the pages needed, existing assets (logo, colours, photos, copy) and reference sites. Pass the answers as `preferences.context` (`summary` is required) on every later call; the copy, suggestions and image prompts are written from it. The second call returns a single question, the website type: product landing page, services website, business landing page, WordPress-style content site, classic (traditional, not modern) design, e-commerce store, e-commerce product landing page, web app or dashboard, or something custom. Pass the answer as `preferences.siteType`. The next call asks about style, animation, visuals, the main action, the audience and brand colour. Visuals can be `placeholders`, `diagrams` (animated workflow diagrams from Neuctra UI components and Framer Motion, with Aceternity UI or React Bits effects), `mix` or `own`; with placeholders or a mix, the next call asks whether the user wants image-generation prompts (`preferences.imagePrompts`). With all answers in `preferences` (or `skipQuestions: true` when the user says to just build it), it:
 
@@ -313,43 +361,6 @@ function BasicExample() {
 
 Check the returned props and example before using a component. Component APIs can differ from similarly named components in other libraries.
 
-### `neuctra-ui-sections`
-
-The section library: pre-built sections with working code, some already wired to Neuctra Authix (sign-in, account menu) or Neuctra Finance (invoices). It also lists the landing signatures, so an assistant sees every ready-made section in one place.
-
-```json
-{ "action": "list", "query": "login page" }
-{ "action": "list", "backend": "finance" }
-{ "action": "get", "ids": ["authix-sign-in-split", "finance-invoice-table"] }
-```
-
-`get` returns each section's files, one `npm install` line, the env vars and the setup steps.
-
-#### Adding a section
-
-1. Make a folder `sections/<kebab-case-id>/`.
-2. Add the code (`.jsx`/`.js`; relative imports between them are fine) and a `section.json`:
-
-   ```json
-   {
-     "name": "Pricing with plan toggle",
-     "category": "pricing",
-     "backend": null,
-     "description": "What it shows and does.",
-     "bestFor": ["pricing", "saas", "plans"],
-     "packages": ["lucide-react"],
-     "env": {},
-     "setup": [],
-     "adapt": "What to change for each product.",
-     "props": {}
-   }
-   ```
-
-   `category` is one of hero, navigation, features, pricing, social-proof, cta, faq, footer, auth, account, billing, dashboard, commerce, content, contact. `backend` is `authix`, `finance` or `null`.
-3. Run `npm run sync-sections`. It fails if the metadata is incomplete, if an import is not shipped or listed in `packages`, or if `validate-ui-code` reports an error. Otherwise it writes `data/sections.json`.
-
-`npm test` and `prepublishOnly` run the sync too, so the published package always has every section.
-
 ### `open-neuctra-ui-link`
 
 Returns the current code of one block, template, layout or component from its link. On ui.neuctra.com, press **Connect to AI** on any block or component page, copy the link and paste it into your assistant.
@@ -435,6 +446,7 @@ Neuctra UI is built to use at most about 20% of the assistant's context. Measure
 |---|---|
 | Tool list + server instructions (sent every turn) | ~5.2k |
 | Each question step | 0.4k-1.1k |
+| `neuctra-ui-design-plan` with the catalogue | ~6k |
 | `neuctra-ui-design` plan, `budget: "normal"` (default) | ~15k landing page, ~12k dashboard |
 | `neuctra-ui-design` plan, `budget: "small"` | ~7k |
 | `neuctra-ui-design` plan, `budget: "full"` (everything) | ~40k |

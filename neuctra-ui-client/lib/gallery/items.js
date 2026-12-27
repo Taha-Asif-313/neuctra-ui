@@ -1,6 +1,6 @@
 // Every gallery item: Blocks, Templates and Layouts. CommonJS like docsNav.js, because
 // scripts/capture-gallery.mjs loads it outside Next's bundler.
-// To add one: write the component, add it here and in components/gallery/previews.js,
+// To add one: write the component, add it here, in components/gallery/previews.js and in public/ai-catalog.json,
 // then run `npm run gallery:capture` for its card images.
 const g = "components/gallery";
 

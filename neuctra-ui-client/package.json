@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/generate-llms-txt.js",
+    "prebuild": "node scripts/check-ai-catalog.js && node scripts/generate-llms-txt.js",
     "build": "next build",
     "postbuild": "next-sitemap",
     "start": "next start",

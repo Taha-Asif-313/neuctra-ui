@@ -1,6 +1,6 @@
 import { KINDS, SITES, briefFacts, kindOf, normalizeAny, normalizeAnyBrief } from "./studio.js";
 import { readUserAI } from "./ai-client.js";
-import { HTML_KINDS, cleanSection, issueTicket, normalizeHtmlSpec, normalizePlan, normalizeQuestions, normalizeRoute, parseJson, planMessages, questionMessages, routeMessages, sectionMessages, ticketAllows } from "./studio-html.js";
+import { HTML_KINDS, cleanSection, issueTicket, keepPhotos, matchMessages, normalizeBlocks, normalizeHtmlSpec, normalizeMatch, normalizePlan, normalizeQuestions, normalizeRoute, parseJson, planMessages, questionMessages, routeMessages, sectionMessages, ticketAllows } from "./studio-html.js";
 import { USAGE } from "./accounts.js";
 import { withinLimit } from "./plans.js";
 
@@ -88,6 +88,19 @@ export function registerStudioRoutes(app, { authix, accounts, ai, route, fail, s
     res.json({ plan, ticket: issueTicket(secret, req.session.id, plan.sections.map((item) => item.id)), credits: await spend(req) });
   }));
 
+  // Which ready-made block suits each planned section. Paid for by the ticket, like the code.
+  app.post("/studio/match", signedIn, studioUser, route(async (req, res) => {
+    const kind = htmlKind(req, res);
+    if (!kind) return;
+    const plan = normalizeHtmlSpec({ kind, ...req.body?.plan });
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids : [];
+    const sections = plan.sections.filter((item) => ids.includes(item.id));
+    const blocks = normalizeBlocks(req.body?.blocks, { shared: !req.userAI });
+    if (!sections.length || !blocks.length) return fail(res, 400, "Pass the sections and the blocks to choose from.");
+    if (!req.userAI && !sections.every((item) => ticketAllows(secret, req.body?.ticket, req.session.id, item.id))) return fail(res, 403, "This build has expired. Start the change again.", "NO_TICKET");
+    res.json({ match: normalizeMatch(await askJson(matchMessages({ kind, plan, sections, blocks }), req, 1200), sections, blocks) });
+  }));
+
   // One section (or app screen) of code. Paid for by the plan or edit that issued the ticket.
   app.post("/studio/section", signedIn, studioUser, route(async (req, res) => {
     const kind = htmlKind(req, res);
@@ -99,10 +112,11 @@ export function registerStudioRoutes(app, { authix, accounts, ai, route, fail, s
     const brief = normalizeAnyBrief(req.body?.brief, kind);
     const code = typeof req.body?.code === "string" ? req.body.code.slice(0, 16_000) : "";
     const change = typeof req.body?.change === "string" ? req.body.change.slice(0, 600) : "";
+    const block = !change && Boolean(code) && req.body?.block === true; // code is a ready-made block to adapt
     // The shared free key has ~4k tokens a minute: thinking there would crowd out the code.
-    const reply = await ai.chat(sectionMessages({ kind, facts: briefFacts(brief), plan: project, section, code: change && code, change }),
-      req.userAI ? { maxTokens: 9000, user: req.userAI, reasoning: "medium" } : { maxTokens: 3200 });
-    res.json({ section: { ...section, ...cleanSection(reply) } });
+    const reply = await ai.chat(sectionMessages({ kind, facts: briefFacts(brief), plan: project, section, code: (change || block) && code, change, block }),
+      req.userAI ? { maxTokens: 9000, user: req.userAI, reasoning: "medium", whole: block } : { maxTokens: 3200, whole: block });
+    res.json({ section: { ...section, ...cleanSection(block ? keepPhotos(reply, code) : reply) } });
   }));
 
   // A change request: the AI says which sections to rewrite, add or remove; the client
