@@ -34,8 +34,8 @@ export function loadConfig() {
     groq: {
       apiKey: env.GROQ_API_KEY || null,
       model: env.GROQ_MODEL || "openai/gpt-oss-120b",
-      // Studio's own pacing for the shared key, under Groq's free 8,000 a minute for the whole account.
-      tokensPerMinute: Number(env.STUDIO_TOKENS_PER_MINUTE) || 4000,
+      // Studio's own pacing for the shared key: all of Groq's free 8,000 a minute for the whole account.
+      tokensPerMinute: Number(env.STUDIO_TOKENS_PER_MINUTE) || 8000,
     },
   };
 }

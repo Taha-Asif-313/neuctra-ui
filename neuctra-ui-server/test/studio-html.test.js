@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createBudget, createChat, estimateTokens, readUserAI } from "../src/ai-client.js";
-import { cleanSection, issueTicket, keepPhotos, matchMessages, normalizeBlocks, normalizeHtmlSpec, normalizeMatch, normalizePlan, normalizeRoute, sectionMessages, ticketAllows } from "../src/studio-html.js";
+import { cleanSection, fillMessages, issueTicket, matchMessages, normalizeBlocks, normalizeFill, normalizeHtmlSpec, normalizeMatch, normalizePlan, normalizeRoute, normalizeWords, sectionMessages, ticketAllows } from "../src/studio-html.js";
 import { normalizeAny } from "../src/studio.js";
 
 test("budget: waits when the minute is full, frees tokens as it rolls", () => {
@@ -23,6 +23,12 @@ test("shared key gives unused tokens back; the user's key is never paced", async
   const { chat, budget } = createChat({ apiKey: "k", model: "m", tokensPerMinute: 4000, fetchImpl: reply });
   await chat([{ role: "user", content: "hi" }], { maxTokens: 3500 });
   assert.equal(budget.waitFor(3400), 0, "only the 500 real tokens count");
+  let calls = 0;
+  const pending = createChat({ apiKey: "k", model: "m", tokensPerMinute: 6000, fetchImpl: () => (calls++, new Promise(() => {})) });
+  const ask = () => pending.chat([{ role: "user", content: "hi" }], { maxTokens: 3200 });
+  for (let i = 0; i < 3; i++) ask();
+  await assert.rejects(ask(), { code: "AI_WAIT" }, "calls still running hold their expected tokens");
+  assert.equal(calls, 3);
   let sent;
   const own = createChat({ fetchImpl: async (url, init) => ((sent = { url, init }), reply()) });
   await own.chat([{ role: "user", content: "x".repeat(40_000) }], { user: readUserAI({ provider: "anthropic", model: "claude-sonnet-5-5", apiKey: "sk-ant-12345678" }) });
@@ -119,18 +125,27 @@ test("ready-made blocks: only planned sections and offered blocks, each once, in
   assert.deepEqual(normalizeMatch(null, plan.sections, blocks), {});
   const many = Array.from({ length: 400 }, (_, i) => ({ id: `block-${i}`, whenUse: "x".repeat(110) }));
   const shared = matchMessages({ kind: "site", plan, sections: plan.sections, blocks: normalizeBlocks(many, { shared: true }) });
-  assert.ok(estimateTokens(shared) < 3000, "leaves room for the answer in 4,000 tokens");
+  assert.ok(estimateTokens(shared) < 3000, "leaves room for the answer in 6,000 tokens");
   assert.equal(normalizeBlocks(many, { shared: false }).length, 400);
 });
 
-test("a block is adapted, not rewritten, and a cut-off answer is refused", async () => {
-  const plan = { title: "Crumb", summary: "", style: { theme: "light" }, sections: [] };
-  const [, user] = sectionMessages({ kind: "site", facts: "", plan, section: { id: "a", name: "A", layout: "three columns" }, code: "function Section() { return <Button>Sample</Button>; }", block: true });
-  assert.match(user.content, /Adapt this ready-made block[\s\S]*Button\.[\s\S]*Sample/);
-  assert.doesNotMatch(user.content, /three columns|Change:/);
-  const block = '<img src="/gallery/photos/a.webp" /><img src="/gallery/photos/b.webp" />';
-  assert.equal(keepPhotos('<img src="/images/made-up.jpg" /><img src="/gallery/photos/b.webp" />', block), block, "made-up photos are replaced");
-  assert.equal(keepPhotos('<img src="/x.png" />', "no photos"), '<img src="/x.png" />');
+test("ready-made code: only its words are sent, and a half-filled block is refused", () => {
+  const plan = normalizeHtmlSpec({ title: "Crumb", sections: [{ id: "hero", name: "Hero" }, { id: "menu", name: "Menu" }] });
+  const sections = normalizeWords([{ id: "hero", words: ["Bright smiles", "29"] }, { id: "menu", words: ["Pizza", "Wings"] }, { id: "ghost", words: ["x"] }, { id: "hero", words: "x" }], plan);
+  assert.deepEqual(sections.map(({ id }) => id), ["hero", "menu"]);
+  const [, user] = fillMessages({ kind: "site", facts: "A bakery", plan, sections });
+  assert.match(user.content, /A bakery[\s\S]*"hero.0": "Bright smiles",\s*"hero.1": "29"/);
+  const fill = (words, options = {}, unfit = []) => normalizeFill({ unfit, words }, sections, options);
+  assert.deepEqual(fill({ "hero.0": "Fresh bread", "hero.1": 12, "menu.0": "Rye", "ghost.0": "x" }), { hero: { 0: "Fresh bread", 1: "12" } }, "menu misses a line");
+  assert.deepEqual(fill({ "hero.0": "Fresh bread", "hero.1": "12" }, {}, ["hero"]), {}, "the AI said it does not fit");
+  const address = [{ id: "a", words: ["Send", "40 Park Row"] }];
+  assert.deepEqual(normalizeFill({ words: { "a.0": "Send", "a.1": "40 Park Row" } }, address, {}), {}, "a sample address never stays");
+  assert.deepEqual(normalizeFill({ words: { "a.0": "Send", "a.1": "14 Mill Lane" } }, address, {}), { a: { 0: "Send", 1: "14 Mill Lane" } });
+  assert.deepEqual(fill({ "hero.0": "Bright smiles", "menu.1": "Rye" }, { change: "x" }), { menu: { 1: "Rye" } }, "a change may touch one word");
+  assert.deepEqual(normalizeFill(null, sections, {}), {});
+});
+
+test("a cut-off answer is refused", async () => {
   const { chat } = createChat({ apiKey: "k", model: "m", fetchImpl: async () => Response.json({ choices: [{ finish_reason: "length", message: { content: "function Sec" } }] }) });
   await assert.rejects(chat([{ role: "user", content: "hi" }], { whole: true }), { code: "AI_CUT" });
 });

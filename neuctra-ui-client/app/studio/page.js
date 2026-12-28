@@ -237,6 +237,7 @@ export default function StudioPage() {
     let done = 0;
     return writeSections(spec, ticket, matched, {
       onWait,
+      askPage: builder.ask,
       onStart: () => setBuild({ names, index: done, wait: 0 }),
       onSection: (next) => {
         done += 1;

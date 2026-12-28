@@ -90,7 +90,7 @@ export default function AISettingsPage() {
           active={!saved}
           facts={[
             ["Cost", isUnlimited(credits.limit) ? "Unlimited credits" : credits.limit ? `Studio credits, ${creditsLeft(credits)} left` : "Studio credits"],
-            ["Speed", "About 4,000 tokens a minute"],
+            ["Speed", "About 8,000 tokens a minute"],
             ["API key", "Not needed"],
           ]}
         >

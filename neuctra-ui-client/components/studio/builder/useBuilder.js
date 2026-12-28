@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import * as ops from "@/lib/studio/builder";
 
 let library = null;
+let asked = 0;
 /** Blocks, pages, components and starters, fetched once. null while loading, "error" if it failed. */
 export function useLibrary(enabled) {
   const [value, setValue] = useState(null);
@@ -56,6 +57,25 @@ export function useBuilder({ spec, changeSpec, busy }) {
   const full = (spec?.sections?.length ?? 0) >= ops.MAX_PARTS;
 
   const send = useCallback((message) => frame.current?.contentWindow?.postMessage(message, "*"), []);
+  /** Asks the preview (it has the code parser) and waits for its answer; null if it is not on screen or never loads. */
+  const ask = useCallback((type, body) => new Promise((resolve) => {
+    const token = `ask-${++asked}`;
+    const post = () => send({ type, token, ...body });
+    const finish = (answer) => {
+      clearInterval(retry);
+      clearTimeout(limit);
+      window.removeEventListener("message", listen);
+      resolve(answer);
+    };
+    const listen = (event) => {
+      if (event.source === frame.current?.contentWindow && event.data?.type === type && event.data.token === token) finish(event.data);
+    };
+    // A frame that is still loading misses messages, so ask again until it answers.
+    const retry = setInterval(post, 500);
+    const limit = setTimeout(() => finish(null), 20_000);
+    window.addEventListener("message", listen);
+    post();
+  }), [send]);
   const readFields = useCallback((item) => {
     if (!item?.code) return;
     refreshing.current = true;
@@ -151,7 +171,7 @@ export function useBuilder({ spec, changeSpec, busy }) {
   };
 
   return {
-    frame, send, onMessage, mode, setMode, dragging, setDragging, insertAfter, setInsertAfter,
+    frame, send, ask, onMessage, mode, setMode, dragging, setDragging, insertAfter, setInsertAfter,
     selected: part?.id ?? null, part, select, screens, screen: currentScreen, openScreen, parts, full, fields, words, readFields, editField, add, act,
     addScreen: () => {
       const { spec: next, id } = ops.addScreen(specRef.current);

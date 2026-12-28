@@ -3,7 +3,8 @@
 //
 // In:  studio-update { data, css, theme }, studio-ui { mode, selected, zoom, drop },
 //      studio-fields { id }, studio-edit { id, code, index, value }, studio-goto { id },
-//      studio-scroll { by } or { id }
+//      studio-scroll { by } or { id },
+//      studio-words { token, code }, studio-fill { token, code, words } (answered with the same type and token)
 // Out: studio-ready, studio-layout, studio-select, studio-action, studio-insert,
 //      studio-fields, studio-code, studio-screen (plus studio-error from html.js)
 
@@ -21,7 +22,8 @@ const isLink = (value) => /^(https?:|mailto:|tel:|#)/.test(value);
 const looksLikeCode = (value) => !isPhoto(value) && !isLink(value) && ((/^[a-z0-9:\-\/\[\]._%\s]+$/.test(value) && value.split(/\s+/).every((word) => /[-:]/.test(word))) || /^[Mm][\d.\s,-]/.test(value));
 const labelOf = (name) => (/^\d/.test(name) ? "Text" : String(name)).replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
 
-function readFields(code) {
+// all: also the few words the editing panel leaves out, for when a whole block gets new ones.
+function readFields(code, all = false) {
   const found = [];
   const strings = [];
   const keys = [];
@@ -46,8 +48,11 @@ function readFields(code) {
           const how = parent === attribute?.node ? "attribute" : "string";
           strings.push({ value: node.value, at: [node.start, node.end, how] });
           if (!node.value.trim() || looksLikeCode(node.value)) return;
-          if (attribute && !ATTRS.includes(name)) return;
+          const extra = all && (attribute ? (name === "aria-label" && /\d/.test(node.value)) || (["defaultValue", "options"].includes(name) && /[A-Z]/.test(node.value)) : parent.type === "VariableDeclarator" && /[A-Z]/.test(node.value));
+          if (attribute && !ATTRS.includes(name) && !extra) return;
           let label = attribute ? name : "";
+          // ["/photo.webp", "what it shows"]
+          if (parent.type === "ArrayExpression" && parent.elements[1] === node && isPhoto(parent.elements[0]?.value || "")) label = "alt";
           if (path.parentPath.isObjectProperty()) {
             if (parent.value !== node) return;
             const key = parent.key.name || parent.key.value;
@@ -55,7 +60,7 @@ function readFields(code) {
             label = label || key;
           } else if (path.parentPath.isConditionalExpression() || path.parentPath.isLogicalExpression()) {
             if (parent.test === node || !path.findParent((p) => p.isJSXExpressionContainer())) return;
-          } else if (!path.parentPath.isArrayExpression() && how !== "attribute" && !path.parentPath.isJSXExpressionContainer()) return;
+          } else if (!extra && !path.parentPath.isArrayExpression() && how !== "attribute" && !path.parentPath.isJSXExpressionContainer()) return;
           // useState(["..."]) and the like are state, not words on the page.
           if (!attribute && path.findParent((p) => p.isCallExpression() && /^use[A-Z]/.test(p.node.callee.name || "") )) return;
           found.push({ mode: "string", label: labelOf(label || "text"), value: node.value, at: [[node.start, node.end, how]] });
@@ -88,12 +93,28 @@ function readFields(code) {
 
 const PREFIX = "function __section() {\n".length;
 const escapeText = (text) => text.replace(/[&<>{}]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "{": "&#123;", "}": "&#125;" })[c]);
-function writeField(code, field, value) {
+const writesOf = (value) => {
   const write = { text: escapeText(value), string: JSON.stringify(value), attribute: "{" + JSON.stringify(value) + "}", number: String(Number(value) || 0) };
   // An emptied JSX text would shift the others, so it keeps an empty expression.
   if (!value) write.text = '{""}';
+  return write;
+};
+/** edits: [[field, value]], all read from this same code. */
+function writeFields(code, edits) {
+  const places = edits.flatMap(([field, value]) => field.at.map(([start, end, how]) => [start, end, writesOf(value)[how]]));
   let next = code;
-  for (const [start, end, how] of [...field.at].sort((a, b) => b[0] - a[0])) next = next.slice(0, start - PREFIX) + write[how] + next.slice(end - PREFIX);
+  for (const [start, end, text] of places.sort((a, b) => b[0] - a[0])) next = next.slice(0, start - PREFIX) + text + next.slice(end - PREFIX);
+  return next;
+}
+
+// What the AI may rewrite: not photos or their descriptions, which it cannot see, nor links within the page.
+const aiFields = (code) => readFields(code, true).filter((field) => field.kind !== "photo" && field.label !== "Photo description" && !field.value.startsWith("#"));
+function fillWords(code, words) {
+  const fields = aiFields(code);
+  const edits = Object.entries(words).map(([index, value]) => [fields[index], value]);
+  if (edits.some(([field, value]) => !field || (field.mode === "number" && !(value.trim() && Number.isFinite(Number(value)))))) throw new Error("Words that do not fit");
+  const next = writeFields(code, edits);
+  readFields(next); // throws if the result is not valid code
   return next;
 }
 
@@ -187,9 +208,16 @@ window.addEventListener("message", (event) => {
       const code = body.code;
       if (type === "studio-fields") return send(type, { id: body.id, code, fields: readFields(code).map(({ at, mode, ...field }) => field) });
       const field = readFields(code)[body.index];
-      if (field) send("studio-code", { id: body.id, index: body.index, code: writeField(code, field, body.value) });
+      if (field) send("studio-code", { id: body.id, index: body.index, code: writeFields(code, [[field, body.value]]) });
     } catch {
       send("studio-fields", { id: body.id, code: body.code, fields: [] });
+    }
+  } else if (type === "studio-words" || type === "studio-fill") {
+    const { token, code } = body;
+    try {
+      send(type, type === "studio-words" ? { token, words: aiFields(code).map((field) => field.value) } : { token, code: fillWords(code, body.words) });
+    } catch {
+      send(type, { token });
     }
   } else if (type === "studio-goto") goTo(body.id);
   else if (type === "studio-scroll") scroller().scrollBy(0, body.by);

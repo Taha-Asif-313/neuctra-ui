@@ -1,9 +1,11 @@
 // Studio, HTML mode (websites and mobile apps): the AI works in small steps so each
-// call fits the free tier's ~4,000 tokens a minute.
+// call fits the shared key's 8,000 tokens a minute.
 //   1. questions: 2-3 follow-up questions with options, from the intake answers
 //   2. plan: a design direction made for this business, then sections (or app screens),
 //      each with its own layout idea
-//   3. section: one React component per call, in plain JSX + Tailwind (no component
+//   3. match + fill: a ready-made block for each section that has one, with only its
+//      words rewritten (a few hundred tokens for several sections)
+//   4. section: the rest, one React component per call, in plain JSX + Tailwind (no component
 //      library), so every project gets its own look rather than one house style
 // The client puts the sections into one HTML page that loads React + Tailwind from a CDN.
 // Everything the model returns is untrusted: it is capped, filtered and only ever runs
@@ -160,7 +162,7 @@ export function matchMessages({ kind, plan, sections, blocks }) {
   return [
     {
       role: "system",
-      content: `You choose ready-made blocks for a planned ${kind === "app" ? "mobile app" : "website"}. Each block's text says when to use it. For every ${noun}, give the id of the block that does the same job for this kind of business, or null when none truly fits. Use a block once at most. Skip a block that needs facts, quotes, photos or videos the plan does not mention. Reply with JSON only:
+      content: `You choose ready-made blocks for a planned ${kind === "app" ? "mobile app" : "website"}. Each block's text says when to use it. For every ${noun}, give the id of the block that does the same job for this kind of business, or null when none truly fits. Use a block once at most. Prefer a block whenever its layout can carry the ${noun}: all its words get rewritten for this project, but its photos and number of items stay. Give null when the block needs prices, reviews, people or figures the plan does not have, or when its PHOTOS show a different trade from this project's (a dentist, a gadget or a burger on a bakery's page is wrong). A block without PHOTOS suits any trade. Reply with JSON only:
 {"match":{"<${noun} id>":"<block id or null>"}}`,
     },
     { role: "user", content: `Project: ${plan.title}. ${plan.summary}\n\nThe ${noun}s:\n${sections.map((item) => `- ${item.id}: ${item.name}. ${item.goal} ${item.content.slice(0, 160)}`).join("\n")}\n\nThe blocks:\n${blocks.map(({ id, whenUse }) => `- ${id}: ${whenUse}`).join("\n")}` },
@@ -171,6 +173,58 @@ export function matchMessages({ kind, plan, sections, blocks }) {
 export function normalizeMatch(raw, sections, blocks) {
   const free = new Set(blocks.map(({ id }) => id));
   return Object.fromEntries(sections.map(({ id }) => [id, raw?.match?.[id]]).filter(([, block]) => free.delete(block)));
+}
+
+/** The parts of a fill request that are in the plan, with their words capped. */
+export function normalizeWords(raw, plan) {
+  return list(raw, 8, (item) => {
+    const section = plan.sections.find(({ id }) => id === item?.id);
+    const words = Array.isArray(item?.words) ? item.words.slice(0, 150).map((word) => str(word, 600)) : [];
+    return section && words.length > 0 && { ...section, words };
+  });
+}
+
+/** New words for ready-made code: only the words travel, never the code. The model gets the object to answer with, samples as values. */
+export function fillMessages({ kind, facts, plan, sections, change }) {
+  const task = change
+    ? `Apply this change by rewriting the lines below: ${fence(change)}
+Give only the keys whose words change. When the change needs anything other than new words (layout, colour, photos, more or fewer items, fixing an error), put the part's id in "unfit" and give no words.`
+    : `Each line below is a sample from an unrelated business. It shows only the role and length of the text in that place (heading, button, sentence, figure, link); its subject does not matter. Return the same object with the same keys, every single one, each value replaced by this project's own words for that place, taken from the part's content and the facts.
+- Card titles become this project's own products, services, steps or reasons. When there are more places than facts, put one fact in other words or invite people to call or visit.
+- The samples' services and promises (delivery, seating, booking, free changes, refunds, timings, prices, awards) are not this project's: never repeat one unless the facts state it.
+- Lines are never merged, moved or skipped. A tel:, mailto: or https: line stays a link of that kind made from the facts, or "#".${kind === "app" ? "\n- Example items, names, times and amounts inside the app are allowed." : ""}`;
+  const lines = Object.fromEntries(sections.flatMap(({ id, words }) => words.map((word, i) => [`${id}.${i}`, word])));
+  return [
+    {
+      role: "system",
+      content: `You write the words of a ${kind === "app" ? "mobile app" : "website"}. ${task}
+${FACT_RULES}
+Reply with JSON only: {${change ? '"unfit":[],' : ""}"words":{"<key>":"<new words>"}}`,
+    },
+    {
+      role: "user",
+      content: `${factsBlock(facts)}\nProject: ${plan.title}. ${plan.summary}\nThe parts:\n${sections.map(({ id, name, goal, content }) => `- ${id}: ${name}. ${goal} ${content.slice(0, 300)}`).join("\n")}\n\nThe lines:\n${JSON.stringify(lines, null, 1)}`,
+    },
+  ];
+}
+
+// A sample line that came back as it was: harmless for "Send", false for "40 Park Row" or a whole sentence.
+const isLeftover = (word, sample) => word === sample && word.length > 2 && (/\d/.test(word) || word.split(" ").length > 4);
+
+/** { partId: { index: words } }. A new part counts only when every line was rewritten, so no sample text is left in. */
+export function normalizeFill(raw, sections, { change }) {
+  const unfit = Array.isArray(raw?.unfit) ? raw.unfit : [];
+  const filled = {};
+  for (const { id, words } of sections) {
+    if (unfit.includes(id)) continue;
+    const answers = words.map((sample, i) => {
+      const word = raw?.words?.[`${id}.${i}`];
+      return typeof word === "string" || typeof word === "number" ? str(String(word), 600) : null;
+    });
+    const entries = Object.entries(answers).filter(([i, word]) => word !== null && (change ? word !== words[i] : !isLeftover(word, words[i])));
+    if (change ? entries.length : entries.length === words.length) filled[id] = Object.fromEntries(entries);
+  }
+  return filled;
 }
 
 // ---------- 3. One section's code ----------
@@ -192,14 +246,12 @@ const PROPS = {
   app: "{ go }. go(screenId) opens another screen. It renders the whole phone screen content (the tab bar is outside it), scrollable, with p-4 padding.",
 };
 
-export function sectionMessages({ kind, facts, plan, section, code, change, block = false }) {
+export function sectionMessages({ kind, facts, plan, section, code, change }) {
   // Builder sections come from the Neuctra UI library, which freshly written ones do not use.
   const used = [...new Set([...String(code ?? "").matchAll(/<([A-Z][A-Za-z0-9]*)[\s/>.]/g)].map((m) => m[1]))].filter((name) => COMPONENTS.has(name));
   const kept = used.length ? `\nIt already uses these @neuctra/ui components; keep using them, with an import line: ${used.join(", ")}.` : "";
   const others = plan.sections.map((item) => `${item.id}: ${item.name}`).join(", ");
-  const task = code && block
-    ? `Adapt this ready-made block to the project. Keep its structure, layout, interactions, photo addresses and every class name: the page theme already gives it this project's colours and font. Its content is a made-up sample for another business: replace every name, text and link with this project's content. Any price, time, distance, offer or promise in the block that is not in the facts is false here, so delete it, with the option or part that needs it.${kept}\nCode of the block:\n${code}`
-    : code
+  const task = code
     ? `Update this existing code for the change below. Keep everything else as it is, including photo addresses.${kept}\nChange: ${fence(change)}\nCurrent code:\n${code}`
     : `Write it now.`;
   return [
@@ -213,7 +265,7 @@ All ${kind === "app" ? "screens" : "sections"}: ${others}.
 Write the ${kind === "app" ? "screen" : "section"} "${section.name}" (id "${section.id}").
 Goal: ${section.goal}
 Content: ${section.content}
-Layout: ${code && block ? "the block's own." : section.layout || "your own, different from the other parts."}
+Layout: ${section.layout || "your own, different from the other parts."}
 Section takes ${PROPS[kind]}
 ${task}`,
     },
@@ -267,14 +319,6 @@ export function cleanSection(reply) {
   }
   if (code.length > 16_000) throw new StudioError(502, "The AI returned too much code for one section. Try again.");
   return { code, uses: { ui: [...ui], icons: [...icons] } };
-}
-
-const PHOTO = /(?<=["'`])[^"'`\s]+\.(?:webp|avif|png|jpe?g)(?=["'`])/g;
-
-/** An adapted block shows only the block's own photos: models make up addresses that do not exist. */
-export function keepPhotos(code, block) {
-  const photos = block.match(PHOTO) ?? [];
-  return photos.length ? code.replace(PHOTO, (address) => (photos.includes(address) ? address : photos[0])) : code;
 }
 
 // ---------- 4. Edits: which sections a request touches ----------

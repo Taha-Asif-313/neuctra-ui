@@ -84,7 +84,7 @@ export function parseJson(text) {
  * Without `user` it uses the server's Groq key under the shared budget; a 429 carries
  * `extra.retryAfter` (seconds) so the client can wait and call again.
  */
-export function createChat({ apiKey, model, tokensPerMinute = 4000, fetchImpl = fetch, now = Date.now } = {}) {
+export function createChat({ apiKey, model, tokensPerMinute = 8000, fetchImpl = fetch, now = Date.now } = {}) {
   const budget = createBudget(tokensPerMinute, now);
 
   async function chat(messages, { json = false, maxTokens = 2000, user = null, reasoning = "low", whole = false } = {}) {
@@ -94,7 +94,8 @@ export function createChat({ apiKey, model, tokensPerMinute = 4000, fetchImpl = 
     const shared = !user;
     // The free key keeps each call inside the per-minute budget, input included.
     const outputCap = shared ? Math.max(600, Math.min(maxTokens, tokensPerMinute - estimateTokens(messages))) : maxTokens;
-    const planned = estimateTokens(messages) + outputCap;
+    // Answers use well under half their cap, so half is reserved; the real count replaces it once known.
+    const planned = estimateTokens(messages) + Math.ceil(outputCap / 2);
     let reserved = null;
     if (shared) {
       const wait = budget.waitFor(planned);

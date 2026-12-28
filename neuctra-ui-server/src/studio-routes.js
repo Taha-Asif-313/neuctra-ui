@@ -1,6 +1,6 @@
 import { KINDS, SITES, briefFacts, kindOf, normalizeAny, normalizeAnyBrief } from "./studio.js";
 import { readUserAI } from "./ai-client.js";
-import { HTML_KINDS, cleanSection, issueTicket, keepPhotos, matchMessages, normalizeBlocks, normalizeHtmlSpec, normalizeMatch, normalizePlan, normalizeQuestions, normalizeRoute, parseJson, planMessages, questionMessages, routeMessages, sectionMessages, ticketAllows } from "./studio-html.js";
+import { HTML_KINDS, cleanSection, fillMessages, issueTicket, matchMessages, normalizeBlocks, normalizeFill, normalizeHtmlSpec, normalizeMatch, normalizePlan, normalizeQuestions, normalizeRoute, normalizeWords, parseJson, planMessages, questionMessages, routeMessages, sectionMessages, ticketAllows } from "./studio-html.js";
 import { USAGE } from "./accounts.js";
 import { withinLimit } from "./plans.js";
 
@@ -68,7 +68,9 @@ export function registerStudioRoutes(app, { authix, accounts, ai, route, fail, s
     }
     return kind;
   };
-  const askJson = async (messages, req, maxTokens, reasoning) => parseJson(await ai.chat(messages, { json: true, maxTokens, user: req.userAI, reasoning }));
+  const askJson = async (messages, req, maxTokens, reasoning, whole) => parseJson(await ai.chat(messages, { json: true, maxTokens, user: req.userAI, reasoning, whole }));
+  // Groq counts the answer's limit against the minute, so a user's own Groq key gets the shared key's sizes.
+  const roomy = (req) => Boolean(req.userAI) && req.userAI.provider !== "groq";
 
   // Follow-up questions are free: small, and they make the credit-spending plan better.
   app.post("/studio/questions", signedIn, studioUser, route(async (req, res) => {
@@ -95,10 +97,25 @@ export function registerStudioRoutes(app, { authix, accounts, ai, route, fail, s
     const plan = normalizeHtmlSpec({ kind, ...req.body?.plan });
     const ids = Array.isArray(req.body?.ids) ? req.body.ids : [];
     const sections = plan.sections.filter((item) => ids.includes(item.id));
-    const blocks = normalizeBlocks(req.body?.blocks, { shared: !req.userAI });
+    const blocks = normalizeBlocks(req.body?.blocks, { shared: !roomy(req) });
     if (!sections.length || !blocks.length) return fail(res, 400, "Pass the sections and the blocks to choose from.");
     if (!req.userAI && !sections.every((item) => ticketAllows(secret, req.body?.ticket, req.session.id, item.id))) return fail(res, 403, "This build has expired. Start the change again.", "NO_TICKET");
     res.json({ match: normalizeMatch(await askJson(matchMessages({ kind, plan, sections, blocks }), req, 1200), sections, blocks) });
+  }));
+
+  // New words for ready-made blocks, several parts in one call. Paid for by the ticket, like the code.
+  app.post("/studio/fill", signedIn, studioUser, route(async (req, res) => {
+    const kind = htmlKind(req, res);
+    if (!kind) return;
+    const plan = normalizeHtmlSpec({ kind, ...req.body?.plan });
+    const sections = normalizeWords(req.body?.sections, plan);
+    if (!sections.length) return fail(res, 400, "Pass the sections and their words.");
+    if (!req.userAI && !sections.every((item) => ticketAllows(secret, req.body?.ticket, req.session.id, item.id))) return fail(res, 403, "This build has expired. Start the change again.", "NO_TICKET");
+    const change = text(req.body?.change, 600);
+    const size = sections.reduce((sum, { words }) => sum + words.join("").length + words.length * 8, 0);
+    const maxTokens = roomy(req) ? 9000 : Math.min(3200, 900 + Math.ceil(size / 2));
+    const facts = briefFacts(normalizeAnyBrief(req.body?.brief, kind));
+    res.json({ words: normalizeFill(await askJson(fillMessages({ kind, facts, plan, sections, change }), req, maxTokens, "low", true), sections, { change }) });
   }));
 
   // One section (or app screen) of code. Paid for by the plan or edit that issued the ticket.
@@ -112,11 +129,10 @@ export function registerStudioRoutes(app, { authix, accounts, ai, route, fail, s
     const brief = normalizeAnyBrief(req.body?.brief, kind);
     const code = typeof req.body?.code === "string" ? req.body.code.slice(0, 16_000) : "";
     const change = typeof req.body?.change === "string" ? req.body.change.slice(0, 600) : "";
-    const block = !change && Boolean(code) && req.body?.block === true; // code is a ready-made block to adapt
-    // The shared free key has ~4k tokens a minute: thinking there would crowd out the code.
-    const reply = await ai.chat(sectionMessages({ kind, facts: briefFacts(brief), plan: project, section, code: (change || block) && code, change, block }),
-      req.userAI ? { maxTokens: 9000, user: req.userAI, reasoning: "medium", whole: block } : { maxTokens: 3200, whole: block });
-    res.json({ section: { ...section, ...cleanSection(block ? keepPhotos(reply, code) : reply) } });
+    // The shared free key has 8k tokens a minute: thinking there would crowd out the code.
+    const reply = await ai.chat(sectionMessages({ kind, facts: briefFacts(brief), plan: project, section, code: change && code, change }),
+      { user: req.userAI, whole: Boolean(change), ...(roomy(req) ? { maxTokens: 9000, reasoning: "medium" } : { maxTokens: 3200 }) }); // whole: a cut-off answer must not replace working code
+    res.json({ section: { ...section, ...cleanSection(reply) } });
   }));
 
   // A change request: the AI says which sections to rewrite, add or remove; the client
