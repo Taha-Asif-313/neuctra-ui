@@ -9,7 +9,7 @@ const siteRoutes = [
   { path: "/about", label: "About" },
   { path: "/contact", label: "Contact" },
   { path: "/blocks", label: "Blocks: page sections with live previews and code" },
-  { path: "/templates", label: "Templates: complete React websites and dashboards" },
+  { path: "/templates", label: "Templates: complete React websites, dashboards and mobile apps" },
   { path: "/layouts", label: "Layouts: dashboards, apps, website pages and section grids" },
   { path: "/blog", label: "Blog" },
   { path: "/blog/react-saas-dashboard-components-cards-stats-tables", label: "Build a React SaaS dashboard with reusable UI components" },

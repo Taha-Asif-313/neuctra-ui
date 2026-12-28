@@ -45,7 +45,7 @@ export default function OrderPlanner() {
           <DatePicker className={field} wrapperClassName="sm:col-span-2" label="Day" placeholder="Pick a day" helperText="Up to 30 days ahead." value={day} onChange={change(setDay)} calendarProps={{ minDate: inDays(1), maxDate: inDays(30) }} />
           <Checkbox label="Vegetarian dishes only" checked={vegetarian} onCheckedChange={change(setVegetarian)} className="w-fit gap-3 sm:col-span-2" />
         </div>
-        <img src="/gallery/photos/friends.webp" alt="Friends eating together at a long table" width={900} height={600} loading="lazy" className="mt-8 hidden h-0 min-h-40 w-full grow rounded-3xl object-cover lg:block" />
+        <img src="/gallery/photos/pizza-hands.webp" alt="Friends taking slices of pizza at a small table" width={900} height={600} loading="lazy" className="mt-8 hidden h-0 min-h-40 w-full grow rounded-3xl object-cover lg:block" />
       </div>
       <div className="flex flex-col rounded-[2rem] bg-primary p-6 text-primary-foreground sm:p-10">
         <h3 aria-live="polite" className="text-2xl font-extrabold tracking-tight">Dinner for {people}</h3>

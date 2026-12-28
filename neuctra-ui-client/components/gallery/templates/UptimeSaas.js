@@ -10,7 +10,7 @@ import UptimeHero from "./uptimeHero";
 import { BreakLab, Checks, Cost, FirstSeconds, Rise, Rota, Routes, heading, wrap } from "./uptimeDiagrams";
 import { FAQ, NAV, PLANS, PROMISES, SERVICES } from "./uptimeContent";
 
-const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
+const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap", preload: false });
 
 // Night blue, one brand blue, and red only when something is broken. All solid.
 const THEME =
@@ -30,7 +30,7 @@ function Header() {
       <div className="mx-auto flex h-14 max-w-[88rem] items-center justify-between gap-4 rounded-full bg-card pl-6 pr-2">
         <a href="#top" className={`flex items-center gap-2.5 rounded-lg text-lg font-bold tracking-tight ${focus}`}><span aria-hidden="true" className="grid size-6 place-items-center rounded-full bg-primary"><span className="size-2 rounded-full bg-primary-foreground" /></span>Pingdeck</a>
         <nav aria-label="Main" className="hidden items-center text-sm font-semibold lg:flex">{NAV.map(([label, href]) => <a key={href} href={href} className={`rounded-full px-4 py-2 transition-colors hover:bg-background ${focus}`}>{label}</a>)}</nav>
-        <div className="flex items-center gap-1"><IconButton size="md" variant="ghost" className="rounded-full lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)} icon={<Menu size={20} aria-hidden="true" />} /><Button size="md" className="rounded-full font-semibold">Start free</Button></div>
+        <div className="flex items-center gap-1 max-[359px]:-mr-1.5 max-[359px]:gap-0"><IconButton size="md" variant="ghost" className="rounded-full lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)} icon={<Menu size={20} aria-hidden="true" />} /><Button size="md" className="rounded-full font-semibold">Start free</Button></div>
       </div>
       <Drawer isOpen={open} onClose={() => setOpen(false)} ariaLabel="Site menu" panelClassName={`${THEME} bg-background text-foreground`}>
         <nav aria-label="Phone" className="flex flex-col gap-1 p-5 text-xl font-bold">

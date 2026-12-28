@@ -19,7 +19,7 @@ import TopicFaq from "../blocks/TopicFaq";
 import TradeIn from "../blocks/TradeIn";
 import TryCta from "../blocks/TryCta";
 
-const outfit = Outfit({ subsets: ["latin"], display: "swap" });
+const outfit = Outfit({ subsets: ["latin"], display: "swap", preload: false });
 
 // The shop's own colours. Yellow is only ever a surface, never text on white. Set on the page and not on a wrapper, so the drawers follow too.
 const THEME = `

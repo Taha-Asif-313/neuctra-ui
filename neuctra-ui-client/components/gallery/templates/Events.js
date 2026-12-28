@@ -7,8 +7,8 @@ import { Slider } from "@neuctra/ui";
 import { CakeSlice, CloudRain, Flower2, Heart, Lightbulb, MapPinned, Mic, Music, Presentation, Sun, Truck, UtensilsCrossed } from "lucide-react";
 import { Ask, EASE, euro, Faq, focus, Go, Menu, NavLinks, Num, Photo, Picks, press, Reveal, Site, SPRING, wrap } from "./siteKit";
 
-const body = Instrument_Sans({ subsets: ["latin"], display: "swap" });
-const display = Gloock({ subsets: ["latin"], weight: "400", display: "swap" });
+const body = Instrument_Sans({ subsets: ["latin"], display: "swap", preload: false });
+const display = Gloock({ subsets: ["latin"], weight: "400", display: "swap", preload: false });
 const LINKS = [["Occasions", "#occasions"], ["Plan a table", "#table"], ["The evening", "#evening"], ["Food", "#food"], ["Questions", "#questions"]];
 const h2 = `${display.className} text-balance text-5xl leading-[0.98] tracking-[-0.02em] sm:text-7xl`;
 
@@ -40,7 +40,7 @@ function Hero() {
       <motion.div aria-hidden="true" initial={false} animate={{ opacity: lit ? 0.58 : 0.86 }} transition={{ duration: 0.9 }} className="absolute inset-0 bg-[#1b1220]" />
       <header className="absolute inset-x-3 top-3 z-10 flex h-16 items-center justify-between rounded-full bg-background pl-6 pr-2 text-foreground"><a href="#top" className={`${display.className} rounded-full text-2xl ${focus}`}>Longtable</a><NavLinks links={LINKS} /><div className="flex items-center gap-1"><Go className="min-h-12 px-5 text-sm max-sm:hidden">Tell us the date</Go><Menu links={LINKS} action="Tell us the date" /></div></header>
       <Bulbs lit={lit} setLit={setLit} />
-      <div className="relative p-6 pt-64 sm:p-12 sm:pt-72"><h1 className={`${display.className} max-w-5xl text-balance text-6xl leading-[0.92] tracking-[-0.025em] sm:text-8xl xl:text-9xl`}>You sit down too</h1>
+      <div className="relative p-6 pt-64 sm:p-12 sm:pt-72"><h1 className={`${display.className} max-w-5xl text-balance text-6xl leading-[0.92] tracking-[-0.025em] sm:text-8xl xl:text-9xl`}>Weddings and parties, planned for you</h1>
         <div className="mt-8 flex flex-wrap items-end justify-between gap-6"><p className="max-w-md text-lg leading-8">We plan weddings, company days and birthdays, so that the people giving the party are also at the party.</p><div className="flex flex-wrap gap-3"><button type="button" aria-pressed={lit} onClick={() => setLit(!lit)} className={`flex min-h-13 cursor-pointer items-center gap-2 rounded-full bg-white px-6 font-semibold text-[#1b1220] ${press} focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white`}><Lightbulb size={19} aria-hidden="true" className={lit ? "fill-[#ffc53d]" : ""} />Lights {lit ? "on" : "off"}</button><Go>Tell us the date</Go></div></div></div>
     </div></section>
   );
@@ -138,7 +138,7 @@ function Food() {
       <Reveal from="open" className="relative h-80 overflow-hidden rounded-[2rem] sm:h-[34rem]"><AnimatePresence initial={false}><motion.img key={photo} src={`/gallery/photos/${photo}.webp`} alt={alt} width={1280} height={853} loading="lazy" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "-30%" }} transition={{ duration: 0.7, ease: EASE }} className="absolute inset-0 size-full object-cover" /></AnimatePresence></Reveal>
       <div><Reveal><h2 className={h2}>Food first, then the rest</h2></Reveal><Picks className="mt-7" label="Way of eating" value={kind} onChange={setKind} options={Object.keys(FOOD)} />
         <ol key={kind} className="mt-7 space-y-1">{dishes.map((dish, order) => <motion.li key={dish} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: order * 0.08, ease: EASE, duration: 0.45 }} className={`${display.className} py-1 text-3xl leading-tight sm:text-4xl`}>{dish}</motion.li>)}</ol>
-        <p className="mt-6 inline-block rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground"><Num value={price} format={euro} /> a guest, wine not included</p></div>
+        <p className="mt-6 inline-block rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground"><Num value={price} format={euro} /> a guest, drinks not included</p></div>
     </section>
   );
 }

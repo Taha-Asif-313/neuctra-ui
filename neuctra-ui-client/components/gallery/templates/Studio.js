@@ -18,7 +18,7 @@ import BriefSentence from "../blocks/BriefSentence";
 import OpeningCta from "../blocks/OpeningCta";
 import RisingFooter from "../blocks/RisingFooter";
 
-const familjen = Familjen_Grotesk({ subsets: ["latin"], display: "swap" });
+const familjen = Familjen_Grotesk({ subsets: ["latin"], display: "swap", preload: false });
 
 // The studio's own colours. Set on the page and not on a wrapper, so the phone menu, which opens outside it, follows too.
 const THEME = `

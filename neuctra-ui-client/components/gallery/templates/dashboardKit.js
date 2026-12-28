@@ -6,7 +6,7 @@ import { AnimatePresence, MotionConfig, animate, motion, useReducedMotion } from
 import { Avatar, Checkbox, Drawer, IconButton, Skeleton, ToggleGroup } from "@neuctra/ui";
 import { RefreshCw, X } from "lucide-react";
 
-const manrope = Manrope({ subsets: ["latin"], display: "swap" });
+const manrope = Manrope({ subsets: ["latin"], display: "swap", preload: false });
 
 // The frame and behaviour the dashboards share. Each one brings its own colours, screens and content.
 export const EASE = [0.22, 1, 0.36, 1];

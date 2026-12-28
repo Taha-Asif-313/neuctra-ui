@@ -21,11 +21,11 @@ html { scroll-padding-top: 6.5rem; }
 
 /** Font and colours for the whole page, also for menus that open outside it.
  * Order: primary, text on primary, background, foreground, secondary, muted, card, border. */
-export function Site({ font, light, dark, className = "", children }) {
+export function Site({ font, light, dark, offset = "6.5rem", className = "", children }) {
   const vars = ([primary, on, background, foreground, secondary, muted, card, border]) => `--primary:${primary};--primary-foreground:${on};--background:${background};--foreground:${foreground};--secondary:${secondary};--muted-foreground:${secondary};--muted:${muted};--accent:${muted};--accent-foreground:${foreground};--card:${card};--card-foreground:${foreground};--border:${border};`;
   return (
     <MotionConfig reducedMotion="user">
-      <style>{`html:root{${vars(light)}}html.dark:root{${vars(dark)}}html body{font-family:${font.style.fontFamily};}${CSS}`}</style>
+      <style>{`html:root{${vars(light)}}html.dark:root{${vars(dark)}}html body{font-family:${font.style.fontFamily};}${CSS}html{scroll-padding-top:${offset};}`}</style>
       <div id="top" className={`overflow-x-clip bg-background text-foreground selection:bg-primary selection:text-primary-foreground ${className}`}>{children}</div>
     </MotionConfig>
   );
@@ -45,13 +45,24 @@ export function Photo({ name, alt = "", tall = false, eager = false, className =
   return <span className={`site-photo block overflow-hidden bg-muted ${className}`}><img src={`/gallery/photos/${name}.webp`} alt={alt} width={tall ? 800 : 1280} height={tall ? 1200 : 853} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} className="size-full object-cover" /></span>;
 }
 
+/** One photo at a time. The next one wipes over the last as soon as it has loaded. */
+export function Swap({ name, alt = "", eager = false, className = "" }) {
+  const [first] = useState(name);
+  return <span className={`relative block overflow-hidden bg-muted ${className}`}><AnimatePresence initial={false}><Sheet key={name} name={name} alt={alt} eager={eager} shown={name === first} /></AnimatePresence></span>;
+}
+
+function Sheet({ name, alt, eager, shown }) {
+  const [ready, setReady] = useState(shown);
+  return <motion.img ref={(img) => { if (img?.complete) setReady(true); }} onLoad={() => setReady(true)} src={`/gallery/photos/${name}.webp`} alt={alt} loading={eager || !shown ? "eager" : "lazy"} initial={{ clipPath: "inset(100% 0 0 0)" }} animate={{ clipPath: ready ? "inset(0% 0 0 0)" : "inset(100% 0 0 0)" }} exit={{ zIndex: -1, transition: { duration: 0.9 } }} transition={{ duration: 0.8, ease: EASE }} className="absolute inset-0 size-full object-cover" />;
+}
+
 /** A round link that looks like a button. tone: "main", "plain" or "dark". */
 export function Go({ href = "#contact", tone = "main", className = "", children }) {
   return <a href={href} className={`inline-flex min-h-13 items-center justify-center gap-2 rounded-full px-7 text-base font-semibold ${press} ${focus} ${{ main: "bg-primary text-primary-foreground", plain: "bg-card text-foreground", dark: "bg-foreground text-background" }[tone]} ${className}`}>{children}</a>;
 }
 
-/** Phones: the links in a sheet from the top. */
-export function Menu({ links, action, className = "" }) {
+/** Open state for a menu, and a click handler that closes it before the page scrolls. */
+export function useMenu() {
   const [open, setOpen] = useState(false);
   const still = useReducedMotion();
   // Scroll after the drawer is gone: closing it gives focus, and the page, back to the button.
@@ -61,10 +72,18 @@ export function Menu({ links, action, className = "" }) {
     setOpen(false);
     setTimeout(() => document.querySelector(href)?.scrollIntoView({ behavior: still ? "auto" : "smooth" }), 350);
   };
+  return { open, setOpen, go };
+}
+
+const PANEL = { top: "rounded-b-[2rem]", bottom: "rounded-t-[2rem]", left: "", right: "" };
+
+/** Phones: the links in a sheet. side: the edge it comes from. */
+export function Menu({ links, action, side = "top", className = "" }) {
+  const { open, setOpen, go } = useMenu();
   return (
     <>
       <IconButton variant="ghost" className={`rounded-full lg:hidden ${className}`} aria-label="Open menu" onClick={() => setOpen(true)} icon={<MenuIcon size={22} aria-hidden="true" />} />
-      <Drawer isOpen={open} onClose={() => setOpen(false)} position="top" size="auto" ariaLabel="Menu" panelClassName="rounded-b-[2rem] bg-card text-foreground">
+      <Drawer isOpen={open} onClose={() => setOpen(false)} position={side} size={side === "top" || side === "bottom" ? "auto" : "min(88vw, 24rem)"} ariaLabel="Menu" panelClassName={`${PANEL[side]} bg-card text-foreground`}>
         <div className="p-5"><div className="flex justify-end"><IconButton variant="secondary" className="rounded-full" aria-label="Close menu" onClick={() => setOpen(false)} icon={<X size={20} aria-hidden="true" />} /></div>
           <nav aria-label="Menu" className="grid gap-1">{links.map(([label, href]) => <a key={href} href={href} onClick={go} className={`rounded-2xl px-4 py-3 text-2xl font-semibold tracking-tight transition-colors hover:bg-muted ${focus}`}>{label}</a>)}<a href="#contact" onClick={go} className={`mt-3 grid min-h-14 place-items-center rounded-full bg-primary text-lg font-semibold text-primary-foreground ${focus}`}>{action}</a></nav></div>
       </Drawer>

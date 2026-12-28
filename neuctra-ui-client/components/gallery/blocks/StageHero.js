@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { ArrowDown, Pause, Play, Plus } from "lucide-react";
 
 const STAGE = [
-  { name: "Fold", what: "Wireless headphones", price: 159, lines: ["Hear the song,", "not the bus."], photo: "/gallery/photos/store-fold.webp", alt: "Black folding headphones" },
-  { name: "Brick", what: "Pocket speaker", price: 79, lines: ["Small box,", "loud garden."], photo: "/gallery/photos/store-brick.webp", alt: "A small black speaker with a wrist strap" },
-  { name: "Desk Line", what: "Headset for calls", price: 99, lines: ["Can you hear me?", "Yes. Finally."], photo: "/gallery/photos/store-headset.webp", alt: "A black headset with a small microphone" },
+  { name: "Fold", what: "Wireless headphones", price: 159, lines: ["Headphones", "that block noise"], photo: "/gallery/photos/store-fold.webp", alt: "Black folding headphones" },
+  { name: "Brick", what: "Pocket speaker", price: 79, lines: ["A small speaker", "for outdoors"], photo: "/gallery/photos/store-brick.webp", alt: "A small black speaker with a wrist strap" },
+  { name: "Desk Line", what: "Headset for calls", price: 99, lines: ["A clear headset", "for calls"], photo: "/gallery/photos/store-headset.webp", alt: "A black headset with a small microphone" },
 ];
 const FACTS = [["16", "things in the whole shop. If two do the same job, we sell the better one."], ["30 days", "we live with each one before it goes on the shelf."], ["5 years", "we repair what we sell, at our own bench."]];
 const STAY = 5500; // milliseconds on every product

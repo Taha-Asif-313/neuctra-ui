@@ -21,7 +21,7 @@ import FaqPhoto from "../blocks/FaqPhoto";
 import SmileCta from "../blocks/SmileCta";
 import ClinicFooter from "../blocks/ClinicFooter";
 
-const figtree = Figtree({ subsets: ["latin"], display: "swap" });
+const figtree = Figtree({ subsets: ["latin"], display: "swap", preload: false });
 
 // The clinic's own colours. Set on the page and not on a wrapper, so the menu and the calendar, which open outside it, follow too.
 const THEME = `

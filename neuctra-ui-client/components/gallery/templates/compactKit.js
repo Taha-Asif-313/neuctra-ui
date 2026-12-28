@@ -8,7 +8,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, LayoutGrid, Menu, Plu
 import { useChat } from "./DashboardMessages";
 import { Count, EASE, euro, Face, focusRing, press, Screen, useLoading, useWide } from "./dashboardKit";
 
-const figtree = Figtree({ subsets: ["latin"], display: "swap" });
+const figtree = Figtree({ subsets: ["latin"], display: "swap", preload: false });
 
 // Small type, small icons and many pages. A dashboard describes its pages as data and brings its own frame and first page.
 export const box = "rounded-2xl border border-border bg-card p-4";

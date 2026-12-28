@@ -178,7 +178,7 @@ const SECTION_ROLES = [
 
 const MOOD_PATTERNS = [
   ["technical", /\b(dev|developer|api|ai|ml|data|cloud|security|cyber|crypto|web3|saas|infra|devtools?|open source|code|platform|startup)\b/i],
-  ["elegant", /\b(luxury|fashion|hotel|resort|beauty|spa|wellness|jewel|interior|architect|wedding|boutique|wine|fine dining|premium|editorial|minimal)\b/i],
+  ["elegant", /\b(luxury|fashion|hotel|resort|beauty|spa|wellness|jewel|interior|architect|wedding|boutique|fine dining|premium|editorial|minimal)\b/i],
   ["playful", /\b(kids?|game|gaming|fun|creative|agency|studio|music|festival|event|party|toy|bold|vibrant|colorful|colourful)\b/i],
   ["trust", /\b(law|legal|finance|bank|insurance|clinic|health|medical|dental|hospital|accounting|government|school|education|university|nonprofit|charity|real estate|corporate|consult)\b/i],
 ];

@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, u
 import { ArrowRight, BedDouble, Bookmark, Bus, Check, Coffee, Compass, Fish, Footprints, Map as MapIcon, Mic, Minus, Mountain, Pencil, Plane, Plus, Ship, Ticket, Train, Users } from "lucide-react";
 import { Ask, EASE, euro, Faq, focus, Go, Menu, NavLinks, Num, Photo, Picks, press, Reveal, Site, SPRING, wrap } from "./siteKit";
 
-const font = Schibsted_Grotesk({ subsets: ["latin"], display: "swap" });
+const font = Schibsted_Grotesk({ subsets: ["latin"], display: "swap", preload: false });
 const LINKS = [["Programme", "#programme"], ["Speakers", "#speakers"], ["Workshops", "#workshops"], ["Getting around", "#compass"], ["Tickets", "#tickets"]];
 const h2 = "text-balance text-5xl font-extrabold leading-[0.95] tracking-[-0.045em] sm:text-7xl";
 
@@ -53,7 +53,7 @@ function Hero() {
     <section className="p-3"><div onPointerMove={follow} className="relative isolate flex min-h-[min(calc(100svh-1.5rem),62rem)] flex-col justify-between overflow-hidden rounded-[2.5rem] bg-primary text-primary-foreground">
       <svg aria-hidden="true" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 -z-10 size-full">{Array.from({ length: 16 }, (_, index) => <Ring key={index} index={index} x={x} y={y} />)}<motion.path d="M90 720C200 640 180 520 320 540S470 360 640 400" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeDasharray="1 18" /><circle cx="90" cy="720" r="12" fill="currentColor" /><motion.path style={{ x, y }} d="M640 402V340l44 18-44 18" fill="currentColor" stroke="currentColor" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" /></svg>
       <header className="m-3 flex h-16 items-center justify-between rounded-full bg-background pl-6 pr-2 text-foreground"><a href="#top" className={`flex items-center gap-2 rounded-full text-lg font-extrabold tracking-tight ${focus}`}><Compass size={22} aria-hidden="true" className="text-primary" />Contour 26</a><NavLinks links={LINKS} /><div className="flex items-center gap-1"><Go href="#tickets" className="min-h-12 px-5 text-sm max-sm:hidden">Get a ticket</Go><Menu links={LINKS} action="Ask us something" /></div></header>
-      <h1 className="px-5 text-[21vw] font-extrabold leading-[0.78] tracking-[-0.075em] sm:px-10 lg:text-[17vw]">Lost on purpose</h1>
+      <h1 className="text-balance px-5 text-[21vw] font-extrabold leading-[0.78] tracking-[-0.075em] sm:px-10 lg:text-[17vw]">Two days of maps</h1>
       <div className="grid gap-3 p-3 sm:grid-cols-3">{[["17 and 18 September", "Two days, eight sessions, one walk"], ["Harbour Hall, Bergen", "Between the mountain and the ferry"], ["For people who make maps", "And for people who ignore them"]].map(([name, text]) => <p key={name} className="rounded-[1.75rem] bg-background p-5 text-foreground"><b className="block text-xl font-bold tracking-tight">{name}</b><span className="text-secondary">{text}</span></p>)}</div>
     </div></section>
   );

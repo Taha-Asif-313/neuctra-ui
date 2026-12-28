@@ -7,7 +7,7 @@ import { ArrowRight, Check, Clock, MapPin, Menu, Phone, Plus, ShoppingBag, X } f
 import { useMotionStill } from "@/components/patterns/MotionPreference";
 import { COURSES, DEALS, DISHES, FACTS, FAQS, HOURS, PRODUCTS, SERVICES, SLOTS, STEPS, planOrder } from "./restaurantMenu";
 
-const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", display: "swap" });
+const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", display: "swap", preload: false });
 
 // Brand colours for this site only: ember, olive and one yellow, all solid.
 const THEME =
@@ -75,7 +75,7 @@ function Hero({ way, setWay }) {
     <section className={wrap}>
       <div className="grid gap-3 lg:grid-cols-[1.15fr_1fr]">
         <div className="flex flex-col justify-between gap-10 rounded-[2rem] bg-(--olive) p-7 text-white sm:p-12 lg:min-h-[36rem]">
-          <h1 className="text-balance text-[2.6rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">Cooked over fire. Still hot at your door.</h1>
+          <h1 className="text-balance text-[2.6rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">Fire-grilled burgers and pizza, delivered hot</h1>
           <div>
             <p className="max-w-md text-base leading-7 text-white/85 sm:text-lg">Burgers, pizza and slow ribs from one open hearth. Order for tonight, or plan dinner for any day this month.</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -198,7 +198,7 @@ function Planner({ slot, setSlot, onAddMany }) {
             </div>
             <Checkbox label="Vegetarian dishes only" checked={vegetarian} onCheckedChange={setVegetarian} className="w-fit gap-3 sm:col-span-2" />
           </div>
-          <Photo src="/gallery/photos/friends.webp" alt="Friends eating together at a long table" className="mt-8 hidden h-0 min-h-40 grow rounded-3xl lg:block" />
+          <Photo src="/gallery/photos/pizza-hands.webp" alt="Friends taking slices of pizza at a small table" className="mt-8 hidden h-0 min-h-40 grow rounded-3xl lg:block" />
         </div>
         <div className="flex flex-col rounded-[2rem] bg-(--sun) p-6 text-(--ink) sm:p-10">
           <h3 aria-live="polite" className="text-2xl font-extrabold tracking-tight">Dinner for {people}</h3>
@@ -282,7 +282,7 @@ function Gallery() {
       <Photo src="/gallery/photos/margherita.webp" alt="Margherita pizza on a patterned plate" className="col-span-2 h-full rounded-3xl max-lg:aspect-[3/2] lg:row-span-2" />
       <Photo src="/gallery/photos/wings.webp" alt="Glazed wings with sesame seeds" className="aspect-square rounded-3xl" />
       <Photo src="/gallery/photos/iced-tea.webp" alt="Iced tea with lime on a wooden board" className="aspect-square rounded-3xl" />
-      <Photo src="/gallery/photos/table.webp" alt="Guests at a set table with wine and bread" className="col-span-2 aspect-[2/1] rounded-3xl" />
+      <Photo src="/gallery/photos/pizza-two.webp" alt="Two friends sharing a pizza from the box" className="col-span-2 aspect-[2/1] rounded-3xl" />
     </section>
   );
 }

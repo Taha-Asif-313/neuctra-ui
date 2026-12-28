@@ -77,7 +77,7 @@ export default function UptimeHero() {
       <div className="relative mx-auto max-w-[88rem] overflow-hidden rounded-[2rem] bg-(--night) text-white sm:rounded-[2.75rem]">
         <div className="relative grid gap-12 p-6 pb-0 sm:p-12 sm:pb-0 lg:grid-cols-[1.08fr_1fr] lg:gap-8 lg:p-16 lg:pb-0">
           <div className="relative z-10 lg:pb-16">
-            <h1 className="text-balance text-[3.1rem] font-bold leading-[0.96] tracking-[-0.035em] sm:text-7xl xl:text-[5.6rem]">It breaks at 3 am. We are awake.</h1>
+            <h1 className="text-balance text-[min(13vw,3.1rem)] font-bold leading-[0.96] tracking-[-0.035em] sm:text-7xl xl:text-[5.6rem]">Know the minute your website goes down</h1>
             <p className="mt-6 max-w-lg text-lg leading-8 text-white/85">Pingdeck opens your site from five regions every ten seconds. When it really is down, one person gets a call. Everybody else sleeps.</p>
             <form onSubmit={watch} className="mt-8 flex max-w-lg flex-col gap-2 rounded-3xl bg-white p-2 text-[#0b1433] sm:flex-row sm:items-center sm:rounded-full">
               <Input name="site" label="Your web address" labelClassName="sr-only" placeholder="yourshop.com" autoComplete="url" spellCheck={false} required wrapperClassName="flex-1" inputClassName="h-12! rounded-full! border-0! bg-white! px-5! text-base! text-[#0b1433]! placeholder:text-[#4d5674]!" />

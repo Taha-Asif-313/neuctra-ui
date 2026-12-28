@@ -14,5 +14,6 @@ export async function generateMetadata({ params }) {
 
 export default async function PreviewPage({ params }) {
   const { id } = await params;
-  return <Preview id={id} motion={gallery.items.find((entry) => entry.id === id).motion} />;
+  const item = gallery.items.find((entry) => entry.id === id);
+  return <Preview id={id} motion={item.motion && !item.ownPause} />;
 }

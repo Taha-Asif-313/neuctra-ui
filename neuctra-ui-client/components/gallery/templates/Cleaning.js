@@ -7,7 +7,7 @@ import { Button, Input, Slider } from "@neuctra/ui";
 import { ArrowRight, Bath, BedDouble, Building2, CalendarCheck, Check, Clock, CookingPot, Droplets, Dog, House, KeyRound, Leaf, MapPin, Minus, Phone, Plus, Sofa, Sparkles, SprayCan, Truck, Wind } from "lucide-react";
 import { Ask, EASE, euro, Faq, focus, Go, Menu, NavLinks, Num, Photo, Picks, press, Reveal, Site, SPRING, wrap } from "./siteKit";
 
-const font = Bricolage_Grotesque({ subsets: ["latin"], display: "swap" });
+const font = Bricolage_Grotesque({ subsets: ["latin"], display: "swap", preload: false });
 const LINKS = [["Services", "#services"], ["What we clean", "#rooms"], ["Price", "#price"], ["The visit", "#visit"], ["Questions", "#questions"]];
 const h2 = "text-balance text-4xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-6xl";
 
@@ -174,7 +174,7 @@ export default function Cleaning() {
       <header className="sticky top-3 z-40 mx-3"><div className="mx-auto flex h-16 max-w-7xl items-center justify-between rounded-full bg-card pl-5 pr-2"><a href="#top" className={`flex items-center gap-2 rounded-full text-xl font-bold tracking-tight ${focus}`}><Droplets size={24} aria-hidden="true" className="text-primary" />Tidewell</a><NavLinks links={LINKS} /><div className="flex items-center gap-1"><Go className="min-h-12 px-5 text-sm max-sm:hidden">Book a visit</Go><Menu links={LINKS} action="Book a visit" /></div></div></header>
       <main>
         <section className={`${wrap} grid items-center gap-10 pb-16 pt-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:pb-24 lg:pt-16`}>
-          <div><h1 className="text-balance text-6xl font-bold leading-[0.92] tracking-[-0.05em] sm:text-7xl xl:text-8xl">Come home to clean</h1><p className="mt-6 max-w-md text-lg leading-8 text-secondary">The same careful person, every week or two, from {euro(43)} a visit. Pull the squeegee to see what they do.</p>
+          <div><h1 className="text-balance text-6xl font-bold leading-[0.92] tracking-[-0.05em] sm:text-7xl xl:text-8xl">Weekly home cleaning</h1><p className="mt-6 max-w-md text-lg leading-8 text-secondary">The same careful person, every week or two, from {euro(43)} a visit. Pull the squeegee to see what they do.</p>
             <div className="mt-8 flex flex-wrap gap-3"><Go href="#price">See your price <ArrowRight size={18} aria-hidden="true" /></Go><Go href="tel:+4930000000" tone="plain"><Phone size={18} aria-hidden="true" />030 000 000</Go></div></div>
           <Wiper />
         </section>

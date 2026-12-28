@@ -2,7 +2,7 @@ const PHOTOS = [
   { photo: "/gallery/photos/margherita.webp", alt: "Margherita pizza on a patterned plate", place: "col-span-2 h-full max-lg:aspect-[3/2] lg:row-span-2" },
   { photo: "/gallery/photos/wings.webp", alt: "Glazed wings with sesame seeds", place: "aspect-square" },
   { photo: "/gallery/photos/iced-tea.webp", alt: "Iced tea with lime on a wooden board", place: "aspect-square" },
-  { photo: "/gallery/photos/table.webp", alt: "Guests at a set table with wine and bread", place: "col-span-2 aspect-[2/1]" },
+  { photo: "/gallery/photos/pizza-two.webp", alt: "Two friends sharing a pizza from the box", place: "col-span-2 aspect-[2/1]" },
 ];
 
 export default function FoodMosaic() {

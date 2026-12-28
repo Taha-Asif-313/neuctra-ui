@@ -67,7 +67,7 @@ export default function FilmHero() {
       <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-foreground text-background">
         <div className="grid gap-12 p-6 pb-0 sm:p-12 sm:pb-0 lg:grid-cols-[1.08fr_1fr] lg:gap-8">
           <div className="lg:pb-14">
-            <h1 className="text-balance text-5xl font-bold leading-[0.98] tracking-tight sm:text-7xl">It breaks at 3 am. We are awake.</h1>
+            <h1 className="text-balance text-5xl font-bold leading-[0.98] tracking-tight sm:text-7xl">Know the minute your website goes down</h1>
             <p className="mt-6 max-w-lg text-lg leading-8">Pingdeck opens your site from five regions every ten seconds. When it really is down, one person gets a call. Everybody else sleeps.</p>
             <form onSubmit={watch} className="mt-8 flex max-w-lg flex-col gap-2 rounded-3xl bg-background p-2 text-foreground sm:flex-row sm:items-center">
               <Input name="site" label="Your web address" labelClassName="sr-only" placeholder="yourshop.com" autoComplete="url" spellCheck={false} required wrapperClassName="flex-1" inputClassName="h-12! rounded-2xl! border-0! bg-background! px-4! text-base!" />

@@ -14,7 +14,7 @@
   {
     "id": "hero-checklist",
     "type": "block",
-    "category": "Hero",
+    "category": "Features",
     "whenUse": "A software product is best understood by trying it: put a small working piece of the product beside the headline."
   },
   {
@@ -34,12 +34,6 @@
     "type": "block",
     "category": "Hero",
     "whenUse": "You have a calm background video of the real place or team: clinics, hotels, gyms, studios. Without a video pick another hero."
-  },
-  {
-    "id": "huge-type-hero",
-    "type": "block",
-    "category": "Hero",
-    "whenUse": "The message is strong enough to stand without a picture: studios, agencies, portfolios, manifestos."
   },
   {
     "id": "year-hero",
@@ -69,19 +63,19 @@
     "id": "zoom-through-hero",
     "type": "block",
     "category": "Hero",
-    "whenUse": "A product launch page whose main asset is the product screen and which has room for a long scroll. Not for pages that need a quick action."
+    "whenUse": "Travel, hotels, flights or any brand sold by a view, with room for a long scroll. Needs one short landscape video and its first frame as a photo. Not for pages that need a quick action."
   },
   {
     "id": "assembly-hero",
     "type": "block",
     "category": "Hero",
-    "whenUse": "A product made of parts that become a whole: UI kits, builders, platforms, modular hardware. Needs a long scroll."
+    "whenUse": "A product made of parts that become a whole: UI kits, builders, platforms, modular hardware. Needs one short video."
   },
   {
     "id": "aurora-waves-hero",
     "type": "block",
     "category": "Hero",
-    "whenUse": "A developer or software home page that needs an atmospheric background behind a headline, with a product picture beside it."
+    "whenUse": "A product about night, sleep, weather, sound or travel that wants a live drawn background visitors can play with. Needs no photos."
   },
   {
     "id": "nav-mega-menu",
@@ -828,6 +822,96 @@
     "whenUse": "A full site for movers, storage or delivery, priced by how much is moved."
   },
   {
+    "id": "seaside-hotel",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a hotel, guesthouse or holiday rental with rooms, extras and a live price."
+  },
+  {
+    "id": "strength-gym",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a gym, boxing club or training studio with a class timetable and memberships."
+  },
+  {
+    "id": "estate-agent",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for an estate agent or property listings with filters, saved homes and a loan calculator."
+  },
+  {
+    "id": "barbershop",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a barbershop or hair salon where visitors choose a cut, a barber and a time."
+  },
+  {
+    "id": "vet-clinic",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a vet or pet service with prices by animal, an urgency check and bookings."
+  },
+  {
+    "id": "golf-club",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a golf club, tennis club or other members' club with bookings and memberships."
+  },
+  {
+    "id": "window-maker",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a manufacturer or builder whose products are made to measure: windows, doors, stairs, kitchens."
+  },
+  {
+    "id": "food-charity",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a charity or community group with donations, campaigns and volunteer shifts."
+  },
+  {
+    "id": "luxury-residences",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a new residential development or high-end property with a few homes to choose from."
+  },
+  {
+    "id": "biotech-systems",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for biotech, medical devices, robotics or industrial engineering sold to other companies."
+  },
+  {
+    "id": "coach-travel",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for bus, train, ferry or transfer tickets with a trip search and a seat map."
+  },
+  {
+    "id": "text-commerce",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full marketing site for an AI assistant, messaging or marketing tool aimed at shops."
+  },
+  {
+    "id": "plant-supplements",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full online shop for supplements, tea, skincare or other products with a short range and ingredients to explain."
+  },
+  {
+    "id": "streetwear-store",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full online shop for clothing, sneakers or accessories with sizes, stock and a bold look."
+  },
+  {
+    "id": "therapy-practice",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a therapist, psychologist, counselling or coaching practice where people choose a person and book a first call."
+  },
+  {
     "id": "auth-dashboard",
     "type": "template",
     "category": "Dashboards",
@@ -886,6 +970,174 @@
     "type": "template",
     "category": "Dashboards",
     "whenUse": "A tool for teachers, schools or courses: timetable, attendance, marks and homework."
+  },
+  {
+    "id": "support-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app where a team answers people: support desk, shared inbox, helpdesk or live chat. Three panes on desktop, one at a time on phones."
+  },
+  {
+    "id": "automation-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app where people connect steps on a canvas: automations, workflows, data pipelines or AI agents. Steps drag, and stack into a list on phones."
+  },
+  {
+    "id": "forms-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app that builds something beside a live preview: forms, surveys, quizzes, landing pages or emails."
+  },
+  {
+    "id": "scheduling-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app about time: appointments, bookings, shifts, classes or meeting rooms. Has a draggable week, a public booking page and opening hours."
+  },
+  {
+    "id": "feedback-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app for collecting and ranking things: product feedback, roadmaps, feature requests, changelogs or community ideas."
+  },
+  {
+    "id": "ai-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app with an AI chat that answers from documents: knowledge base, research, legal, support or internal search. Shows sources beside every answer."
+  },
+  {
+    "id": "email-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app where people build and send something to a list: email marketing, newsletters, campaigns or announcements. Has a block editor and a send-time picker."
+  },
+  {
+    "id": "invoice-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app about being paid: invoicing, quotes, billing, bookkeeping or freelancer tools. Live invoice preview and overdue reminders."
+  },
+  {
+    "id": "design-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app with a visual canvas editor: posters, social posts, slides, product mockups or labels. Layers, layouts and colour sets."
+  },
+  {
+    "id": "video-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app with a timeline: video, podcast or audio editing, captions or screen recordings. Trim, split and scrub all work."
+  },
+  {
+    "id": "hiring-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app for choosing between people: hiring, applicant tracking, casting, admissions or grants. Review stack, stages, scorecards and a public page."
+  },
+  {
+    "id": "files-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app for storing things: cloud files, asset libraries, photo archives or document management. Folders, sharing, upload, storage and a bin."
+  },
+  {
+    "id": "whiteboard-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app for working together live: whiteboards, retrospectives, brainstorming, planning or workshops. Notes, drawing, votes and a timer."
+  },
+  {
+    "id": "spreadsheet-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app built on a grid: spreadsheets, databases, budgets, price lists or planning tables. Real formulas and full keyboard control."
+  },
+  {
+    "id": "fleet-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app with a live map: deliveries, fleets, field teams, couriers, buses or home services. Moving markers, routes and stops to assign."
+  },
+  {
+    "id": "food-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app where people order from a menu: food delivery, takeaway, groceries or a cafe. Has a basket and live order tracking."
+  },
+  {
+    "id": "workout-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for training or habits: gym logs, running, coaching or physiotherapy. Has a timer, a plan and progress charts."
+  },
+  {
+    "id": "bank-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app about personal money: banking, a wallet, savings or budgeting. Has a number pad, card controls and spending by kind."
+  },
+  {
+    "id": "shop-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app that sells products: furniture, fashion, beauty or gifts. Has search, saved items, a bag, checkout and order steps."
+  },
+  {
+    "id": "recipe-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for cooking, recipes, meal plans or nutrition. Has a cooking timer, a week plan and a shopping list that builds itself."
+  },
+  {
+    "id": "crm-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone CRM for sales or account teams: contacts, calls, notes, a deal pipeline and a forecast."
+  },
+  {
+    "id": "seller-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone dashboard for shop, cafe or marketplace owners: sales charts, orders to pack, stock, staff and payouts."
+  },
+  {
+    "id": "travel-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for travel, hotels, holiday homes or tours. Has a booking calendar, a day plan, a packing list and a check-in pass."
+  },
+  {
+    "id": "language-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for learning: languages, exams, coding or courses. Has lessons with feedback, flash cards and streaks."
+  },
+  {
+    "id": "home-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app that controls devices: smart home, lighting, heating, energy or security. Has dimmers, a dial and scenes."
+  },
+  {
+    "id": "habit-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for wellbeing, habits, mood, water or sleep. Has progress rings, a month view and week bars."
+  },
+  {
+    "id": "podcast-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for audio: podcasts, music, audiobooks or radio. Has a player, a queue, search and a mini player."
+  },
+  {
+    "id": "chat-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for messages: friends, families, teams or customer support. Has threads, voice notes, video calls and shared photos."
   },
   {
     "id": "dashboard-sidebar",

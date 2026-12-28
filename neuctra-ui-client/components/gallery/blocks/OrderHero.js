@@ -14,7 +14,7 @@ export default function OrderHero() {
   return (
     <section className="mx-auto grid max-w-7xl gap-3 p-3 lg:grid-cols-[1.15fr_1fr]">
       <div className="flex flex-col justify-between gap-10 rounded-[2rem] bg-foreground p-7 text-background sm:p-12 lg:min-h-[36rem]">
-        <h1 className="text-balance text-[2.6rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">Cooked over fire. Still hot at your door.</h1>
+        <h1 className="text-balance text-[2.6rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">Fire-grilled burgers and pizza, delivered hot</h1>
         <div>
           <p className="max-w-md leading-7 sm:text-lg">Burgers, pizza and slow ribs from one open hearth. Order for tonight, or plan dinner for any day this month.</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
