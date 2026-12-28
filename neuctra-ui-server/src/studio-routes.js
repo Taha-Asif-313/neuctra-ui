@@ -1,6 +1,6 @@
 import { KINDS, SITES, briefFacts, kindOf, normalizeAny, normalizeAnyBrief } from "./studio.js";
 import { readUserAI } from "./ai-client.js";
-import { HTML_KINDS, cleanSection, fillMessages, issueTicket, matchMessages, normalizeBlocks, normalizeFill, normalizeHtmlSpec, normalizeMatch, normalizePlan, normalizeQuestions, normalizeRoute, normalizeWords, parseJson, planMessages, questionMessages, routeMessages, sectionMessages, ticketAllows } from "./studio-html.js";
+import { HTML_KINDS, cleanSection, fillMessages, issueTicket, matchMessages, normalizeBlocks, normalizeFill, normalizeHtmlSpec, normalizeMatch, normalizePlan, normalizeQuestions, normalizeRoute, normalizeWords, templatePlan, parseJson, planMessages, questionMessages, routeMessages, sectionMessages, ticketAllows } from "./studio-html.js";
 import { USAGE } from "./accounts.js";
 import { withinLimit } from "./plans.js";
 
@@ -85,7 +85,8 @@ export function registerStudioRoutes(app, { authix, accounts, ai, route, fail, s
     if (!kind) return;
     const brief = normalizeAnyBrief(req.body?.brief, kind);
     if (!brief.name || brief.offer.length < 20) return fail(res, 400, "Give it a name and describe what it does (at least a sentence).");
-    const plan = normalizePlan(kind, await askJson(planMessages(kind, briefFacts(brief)), req, 3200, "medium"));
+    const plan = req.body?.template ? templatePlan(kind, req.body.template, brief) : normalizePlan(kind, await askJson(planMessages(kind, briefFacts(brief)), req, 3200, "medium"));
+    if (!plan) return fail(res, 400, "That template has no sections.");
     plan.title = brief.name; // the name is the user's, never the model's
     res.json({ plan, ticket: issueTicket(secret, req.session.id, plan.sections.map((item) => item.id)), credits: await spend(req) });
   }));
@@ -114,8 +115,9 @@ export function registerStudioRoutes(app, { authix, accounts, ai, route, fail, s
     const change = text(req.body?.change, 600);
     const size = sections.reduce((sum, { words }) => sum + words.join("").length + words.length * 8, 0);
     const maxTokens = roomy(req) ? 9000 : Math.min(3200, 900 + Math.ceil(size / 2));
-    const facts = briefFacts(normalizeAnyBrief(req.body?.brief, kind));
-    res.json({ words: normalizeFill(await askJson(fillMessages({ kind, facts, plan, sections, change }), req, maxTokens, "low", true), sections, { change }) });
+    const brief = normalizeAnyBrief(req.body?.brief, kind);
+    const facts = briefFacts(brief);
+    res.json({ words: normalizeFill(await askJson(fillMessages({ kind, facts, plan, sections, change }), req, maxTokens, "low", true), sections, { change, plan, phone: brief.phone, email: brief.email }) });
   }));
 
   // One section (or app screen) of code. Paid for by the plan or edit that issued the ticket.
@@ -131,7 +133,7 @@ export function registerStudioRoutes(app, { authix, accounts, ai, route, fail, s
     const change = typeof req.body?.change === "string" ? req.body.change.slice(0, 600) : "";
     // The shared free key has 8k tokens a minute: thinking there would crowd out the code.
     const reply = await ai.chat(sectionMessages({ kind, facts: briefFacts(brief), plan: project, section, code: change && code, change }),
-      { user: req.userAI, whole: Boolean(change), ...(roomy(req) ? { maxTokens: 9000, reasoning: "medium" } : { maxTokens: 3200 }) }); // whole: a cut-off answer must not replace working code
+      { user: req.userAI, whole: true, ...(roomy(req) ? { maxTokens: 9000, reasoning: "medium" } : { maxTokens: 4500 }) }); // whole: cut-off code never runs
     res.json({ section: { ...section, ...cleanSection(reply) } });
   }));
 

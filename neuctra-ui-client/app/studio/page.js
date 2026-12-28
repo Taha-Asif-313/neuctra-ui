@@ -29,8 +29,10 @@ let nextId = 0;
 const message = (role, text, extra) => ({ id: ++nextId, role, text, ...extra });
 
 const partsNoun = (spec) => (spec.kind === "app" ? "screens" : "sections");
-const planText = (spec) =>
-  `Here's my plan for ${spec.title}: ${spec.sections.length} ${partsNoun(spec)}, in a design made for this business. I use a ready-made Neuctra UI section where one fits and write the rest from scratch. Ask me to change anything, or press Implement to build the whole thing.`;
+const planText = (spec, starter) =>
+  starter
+    ? `Here's the plan for ${spec.title}: the ${starter.title} template, ${spec.sections.length} ${partsNoun(spec)}. I left out parts that need facts you haven't given me, such as prices or reviews. Press Implement and I'll write all the words for you.`
+    : `Here's my plan for ${spec.title}: ${spec.sections.length} ${partsNoun(spec)}, in a design made for this business. I use a ready-made Neuctra UI section where one fits and write the rest from scratch. Ask me to change anything, or press Implement to build the whole thing.`;
 
 function readyText(spec) {
   const kind = kindOf(spec);
@@ -95,6 +97,7 @@ export default function StudioPage() {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [build, setBuild] = useState(null); // { names, index, wait } while sections are being written
+  const blocksRef = useRef({}); // section id → its ready-made block, when a template was picked
   const ticketRef = useRef(null); // the plan's ticket: pays for its sections (expires after 30 min)
   const siteRef = useRef(site);
   useEffect(() => {
@@ -212,7 +215,8 @@ export default function StudioPage() {
   };
 
   const handMade = site?.spec?.format === "html";
-  const [library, retryLibrary] = useLibrary(phase === "start" || handMade);
+  const [library, retryLibrary] = useLibrary(phase === "start" || phase === "brief" || handMade);
+  const templates = library?.starters?.filter((starter) => starter.ai) ?? [];
   const builder = useBuilder({ spec: handMade ? site.spec : null, changeSpec, busy });
 
   // Building by hand starts from a blank page or a ready-made one, and never uses a credit.
@@ -270,8 +274,9 @@ export default function StudioPage() {
   async function generateHtml(kind, payload) {
     changePhase("generating");
     let planned;
+    const starter = templates.find((item) => item.kind === kind && item.title === brief.x_template);
     try {
-      planned = await planProject(kind, payload, { onWait: (wait) => setStatus(wait ? `Waiting ${wait}s for the free AI…` : "") });
+      planned = await planProject(kind, payload, { starter, library, onWait: (wait) => setStatus(wait ? `Waiting ${wait}s for the free AI…` : "") });
     } catch (err) {
       setError(err.message);
       changePhase("brief");
@@ -279,12 +284,13 @@ export default function StudioPage() {
     } finally {
       setStatus("");
     }
-    const { spec, ticket, credits: balance } = planned;
+    const { spec, ticket, blocks, credits: balance } = planned;
+    blocksRef.current = blocks;
     const created = { name: brief.name, spec };
     ticketRef.current = ticket;
     setCredits(balance);
     setSite(created);
-    setMessages([message("user", payload.offer), message("assistant", planText(spec), { plan: spec, build: true })]);
+    setMessages([message("user", payload.offer), message("assistant", planText(spec, starter), { plan: spec, build: true })]);
     changePhase("editor");
     save(created); // the credit is spent, so keep the plan straight away
   }
@@ -295,12 +301,13 @@ export default function StudioPage() {
     setMessages((items) => [...items.map(({ build, ...item }) => item), message("user", `Build the whole ${kindOf(spec) === "app" ? "app" : "site"}`)]);
     setBusy(true);
     try {
-      const final = await runBuild(spec, ticketRef.current, spec.sections.filter((item) => !item.code).map((item) => ({ id: item.id })));
+      const final = await runBuild(spec, ticketRef.current, spec.sections.filter((item) => !item.code).map((item) => ({ id: item.id, block: blocksRef.current[item.id] })));
       setMessages((items) => [...items, message("assistant", readyText(final), { snapshot: final })]);
       setFlash((value) => value + 1);
       save({ ...siteRef.current, spec: final });
     } catch (err) {
-      setMessages((items) => [...items, message("assistant", `The build stopped: ${err.message} The finished parts are kept. Ask me to "finish the missing sections" to carry on.`, { error: true })]);
+      const missing = siteRef.current.spec.sections.some((item) => !item.code);
+      setMessages((items) => [...items, message("assistant", `The build stopped: ${err.message} The finished parts are kept.${missing ? " Press the button to build the rest." : ""}`, { error: true, build: missing })]);
     } finally {
       setBuild(null);
       setBusy(false);
@@ -394,7 +401,7 @@ export default function StudioPage() {
             </span>
           </TopBar>
           <main className="flex min-h-0 flex-1 flex-col">
-            <PromptHero brief={brief} onChange={setBrief} onSubmit={generate} error={error} usedUp={isUsedUp(credits)} ownKey={ownKey} />
+            <PromptHero brief={brief} onChange={setBrief} onSubmit={generate} error={error} usedUp={isUsedUp(credits)} ownKey={ownKey} templates={templates} />
           </main>
         </div>
     );
@@ -516,7 +523,7 @@ export default function StudioPage() {
 
           <ResizablePanel className="max-lg:order-1 max-lg:flex-none!">
           <main className="[view-transition-name:studio-canvas] h-[70dvh] min-w-0 bg-muted p-3 dark:bg-background sm:p-5 lg:h-full">
-            <PreviewStage spec={site?.spec} kind={kind} name={name} building={building} words={building ? sketchWords(brief, kind) : undefined} busy={busy} flash={flash} progress={buildTitle} builder={builder} />
+            <PreviewStage spec={site?.spec} kind={kind} name={name} building={building} words={building ? sketchWords(brief, kind) : undefined} busy={busy} flash={flash} progress={buildTitle} builder={builder} onFix={ownKey || !isUsedUp(credits) ? (text) => { setTab("chat"); sendEdit(text); } : null} />
           </main>
           </ResizablePanel>
         </ResizablePanelGroup>

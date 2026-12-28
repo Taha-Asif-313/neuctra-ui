@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createBudget, createChat, estimateTokens, readUserAI } from "../src/ai-client.js";
-import { cleanSection, fillMessages, issueTicket, matchMessages, normalizeBlocks, normalizeFill, normalizeHtmlSpec, normalizeMatch, normalizePlan, normalizeRoute, normalizeWords, sectionMessages, ticketAllows } from "../src/studio-html.js";
+import { cleanSection, fillMessages, issueTicket, matchMessages, normalizeBlocks, normalizeFill, normalizeHtmlSpec, normalizeMatch, normalizePlan, normalizeRoute, normalizeWords, sectionMessages, templatePlan, ticketAllows } from "../src/studio-html.js";
 import { normalizeAny } from "../src/studio.js";
 
 test("budget: waits when the minute is full, frees tokens as it rolls", () => {
@@ -135,14 +135,40 @@ test("ready-made code: only its words are sent, and a half-filled block is refus
   assert.deepEqual(sections.map(({ id }) => id), ["hero", "menu"]);
   const [, user] = fillMessages({ kind: "site", facts: "A bakery", plan, sections });
   assert.match(user.content, /A bakery[\s\S]*"hero.0": "Bright smiles",\s*"hero.1": "29"/);
-  const fill = (words, options = {}, unfit = []) => normalizeFill({ unfit, words }, sections, options);
+  const fill = (words, options = {}, unfit = []) => normalizeFill({ unfit, words }, sections, { plan, ...options });
   assert.deepEqual(fill({ "hero.0": "Fresh bread", "hero.1": 12, "menu.0": "Rye", "ghost.0": "x" }), { hero: { 0: "Fresh bread", 1: "12" } }, "menu misses a line");
   assert.deepEqual(fill({ "hero.0": "Fresh bread", "hero.1": "12" }, {}, ["hero"]), {}, "the AI said it does not fit");
   const address = [{ id: "a", words: ["Send", "40 Park Row"] }];
-  assert.deepEqual(normalizeFill({ words: { "a.0": "Send", "a.1": "40 Park Row" } }, address, {}), {}, "a sample address never stays");
-  assert.deepEqual(normalizeFill({ words: { "a.0": "Send", "a.1": "14 Mill Lane" } }, address, {}), { a: { 0: "Send", 1: "14 Mill Lane" } });
+  assert.deepEqual(normalizeFill({ words: { "a.0": "Send", "a.1": "40 Park Row" } }, address, { plan }), {}, "a sample address never stays");
+  assert.deepEqual(normalizeFill({ words: { "a.0": "Send", "a.1": "14 Mill Lane" } }, address, { plan }), { a: { 0: "Send", 1: "14 Mill Lane" } });
   assert.deepEqual(fill({ "hero.0": "Bright smiles", "menu.1": "Rye" }, { change: "x" }), { menu: { 1: "Rye" } }, "a change may touch one word");
-  assert.deepEqual(normalizeFill(null, sections, {}), {});
+  const ask = (change) => fillMessages({ kind: "site", facts: "", plan, sections: [{ id: "faq", name: "FAQ", goal: "", content: "", words: ["Do you offer vegetarian options here?"] }], change })[1].content;
+  assert.match(ask(), /"faq.0": "<question, about 40 characters>"/, "sample claims are never shown to the AI");
+  assert.match(ask("shorter"), /vegetarian/, "a change needs the real words");
+  assert.deepEqual(normalizeFill(null, sections, { plan }), {});
+});
+
+test("every website gets a header and a footer whose links reach real sections", () => {
+  const plan = normalizePlan("site", { sections: [{ id: "nav", name: "Navigation" }, { id: "hero", name: "Hero" }, { id: "footer", name: "Contact" }, { name: "Footer" }] });
+  assert.deepEqual(plan.sections.map(({ id }) => id), ["header", "hero", "footer-section", "footer"]);
+  assert.match(plan.sections[0].content, /Hero \(#hero\), Contact \(#footer/);
+  assert.ok(!normalizePlan("app", { screens: [{ name: "Home" }] }).sections.some(({ id }) => id === "header"), "apps have a tab bar instead");
+  const sections = [{ id: "header", words: ["Work", "#work", "How", "#how"] }];
+  const words = { "header.0": "Hero", "header.1": "#hero", "header.2": "More", "header.3": "#made-up" };
+  assert.deepEqual(normalizeFill({ words }, sections, { plan }), { header: { 0: "Hero", 1: "#hero", 2: "More", 3: "#top" } });
+  const contact = [{ id: "footer", words: ["tel:+15550123", "mailto:a@b.c"] }];
+  const wrong = { words: { "footer.0": "tel:+4401904", "footer.1": "mailto:x@y.z" } };
+  assert.deepEqual(normalizeFill(wrong, contact, { plan, phone: "01904 555 010" }), { footer: { 0: "tel:01904555010", 1: "#top" } }, "call links are the user's own number");
+  assert.match(sectionMessages({ kind: "site", facts: "", plan, section: plan.sections[0] })[1].content, /one <header> element[\s\S]*#hero/);
+});
+
+test("a template is planned without the AI, header and footer included", () => {
+  const brief = { name: "Crumb", offer: "We bake bread. Every day." };
+  const plan = templatePlan("site", { style: { color: "#b45309", font: "evil" }, sections: [{ id: "text-header", name: "Header" }, { id: "order-hero", name: "Welcome" }] }, brief);
+  assert.deepEqual(plan.sections.map(({ id }) => id), ["header", "order-hero", "footer"]);
+  assert.equal(plan.summary, "We bake bread.");
+  assert.deepEqual(plan.style, { accent: "green", theme: "light", color: "#b45309" });
+  assert.equal(templatePlan("site", { sections: "x" }, brief), null);
 });
 
 test("a cut-off answer is refused", async () => {

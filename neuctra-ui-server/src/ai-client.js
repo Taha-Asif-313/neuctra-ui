@@ -119,6 +119,7 @@ export function createChat({ apiKey, model, tokensPerMinute = 8000, fetchImpl = 
       throw new StudioError(502, `Could not reach ${provider.label}. Try again in a moment.`);
     }
     if (res.status === 429) {
+      if (reserved) reserved.tokens = 0; // refused, so nothing was used
       const retryAfter = Math.min(120, Math.max(5, Math.ceil(Number(res.headers.get("retry-after")) || 20)));
       throw new StudioError(429, `${provider.label} is rate limiting. Continuing in ${retryAfter}s.`, "AI_WAIT", { retryAfter });
     }

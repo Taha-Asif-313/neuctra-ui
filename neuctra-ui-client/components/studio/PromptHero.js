@@ -50,15 +50,20 @@ export const KINDS = [
 // `options` open in the drawer above the input: a pick fills the first field (and moves on,
 // unless `fillOnly`); `multi` picks several. `extra` steps reach the AI as question/answer pairs.
 const KIND_STEP = { label: "Type", ask: () => "Hi, I'm Studio. I'll ask you a few questions, show you a plan, then build it with Neuctra UI. What are we making today?", kind: true, fields: [] };
+// Its options are the library's templates, added when the question shows.
+export const OWN_DESIGN = "Design it for me";
+const TEMPLATE_STEP = { label: "Template", ask: () => "Do you want to start from a template? I'll write all its words for you. Or I can design the page from scratch.", title: "Pick a template", templates: true, fields: [{ name: "x_template", label: "Template", max: 60 }] };
 const FLOWS = {
   site: [
     { label: "Name", ask: () => "Great, a website. What's the business called?", fields: [{ name: "name", label: "Business name", max: 60, autoComplete: "organization" }], required: true },
     { label: "Offer", ask: (b) => `Nice. What does ${b.name} offer, and why do customers choose you over others?`, fields: [{ name: "offer", label: "What you offer and why customers choose you", max: 1200, long: true }], required: true, options: SITE_STARTERS, fillOnly: true, title: "Start from an example" },
+    TEMPLATE_STEP,
     { label: "Contact", ask: () => "Last one: how should customers reach you? Skip anything you don't want on the site.", fields: [{ name: "phone", label: "Phone", type: "tel", max: 40 }, { name: "email", label: "Email", type: "email", max: 120 }, { name: "location", label: "Address or area served", max: 160 }] },
   ],
   app: [
     { label: "Name", ask: () => "Great, a mobile app. What's it called? A working name is fine.", fields: [{ name: "name", label: "App name", max: 40 }], required: true },
     { label: "Idea", ask: (b) => `What does ${b.name} do, and what problem does it solve?`, fields: [{ name: "offer", label: "What the app does", max: 1200, long: true }], required: true, options: APP_STARTERS, fillOnly: true, title: "Start from an example" },
+    TEMPLATE_STEP,
   ],
   architecture: [
     { label: "Name", ask: () => "Great, a system design. What's the product called?", fields: [{ name: "name", label: "Product name", max: 60 }], required: true },
@@ -112,14 +117,15 @@ const Agent = ({ children }) => (
 );
 
 /** A new project, briefed as a chat: the kind first, then one question at a time (options in a drawer), then the AI's follow-ups. */
-export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, ownKey }) {
+export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, ownKey, templates = [] }) {
   const still = useMotionStill();
   const lite = useLiteEffects();
   const [pointed, setPointed] = useState(null); // the kind under the pointer, shown in the sketch before it is picked
   const { stage: shown } = useLoopingStages({ count: KINDS.length, durationMs: 2600, inView: !brief.kind && !pointed });
   const [questions, setQuestions] = useState(null); // the AI's follow-ups: null until asked
   const [asking, setAsking] = useState(false);
-  const fixed = [KIND_STEP, ...FLOWS[brief.kind || "site"]];
+  const kindSteps = FLOWS[brief.kind || "site"].map((item) => (item.templates ? { ...item, options: [{ label: OWN_DESIGN, description: "A layout planned for this project." }, ...templates.filter((starter) => starter.kind === brief.kind).map(({ title, text }) => ({ label: title, description: text }))] } : item));
+  const fixed = [KIND_STEP, ...kindSteps];
   const steps = [...fixed, ...followUpSteps(questions ?? [])];
   const REVIEW = steps.length;
   // Back from a failed build, the answers are there: go straight to the review.
@@ -191,7 +197,7 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
   // A different kind asks different questions, so the flow restarts after the type.
   const pickKind = (kind) => {
     if (kind === brief.kind) return advance();
-    onChange({ ...brief, kind });
+    onChange({ ...brief, kind, x_template: "" });
     setQuestions(null);
     setEditing(false);
     setStep(1);

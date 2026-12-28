@@ -4,7 +4,8 @@
 // In:  studio-update { data, css, theme }, studio-ui { mode, selected, zoom, drop },
 //      studio-fields { id }, studio-edit { id, code, index, value }, studio-goto { id },
 //      studio-scroll { by } or { id },
-//      studio-words { token, code }, studio-fill { token, code, words } (answered with the same type and token)
+//      studio-words { token, code }, studio-fill { token, code, words } (answered with the same type and token),
+//      studio-check { token, code, uses } (answers with the error, if the section fails)
 // Out: studio-ready, studio-layout, studio-select, studio-action, studio-insert,
 //      studio-fields, studio-code, studio-screen (plus studio-error from html.js)
 
@@ -107,8 +108,8 @@ function writeFields(code, edits) {
   return next;
 }
 
-// What the AI may rewrite: not photos or their descriptions, which it cannot see, nor links within the page.
-const aiFields = (code) => readFields(code, true).filter((field) => field.kind !== "photo" && field.label !== "Photo description" && !field.value.startsWith("#"));
+// What the AI may rewrite: not photos or their descriptions, which it cannot see, nor colours or the link to the top.
+const aiFields = (code) => readFields(code, true).filter((field) => field.kind !== "photo" && field.label !== "Photo description" && !/^#(top|[0-9a-f]{3}|[0-9a-f]{6})?$/i.test(field.value));
 function fillWords(code, words) {
   const fields = aiFields(code);
   const edits = Object.entries(words).map(([index, value]) => [fields[index], value]);
@@ -116,6 +117,27 @@ function fillWords(code, words) {
   const next = writeFields(code, edits);
   readFields(next); // throws if the result is not valid code
   return next;
+}
+
+/** Runs a section out of sight. Returns what went wrong, or "". */
+async function checkSection(section) {
+  let problem = "";
+  const fail = (error) => { problem = problem || String(error && error.message || error).slice(0, 300); };
+  class Catch extends React.Component {
+    constructor(props) { super(props); this.state = { failed: false }; }
+    static getDerivedStateFromError() { return { failed: true }; }
+    componentDidCatch(error) { fail(error); }
+    render() { return this.state.failed ? null : this.props.children; }
+  }
+  const root = createRoot(document.createElement("div"));
+  try {
+    root.render(h(Catch, null, h(build(section), { go() {} })));
+    await new Promise((done) => setTimeout(done, 300)); // its effects run too
+  } catch (error) {
+    fail(error);
+  }
+  root.unmount();
+  return problem;
 }
 
 // ---------- The editing frame around each section ----------
@@ -177,6 +199,14 @@ const stop = (event) => {
   send("studio-select", { id: node.dataset.part, words: photo || (words.length < 400 ? words : "") });
 };
 for (const type of ["click", "mousedown", "pointerdown", "submit"]) document.addEventListener(type, stop, true);
+// Links to a part of the page do not work by themselves in a frame made from text.
+document.addEventListener("click", (event) => {
+  const id = event.target.closest?.('a[href^="#"]')?.getAttribute("href").slice(1);
+  if (ui.mode === "edit" || id === undefined || event.defaultPrevented) return;
+  event.preventDefault();
+  if (!id || id === "top") window.scrollTo({ top: 0, behavior: "smooth" });
+  else document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+});
 document.addEventListener("keydown", (event) => {
   if (ui.mode === "edit" && event.key === "Escape") send("studio-select", { id: null });
 });
@@ -219,7 +249,8 @@ window.addEventListener("message", (event) => {
     } catch {
       send(type, { token });
     }
-  } else if (type === "studio-goto") goTo(body.id);
+  } else if (type === "studio-check") checkSection(body).then((error) => send(type, { token: body.token, error }));
+  else if (type === "studio-goto") goTo(body.id);
   else if (type === "studio-scroll") scroller().scrollBy(0, body.by);
 });
 `;

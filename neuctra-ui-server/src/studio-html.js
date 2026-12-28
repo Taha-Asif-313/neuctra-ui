@@ -77,7 +77,7 @@ const PLAN_SHAPE = {
   app: `{"title":"","summary":"one sentence","accent":"${ACCENTS.join("|")}","theme":"light|dark","design":"the visual direction","screens":[{"id":"home","name":"Home","goal":"","content":"what is on the screen, with sample content","layout":"how the screen is laid out","inNav":true,"icon":"Home"}]}`,
 };
 const PLAN_RULES = {
-  site: `- 4 to 8 sections in page order. The first is the hero, the last is contact or the main call to action. Add a section only when the facts can fill it.
+  site: `- 4 to 8 sections in page order. The first is the hero, the last is contact or the main call to action. Add a section only when the facts can fill it. Do not list the header (menu) or the footer: both are added for you.
 - Respect any sections, style, colour, theme and motion the user asked for; for the rest, choose what suits this business and its customers.`,
   app: `- 3 to 6 screens. Up to 5 with "inNav": true become the bottom tab bar; "icon" is a lucide-react icon name (Home, Search, User, Calendar, Bell, Heart, Settings, MessageCircle, ShoppingBag, MapPin...).
 - Sample content is allowed inside the app (example items, names, times), but no fake claims about the business.
@@ -123,6 +123,20 @@ const normalizeItem = (kind, seen) => (raw) => {
   return item;
 };
 
+// Every website opens with a header and ends with a footer, whatever the model planned.
+const FRAME_PART = /^(site |main |page |top )?(header|footer|nav|navbar|navigation|menu bar)$/i;
+function withFrame(sections) {
+  const body = sections.filter((item) => !FRAME_PART.test(item.name)).map((item) => (["header", "footer"].includes(item.id) ? { ...item, id: `${item.id}-section` } : item));
+  if (!body.length) return sections;
+  const links = body.map((item) => `${item.name} (#${item.id})`).join(", ");
+  const part = (id, name, goal, content, layout) => ({ id, name, goal, content, layout, components: [] });
+  return [
+    part("header", "Header", "The site header at the top of the page: the project's name, a menu to its sections and one main button.", `Menu links: ${links}.`, "One row on a wide screen; on a phone the menu opens from a button."),
+    ...body,
+    part("footer", "Footer", "The site footer that closes the page: the project's name, one line about it, contact details from the facts and links to the sections.", `Links: ${links}.`, "Compact columns that stack on a phone."),
+  ];
+}
+
 /** A safe plan from model output: ids unique, components real, sizes capped. */
 export function normalizePlan(kind, raw) {
   const r = raw && typeof raw === "object" ? raw : {};
@@ -140,7 +154,7 @@ export function normalizePlan(kind, raw) {
     summary: str(r.summary, 240),
     style: { accent: oneOf(r.accent, ACCENTS, "green"), theme: oneOf(r.theme, THEMES, "light") },
     design: str(r.design, 600),
-    sections: items,
+    sections: kind === "site" ? withFrame(items) : items,
   };
 }
 
@@ -162,7 +176,7 @@ export function matchMessages({ kind, plan, sections, blocks }) {
   return [
     {
       role: "system",
-      content: `You choose ready-made blocks for a planned ${kind === "app" ? "mobile app" : "website"}. Each block's text says when to use it. For every ${noun}, give the id of the block that does the same job for this kind of business, or null when none truly fits. Use a block once at most. Prefer a block whenever its layout can carry the ${noun}: all its words get rewritten for this project, but its photos and number of items stay. Give null when the block needs prices, reviews, people or figures the plan does not have, or when its PHOTOS show a different trade from this project's (a dentist, a gadget or a burger on a bakery's page is wrong). A block without PHOTOS suits any trade. Reply with JSON only:
+      content: `You choose ready-made blocks for a planned ${kind === "app" ? "mobile app" : "website"}. Each block's text says when to use it. For every ${noun}, give the id of the block that does the same job for this kind of business, or null when none truly fits. Use a block once at most. Header and footer blocks are only for the parts named Header and Footer. Prefer a block whenever its layout can carry the ${noun}: all its words get rewritten for this project, but its photos and number of items stay. Give null when the block needs prices, reviews, people or figures the plan does not have, or when its PHOTOS show a different trade from this project's (a dentist, a gadget or a burger on a bakery's page is wrong). A block without PHOTOS suits any trade. Reply with JSON only:
 {"match":{"<${noun} id>":"<block id or null>"}}`,
     },
     { role: "user", content: `Project: ${plan.title}. ${plan.summary}\n\nThe ${noun}s:\n${sections.map((item) => `- ${item.id}: ${item.name}. ${item.goal} ${item.content.slice(0, 160)}`).join("\n")}\n\nThe blocks:\n${blocks.map(({ id, whenUse }) => `- ${id}: ${whenUse}`).join("\n")}` },
@@ -175,6 +189,8 @@ export function normalizeMatch(raw, sections, blocks) {
   return Object.fromEntries(sections.map(({ id }) => [id, raw?.match?.[id]]).filter(([, block]) => free.delete(block)));
 }
 
+const anchors = (plan) => plan.sections.filter(({ id }) => id !== "header").map(({ id }) => `#${id}`).join(" ") || "#";
+
 /** The parts of a fill request that are in the plan, with their words capped. */
 export function normalizeWords(raw, plan) {
   return list(raw, 8, (item) => {
@@ -184,16 +200,21 @@ export function normalizeWords(raw, plan) {
   });
 }
 
+// A sample sentence invites the AI to repeat its claims ("Do you offer vegetarian options?"), so only its kind and length are shown.
+const shapeOf = (word) => (word.split(" ").length < 4 ? word : `<${word.endsWith("?") ? "question" : "text"}, about ${Math.ceil(word.length / 10) * 10} characters>`);
+
 /** New words for ready-made code: only the words travel, never the code. The model gets the object to answer with, samples as values. */
 export function fillMessages({ kind, facts, plan, sections, change }) {
   const task = change
     ? `Apply this change by rewriting the lines below: ${fence(change)}
 Give only the keys whose words change. When the change needs anything other than new words (layout, colour, photos, more or fewer items, fixing an error), put the part's id in "unfit" and give no words.`
-    : `Each line below is a sample from an unrelated business. It shows only the role and length of the text in that place (heading, button, sentence, figure, link); its subject does not matter. Return the same object with the same keys, every single one, each value replaced by this project's own words for that place, taken from the part's content and the facts.
+    : `Each line below is a sample from an unrelated business. It shows only the role and length of the text in that place (heading, button, sentence, figure, link); its subject does not matter. <text, about N characters> marks a sentence to write, <question, ...> a question with its answer in the next line. Return the same object with the same keys, every single one, each value replaced by this project's own words for that place, taken from the part's content and the facts.
 - Card titles become this project's own products, services, steps or reasons. When there are more places than facts, put one fact in other words or invite people to call or visit.
 - The samples' services and promises (delivery, seating, booking, free changes, refunds, timings, prices, awards) are not this project's: never repeat one unless the facts state it.
-- Lines are never merged, moved or skipped. A tel:, mailto: or https: line stays a link of that kind made from the facts, or "#".${kind === "app" ? "\n- Example items, names, times and amounts inside the app are allowed." : ""}`;
-  const lines = Object.fromEntries(sections.flatMap(({ id, words }) => words.map((word, i) => [`${id}.${i}`, word])));
+- Questions and answers: ask only what the facts answer (what is offered, how to order or book, where, when, how to get in touch). For anything else the answer is to call or write and ask. Never say yes to something the facts do not state, above all about allergens, diets, health, safety, guarantees, refunds or free extras.
+- In the header and footer, a short name on its own (Northfold, Pingdeck, Bright Dental) is the logo: write exactly "${plan.title}" there, never a slogan. A menu label is one or two words naming the section its link goes to.
+- Lines are never merged, moved or skipped. A tel:, mailto: or https: line stays a link of that kind made from the facts, or "#". A line that starts with # is a link to a section of this page: use only ${anchors(plan)}, matching the label it belongs to.${kind === "app" ? "\n- Example items, names, times and amounts inside the app are allowed." : ""}`;
+  const lines = Object.fromEntries(sections.flatMap(({ id, words }) => words.map((word, i) => [`${id}.${i}`, change ? word : shapeOf(word)])));
   return [
     {
       role: "system",
@@ -209,22 +230,36 @@ Reply with JSON only: {${change ? '"unfit":[],' : ""}"words":{"<key>":"<new word
 }
 
 // A sample line that came back as it was: harmless for "Send", false for "40 Park Row" or a whole sentence.
-const isLeftover = (word, sample) => word === sample && word.length > 2 && (/\d/.test(word) || word.split(" ").length > 4);
+const isLeftover = (word, sample) => /^<(text|question), about/.test(word) || word === sample && word.length > 2 && (/\d/.test(word) || word.split(" ").length > 4);
 
 /** { partId: { index: words } }. A new part counts only when every line was rewritten, so no sample text is left in. */
-export function normalizeFill(raw, sections, { change }) {
+export function normalizeFill(raw, sections, { change, plan, phone, email }) {
+  const targets = new Set(plan.sections.map(({ id }) => `#${id}`));
   const unfit = Array.isArray(raw?.unfit) ? raw.unfit : [];
   const filled = {};
   for (const { id, words } of sections) {
     if (unfit.includes(id)) continue;
     const answers = words.map((sample, i) => {
       const word = raw?.words?.[`${id}.${i}`];
+      // Call and email links are the user's own, never the AI's version of them.
+      if (!change && sample.startsWith("tel:")) return phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : "#top";
+      if (!change && sample.startsWith("mailto:")) return email ? `mailto:${email}` : "#top";
+      // A link inside the page goes to a real section, or to the top.
+      if (sample.startsWith("#")) return targets.has(word) ? word : change ? null : "#top";
       return typeof word === "string" || typeof word === "number" ? str(String(word), 600) : null;
     });
     const entries = Object.entries(answers).filter(([i, word]) => word !== null && (change ? word !== words[i] : !isLeftover(word, words[i])));
     if (change ? entries.length : entries.length === words.length) filled[id] = Object.fromEntries(entries);
   }
   return filled;
+}
+
+/** The plan of a ready-made template: its sections are chosen already, so no AI is needed. */
+export function templatePlan(kind, raw, brief) {
+  const { style, sections } = normalizeHtmlSpec({ kind, style: raw?.style, sections: raw?.sections });
+  if (!sections.length) return null;
+  const summary = str(brief.offer.split(/(?<=[.!?])\s/)[0], 240);
+  return { title: brief.name, summary, style, design: "", sections: (kind === "site" ? withFrame(sections) : sections).map(({ code, uses, ...item }) => item) };
 }
 
 // ---------- 3. One section's code ----------
@@ -250,6 +285,7 @@ export function sectionMessages({ kind, facts, plan, section, code, change }) {
   // Builder sections come from the Neuctra UI library, which freshly written ones do not use.
   const used = [...new Set([...String(code ?? "").matchAll(/<([A-Z][A-Za-z0-9]*)[\s/>.]/g)].map((m) => m[1]))].filter((name) => COMPONENTS.has(name));
   const kept = used.length ? `\nIt already uses these @neuctra/ui components; keep using them, with an import line: ${used.join(", ")}.` : "";
+  const frame = kind === "site" && ["header", "footer"].find((tag) => section.id === tag || section.name.toLowerCase() === tag);
   const others = plan.sections.map((item) => `${item.id}: ${item.name}`).join(", ");
   const task = code
     ? `Update this existing code for the change below. Keep everything else as it is, including photo addresses.${kept}\nChange: ${fence(change)}\nCurrent code:\n${code}`
@@ -266,7 +302,7 @@ Write the ${kind === "app" ? "screen" : "section"} "${section.name}" (id "${sect
 Goal: ${section.goal}
 Content: ${section.content}
 Layout: ${section.layout || "your own, different from the other parts."}
-Section takes ${PROPS[kind]}
+Section takes ${frame ? `no props. It renders one <${frame}> element, full width, with its own inner container.` : PROPS[kind]}${kind === "site" ? `\nLinks within the page go only to: ${anchors(plan)}.` : ""}
 ${task}`,
     },
   ];

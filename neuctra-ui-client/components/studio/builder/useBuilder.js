@@ -60,7 +60,12 @@ export function useBuilder({ spec, changeSpec, busy }) {
   /** Asks the preview (it has the code parser) and waits for its answer; null if it is not on screen or never loads. */
   const ask = useCallback((type, body) => new Promise((resolve) => {
     const token = `ask-${++asked}`;
-    const post = () => send({ type, token, ...body });
+    let missing = 0;
+    const post = () => {
+      // The Code view has no preview to ask.
+      if (!frame.current && ++missing > 6) return finish(null);
+      send({ type, token, ...body });
+    };
     const finish = (answer) => {
       clearInterval(retry);
       clearTimeout(limit);

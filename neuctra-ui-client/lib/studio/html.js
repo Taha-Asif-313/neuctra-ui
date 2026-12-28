@@ -48,13 +48,20 @@ class Boundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
   static getDerivedStateFromError(error) { return { error }; }
   componentDidCatch(error) { report(this.props.id, error && error.message || error); }
-  render() { return this.state.error ? Notice("\\u201c" + this.props.name + "\\u201d could not be shown. Ask Studio to fix it.") : this.props.children; }
+  render() { return this.state.error ? Notice("\\u201c" + this.props.name + "\\u201d could not be shown.") : this.props.children; }
 }
 
 const HOOKS = "const { useState, useEffect, useRef, useMemo, useCallback, useId, Fragment } = React;";
 function compile(section) {
   if (!section.code) return () => h("div", { "aria-hidden": true, className: "m-4 h-56 animate-pulse rounded-2xl bg-muted" });
   try {
+    return build(section);
+  } catch (error) {
+    report(section.id, error && error.message || error);
+    return () => Notice("\\u201c" + section.name + "\\u201d could not be shown.");
+  }
+}
+function build(section) {
     const js = Babel.transform("function __section() {\\n" + section.code + "\\nreturn Section;\\n}", { presets: ["react"] }).code;
     const names = section.uses.ui.map((n) => "const " + n + " = N." + n + " || Fallback(" + JSON.stringify(n) + ");")
       .concat(section.uses.icons.map((n) => "const " + n + " = Icon(" + JSON.stringify(n) + ");"))
@@ -62,10 +69,6 @@ function compile(section) {
     const Section = new Function("React", "N", "Icon", "Fallback", HOOKS + "\\n" + names + "\\n" + js + "\\nreturn __section();")(React, N, Icon, Fallback);
     if (typeof Section !== "function") throw new Error("No Section component");
     return Section;
-  } catch (error) {
-    report(section.id, error && error.message || error);
-    return () => Notice("\\u201c" + section.name + "\\u201d has a code error. Ask Studio to fix it.");
-  }
 }
 
 // Compiled once per version of the code, so changing one section leaves the others (and what
@@ -81,7 +84,9 @@ let Frame = null, DropLine = null, Empty = null, rerender = () => {}, goTo = () 
 const part = (s, props, screen) => {
   const { Section, version } = componentOf(s);
   const body = h(Boundary, { key: version, id: s.id, name: s.name }, h(Section, props));
-  return Frame ? h(Frame, { key: s.id, part: s, screen }, body) : h(React.Fragment, { key: s.id }, body);
+  // Menu links go to section ids, which ready-made code does not carry.
+  const target = data.kind === "app" || s.code.includes('id="' + s.id + '"') ? null : h("span", { id: s.id, style: { display: "block", scrollMarginTop: "5rem" } });
+  return Frame ? h(Frame, { key: s.id, part: s, screen }, target, body) : h(React.Fragment, { key: s.id }, target, body);
 };
 const withDrop = (nodes) => ui.drop == null ? nodes : [...nodes.slice(0, ui.drop), h(DropLine, { key: "drop" }), ...nodes.slice(ui.drop)];
 

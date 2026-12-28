@@ -130,9 +130,9 @@ test("studio HTML mode: plan spends a credit, sections need its ticket, own key 
     const planned = await call("/studio/plan", { kind: "site", brief });
     assert.equal(planned.status, 200);
     assert.equal(planned.body.plan.title, "Bright Dental", "the name is the user's");
-    assert.deepEqual(planned.body.plan.sections[0].components, ["Button"]);
+    assert.deepEqual(planned.body.plan.sections[1].components, ["Button"]);
     assert.equal(planned.body.plan.design, "Calm serif, soft shapes");
-    assert.equal(planned.body.plan.sections[0].layout, "Split screen");
+    assert.equal(planned.body.plan.sections[1].layout, "Split screen");
     assert.deepEqual(planned.body.credits, { used: 1, limit: 30 });
     const { plan, ticket } = planned.body;
 

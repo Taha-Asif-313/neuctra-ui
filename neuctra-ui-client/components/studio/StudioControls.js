@@ -278,7 +278,7 @@ export function ChatPanel({ kind, messages, onSend, onBuild, onRestore, busy, cr
               {message.build && onBuild && (
                 <div className="mt-3 space-y-1.5">
                   <Button size="sm" className="text-xs" onClick={onBuild} disabled={busy} fullWidth iconBefore={<Wand2 size={14} aria-hidden="true" />}>
-                    Implement the whole {kind === "app" ? "app" : "site"}
+                    {message.error ? "Build the rest" : `Implement the whole ${kind === "app" ? "app" : "site"}`}
                   </Button>
                   <p className="text-[11px] text-secondary">No extra credit: the plan paid for it.{ownKey ? "" : " The free AI is paced, so this takes a few minutes."}</p>
                 </div>
@@ -511,12 +511,12 @@ function ArchPreview({ spec }) {
  * The project's page in a sandboxed frame: scripts run, but it cannot reach this site.
  * The page loads once; later changes are sent to it, so nothing flashes while editing.
  */
-function HtmlFrame({ spec, width, height, scale, name, builder }) {
+function HtmlFrame({ spec, width, height, scale, name, builder, busy, onFix }) {
   const themes = useThemes();
   const [first] = useState(spec);
   const page = useMemo(() => (themes ? buildHtml(first, themes.green, { live: true }) : ""), [first, themes]);
   const [ready, setReady] = useState(false);
-  // Section id → the code that failed, so a rewritten section starts clean.
+  // Section id → the code that failed and its error, so a rewritten section starts clean.
   const [failed, setFailed] = useState({});
   const [layout, setLayout] = useState([]);
   const [dropAt, setDropAt] = useState(null);
@@ -528,7 +528,7 @@ function HtmlFrame({ spec, width, height, scale, name, builder }) {
     handler.current = (data) => {
       if (data.type === "studio-ready") setReady(true);
       else if (data.type === "studio-layout") setLayout(Array.isArray(data.parts) ? data.parts : []);
-      else if (data.type === "studio-error") setFailed((value) => ({ ...value, [data.id]: spec.sections.find((item) => item.id === data.id)?.code }));
+      else if (data.type === "studio-error") setFailed((value) => ({ ...value, [data.id]: { code: spec.sections.find((item) => item.id === data.id)?.code, message: String(data.message ?? "").slice(0, 200) } }));
       else onMessage(data);
     };
   });
@@ -551,7 +551,7 @@ function HtmlFrame({ spec, width, height, scale, name, builder }) {
     if (ready) send({ type: "studio-ui", mode, selected, zoom: 1 / scale, drop: dragging ? dropAt : null });
   }, [ready, send, mode, selected, scale, dragging, dropAt]);
 
-  const names = spec.sections.filter((item) => item.code && failed[item.id] === item.code).map((item) => item.name);
+  const broken = spec.sections.filter((item) => item.code && failed[item.id]?.code === item.code);
   const onDragOver = (event) => {
     event.preventDefault();
     event.dataTransfer.dropEffect = "copy";
@@ -593,10 +593,11 @@ function HtmlFrame({ spec, width, height, scale, name, builder }) {
           }}
         />
       )}
-      {names.length > 0 && (
-        <p role="status" className="absolute inset-x-3 bottom-3 rounded-xl border border-red-500 bg-background px-3 py-2 text-xs text-foreground">
-          {names.join(", ")} could not render. Ask in chat, e.g. &ldquo;Fix the {names[0]} section&rdquo;.
-        </p>
+      {broken.length > 0 && !busy && (
+        <div role="status" className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-xl border border-red-500 bg-background px-3 py-2 text-xs text-foreground">
+          <span className="min-w-0">{broken.map((item) => item.name).join(", ")} could not be shown.</span>
+          {onFix && <Button size="xs" onClick={() => onFix(broken.slice(0, 3).map((item) => `Fix the ${item.name} section (id ${item.id}): its code fails with "${failed[item.id].message}".`).join(" ").slice(0, 600))}>Fix it</Button>}
+        </div>
       )}
     </div>
   );
@@ -622,7 +623,7 @@ function useThemes() {
 }
 
 /** Right side: the view switch, then the project in its frame (browser, phone or canvas). */
-export function PreviewStage({ spec, kind, name, building, words, busy, flash, progress, builder }) {
+export function PreviewStage({ spec, kind, name, building, words, busy, flash, progress, builder, onFix }) {
   const [chosenDevice, setDevice] = useState("desktop");
   const [view, setView] = useState("preview");
   const info = KIND_INFO[kind];
@@ -716,7 +717,7 @@ export function PreviewStage({ spec, kind, name, building, words, busy, flash, p
                 ) : (
                   <motion.div key="project" className="h-full" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
                     {html ? (
-                      <HtmlFrame spec={spec} width={deviceWidth} height={deviceHeight} scale={scale} name={name} builder={builder} />
+                      <HtmlFrame spec={spec} width={deviceWidth} height={deviceHeight} scale={scale} name={name} builder={builder} busy={busy} onFix={onFix} />
                     ) : kind === "app" ? (
                       <AppPreview spec={spec} />
                     ) : kind === "architecture" ? (
