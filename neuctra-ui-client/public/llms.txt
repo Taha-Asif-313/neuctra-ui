@@ -6,7 +6,7 @@ Docs home: https://ui.neuctra.com/docs
 Full setup guide: https://ui.neuctra.com/docs/full-setup
 MCP server (AI tool integration): https://ui.neuctra.com/docs/mcp
 AI assistant overview: https://ui.neuctra.com/docs/ai-assistant
-Remote MCP over HTTP: https://ui.neuctra.com/docs/mcp-http
+Connect the hosted MCP: https://ui.neuctra.com/docs/mcp-http
 Neuctra UI CLI: https://ui.neuctra.com/docs/cli
 Blog: https://ui.neuctra.com/blog
 Disclaimer: https://ui.neuctra.com/disclaimer
@@ -16,8 +16,7 @@ Disclaimer: https://ui.neuctra.com/disclaimer
 - [About](https://ui.neuctra.com/about)
 - [Contact](https://ui.neuctra.com/contact)
 - [Blocks: page sections with live previews and code](https://ui.neuctra.com/blocks)
-- [Templates: complete React websites and dashboards](https://ui.neuctra.com/templates)
-- [Layouts: dashboards, apps, website pages and section grids](https://ui.neuctra.com/layouts)
+- [Templates: complete React websites, dashboards and mobile apps](https://ui.neuctra.com/templates)
 - [Build a React SaaS dashboard with reusable UI components](https://ui.neuctra.com/blog/react-saas-dashboard-components-cards-stats-tables)
 - [Set up dark mode in React with Tailwind CSS theme tokens](https://ui.neuctra.com/blog/react-tailwind-dark-mode-semantic-theme-tokens)
 - [Fix missing Tailwind CSS styles in a React component library](https://ui.neuctra.com/blog/tailwind-v4-react-component-library-styles)
@@ -40,7 +39,7 @@ Disclaimer: https://ui.neuctra.com/disclaimer
 - [AI Assistant Overview](https://ui.neuctra.com/docs/ai-assistant)
 - [Neuctra UI MCP](https://ui.neuctra.com/docs/mcp)
 - [Effects Layer](https://ui.neuctra.com/docs/effects)
-- [Remote MCP (HTTP)](https://ui.neuctra.com/docs/mcp-http)
+- [Connect the MCP](https://ui.neuctra.com/docs/mcp-http)
 - [Neuctra UI CLI](https://ui.neuctra.com/docs/cli)
 
 ## Layout & Structure

@@ -110,7 +110,7 @@ export default function StartScreen({ library, retry, onAI, onBuild, onStarter }
             {ready && (
               <AnimatePresence mode="wait">
                 <motion.ul key={kind} exit={{ opacity: 0, y: -12, transition: { duration: 0.15 } }} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {library.starters.filter((starter) => starter.kind === kind).map((starter, index) => (
+                  {library.starters.filter((starter) => starter.kind === kind && !starter.photos).map((starter, index) => (
                     <motion.li key={starter.id} {...rise(index + 1)} className="flex">
                       <button type="button" onClick={(event) => openStarter(event, starter)} className={`${card} overflow-hidden`}>
                         <Collage starter={starter} />

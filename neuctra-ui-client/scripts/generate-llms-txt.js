@@ -23,7 +23,7 @@ function buildLlmsTxt() {
   lines.push(`Full setup guide: ${SITE_URL}/docs/full-setup`);
   lines.push(`MCP server (AI tool integration): ${SITE_URL}/docs/mcp`);
   lines.push(`AI assistant overview: ${SITE_URL}/docs/ai-assistant`);
-  lines.push(`Remote MCP over HTTP: ${SITE_URL}/docs/mcp-http`);
+  lines.push(`Connect the hosted MCP: ${SITE_URL}/docs/mcp-http`);
   lines.push(`Neuctra UI CLI: ${SITE_URL}/docs/cli`);
   lines.push(`Blog: ${SITE_URL}/blog`);
   lines.push(`Disclaimer: ${SITE_URL}/disclaimer`);

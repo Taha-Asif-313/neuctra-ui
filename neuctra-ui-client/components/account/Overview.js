@@ -3,27 +3,23 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button, Sparkline } from "@neuctra/ui";
-import { ArrowRight, BookOpen, Check, KeyRound, Layers, Lightbulb, Plug, Sparkles, Wand2, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, Check, KeyRound, LayoutTemplate, Lightbulb, Plug, Sparkles, Zap } from "lucide-react";
 import Panel from "@/components/dashboard/Panel";
 import ProgressLine from "@/components/dashboard/ProgressLine";
 import UsageCharts from "@/components/dashboard/UsageCharts";
 import WavesBackdrop from "@/components/home/WavesBackdrop";
 import { Spotlight } from "@/components/ui/spotlight";
 import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
-import ProjectCard from "@/components/studio/ProjectCard";
-import SiteThumb from "@/components/studio/SiteThumb";
 import VerifyEmail from "@/components/account/VerifyEmail";
-import { creditsLeft, formatLimit, hasStudio, isUnlimited, MAX_KEYS, MAX_SITES } from "@/lib/limits";
+import { formatLimit, isUnlimited, MAX_KEYS } from "@/lib/limits";
 import { daySeries, monthProgress } from "@/lib/usage";
 import { useLiteEffects } from "@/lib/use-lite-effects";
 
 const TIPS = [
   "Ask your assistant to “list the Neuctra UI sections” before it designs a page. It starts from blocks that are already finished.",
-  "In Studio, colour and layout changes are free. Try a few accents before you spend a credit on wording.",
   "Say “validate this with Neuctra UI” after a big change. The MCP checks accessibility and PageSpeed rules for you.",
   "One API key per machine makes it easy to revoke a lost laptop without breaking everything else.",
-  "Studio never invents reviews, prices or numbers. The more facts you give it, the better the site reads.",
-  "Downloaded Studio sites are plain Vite + React. Run npm install, then npm run dev, and edit anything.",
+  "Like one block? Press “Connect to AI” on its page and paste the link to your assistant. It gets the latest code.",
 ];
 
 const greeting = (hour) => (hour < 5 ? "Working late" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening");
@@ -118,9 +114,8 @@ function Tip() {
 const primaryLink = "inline-flex min-h-9 items-center gap-2 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const outlineLink = "inline-flex min-h-9 items-center gap-2 rounded-md border border-border bg-background px-3 text-xs font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
-export default function Overview({ account, keys, sites, credits, history, onVerified }) {
+export default function Overview({ account, keys, history, onVerified }) {
   const { user, plan, usage } = account;
-  const studio = hasStudio(plan);
   const firstName = user.name.split(" ")[0];
   const lite = useLiteEffects();
   const month = monthProgress();
@@ -132,7 +127,6 @@ export default function Overview({ account, keys, sites, credits, history, onVer
     { label: "Verify your email", done: user.isVerified, href: "/dashboard" },
     { label: "Create an API key", done: (keys?.length || 0) > 0, href: "/dashboard/keys" },
     { label: "Connect your AI tool", done: usage.used > 0, href: "/dashboard/keys" },
-    studio ? { label: "Create a website in Studio", done: (sites?.length || 0) > 0, href: "/studio#new" } : { label: "Unlock Studio with Pro", done: false, href: "/dashboard/plan" },
   ];
 
   const ready = steps.every((step) => step.done);
@@ -155,9 +149,9 @@ export default function Overview({ account, keys, sites, credits, history, onVer
           <Link href="/dashboard/keys" className={outlineLink}>
             <Plug size={14} aria-hidden="true" /> Connect AI tool
           </Link>
-          {studio ? (
-            <Link href="/studio#new" className={`${primaryLink} max-sm:order-first`}>
-              <Wand2 size={14} aria-hidden="true" /> New website
+          {plan.id !== "free" ? (
+            <Link href="/templates" className={`${primaryLink} max-sm:order-first`}>
+              <LayoutTemplate size={14} aria-hidden="true" /> Browse templates
             </Link>
           ) : (
             <Link href="/dashboard/plan" className={`${primaryLink} max-sm:order-first`}>
@@ -172,43 +166,14 @@ export default function Overview({ account, keys, sites, credits, history, onVer
 
       {!user.isVerified && <VerifyEmail email={user.email} onVerified={onVerified} />}
 
-      <section aria-label="This month" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <section aria-label="This month" className="grid grid-cols-2 gap-4">
         <Stat href="/dashboard/plan" icon={Zap} label="MCP tool calls" value={usage.used} trend={trend(history?.mcp)} suffix={isUnlimited(usage.limit) ? null : `of ${formatLimit(usage.limit)}`} meter={isUnlimited(usage.limit) ? null : usage.used / usage.limit} hint={isUnlimited(usage.limit) ? "This month, no limit" : resets} />
-        {isUnlimited(credits.limit) ? (
-          <Stat href="/dashboard/websites" icon={Wand2} label="Studio credits used" value={credits.used} trend={trend(history?.studio)} hint="This month, no limit" />
-        ) : (
-          <Stat href={studio ? "/dashboard/websites" : "/dashboard/plan"} icon={Wand2} label="Studio credits left" value={creditsLeft(credits)} suffix={credits.limit ? `of ${credits.limit}` : null} meter={credits.limit ? creditsLeft(credits) / credits.limit : null} hint={studio ? resets : "Included with Pro"} />
-        )}
-        <Stat href={studio ? "/dashboard/websites" : "/dashboard/plan"} icon={Layers} label="Projects" value={sites?.length || 0} suffix={studio ? `of ${MAX_SITES}` : null} meter={studio ? (sites?.length || 0) / MAX_SITES : null} hint={studio ? `Room for ${MAX_SITES - (sites?.length || 0)} more` : "Studio is part of Pro"} />
         <Stat href="/dashboard/keys" icon={KeyRound} label="API keys" value={keys?.length || 0} suffix={`of ${MAX_KEYS}`} meter={(keys?.length || 0) / MAX_KEYS} hint="One per tool or machine" />
       </section>
 
-      <UsageCharts history={history} studio={studio} />
+      <UsageCharts history={history} />
 
-      <div className={`grid gap-4 ${ready ? "" : "xl:grid-cols-[1fr_22rem]"}`}>
-        <Panel aria-labelledby="recent-heading">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="recent-heading" className="text-sm font-semibold">{studio ? "Recent projects" : "Studio"}</h2>
-            <Link href={studio ? "/dashboard/websites" : "/dashboard/plan"} className="text-xs font-medium text-primary underline-offset-4 hover:underline">{studio ? "All projects" : "See Pro"}</Link>
-          </div>
-          {studio && sites?.length ? (
-            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {sites.slice(0, 3).map((item) => <li key={item.id}><ProjectCard item={item} /></li>)}
-            </ul>
-          ) : (
-            <div className="mt-4 grid items-center gap-6 sm:grid-cols-[1fr_16rem]">
-              <div>
-                <p className="max-w-md text-xs leading-5 text-secondary">
-                  {studio ? "Drag sections onto a page, or describe a business and let the AI build it. Change anything, then download the code." : "Build a website by hand or by asking, then download the code. Studio comes with Pro."}
-                </p>
-                <Link href={studio ? "/studio#new" : "/dashboard/plan"} className={`mt-5 ${outlineLink}`}>{studio ? "Start your first project" : "See what Pro includes"}</Link>
-              </div>
-              <SiteThumb accent="violet" headline="Your next website" name="Your business" />
-            </div>
-          )}
-        </Panel>
-        {!ready && <Checklist steps={steps} />}
-      </div>
+      {!ready && <Checklist steps={steps} />}
 
       <Tip />
     </div>

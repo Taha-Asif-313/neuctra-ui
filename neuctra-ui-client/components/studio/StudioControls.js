@@ -11,6 +11,7 @@ import Sketch from "@/components/studio/Sketch";
 import { ACCENTS } from "@/components/studio/site/options";
 import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
 import { isUsedUp } from "@/lib/limits";
+import { HEADERS, lookOf, withHeader } from "@/lib/studio/headers";
 import { buildHtml, loadThemes, pageData } from "@/lib/studio/html";
 import { FONTS, RADII, TONES, SOLID_TOGGLE, brandOf, styleCss } from "@/lib/studio/theme";
 import { kindOf } from "@/lib/studio/download";
@@ -403,6 +404,20 @@ export function DesignPanel({ spec, onChange, busy }) {
               </button>
             ))}
           </div>
+        </section>
+      )}
+
+      {html && kindOf(spec) === "site" && (
+        <section>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-secondary">Menu · free</h2>
+          <div role="radiogroup" aria-label="Menu style" className="mt-3 grid grid-cols-2 gap-2">
+            {Object.entries(HEADERS).map(([key, { label }]) => (
+              <button key={key} type="button" role="radio" aria-checked={lookOf(spec) === key} disabled={busy} onClick={() => onChange(withHeader(spec, key))} className="min-h-8 rounded-md border border-border px-3 text-left text-xs font-medium transition-colors hover:border-primary aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground focus-visible:outline-2 focus-visible:outline-primary">
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] leading-4 text-secondary">Makes the menu again from your sections. Do this after you add or remove one.</p>
         </section>
       )}
 

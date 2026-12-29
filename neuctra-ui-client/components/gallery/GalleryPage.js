@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Badge } from "@neuctra/ui";
 import ConnectButton from "@/components/ConnectButton";
 import JsonLd from "@/components/JsonLd";
 import PreviewFrame from "@/components/gallery/PreviewFrame";
@@ -39,6 +40,7 @@ export function itemPage(area) {
         <nav aria-label="Breadcrumb" className="text-sm text-secondary">
           <Link href={areaHref} className="hover:text-primary">{areaTitle}</Link> <span aria-hidden="true">/</span> {item.group}
         </nav>
+        {item.tag && <Badge text={item.tag} variant="outline" className="mt-4" />}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{item.title}</h1>
           <ConnectButton key={item.id} id={item.id} />

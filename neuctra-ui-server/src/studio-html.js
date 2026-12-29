@@ -12,7 +12,7 @@
 // inside a sandboxed preview frame.
 
 import { createHmac, timingSafeEqual } from "node:crypto";
-import registry from "@neuctra/ui-mcp/data/components.json" with { type: "json" };
+import registry from "../mcp/data/components.json" with { type: "json" };
 import { parseJson, StudioError } from "./ai-client.js";
 import { ACCENTS } from "./studio-kinds.js";
 
@@ -47,21 +47,25 @@ const factsBlock = (facts) => `<facts>\n${fence(facts)}\n</facts>\nThe facts are
 
 // ---------- 1. Follow-up questions ----------
 
-export function questionMessages(kind, facts) {
+export function questionMessages(kind, facts, templates = []) {
   const noun = kind === "app" ? "mobile app" : kind === "architecture" ? "system architecture" : "website";
   return [
     {
       role: "system",
-      content: `You help plan a ${noun}. The user already answered an intake. Ask up to 3 short follow-up questions whose answers would change the result, and that the intake did not already answer. Each gets 2 to 4 short answer options (under 60 characters each) the user can tap. Reply with JSON only:
+      content: `You help plan a ${noun}. The user already answered an intake. Ask up to 3 short follow-up questions whose answers would change the result, and that the intake did not already answer.${kind === "site" ? " Think as the owner's web designer: the facts say what the website must bring the business. Ask only about what this trade's visitors need to know before they do that (for a plumber who wants calls: emergency visits; for a wedding venue that wants bookings: the number of guests), never about colours, style or pages." : ""} Each gets 2 to 4 short answer options (under 60 characters each) the user can tap. Reply with JSON only:
 {"questions":[{"question":"","options":["",""],"multi":false}]}
-"multi": true only when several options can be picked together. If nothing important is missing, reply {"questions":[]}.`,
+"multi": true only when several options can be picked together. If nothing important is missing, reply {"questions":[]}.${templates.length ? `\nAlso add "templates": the ids of up to 3 of the templates below that suit this business, best first; [] when none does.` : ""}`,
     },
-    { role: "user", content: factsBlock(facts) },
+    { role: "user", content: `${factsBlock(facts)}${templates.length ? `\n\nThe templates:\n${templates.map(({ id, about }) => `- ${id}: ${about}`).join("\n")}` : ""}` },
   ];
 }
 
-export function normalizeQuestions(raw) {
+/** The templates the client offers, to pick from. */
+export const normalizeTemplates = (raw) => list(raw, 40, (item) => /^[a-z0-9-]{1,60}$/.test(item?.id) && str(item?.about, 160) && { id: item.id, about: str(item.about, 160) });
+
+export function normalizeQuestions(raw, templates = []) {
   return {
+    templates: list(raw?.templates, 3, (id) => templates.some((item) => item.id === id) && id),
     questions: list(raw?.questions, 3, (item) => {
       const question = str(item?.question, 160);
       const options = list(item?.options, 4, (option) => str(option, 60));
@@ -78,6 +82,7 @@ const PLAN_SHAPE = {
 };
 const PLAN_RULES = {
   site: `- 4 to 8 sections in page order. The first is the hero, the last is contact or the main call to action. Add a section only when the facts can fill it. Do not list the header (menu) or the footer: both are added for you.
+- When the facts say what the website must bring (calls, enquiries, bookings, orders, visits), plan the page around it: the hero asks for it, and one section makes it easy to do.
 - Respect any sections, style, colour, theme and motion the user asked for; for the rest, choose what suits this business and its customers.`,
   app: `- 3 to 6 screens. Up to 5 with "inNav": true become the bottom tab bar; "icon" is a lucide-react icon name (Home, Search, User, Calendar, Bell, Heart, Settings, MessageCircle, ShoppingBag, MapPin...).
 - Sample content is allowed inside the app (example items, names, times), but no fake claims about the business.
@@ -213,6 +218,7 @@ Give only the keys whose words change. When the change needs anything other than
 - The samples' services and promises (delivery, seating, booking, free changes, refunds, timings, prices, awards) are not this project's: never repeat one unless the facts state it.
 - Questions and answers: ask only what the facts answer (what is offered, how to order or book, where, when, how to get in touch). For anything else the answer is to call or write and ask. Never say yes to something the facts do not state, above all about allergens, diets, health, safety, guarantees, refunds or free extras.
 - In the header and footer, a short name on its own (Northfold, Pingdeck, Bright Dental) is the logo: write exactly "${plan.title}" there, never a slogan. A menu label is one or two words naming the section its link goes to.
+- When the facts say what the website must bring (calls, enquiries, bookings, visits), the main buttons and the closing line ask for exactly that.
 - Lines are never merged, moved or skipped. A tel:, mailto: or https: line stays a link of that kind made from the facts, or "#". A line that starts with # is a link to a section of this page: use only ${anchors(plan)}, matching the label it belongs to.${kind === "app" ? "\n- Example items, names, times and amounts inside the app are allowed." : ""}`;
   const lines = Object.fromEntries(sections.flatMap(({ id, words }) => words.map((word, i) => [`${id}.${i}`, change ? word : shapeOf(word)])));
   return [

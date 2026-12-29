@@ -4,22 +4,21 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AppShell, Avatar, Badge, Skeleton } from "@neuctra/ui";
-import { ArrowUpRight, BookOpen, Bot, Cpu, Gauge, Home, KeyRound, LayoutDashboard, LogOut, Moon, Newspaper, Pause, Play, Plus, Sparkles, Sun, Tag, Wand2 } from "lucide-react";
+import { ArrowUpRight, BookOpen, Bot, Gauge, Home, KeyRound, LayoutDashboard, LogOut, Moon, Newspaper, Pause, Play, Sparkles, Sun, Tag } from "lucide-react";
 import { useMotionPreference } from "@/components/patterns/MotionPreference";
 import FormError from "@/components/account/FormError";
 import Logo from "@/components/Logo";
 import { useTheme } from "@/contexts/ThemeContext";
 import { api } from "@/lib/account-api";
-import { creditsLeft, hasStudio, isUnlimited, isUsedUp } from "@/lib/limits";
+import { hasStudio } from "@/lib/limits";
 
 // The signed-in app: its own shell (sidebar + top bar), never the public Navbar and Footer.
 // Account data loads once here and every dashboard page reads it with useDashboard().
 
+// Studio is hidden: /dashboard/websites and /dashboard/ai still open by direct link.
 const WORKSPACE = [
   { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
-  { href: "/dashboard/websites", label: "Projects", Icon: Wand2, count: "sites" },
   { href: "/dashboard/keys", label: "API keys", Icon: KeyRound, count: "keys" },
-  { href: "/dashboard/ai", label: "AI model", Icon: Cpu },
   { href: "/dashboard/plan", label: "Plan & usage", Icon: Gauge },
 ];
 // Public pages, reachable from the app without its own navbar.
@@ -90,7 +89,7 @@ function SidebarContent({ account, counts, pathname, onSignOut }) {
           <span className="flex items-center gap-2 font-semibold">
             <Sparkles size={14} aria-hidden="true" /> Upgrade to Pro
           </span>
-          <span className="mt-1 block">Studio websites and Pro sections.</span>
+          <span className="mt-1 block">Pro sections and more AI tool calls.</span>
         </Link>
       )}
 
@@ -197,7 +196,7 @@ export default function DashboardShell({ children }) {
     );
   }
 
-  const counts = { sites: sites?.length || null, keys: keys?.length || null };
+  const counts = { keys: keys?.length || null };
   const page = WORKSPACE.find((item) => isCurrent(pathname, item.href));
   const sidebar = <SidebarContent account={account} counts={counts} pathname={pathname} onSignOut={signOut} />;
 
@@ -221,14 +220,6 @@ export default function DashboardShell({ children }) {
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <p className="truncate text-sm font-semibold">{page?.label || "Dashboard"}</p>
             <div className="ml-auto flex items-center gap-2">
-              {hasStudio(account.plan) && account.user.isVerified && (
-                <Link href="/studio#new" className="flex h-8 items-center gap-1.5 rounded-lg bg-primary px-2.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                  <Plus size={14} aria-hidden="true" />
-                  <span className="hidden sm:inline">New project</span>
-                  <span className="sr-only sm:hidden">New project</span>
-                </Link>
-              )}
-              {hasStudio(account.plan) && !isUnlimited(credits.limit) && <Badge text={`${creditsLeft(credits)} credits left`} variant={isUsedUp(credits) ? "outline" : "solid"} size="sm" className="hidden sm:inline-flex" />}
               {!reduced && (
                 <button type="button" onClick={toggleMotion} aria-label={paused ? "Play animations" : "Pause animations"} title={paused ? "Play animations" : "Pause animations"} className={topButton}>
                   {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}

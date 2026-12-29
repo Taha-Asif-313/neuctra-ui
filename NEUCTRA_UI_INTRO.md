@@ -38,7 +38,7 @@ Most UI libraries only give you the components. Neuctra UI also helps you set up
 
 **For non-technical readers:** Think of building a website like building a house. Most teams start by making their own bricks, doors, and windows before they can build anything. Neuctra UI gives you those parts already made, already matching, and already tested. It also gives your builders, whether they are people or AI assistants, the plans and building rules. You decide what to build and spend your time and money on what makes your product unique.
 
-**For technical readers:** `@neuctra/ui` is a TypeScript React component library built on Tailwind CSS v4 semantic tokens, with class-based dark mode and ESM and CommonJS builds. `@neuctra/ui-cli` sets up Vite React, Next.js App Router, Remix, or React Router projects in one command. `@neuctra/ui-mcp` is a Model Context Protocol server with seven tools that give AI assistants the real component registry, including props, defaults, and examples, plus a 49-layout page planner, design rules, theme tokens, landing page recipes, and SEO, GEO, and AEO guidance. It runs locally over stdio or remotely over Streamable HTTP. The license is MIT.
+**For technical readers:** `@neuctra/ui` is a TypeScript React component library built on Tailwind CSS v4 semantic tokens, with class-based dark mode and ESM and CommonJS builds. `@neuctra/ui-cli` sets up Vite React, Next.js App Router, Remix, or React Router projects in one command. The Neuctra UI MCP is a hosted Model Context Protocol server with seven tools that give AI assistants the real component registry, including props, defaults, and examples, plus a 49-layout page planner, design rules, theme tokens, landing page recipes, and SEO, GEO, and AEO guidance. It runs over Streamable HTTP. The license is MIT.
 
 ### At a glance
 
@@ -53,7 +53,7 @@ Most UI libraries only give you the components. Neuctra UI also helps you set up
 | **Themes** | Light and dark built in, with brand color changes in one place |
 | **Price** | Free (MIT license, commercial use allowed) |
 
-*Figures checked against the codebase on 7 November 2026: `@neuctra/ui` 1.0.16, `@neuctra/ui-cli` 0.1.15, `@neuctra/ui-mcp` 0.4.10.*
+*Figures checked against the codebase on 7 November 2026: `@neuctra/ui` 1.0.16, `@neuctra/ui-cli` 0.1.15.*
 
 ---
 
@@ -218,7 +218,7 @@ npx @neuctra/ui-cli init --framework=next --language=ts --primary-color=#2563eb 
 
 ## Part 3: The AI connector (MCP)
 
-**Package:** `@neuctra/ui-mcp` · **Hosted address:** `https://mcp.ui.neuctra.com/mcp`
+**Address:** `https://server.ui.neuctra.com/mcp` (hosted, with a free API key)
 
 This part sets Neuctra UI apart from most component libraries.
 
@@ -310,18 +310,12 @@ The SEO tool covers:
 
 It starts with a read-only audit, so nothing changes until you decide what to fix. It focuses on useful content and accessibility, not ranking tricks.
 
-### Two ways to connect
+### Connect
 
-**Run it on your computer:**
-
-```bash
-claude mcp add neuctra-ui -- npx -y @neuctra/ui-mcp
-```
-
-**Or use the hosted server, with nothing to install:**
+Create a free API key on the website, then:
 
 ```bash
-claude mcp add --scope user neuctra-ui --transport http https://mcp.ui.neuctra.com/mcp
+claude mcp add --scope user --transport http neuctra-ui https://server.ui.neuctra.com/mcp --header "Authorization: Bearer YOUR_API_KEY"
 ```
 
 It works with any AI tool that supports MCP, including Claude Code, Cursor, and others. **You are not locked into one AI vendor.**
@@ -337,7 +331,7 @@ The design rules and SEO guidance are also useful for projects that don't use Ne
 - **A page for every component**, with live interactive examples and copy-ready code
 - **Full setup guide** for every supported framework
 - **Layout playground** for trying page structures
-- **AI assistant and MCP guides** for both local and hosted connections
+- **AI assistant and MCP guides** for the hosted connection
 - **Blog** with articles and tutorials
 - **An `llms.txt` file**, so AI tools can read and understand the documentation. The website follows the same GEO practices it teaches.
 
@@ -444,7 +438,7 @@ Then browse [ui.neuctra.com/docs](https://ui.neuctra.com/docs) and start buildin
 
 ```bash
 # 1. Connect Neuctra UI to your AI tool (hosted, nothing to install)
-claude mcp add --scope user neuctra-ui --transport http https://mcp.ui.neuctra.com/mcp
+claude mcp add --scope user --transport http neuctra-ui https://server.ui.neuctra.com/mcp --header "Authorization: Bearer YOUR_API_KEY"
 ```
 
 2. Ask in plain language: *"Set up Neuctra UI in this project and build a pricing page for my product."*
@@ -474,7 +468,7 @@ Vite React, Next.js (App Router), Remix, and React Router, in JavaScript or Type
 Yes. Choose a preset color or any custom color during setup. You can also change the tokens later and restyle individual components.
 
 **Which AI tools can use it?**
-Any tool that supports MCP, including Claude Code and Cursor. You can run it locally or use the hosted server.
+Any tool that supports MCP, including Claude Code and Cursor. It is hosted, so there is nothing to install.
 
 **Is it maintained?**
 Yes. Neuctra UI has been under active development since October 2025, with more than 140 commits. All three packages are published on npm, and the main library had about 1,150 downloads in the 30 days up to 3 November 2026.
@@ -516,7 +510,7 @@ Neuctra UI was created by **Taha Asif** and is part of the wider Neuctra ecosyst
 - **Blog:** [ui.neuctra.com/blog](https://ui.neuctra.com/blog)
 - **Source code:** [github.com/Taha-Asif-313/neuctra-ui](https://github.com/Taha-Asif-313/neuctra-ui)
 - **Report a problem:** [GitHub issues](https://github.com/Taha-Asif-313/neuctra-ui/issues)
-- **npm:** [@neuctra/ui](https://www.npmjs.com/package/@neuctra/ui) · [@neuctra/ui-cli](https://www.npmjs.com/package/@neuctra/ui-cli) · [@neuctra/ui-mcp](https://www.npmjs.com/package/@neuctra/ui-mcp)
+- **npm:** [@neuctra/ui](https://www.npmjs.com/package/@neuctra/ui) · [@neuctra/ui-cli](https://www.npmjs.com/package/@neuctra/ui-cli)
 
 ---
 

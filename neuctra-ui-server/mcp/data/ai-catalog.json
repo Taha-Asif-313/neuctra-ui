@@ -1,0 +1,1262 @@
+[
+  {
+    "id": "hero-booking",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "The first thing visitors should do is search or book: hotels, stays, travel, rentals. Needs one photo per kind of place."
+  },
+  {
+    "id": "hero-collage",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A place or lifestyle sells itself through several photos: co-living, venues, interiors, shops. Needs four good photos."
+  },
+  {
+    "id": "hero-checklist",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "A software product is best understood by trying it: put a small working piece of the product beside the headline."
+  },
+  {
+    "id": "order-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A restaurant, takeaway or food shop where visitors choose delivery or pickup straight away. For booking a table use table-booking further down the page."
+  },
+  {
+    "id": "film-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A product solves a problem that needs a short story to explain, such as monitoring, security or alerts, and visitors have a web address to type in."
+  },
+  {
+    "id": "video-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "You have a calm background video of the real place or team: clinics, hotels, gyms, studios. Without a video pick another hero."
+  },
+  {
+    "id": "year-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A studio, agency or portfolio wants recent work in the first screen. Needs four project photos."
+  },
+  {
+    "id": "stage-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A shop wants to launch or push a few products, each with its own headline and price. Needs clean product pictures."
+  },
+  {
+    "id": "terminal-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A developer tool, CLI or API where one command shows the value."
+  },
+  {
+    "id": "kinetic-headline",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "One product serves several audiences or uses, and the headline should show each in turn."
+  },
+  {
+    "id": "zoom-through-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "Travel, hotels, flights or any brand sold by a view, with room for a long scroll. Needs one short landscape video and its first frame as a photo. Not for pages that need a quick action."
+  },
+  {
+    "id": "assembly-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A product made of parts that become a whole: UI kits, builders, platforms, modular hardware. Needs one short video."
+  },
+  {
+    "id": "aurora-waves-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A product about night, sleep, weather, sound or travel that wants a live drawn background visitors can play with. Needs no photos."
+  },
+  {
+    "id": "wipe-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A service with a clear before and after: cleaning, painting, restoring, car care. Needs one good photo of the finished result."
+  },
+  {
+    "id": "give-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A charity or community project where giving is the main action and an amount can be turned into something countable."
+  },
+  {
+    "id": "press-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A trade that fixes or sells things found in one place: repairs, electricians, interiors, fittings. Needs one wide photo and a close-up for each spot."
+  },
+  {
+    "id": "nav-mega-menu",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "The site has many products or pages to group in a header panel. For a small site use status-header or text-header."
+  },
+  {
+    "id": "order-header",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "A restaurant or food shop needs its basket reachable from the header."
+  },
+  {
+    "id": "status-header",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "A software or product site with a few links and one main button."
+  },
+  {
+    "id": "clinic-header",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "A local business where address, opening hours and a phone call matter most: clinics, salons, garages, law offices."
+  },
+  {
+    "id": "text-header",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "A minimal site with about three links: portfolio, studio, essay or one-page site."
+  },
+  {
+    "id": "progress-header",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "A long one-page story or portfolio where visitors should see how far they have read."
+  },
+  {
+    "id": "footer-wordmark",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "A general footer with several link columns and a brand name worth showing large. The safe choice for most sites."
+  },
+  {
+    "id": "footer-hours",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "A place people visit: restaurant, cafe, shop, salon. Shows address and opening hours."
+  },
+  {
+    "id": "footer-slim",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "A small site, landing page or app page that needs only a name, one line and a few links."
+  },
+  {
+    "id": "clinic-footer",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "Visitors should call: clinics, repairs, emergency and local services. Shows a large phone number."
+  },
+  {
+    "id": "email-footer",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "The next step is an email: freelancers, studios, consultants."
+  },
+  {
+    "id": "rising-footer",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "A portfolio, studio or brand page should end with a big animated name. Use footer-wordmark when links matter more."
+  },
+  {
+    "id": "shop-shell",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "A full online shop needs a category sidebar, search and a bag shared by every product section. Use it as the frame around the page, not as one section."
+  },
+  {
+    "id": "plug-footer",
+    "type": "block",
+    "category": "Navigation",
+    "whenUse": "An electronics, hardware or energy brand wants a playful animated ending."
+  },
+  {
+    "id": "feature-index",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "You have a few features or promises without photos and want one shown at a time with a line drawing."
+  },
+  {
+    "id": "photo-gallery",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Show a set of photos that open full screen: travel, property, events, food, portfolio."
+  },
+  {
+    "id": "service-cards",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "List about four services that each have a photo and their own page or link."
+  },
+  {
+    "id": "story-overlap",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Tell the story of a place or company with one wide photo and a few facts. For two photos and a shorter story use story-photos."
+  },
+  {
+    "id": "food-mosaic",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Show atmosphere with four photos and almost no text: food, interiors, products, events."
+  },
+  {
+    "id": "photo-sentence",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "One statement about who you are deserves the full width and has small photos to go with it."
+  },
+  {
+    "id": "outage-map",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Explain monitoring, uptime, regions or global coverage by letting visitors try it on a world map."
+  },
+  {
+    "id": "check-tiles",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Explain several technical checks or features with small diagrams and no photos."
+  },
+  {
+    "id": "duty-rota",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Show scheduling, shifts, on-call or staff cover with a week visitors can change."
+  },
+  {
+    "id": "status-board",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Show a status page or how a product behaves on a good day and a bad day."
+  },
+  {
+    "id": "widening-photos",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Introduce four people, rooms, places or projects by photo in one compact row."
+  },
+  {
+    "id": "reason-picker",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Visitors arrive for different reasons and need a different answer, time and price: clinics, salons, advisers. Can prefill visit-booking."
+  },
+  {
+    "id": "photo-info-cards",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Three practical answers or next steps, each with a photo and a link, usually just below the hero."
+  },
+  {
+    "id": "treatment-grid",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "A longer list of treatments or services with time and price that people filter by kind: clinics, spas, salons."
+  },
+  {
+    "id": "story-photos",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "A short \"about us\" with two photos and three promises for a small local business."
+  },
+  {
+    "id": "tooth-map",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "A dental site wants to teach what each tooth does. Only for dentistry."
+  },
+  {
+    "id": "comfort-card",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Customers may be nervous or have special wishes and can choose what helps before a visit: clinics, dentists, care, spas."
+  },
+  {
+    "id": "room-tour",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Show rooms or spaces one after the other with names: clinics, hotels, offices, venues, property."
+  },
+  {
+    "id": "brush-timer",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "A dental or health site wants a useful tool visitors come back to: a two-minute brushing timer."
+  },
+  {
+    "id": "project-index",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "A portfolio or agency has many projects and strong names. For a few projects with large pictures use stacked-projects."
+  },
+  {
+    "id": "joined-photo",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Introduce a partnership or two people behind a business. Needs one wide photo that can be split in half."
+  },
+  {
+    "id": "scroll-words",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Break up a long page with giant moving words that name what you do. Decoration, not the only place for key facts."
+  },
+  {
+    "id": "stacked-projects",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Show a few case studies or projects one at a time with large photos. For a long list use project-index."
+  },
+  {
+    "id": "make-bento",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Present four services with photos in cards of different widths: studios, agencies, makers. For plain cards with links use service-cards."
+  },
+  {
+    "id": "mark-maker",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "A design or branding studio wants visitors to play with a logo and see it applied."
+  },
+  {
+    "id": "sketch-reveal",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Show how a rough idea becomes finished work: design, illustration, architecture. For comparing two ways of working use before-after-wipe."
+  },
+  {
+    "id": "drift-gallery",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Show many photos as atmosphere while scrolling: studios, crafts, events. For photos people open and study use photo-gallery."
+  },
+  {
+    "id": "rise-cards",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Three practical facts with photos before a contact section, on a page that already uses scroll motion."
+  },
+  {
+    "id": "quiet-switch",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Sell noise cancelling, sound insulation or quiet products by showing noise turned off."
+  },
+  {
+    "id": "size-check",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Buyers worry about physical size: phones, devices, bags. Draws the product to scale beside familiar things."
+  },
+  {
+    "id": "battery-day",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Battery life or lasting all day is the main benefit of a device."
+  },
+  {
+    "id": "repair-bench",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "A shop wants to explain delivery, returns, service and repair prices together in one place."
+  },
+  {
+    "id": "bento-grid",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Show several product features of different importance, each with a small working scene. For the bare grid use section-bento."
+  },
+  {
+    "id": "morphing-tabs",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Several features or steps share one space and should play by themselves until the visitor chooses."
+  },
+  {
+    "id": "stacking-cards",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Present a short series of points or features one at a time while scrolling, without needing photos."
+  },
+  {
+    "id": "hub-diagram",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "One product connects to several tools, parts or teams, and each connection needs a short explanation."
+  },
+  {
+    "id": "token-tree",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Explain theming or design tokens by changing one and watching components follow. Only for design systems and UI libraries."
+  },
+  {
+    "id": "glow-bento",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "List software capabilities in tiles on a developer or product page, with a pointer effect on the borders."
+  },
+  {
+    "id": "audience-map",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "One product serves several kinds of people and each should find the parts that matter to them."
+  },
+  {
+    "id": "stack-loop",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Show logos of tools you integrate with or support. Not a customer list unless those are real customers."
+  },
+  {
+    "id": "agent-scroll-showcase",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Show one large product screen or run on a software page as it scrolls into view."
+  },
+  {
+    "id": "floor-picker",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Homes, offices or rooms are sold by floor and visitors compare size, price and what is still free."
+  },
+  {
+    "id": "day-puller",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "A place is best explained by what happens there through the day: hotels, retreats, schools, care homes. Needs five or six photos."
+  },
+  {
+    "id": "plot-planner",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Visitors plan a space from parts with a price each: gardens, landscaping, playgrounds, event floors."
+  },
+  {
+    "id": "source-answers",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "An AI, search or research product that must show where its answers come from: legal, finance, support, documents."
+  },
+  {
+    "id": "live-invoice",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Software that turns a form into a finished document: invoices, quotes, contracts, receipts."
+  },
+  {
+    "id": "idea-votes",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "A product with a public roadmap, feature requests or a community that decides what comes next."
+  },
+  {
+    "id": "photo-steps",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "Explain three steps that each have a photo: food, crafts, services."
+  },
+  {
+    "id": "seconds-dial",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "Explain what happens within a short time, such as the first thirty seconds after an alert, an order or a call."
+  },
+  {
+    "id": "alert-routes",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "Explain rules that send different things to different people or channels: alerts, support, automation."
+  },
+  {
+    "id": "visit-minutes",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "Explain how an appointment runs and how long each part takes."
+  },
+  {
+    "id": "stair-steps",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "Explain three steps with text only and no pictures."
+  },
+  {
+    "id": "drawn-path",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "Explain a project or service in three photo steps joined by a line that draws while scrolling."
+  },
+  {
+    "id": "pinned-steps",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "Explain steps that need the visitor's full attention: the section stays still while scrolling moves through them."
+  },
+  {
+    "id": "scroll-flowchart",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "Explain a workflow that splits into branches and joins again."
+  },
+  {
+    "id": "sideways-pipeline",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "Explain a longer process with stages in a row, from start to finish."
+  },
+  {
+    "id": "before-after-wipe",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "Compare the old way with the new way, or before with after, using a divider visitors drag."
+  },
+  {
+    "id": "untangle",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "Show that you make something messy simple. A story moment, not a list of steps."
+  },
+  {
+    "id": "week-countdown",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "Preparation has many small steps with a deadline: moving, weddings, travel, exams, launches. Needs a photo for each step."
+  },
+  {
+    "id": "flow-test",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "An automation, workflow or rules product where a condition sends things two ways."
+  },
+  {
+    "id": "pricing-plans",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "Fixed plans side by side with monthly and yearly billing. The default pricing section for software."
+  },
+  {
+    "id": "pricing-slider",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "The price depends on usage: seats, requests, storage, messages."
+  },
+  {
+    "id": "deal-boxes",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "Sell bundles or offers with an old and a new price: food boxes, sets, seasonal deals."
+  },
+  {
+    "id": "plans-pair",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "Only two plans, usually free and paid, billed monthly or yearly."
+  },
+  {
+    "id": "cost-bars",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "Argue for the price by letting visitors work out what waiting or a problem costs them."
+  },
+  {
+    "id": "fee-tabs",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "A long price list in groups plus paying by month: clinics, salons, workshops."
+  },
+  {
+    "id": "scope-picker",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "Project work priced by the parts chosen, with a time estimate: studios, agencies, builders."
+  },
+  {
+    "id": "monthly-cost",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "A large price is paid over years: homes, cars, solar panels, machines. Shows own money, loan and interest."
+  },
+  {
+    "id": "visit-price",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "A home service is priced by size, frequency and extras: cleaning, painting, pest control, window washing."
+  },
+  {
+    "id": "made-to-measure",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "A product is made in custom sizes: windows, doors, shelves, curtains, signs. The drawing follows the measurements."
+  },
+  {
+    "id": "van-loader",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "The price depends on a list of things: moving, storage, delivery, rubbish removal. Needs a small photo of each thing."
+  },
+  {
+    "id": "quote-spotlight",
+    "type": "block",
+    "category": "Proof",
+    "whenUse": "You have real customer quotes with permission to use them, and a photo."
+  },
+  {
+    "id": "team-roster",
+    "type": "block",
+    "category": "Proof",
+    "whenUse": "Introduce a team in a readable list with small portraits. For large portraits and working days use dentist-cards."
+  },
+  {
+    "id": "promise-stack",
+    "type": "block",
+    "category": "Proof",
+    "whenUse": "You have no reviews yet but can make promises visitors can check themselves."
+  },
+  {
+    "id": "dentist-cards",
+    "type": "block",
+    "category": "Proof",
+    "whenUse": "Customers care who they will see and on which days: clinics, salons, therapists, teachers."
+  },
+  {
+    "id": "frank-notes",
+    "type": "block",
+    "category": "Proof",
+    "whenUse": "A shop wants to earn trust by naming one honest flaw in each product."
+  },
+  {
+    "id": "count-up-proof",
+    "type": "block",
+    "category": "Proof",
+    "whenUse": "You have real numbers you can prove. Do not use it with invented figures."
+  },
+  {
+    "id": "scroll-statement",
+    "type": "block",
+    "category": "Proof",
+    "whenUse": "One sentence about your mission or belief should be read slowly, without photos. With photos use photo-sentence."
+  },
+  {
+    "id": "money-split",
+    "type": "block",
+    "category": "Proof",
+    "whenUse": "Trust depends on showing how money is spent: charities, cooperatives, fair trade, transparent pricing."
+  },
+  {
+    "id": "person-match",
+    "type": "block",
+    "category": "Proof",
+    "whenUse": "Visitors choose between people with different skills: therapists, coaches, tutors, lawyers, advisers. Needs a portrait of each."
+  },
+  {
+    "id": "faq-search",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "Many questions, so visitors need to search them."
+  },
+  {
+    "id": "split-faq",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "A short list of questions on a software or product page, with the heading beside the answers."
+  },
+  {
+    "id": "contact-split",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "A general contact section with an address and a form. The default for most business sites."
+  },
+  {
+    "id": "newsletter-cta",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "Collect email addresses for a newsletter or launch list."
+  },
+  {
+    "id": "table-booking",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "A restaurant, cafe or bar takes table reservations by day, time and guests."
+  },
+  {
+    "id": "visit-booking",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "Book an appointment with a reason, day, time and contact details: clinics, salons, workshops, advisers."
+  },
+  {
+    "id": "brief-sentence",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "A studio or freelancer wants a playful project enquiry in place of a normal form."
+  },
+  {
+    "id": "find-us-map",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "People visit in person and need directions, ways to arrive and opening hours."
+  },
+  {
+    "id": "faq-phone",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "Customers who do not find an answer should call: food, repairs, local services."
+  },
+  {
+    "id": "photo-cta",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "Close a page or break it up with one strong line, up to two actions and a photo."
+  },
+  {
+    "id": "faq-rows",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "A few common questions in a calm layout with a large heading. Good default when search, topics and a phone number are not needed."
+  },
+  {
+    "id": "faq-photo",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "Questions for a personal service, beside a tall photo and a number to call."
+  },
+  {
+    "id": "large-questions",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "About five short questions on a bold, type-led site."
+  },
+  {
+    "id": "sleep-cta",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "Close with a full-width atmospheric photo and one action."
+  },
+  {
+    "id": "smile-cta",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "Close a friendly local service page with a wide photo, one line and one button."
+  },
+  {
+    "id": "opening-cta",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "Close a scroll-driven page with a photo that opens around one action."
+  },
+  {
+    "id": "topic-faq",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "Questions fall into clear topics such as delivery, returns and payment."
+  },
+  {
+    "id": "try-cta",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "Close a shop or product page with an energetic photo, moving text and one action."
+  },
+  {
+    "id": "finish-line-close",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "Close a diagram-led page where lines or steps should end in one action. Pairs with scroll-flowchart and sideways-pipeline."
+  },
+  {
+    "id": "waves-cta",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "Close a page that opens with aurora-waves-hero, so the start and end match."
+  },
+  {
+    "id": "class-week",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "A fixed weekly timetable with limited places: gyms, yoga, dance, language schools, workshops."
+  },
+  {
+    "id": "product-grid",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "A small shop needs a simple list of products with filter, save and add to bag. For more products, sorting and a price limit use product-shelf."
+  },
+  {
+    "id": "food-menu",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "A restaurant or takeaway shows dishes by course and people add them to an order."
+  },
+  {
+    "id": "order-planner",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "Catering or group orders: visitors enter the number of people and get the full order and price."
+  },
+  {
+    "id": "cart-summary",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "The bag or cart page of a shop, with quantities, total and progress to free delivery."
+  },
+  {
+    "id": "journal-list",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "Show the latest blog posts, news or stories with one lead article."
+  },
+  {
+    "id": "sign-in-code",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "Sign in without a password, using an email address and a six-digit code. For a full sign-up page use website-auth."
+  },
+  {
+    "id": "category-tiles",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "A shop with several categories should send visitors to the right shelf early on the page."
+  },
+  {
+    "id": "product-shelf",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "The main product listing of a larger shop, with kinds, a price limit, sorting and details."
+  },
+  {
+    "id": "compare-two",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "Shoppers hesitate between similar products and need the differences side by side."
+  },
+  {
+    "id": "desk-pins",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "Sell several products shown together in one photo: desk setups, rooms, outfits."
+  },
+  {
+    "id": "bundle-builder",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "Raise the order value with a discount for picking three products."
+  },
+  {
+    "id": "gift-finder",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "Shoppers do not know what to pick: two questions lead to one product."
+  },
+  {
+    "id": "trade-in",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "A shop buys back old phones or devices and shows the price by condition."
+  },
+  {
+    "id": "seat-picker",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "People choose exact seats: coaches, trains, cinemas, theatres, small venues."
+  },
+  {
+    "id": "ticket-counter",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "An event sells a few kinds of ticket and people buy more than one: conferences, festivals, museums, tours."
+  },
+  {
+    "id": "restaurant",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a restaurant, takeaway, cafe or caterer with online orders and table booking."
+  },
+  {
+    "id": "uptime-saas",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full marketing site for a software product, best for monitoring, security, infrastructure and developer tools."
+  },
+  {
+    "id": "dental-clinic",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a dentist. Also a good base for clinics, therapists, vets and other appointment businesses once the dental parts are replaced."
+  },
+  {
+    "id": "design-studio",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full portfolio site for a design studio, agency, architect or freelancer with strong project photos."
+  },
+  {
+    "id": "ceramics-store",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full online shop for electronics or other products people compare. The id says ceramics, but the content is an electronics store."
+  },
+  {
+    "id": "conference",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a conference, festival, workshop series or other dated event with a programme and tickets."
+  },
+  {
+    "id": "cleaning-service",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for home or office cleaning, priced by rooms and limited to certain postcodes."
+  },
+  {
+    "id": "event-management",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for an event planner, wedding planner, caterer or venue."
+  },
+  {
+    "id": "home-repair",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a handyman, plumber, electrician or repair service with prices by job."
+  },
+  {
+    "id": "garden-service",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a gardener, landscaper or plant business whose work follows the seasons."
+  },
+  {
+    "id": "moving-company",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for movers, storage or delivery, priced by how much is moved."
+  },
+  {
+    "id": "seaside-hotel",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a hotel, guesthouse or holiday rental with rooms, extras and a live price."
+  },
+  {
+    "id": "strength-gym",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a gym, boxing club or training studio with a class timetable and memberships."
+  },
+  {
+    "id": "estate-agent",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for an estate agent or property listings with filters, saved homes and a loan calculator."
+  },
+  {
+    "id": "barbershop",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a barbershop or hair salon where visitors choose a cut, a barber and a time."
+  },
+  {
+    "id": "vet-clinic",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a vet or pet service with prices by animal, an urgency check and bookings."
+  },
+  {
+    "id": "golf-club",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a golf club, tennis club or other members' club with bookings and memberships."
+  },
+  {
+    "id": "window-maker",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a manufacturer or builder whose products are made to measure: windows, doors, stairs, kitchens."
+  },
+  {
+    "id": "food-charity",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a charity or community group with donations, campaigns and volunteer shifts."
+  },
+  {
+    "id": "luxury-residences",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a new residential development or high-end property with a few homes to choose from."
+  },
+  {
+    "id": "biotech-systems",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for biotech, medical devices, robotics or industrial engineering sold to other companies."
+  },
+  {
+    "id": "coach-travel",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for bus, train, ferry or transfer tickets with a trip search and a seat map."
+  },
+  {
+    "id": "text-commerce",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full marketing site for an AI assistant, messaging or marketing tool aimed at shops."
+  },
+  {
+    "id": "plant-supplements",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full online shop for supplements, tea, skincare or other products with a short range and ingredients to explain."
+  },
+  {
+    "id": "streetwear-store",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full online shop for clothing, sneakers or accessories with sizes, stock and a bold look."
+  },
+  {
+    "id": "therapy-practice",
+    "type": "template",
+    "category": "Websites",
+    "whenUse": "A full site for a therapist, psychologist, counselling or coaching practice where people choose a person and book a first call."
+  },
+  {
+    "id": "auth-dashboard",
+    "type": "template",
+    "category": "Dashboards",
+    "whenUse": "An admin area for users, sign-in methods, access keys and logs."
+  },
+  {
+    "id": "store-dashboard",
+    "type": "template",
+    "category": "Dashboards",
+    "whenUse": "The back office of an online shop: orders, parcels, stock, messages and offers."
+  },
+  {
+    "id": "crm-dashboard",
+    "type": "template",
+    "category": "Dashboards",
+    "whenUse": "A sales or customer tool with deals, contacts, calls and chats."
+  },
+  {
+    "id": "projects-dashboard",
+    "type": "template",
+    "category": "Dashboards",
+    "whenUse": "A project or task tool for teams, with plans and activity news."
+  },
+  {
+    "id": "analytics-dashboard",
+    "type": "template",
+    "category": "Dashboards",
+    "whenUse": "Reports on website visits, funnels, traffic or other measured activity."
+  },
+  {
+    "id": "console-dashboard",
+    "type": "template",
+    "category": "Dashboards",
+    "whenUse": "A dense developer console with many pages: apps, users, API keys and plan limits."
+  },
+  {
+    "id": "workspace-dashboard",
+    "type": "template",
+    "category": "Dashboards",
+    "whenUse": "A creative or design workspace with projects, assets, colours and credits."
+  },
+  {
+    "id": "notes-dashboard",
+    "type": "template",
+    "category": "Dashboards",
+    "whenUse": "A personal or small-team workspace for notes, customers and saved passwords."
+  },
+  {
+    "id": "finance-dashboard",
+    "type": "template",
+    "category": "Dashboards",
+    "whenUse": "An accounting, invoicing, billing or banking tool."
+  },
+  {
+    "id": "school-dashboard",
+    "type": "template",
+    "category": "Dashboards",
+    "whenUse": "A tool for teachers, schools or courses: timetable, attendance, marks and homework."
+  },
+  {
+    "id": "support-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app where a team answers people: support desk, shared inbox, helpdesk or live chat. Three panes on desktop, one at a time on phones."
+  },
+  {
+    "id": "automation-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app where people connect steps on a canvas: automations, workflows, data pipelines or AI agents. Steps drag, and stack into a list on phones."
+  },
+  {
+    "id": "forms-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app that builds something beside a live preview: forms, surveys, quizzes, landing pages or emails."
+  },
+  {
+    "id": "scheduling-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app about time: appointments, bookings, shifts, classes or meeting rooms. Has a draggable week, a public booking page and opening hours."
+  },
+  {
+    "id": "feedback-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app for collecting and ranking things: product feedback, roadmaps, feature requests, changelogs or community ideas."
+  },
+  {
+    "id": "ai-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app with an AI chat that answers from documents: knowledge base, research, legal, support or internal search. Shows sources beside every answer."
+  },
+  {
+    "id": "email-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app where people build and send something to a list: email marketing, newsletters, campaigns or announcements. Has a block editor and a send-time picker."
+  },
+  {
+    "id": "invoice-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app about being paid: invoicing, quotes, billing, bookkeeping or freelancer tools. Live invoice preview and overdue reminders."
+  },
+  {
+    "id": "design-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app with a visual canvas editor: posters, social posts, slides, product mockups or labels. Layers, layouts and colour sets."
+  },
+  {
+    "id": "video-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app with a timeline: video, podcast or audio editing, captions or screen recordings. Trim, split and scrub all work."
+  },
+  {
+    "id": "hiring-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app for choosing between people: hiring, applicant tracking, casting, admissions or grants. Review stack, stages, scorecards and a public page."
+  },
+  {
+    "id": "files-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app for storing things: cloud files, asset libraries, photo archives or document management. Folders, sharing, upload, storage and a bin."
+  },
+  {
+    "id": "whiteboard-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app for working together live: whiteboards, retrospectives, brainstorming, planning or workshops. Notes, drawing, votes and a timer."
+  },
+  {
+    "id": "spreadsheet-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app built on a grid: spreadsheets, databases, budgets, price lists or planning tables. Real formulas and full keyboard control."
+  },
+  {
+    "id": "fleet-web-app",
+    "type": "template",
+    "category": "Web apps",
+    "whenUse": "A SaaS web app with a live map: deliveries, fleets, field teams, couriers, buses or home services. Moving markers, routes and stops to assign."
+  },
+  {
+    "id": "food-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app where people order from a menu: food delivery, takeaway, groceries or a cafe. Has a basket and live order tracking."
+  },
+  {
+    "id": "workout-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for training or habits: gym logs, running, coaching or physiotherapy. Has a timer, a plan and progress charts."
+  },
+  {
+    "id": "bank-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app about personal money: banking, a wallet, savings or budgeting. Has a number pad, card controls and spending by kind."
+  },
+  {
+    "id": "shop-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app that sells products: furniture, fashion, beauty or gifts. Has search, saved items, a bag, checkout and order steps."
+  },
+  {
+    "id": "recipe-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for cooking, recipes, meal plans or nutrition. Has a cooking timer, a week plan and a shopping list that builds itself."
+  },
+  {
+    "id": "crm-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone CRM for sales or account teams: contacts, calls, notes, a deal pipeline and a forecast."
+  },
+  {
+    "id": "seller-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone dashboard for shop, cafe or marketplace owners: sales charts, orders to pack, stock, staff and payouts."
+  },
+  {
+    "id": "travel-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for travel, hotels, holiday homes or tours. Has a booking calendar, a day plan, a packing list and a check-in pass."
+  },
+  {
+    "id": "language-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for learning: languages, exams, coding or courses. Has lessons with feedback, flash cards and streaks."
+  },
+  {
+    "id": "home-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app that controls devices: smart home, lighting, heating, energy or security. Has dimmers, a dial and scenes."
+  },
+  {
+    "id": "habit-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for wellbeing, habits, mood, water or sleep. Has progress rings, a month view and week bars."
+  },
+  {
+    "id": "podcast-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for audio: podcasts, music, audiobooks or radio. Has a player, a queue, search and a mini player."
+  },
+  {
+    "id": "chat-app",
+    "type": "template",
+    "category": "Mobile apps",
+    "whenUse": "A phone app for messages: friends, families, teams or customer support. Has threads, voice notes, video calls and shared photos."
+  }
+]

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, BookOpen, Bot, ChevronDown, CircleUser, Cloud, Component, Info, LayoutTemplate, Mail, Menu, Moon, Newspaper, PanelsTopLeft, Plug, Sun, Terminal, X } from "lucide-react";
+import { ArrowRight, BookOpen, Bot, ChevronDown, CircleUser, Cloud, Component, Info, Mail, Menu, Moon, Newspaper, PanelsTopLeft, Plug, Sun, Terminal, X } from "lucide-react";
 import Logo from "@/components/Logo";
 import { useTheme } from "@/contexts/ThemeContext";
 
@@ -14,8 +14,8 @@ const NAV = [
     items: [
       { label: "Introduction", href: "/docs", icon: BookOpen, description: "Install and use every component" },
       { label: "AI Assistant", href: "/docs/ai-assistant", icon: Bot, description: "Build pages with your AI assistant" },
-      { label: "Local MCP", href: "/docs/mcp", icon: Plug, description: "Run the MCP server on your machine" },
-      { label: "Remote MCP", href: "/docs/mcp-http", icon: Cloud, description: "Connect to the hosted MCP server" },
+      { label: "MCP tools", href: "/docs/mcp", icon: Plug, description: "What your AI can do with Neuctra UI" },
+      { label: "Connect the MCP", href: "/docs/mcp-http", icon: Cloud, description: "One address for Claude Code, Cursor and more" },
       { label: "CLI", href: "/docs/cli", icon: Terminal, description: "Set up the theme from the terminal" },
     ],
   },
@@ -24,10 +24,8 @@ const NAV = [
     items: [
       { label: "Blocks", href: "/blocks", icon: Component, description: "Page sections with live previews and code" },
       { label: "Templates", href: "/templates", icon: PanelsTopLeft, description: "Complete websites, dashboards and mobile apps" },
-      { label: "Layouts", href: "/layouts", icon: LayoutTemplate, description: "Dashboards, apps and page structures" },
     ],
   },
-  { label: "Studio", href: "/studio" },
   { label: "Pricing", href: "/pricing" },
   {
     label: "Company",

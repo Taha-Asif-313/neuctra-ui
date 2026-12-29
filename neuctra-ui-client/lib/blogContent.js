@@ -1,3 +1,5 @@
+import { MCP_JSON } from "./mcp";
+
 export const blogContent = {
   "react-saas-dashboard-components-cards-stats-tables": {
     intro:
@@ -328,7 +330,7 @@ export const blogContent = {
   },
   "connect-neuctra-ui-to-your-ai-assistant": {
     intro:
-      "Neuctra UI MCP gives a compatible coding assistant a structured reference for components, theme guidance, and documented workflows. Choose a local process or a hosted endpoint based on the MCP support in your coding tool.",
+      "Neuctra UI MCP gives a compatible coding assistant a structured reference for components, theme guidance, and documented workflows. Connect it with one address and a free API key.",
     sections: [
       {
         heading: "What the MCP connection provides",
@@ -338,33 +340,11 @@ export const blogContent = {
         ],
       },
       {
-        heading: "Connect a local stdio server",
+        heading: "Connect the hosted server",
         paragraphs: [
-          "Use the local package when your coding tool can start MCP processes on your computer. Add this server entry to the tool's MCP configuration, then restart or reload the client.",
+          "Create a free API key in the Neuctra UI dashboard, then add this entry to your tool's MCP configuration and restart or reload it. There is no package to install or update.",
         ],
-        code: `{
-  "mcpServers": {
-    "neuctra-ui": {
-      "command": "npx",
-      "args": ["-y", "@neuctra/ui-mcp"]
-    }
-  }
-}`,
-      },
-      {
-        heading: "Connect over hosted HTTP",
-        paragraphs: [
-          "If your tool accepts a remote MCP endpoint, connect it to the hosted server at the URL below. This option does not require you to start a local MCP process.",
-        ],
-        code: "https://mcp.ui.neuctra.com/mcp",
-      },
-      {
-        heading: "Choose the connection that fits",
-        list: [
-          "Use local stdio when your client launches local MCP processes or you want to manage that process on your machine.",
-          "Use hosted HTTP when your client supports remote MCP connections and you prefer a hosted endpoint.",
-          "Check your client's current MCP settings and documentation because connection setup differs between tools.",
-        ],
+        code: MCP_JSON,
       },
       {
         heading: "Try a focused request",
@@ -389,7 +369,7 @@ export const blogContent = {
       {
         heading: "Troubleshoot an MCP connection",
         paragraphs: [
-          "If the server is not listed after configuration, confirm that the JSON or tool-specific configuration is valid and saved in the location your client reads. For local stdio, verify that Node.js and package execution are available to the client process. For hosted HTTP, check that the client supports remote MCP transports and that the endpoint uses the options it expects.",
+          "If the server is not listed after configuration, confirm that the JSON or tool-specific configuration is valid and saved in the location your client reads. Check that the client supports remote MCP servers and that the Authorization header holds Bearer and your API key.",
           "Reload the coding client after changing its MCP settings, then inspect its server status or logs for a startup or transport error. Keep client-specific steps current by consulting that tool's documentation because configuration interfaces can change. Once connected, make a small discovery request before relying on the server for a larger implementation task.",
         ],
       },
@@ -406,15 +386,15 @@ export const blogContent = {
           "Yes. The assistant can provide general UI engineering, accessibility, responsive design, and SEO guidance for other stacks. Tell it which framework and library the project uses, and ask for Neuctra-specific APIs only when relevant.",
       },
       {
-        question: "Should I use local stdio or hosted HTTP?",
+        question: "Do I need to install the MCP server?",
         answer:
-          "Use the transport your coding client supports. Choose local stdio if it can launch local MCP processes, or hosted HTTP if it supports remote MCP connections.",
+          "No. It is hosted. Your coding tool needs the address and a free API key.",
       },
     ],
     related: [
       { title: "AI Assistant overview", href: "/docs/ai-assistant" },
-      { title: "Local and remote MCP setup", href: "/docs/mcp" },
-      { title: "Remote MCP over HTTP", href: "/docs/mcp-http" },
+      { title: "MCP tools", href: "/docs/mcp" },
+      { title: "Connect the MCP", href: "/docs/mcp-http" },
     ],
   },
   "start-a-react-project-with-the-neuctra-ui-cli": {

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ELEMENTS, GALLERY_ITEMS, SCREENS, STARTERS } from "./library-items";
+import { photosIn } from "./templates";
+import { ELEMENTS, LIBRARY_ITEMS, SCREENS, STARTERS } from "./library-items";
 
 // Build time only: turns the site's own component files into Studio sections, in the same
 // shape the AI's sections have ({ code, uses }), so both are edited and exported alike.
@@ -38,12 +39,18 @@ export function buildLibrary() {
     return { id: `element-${fn}`, type: "component", group, title, icon, ...toSection(imports + source, fn) };
   });
   const whenUse = new Map(JSON.parse(read("public/ai-catalog.json")).map((item) => [item.id, item.whenUse]));
-  const items = GALLERY_ITEMS.map((item) => {
+  const items = LIBRARY_ITEMS.map((item) => {
     const [label, icon] = SCREENS[item.id] ?? [];
-    return { id: item.id, type: item.area === "blocks" ? "section" : "page", group: item.group, title: item.title, description: item.description, whenUse: whenUse.get(item.id), ...(label && { screen: { label, icon } }), ...toSection(read(item.src), item.id) };
+    return { id: item.id, type: item.area === "blocks" ? "section" : "page", group: item.group, title: item.title, description: item.description, whenUse: item.whenUse ?? whenUse.get(item.id), ...(label && { screen: { label, icon } }), ...toSection(read(item.src), item.id) };
   });
   const ids = new Set([...elements, ...items].map((item) => item.id));
   for (const starter of STARTERS) for (const id of starter.items) if (!ids.has(id)) throw new Error(`Starter ${starter.id}: no item ${id}`);
+  // A template's own photos must exist, and be enough that none is shown twice.
+  for (const { id, items: used, photos: own } of STARTERS.filter((starter) => starter.photos)) {
+    const needed = photosIn(items.filter((item) => used.includes(item.id))).length;
+    if (own.length < needed) throw new Error(`Starter ${id}: ${needed} photos needed, ${own.length} given`);
+    for (const [file] of own) if (!fs.existsSync(path.join(process.cwd(), `public/gallery/photos/${file}.webp`))) throw new Error(`Starter ${id}: no photo ${file}`);
+  }
   const photos = fs.readdirSync(path.join(process.cwd(), "public/gallery/photos")).filter((file) => file.endsWith(".webp")).sort();
   return { items: [...items, ...elements], starters: STARTERS, photos: photos.map((file) => `/gallery/photos/${file}`) };
 }

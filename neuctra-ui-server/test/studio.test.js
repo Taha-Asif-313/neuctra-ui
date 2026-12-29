@@ -101,7 +101,7 @@ test("studio HTML mode: plan spends a credit, sections need its ticket, own key 
     async chat(messages, { user }) {
       users.push(user);
       const system = messages[0].content;
-      if (system.includes("follow-up")) return JSON.stringify({ questions: [{ question: "Booking online?", options: ["Yes", "No"] }] });
+      if (system.includes("follow-up")) return JSON.stringify({ questions: [{ question: "Booking online?", options: ["Yes", "No"] }], templates: ["clinic", "not-offered"] });
       if (system.includes("senior product designer planning")) return JSON.stringify({ title: "Invented", accent: "blue", design: "Calm serif, soft shapes", sections: [{ id: "hero", name: "Hero", layout: "Split screen", components: ["Button", "Fake"] }, { id: "faq", name: "FAQ", components: ["Accordion"] }] });
       if (system.includes("choose ready-made blocks")) return JSON.stringify({ match: { hero: "video-hero", faq: "not-offered" } });
       if (system.includes("decide how to apply")) return JSON.stringify({ change: [{ id: "hero", what: "shorter" }] });
@@ -126,6 +126,9 @@ test("studio HTML mode: plan spends a credit, sections need its ticket, own key 
 
     const asked = await call("/studio/questions", { kind: "site", brief });
     assert.equal(asked.body.questions[0].question, "Booking online?");
+    assert.deepEqual(asked.body.templates, [], "no templates offered, none picked");
+    const picked = await call("/studio/questions", { kind: "site", brief, templates: [{ id: "clinic", about: "Dental clinic." }, { id: "<x>", about: "bad id" }] });
+    assert.deepEqual(picked.body.templates, ["clinic"], "only templates that were offered");
 
     const planned = await call("/studio/plan", { kind: "site", brief });
     assert.equal(planned.status, 200);

@@ -1,21 +1,21 @@
 import fs from "node:fs";
 import { registerStudioProjectTool } from "./studio-mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { createServer } from "@neuctra/ui-mcp";
+import { createServer } from "../mcp/src/server.mjs";
 // Static JSON imports (not disk reads by path) so serverless bundlers include the data.
-import registry from "@neuctra/ui-mcp/data/components.json" with { type: "json" };
-import theme from "@neuctra/ui-mcp/data/theme.json" with { type: "json" };
-import aiDesignRules from "@neuctra/ui-mcp/data/design-rules.json" with { type: "json" };
-import seoGuide from "@neuctra/ui-mcp/data/seo-guide.json" with { type: "json" };
-import layouts from "@neuctra/ui-mcp/data/layouts.json" with { type: "json" };
-import variants from "@neuctra/ui-mcp/data/variants.json" with { type: "json" };
-import landingDesign from "@neuctra/ui-mcp/data/landing-design.json" with { type: "json" };
-import landingPatterns from "@neuctra/ui-mcp/data/landing-patterns.json" with { type: "json" };
-import sections from "@neuctra/ui-mcp/data/sections.json" with { type: "json" };
+import registry from "../mcp/data/components.json" with { type: "json" };
+import theme from "../mcp/data/theme.json" with { type: "json" };
+import aiDesignRules from "../mcp/data/design-rules.json" with { type: "json" };
+import seoGuide from "../mcp/data/seo-guide.json" with { type: "json" };
+import layouts from "../mcp/data/layouts.json" with { type: "json" };
+import variants from "../mcp/data/variants.json" with { type: "json" };
+import landingDesign from "../mcp/data/landing-design.json" with { type: "json" };
+import landingPatterns from "../mcp/data/landing-patterns.json" with { type: "json" };
+import sections from "../mcp/data/sections.json" with { type: "json" };
 
 const baseData = { registry, theme, aiDesignRules, seoGuide, layouts, variants, landingDesign, landingPatterns, sections };
 
-// Pro section code, written by neuctra-ui-mcp's sync-sections. It is git-ignored in the
+// Pro section code, written by npm run sync-sections. It is git-ignored in the
 // public repo, so a deploy without it still runs: Pro sections then stay locked.
 const proFile = new URL("../data/sections-pro.json", import.meta.url);
 const proFiles = fs.existsSync(proFile) ? JSON.parse(fs.readFileSync(proFile, "utf8")).files : {};
@@ -43,7 +43,8 @@ export function mcpHandler(accounts, config, authix) {
     }
 
     const server = createServer(account.plan.proSections ? proData : baseData);
-    registerStudioProjectTool(server, { authix, userId: account.userId });
+    // Studio is no longer offered, so assistants are not told about it. studioTool: true brings it back.
+    if (config.studioTool) registerStudioProjectTool(server, { authix, userId: account.userId });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on("close", () => {
       transport.close();

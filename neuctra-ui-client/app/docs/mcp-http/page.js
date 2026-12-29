@@ -1,20 +1,44 @@
 import Link from "next/link";
-import { Globe, Terminal, Cloud, ArrowRight } from "lucide-react";
+import { ArrowRight, Globe } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
+import { MCP_ADDRESS, MCP_CLAUDE, MCP_JSON } from "@/lib/mcp";
 
-const endpoint = "https://mcp.ui.neuctra.com/mcp";
+const link = "text-primary underline";
+
 export default function HttpMcpPage() {
-  return <div className="min-h-screen space-y-10">
-    <header className="space-y-4"><div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/50 px-3 py-1 text-xs text-secondary"><Globe size={14} className="text-primary"/> Hosted connection</div><h1 className="text-4xl font-bold">Remote MCP over HTTP</h1><p className="max-w-3xl text-secondary leading-7">Use the hosted Neuctra UI MCP endpoint from a compatible client, or deploy the HTTP server package as your own Cloudflare Worker. It exposes the same Neuctra UI assistant tools as the local MCP package.</p></header>
-    <section className="space-y-4"><h2 className="text-xl font-semibold">Connect to the hosted server</h2><p className="text-sm leading-6 text-secondary">Add this Streamable HTTP endpoint in your AI tool&apos;s remote MCP settings:</p><CodeBlock language="text" code={endpoint}/><p className="text-sm text-muted-foreground">For client-specific connection instructions, see the <Link href="/docs/mcp" className="text-primary underline">MCP setup guide</Link>.</p></section>
-    <section className="space-y-4"><h2 className="text-xl font-semibold">Connect with a JSON configuration</h2><CodeBlock language="json" code={`{
-  "mcpServers": {
-    "neuctra-ui": {
-      "url": "${endpoint}"
-    }
-  }
-}`} /><p className="text-sm leading-6 text-muted-foreground">Client configuration keys vary. Use the endpoint value in the remote server or connector settings your client provides.</p></section>
-    <section className="space-y-4"><h2 className="text-xl font-semibold">Run the HTTP server locally</h2><p className="text-sm text-secondary">The HTTP package is a Cloudflare Worker app that imports the published MCP server package. Start its local Workers runtime with:</p><CodeBlock language="bash" code={`cd neuctra-ui-mcp-http\nnpm install\nnpm run dev`} /><p className="text-sm text-muted-foreground">The local endpoint defaults to <code className="text-primary">http://localhost:8787/mcp</code>. It uses stateless Streamable HTTP transport and creates a fresh MCP server for each request.</p></section>
-    <section className="space-y-4"><h2 className="text-xl font-semibold">Deploy your own Worker</h2><CodeBlock language="bash" code={`npx wrangler login\nnpm run deploy`} /><p className="text-sm leading-6 text-muted-foreground">The Worker package handles HTTP transport and hosting. Tool behavior and component registry data live in <code className="text-primary">@neuctra/ui-mcp</code>; update that dependency to pick up a published MCP release.</p><div className="rounded-xl border border-border p-5"><Cloud size={18} className="mb-3 text-primary"/><h3 className="font-semibold">When to use HTTP</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">Choose HTTP when a client supports remote MCP endpoints or when you want to serve the tools without asking every user to launch a local stdio process. The server provides public UI reference data and currently has no authentication.</p></div><div className="rounded-xl border border-border p-5"><Terminal size={18} className="mb-3 text-primary"/><h3 className="font-semibold">Project setup needs the local server</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">The <code className="text-primary">neuctra-ui-setup</code> tool installs packages and edits files, so it only works on your own computer. Use the <Link href="/docs/mcp#local-mcp" className="text-primary underline">local MCP server</Link> to set up a project, including the <Link href="/docs/effects" className="text-primary underline">Aceternity UI and React Bits effects layer</Link>. Every other tool, including neuctra-ui-design and its design questions, works the same over HTTP.</p></div><Link href="/docs/mcp" className="inline-flex items-center gap-2 text-sm text-primary">Compare local MCP setup <ArrowRight size={14}/></Link></section>
-  </div>;
+  return (
+    <div className="min-h-screen space-y-10">
+      <header className="space-y-4">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/50 px-3 py-1 text-xs text-secondary"><Globe size={14} className="text-primary" aria-hidden="true" /> Hosted, nothing to install</div>
+        <h1 className="text-4xl font-bold">Connect the Neuctra UI MCP</h1>
+        <p className="max-w-3xl leading-7 text-secondary">One address for every AI tool. You need a free API key, and new blocks and fixes reach you without an update.</p>
+      </header>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold">1. Create an API key</h2>
+        <p className="text-sm leading-6 text-secondary"><Link href="/signup" className={link}>Create a free account</Link>, verify your email, then make a key on the <Link href="/dashboard/keys" className={link}>API keys page</Link>. That page also shows the commands below with your key filled in.</p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold">2. Connect your AI tool</h2>
+        <h3 className="font-semibold">Claude Code</h3>
+        <CodeBlock language="bash" code={MCP_CLAUDE} />
+        <h3 className="font-semibold">Cursor and other tools</h3>
+        <CodeBlock language="json" code={MCP_JSON} />
+        <p className="text-sm leading-6 text-secondary">Setting names differ between tools. What they need is the address, <code className="text-primary">{MCP_ADDRESS}</code>, and an <code className="text-primary">Authorization</code> header with <code className="text-primary">Bearer</code> and your key. Use one key per machine and never commit it to git.</p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold">3. Ask for a page</h2>
+        <CodeBlock language="text" code="Set up this project with Neuctra UI, then build a landing page for my bakery." />
+        <p className="text-sm leading-6 text-secondary">The server cannot see or change your files. It gives your assistant the exact commands and code, and your assistant applies them in your project.</p>
+        <Link href="/docs/mcp" className="inline-flex items-center gap-2 text-sm text-primary">See every tool <ArrowRight size={14} aria-hidden="true" /></Link>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold">Moving from npx @neuctra/ui-mcp?</h2>
+        <p className="text-sm leading-6 text-secondary">The local package gets no more updates. Remove the old <code className="text-primary">neuctra-ui</code> entry from your tool&apos;s MCP settings and add the one above.</p>
+      </section>
+    </div>
+  );
 }

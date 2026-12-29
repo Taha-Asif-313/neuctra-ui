@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import SectionHeading from "@/components/landing/SectionHeading";
 import CopyCommand from "@/components/landing/CopyCommand";
+import { MCP_ADDRESS } from "@/lib/mcp";
 
 const USAGE = `import { Button } from "@neuctra/ui";
 
@@ -26,9 +27,9 @@ const STEPS = [
   },
   {
     title: "Let your AI design (optional)",
-    text: "Add this address as an MCP server in Claude Code, Cursor or VS Code. Then ask for a page in plain words.",
-    command: "https://mcp.ui.neuctra.com/mcp",
-    href: "/docs/mcp",
+    text: "Add this address and a free API key to Claude Code, Cursor or VS Code. Then ask for a page in plain words.",
+    command: MCP_ADDRESS,
+    href: "/docs/mcp-http",
     linkLabel: "Connect your AI",
   },
 ];

@@ -43,7 +43,7 @@ export default function VerifyEmail({ email, onVerified }) {
         <div className="min-w-0 flex-1 space-y-4">
           <div>
             <h2 id="verify-heading" className="text-sm font-semibold">Verify your email</h2>
-            <p className="mt-1 text-xs leading-5 text-secondary">Enter the 6-digit code we sent to {email}. It unlocks API keys and Studio.</p>
+            <p className="mt-1 text-xs leading-5 text-secondary">Enter the 6-digit code we sent to {email}. It unlocks API keys.</p>
           </div>
           <FormError error={error} />
           <PinInput id="verify-code" label="Verification code" length={6} value={code} onChange={setCode} onComplete={verify} autoFocus />

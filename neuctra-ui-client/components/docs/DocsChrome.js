@@ -14,7 +14,6 @@ const TOP_LINKS = [
   { label: "Components", href: "/docs/button" },
   { label: "Blocks", href: "/blocks" },
   { label: "Templates", href: "/templates" },
-  { label: "Layouts", href: "/layouts" },
   { label: "MCP", href: "/docs/mcp" },
 ];
 
@@ -67,7 +66,7 @@ export default function DocsChrome({ sections = sidebarSections, searchSections 
         items: section.links.map((link) => ({
           id: link.href,
           label: link.label,
-          keywords: [section.title, link.href.split("/").pop()],
+          keywords: [section.title, link.href.split("/").pop(), link.tag ?? ""],
           icon: <FileText size={16} aria-hidden="true" />,
           onSelect: () => {
             setMenuOpen(false);
@@ -240,7 +239,7 @@ export default function DocsChrome({ sections = sidebarSections, searchSections 
         onOpenChange={setSearchOpen}
         hotkey="k"
         groups={searchGroups}
-        placeholder={sections === sidebarSections ? "Search components, guides and tools…" : "Search blocks, templates and layouts…"}
+        placeholder={sections === sidebarSections ? "Search components, guides and tools…" : "Search blocks and templates…"}
         emptyMessage="Nothing matches that."
         ariaLabel={`Search ${noun}`}
       />

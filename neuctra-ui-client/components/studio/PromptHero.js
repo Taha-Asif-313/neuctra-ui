@@ -7,10 +7,13 @@ import { Activity, ArrowUp, ChevronDown, Dumbbell, Globe, GraduationCap, Hammer,
 import FormError from "@/components/account/FormError";
 import { OptionsDrawer } from "@/components/studio/StudioControls";
 import Sketch from "@/components/studio/Sketch";
+import TemplatePicker from "@/components/studio/TemplatePicker";
 import { useMotionStill } from "@/components/patterns/MotionPreference";
 import { useLoopingStages } from "@/components/patterns/useLoopingStages";
 import { useLiteEffects } from "@/lib/use-lite-effects";
+import { siteSteps } from "@/lib/studio/interview";
 import { studioCall } from "@/lib/studio/pipeline";
+import { suggestTemplates } from "@/lib/studio/templates";
 import { BorderTrace } from "@/components/ui/border-trace";
 import { Starfield } from "@/components/ui/starfield";
 import { TextFlip } from "@/components/ui/text-flip";
@@ -49,21 +52,15 @@ export const KINDS = [
 // One question per step. `fields` are the brief keys it fills; `required` steps cannot be skipped.
 // `options` open in the drawer above the input: a pick fills the first field (and moves on,
 // unless `fillOnly`); `multi` picks several. `extra` steps reach the AI as question/answer pairs.
+// Besides the answers, the brief keeps x_seen (labels of the steps done), x_questions (the AI's
+// follow-ups, undefined until asked) and x_best (the template ids it picked), so going back loses nothing.
 const KIND_STEP = { label: "Type", ask: () => "Hi, I'm Studio. I'll ask you a few questions, show you a plan, then build it with Neuctra UI. What are we making today?", kind: true, fields: [] };
-// Its options are the library's templates, added when the question shows.
-export const OWN_DESIGN = "Design it for me";
-const TEMPLATE_STEP = { label: "Template", ask: () => "Do you want to start from a template? I'll write all its words for you. Or I can design the page from scratch.", title: "Pick a template", templates: true, fields: [{ name: "x_template", label: "Template", max: 60 }] };
+// Shown as cards, after every question is answered.
+const TEMPLATE_STEP = { label: "Template", ask: (b) => `Now the look. These templates suit ${b.name}. Pick one and I'll write all its words from your answers, or let me design the page from scratch.`, templates: true, fields: [{ name: "x_template", label: "Template" }], required: true };
 const FLOWS = {
-  site: [
-    { label: "Name", ask: () => "Great, a website. What's the business called?", fields: [{ name: "name", label: "Business name", max: 60, autoComplete: "organization" }], required: true },
-    { label: "Offer", ask: (b) => `Nice. What does ${b.name} offer, and why do customers choose you over others?`, fields: [{ name: "offer", label: "What you offer and why customers choose you", max: 1200, long: true }], required: true, options: SITE_STARTERS, fillOnly: true, title: "Start from an example" },
-    TEMPLATE_STEP,
-    { label: "Contact", ask: () => "Last one: how should customers reach you? Skip anything you don't want on the site.", fields: [{ name: "phone", label: "Phone", type: "tel", max: 40 }, { name: "email", label: "Email", type: "email", max: 120 }, { name: "location", label: "Address or area served", max: 160 }] },
-  ],
   app: [
     { label: "Name", ask: () => "Great, a mobile app. What's it called? A working name is fine.", fields: [{ name: "name", label: "App name", max: 40 }], required: true },
     { label: "Idea", ask: (b) => `What does ${b.name} do, and what problem does it solve?`, fields: [{ name: "offer", label: "What the app does", max: 1200, long: true }], required: true, options: APP_STARTERS, fillOnly: true, title: "Start from an example" },
-    TEMPLATE_STEP,
   ],
   architecture: [
     { label: "Name", ask: () => "Great, a system design. What's the product called?", fields: [{ name: "name", label: "Product name", max: 60 }], required: true },
@@ -76,20 +73,29 @@ const FLOWS = {
   ],
 };
 const BUILD_COPY = {
-  site: (name) => `That's all I need. I'll plan ${name}'s page myself: the sections, the look, and the Neuctra UI components each one uses. You'll see the plan first, then one click builds the whole site, using only what you told me: no fake reviews, prices or numbers.`,
+  site: (name) => `That's all I need. I'll plan ${name}'s page around what you want it to bring you. You'll see the plan first, then one click builds the whole site, using only what you told me: no fake reviews, prices or numbers.`,
   app: (name) => `That's all I need. I'll plan ${name}'s screens, the look, and the Neuctra UI components on each. You'll see the plan first, then one click builds every screen.`,
   architecture: (name) => `That's everything. I'll draw ${name}'s system with only the parts it needs at your scale, and explain the trade-offs.`,
 };
+const OWN = "own"; // no template: the AI plans the page itself
+/** The fixed questions for this brief: the kind, then its own. A website's depend on its goal. */
+const fixedSteps = (brief) => [KIND_STEP, ...(brief.kind === "site" ? siteSteps(brief, SITE_STARTERS) : FLOWS[brief.kind] ?? [])];
+const allSteps = (brief) => [...fixedSteps(brief), ...followUpSteps(brief.x_questions ?? []), ...(["site", "app"].includes(brief.kind) ? [TEMPLATE_STEP] : [])];
+/** The first question not done yet, or the review after the last one. */
+const nextStep = (brief) => {
+  const steps = allSteps(brief);
+  const index = steps.findIndex((step) => !brief.x_seen?.includes(step.label));
+  return index < 0 ? steps.length : index;
+};
 const kindLabel = (kind) => KINDS.find((item) => item.value === kind)?.label;
-const answerOf = (step, brief) => (step.kind ? kindLabel(brief.kind) || "" : step.fields.map((field) => brief[field.name]?.trim()).filter(Boolean).join(" · "));
+const answerOf = (step, brief, templates) => (step.templates ? templates.find((item) => item.id === brief.x_template)?.title ?? "Design it for me" : step.kind ? kindLabel(brief.kind) || "" : step.fields.map((field) => brief[field.name]?.trim()).filter(Boolean).join(" · "));
 // The AI's follow-up questions, as steps like the fixed ones.
 const followUpSteps = (questions) =>
   questions.map((item, index) => ({ label: `More ${index + 1}`, ask: () => item.question, extra: item.question, fields: [{ name: `x_more${index}`, label: "Your answer", max: 300 }], options: item.options, multi: item.multi }));
 
 /** The brief as the server takes it: the named fields, plus every extra answer as a question/answer pair. */
-export function briefForServer(brief, questions = []) {
-  const steps = [...FLOWS[brief.kind || "site"], ...followUpSteps(questions)];
-  const extras = steps.filter((step) => step.extra && brief[step.fields[0].name]?.trim()).map((step) => ({ q: step.extra, a: brief[step.fields[0].name].trim() }));
+function briefForServer(brief) {
+  const extras = allSteps(brief).filter((step) => step.extra && brief[step.fields[0].name]?.trim()).map((step) => ({ q: step.extra, a: brief[step.fields[0].name].trim() }));
   const fields = Object.fromEntries(Object.entries(brief).filter(([key]) => !key.startsWith("x_")));
   return { ...fields, extras };
 }
@@ -122,51 +128,49 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
   const lite = useLiteEffects();
   const [pointed, setPointed] = useState(null); // the kind under the pointer, shown in the sketch before it is picked
   const { stage: shown } = useLoopingStages({ count: KINDS.length, durationMs: 2600, inView: !brief.kind && !pointed });
-  const [questions, setQuestions] = useState(null); // the AI's follow-ups: null until asked
   const [asking, setAsking] = useState(false);
-  const kindSteps = FLOWS[brief.kind || "site"].map((item) => (item.templates ? { ...item, options: [{ label: OWN_DESIGN, description: "A layout planned for this project." }, ...templates.filter((starter) => starter.kind === brief.kind).map(({ title, text }) => ({ label: title, description: text }))] } : item));
-  const fixed = [KIND_STEP, ...kindSteps];
-  const steps = [...fixed, ...followUpSteps(questions ?? [])];
+  const [wait, setWait] = useState(0); // seconds until the free AI answers
+  const steps = allSteps(brief);
   const REVIEW = steps.length;
   // Back from a failed build, the answers are there: go straight to the review.
-  const [step, setStep] = useState(brief.kind && brief.name.trim() && brief.offer.trim() ? REVIEW : 0);
-  const [reached, setReached] = useState(step);
-  const [editing, setEditing] = useState(false);
+  const [step, setStep] = useState(() => nextStep(brief));
   // Each question with options opens its drawer; closing it (to type instead) lasts for that question only.
   const [closedAt, setClosedAt] = useState(null);
   const formRef = useRef(null);
   const current = steps[step];
   const sketchKind = (current?.kind && pointed) || brief.kind || KINDS[shown].value;
   const valueOf = (name) => brief[name] ?? "";
-  const canSend = current && (!current.required || current.fields.every((field) => valueOf(field.name).trim()));
+  const needed = current?.required ? current.fields.map((field) => field.name) : current?.needs ?? [];
+  const canSend = current && needed.every((name) => valueOf(name).trim());
+  const offered = templates.filter((template) => template.kind === brief.kind);
+  const suggested = brief.kind === "site" ? suggestTemplates(offered, [brief.name, brief.offer, brief.x_services].join(" "), brief.x_best) : [];
   const set = (name, value) => onChange({ ...brief, [name]: value });
   const drawer = Boolean(current?.options) && closedAt !== step && !asking;
   const setDrawer = (open) => setClosedAt(open ? null : step);
   const picked = current?.multi ? valueOf(current.fields[0].name).split(", ").filter(Boolean) : [];
 
   const focusInput = () => requestAnimationFrame(() => formRef.current?.querySelector("input, textarea")?.focus());
-  const goTo = (next) => {
-    setEditing(false);
-    setStep(next);
-    setReached((value) => Math.max(value, next));
-  };
-  // After the last fixed question, ask the AI once for follow-ups (free). If that fails, carry on without.
+  // Marks this question done and opens the first one that is not: after an edit that is
+  // where you were, or a new question the edit brought up.
   const advance = async (draft = brief) => {
-    if (editing) return goTo(REVIEW);
-    const next = step + 1;
-    // Websites and apps skip follow-ups: the AI plans the rest itself.
-    if (next === fixed.length && questions === null && draft.kind === "architecture") {
+    let next = { ...draft, x_seen: [...new Set([...(draft.x_seen ?? []), current.label])] };
+    if (current.label === "Business") next.x_best = undefined; // another business, other templates
+    // After the last fixed question, ask the AI once for follow-ups and templates (free). If that fails, carry on without.
+    if (next.kind !== "app" && !next.x_questions && fixedSteps(next).every((item) => next.x_seen.includes(item.label))) {
+      onChange(next);
       setAsking(true);
       try {
-        const { questions: more } = await studioCall("/studio/questions", { kind: draft.kind, brief: briefForServer(draft) });
-        setQuestions(more);
+        const about = next.kind === "site" ? templates.filter((item) => item.kind === "site").map(({ id, title, text }) => ({ id, about: `${title}. ${text}` })) : [];
+        const { questions, templates: best } = await studioCall("/studio/questions", { kind: next.kind, brief: briefForServer(next), templates: about }, { onWait: setWait });
+        next = { ...next, x_questions: questions, x_best: best };
       } catch {
-        setQuestions([]);
+        next = { ...next, x_questions: [] };
       } finally {
         setAsking(false);
       }
     }
-    goTo(next);
+    onChange(next);
+    setStep(nextStep(next));
   };
   const send = (event) => {
     event?.preventDefault();
@@ -190,18 +194,17 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
     if (current.fillOnly) return focusInput();
     advance(draft);
   };
-  const edit = (index) => {
-    setEditing(reached === REVIEW);
-    setStep(index);
-  };
   // A different kind asks different questions, so the flow restarts after the type.
   const pickKind = (kind) => {
     if (kind === brief.kind) return advance();
-    onChange({ ...brief, kind, x_template: "" });
-    setQuestions(null);
-    setEditing(false);
+    const draft = { ...brief, kind, x_template: "", x_questions: undefined, x_best: undefined, x_seen: [KIND_STEP.label] };
+    onChange(draft);
     setStep(1);
-    setReached(1);
+  };
+  const pickTemplate = (id) => {
+    const draft = { ...brief, x_template: id };
+    onChange(draft);
+    advance(draft);
   };
   const cost = ownKey ? "your AI key" : "1 credit";
 
@@ -214,7 +217,7 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
           <span className="sr-only">What are we building today?</span>
           <span aria-hidden="true" className="flex flex-wrap gap-x-[0.25em]">Let&apos;s build <TextFlip text={brief.kind ? `your ${kindLabel(brief.kind).toLowerCase()}` : "something new"} className="text-primary" /></span>
         </h1>
-        <p className="mt-3 text-xs text-secondary">{current ? `Question ${step + 1} of ${steps.length}${questions === null && step > 0 && brief.kind === "architecture" ? "+" : ""} · ${current.label}` : "Ready to plan"}</p>
+        <p className="mt-3 text-xs text-secondary">{!brief.kind ? "First question" : current ? `Question ${step + 1} of ${steps.length}${!brief.x_questions && step > 0 && brief.kind !== "app" ? "+" : ""} · ${current.label}` : "Ready to plan"}</p>
         <div className="mt-1.5 flex gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={REVIEW} aria-valuenow={Math.min(step, REVIEW)} aria-label="Questions answered">
           {steps.map((item, index) => (
             <span key={item.label} className="h-1 flex-1 overflow-hidden rounded-full bg-border">
@@ -230,7 +233,7 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
 
         {/* Only the thread scrolls; the question box stays in view. */}
         <MessageList ariaLabel="Brief conversation" className="relative min-h-0 flex-1 gap-4 overflow-y-auto rounded-none border-0 bg-transparent p-4 sm:p-5">
-          {steps.slice(0, Math.min(step, reached)).map((item, index) => (
+          {steps.slice(0, step).map((item, index) => (
             <div key={item.label} className="space-y-4">
               <Agent>
                 <p className="text-xs leading-5">{item.ask(brief)}</p>
@@ -240,12 +243,12 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
                 role="user"
                 author="You"
                 actions={
-                  <Button variant="ghost" size="xs" onClick={() => edit(index)} iconBefore={<Pencil size={12} aria-hidden="true" />} aria-label={`Edit ${item.label}`}>
+                  <Button variant="ghost" size="xs" disabled={asking} onClick={() => setStep(index)} iconBefore={<Pencil size={12} aria-hidden="true" />} aria-label={`Edit ${item.label}`}>
                     Edit
                   </Button>
                 }
               >
-                <p className={`line-clamp-4 whitespace-pre-line text-xs leading-5 ${answerOf(item, brief) ? "" : "italic opacity-70"}`}>{answerOf(item, brief) || "Skipped"}</p>
+                <p className={`line-clamp-4 whitespace-pre-line text-xs leading-5 ${answerOf(item, brief, templates) ? "" : "italic opacity-70"}`}>{answerOf(item, brief, templates) || "Skipped"}</p>
               </ChatMessage>
               </motion.div>
             </div>
@@ -254,13 +257,13 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
           <motion.div key={`${step}-${asking}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 200, damping: 24, delay: step ? 0.15 : 0 }} aria-live="polite">
             <Agent>
               {asking ? (
-                <p className="text-xs leading-5 motion-safe:animate-pulse">Reading your answers to see what else I should ask…</p>
+                <p className="text-xs leading-5 motion-safe:animate-pulse">{wait ? `The free AI is busy. Reading your answers in ${wait}s…` : `Reading your answers to see what else I should ask${brief.kind === "site" ? ", and which templates suit you" : ""}…`}</p>
               ) : current ? (
                 <TextGenerateEffect words={current.ask(brief)} filter={false} className="text-xs leading-5" />
               ) : (
                 <div className="space-y-3">
                   <TextGenerateEffect words={BUILD_COPY[brief.kind](brief.name)} filter={false} className="text-xs leading-5" />
-                  <Button size="sm" className="text-xs" onClick={() => onSubmit(briefForServer(brief, questions ?? []))} disabled={usedUp && !ownKey} iconBefore={<Wand2 size={14} aria-hidden="true" />}>
+                  <Button size="sm" className="text-xs" onClick={() => onSubmit(briefForServer(brief))} disabled={usedUp && !ownKey} iconBefore={<Wand2 size={14} aria-hidden="true" />}>
                     {usedUp && !ownKey ? "No credits left this month" : brief.kind === "architecture" ? `Design my system · ${cost}` : `Plan my ${kindLabel(brief.kind).toLowerCase()} · ${cost}`}
                   </Button>
                 </div>
@@ -307,7 +310,11 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
           </div>
         )}
 
-        {current && !current.kind && (
+        {current?.templates && !asking && (
+          <TemplatePicker templates={offered} suggested={suggested} name={brief.name} value={brief.x_template} onPick={pickTemplate} onOwn={() => pickTemplate(OWN)} />
+        )}
+
+        {current && !current.kind && !current.templates && (
           <form ref={formRef} onSubmit={send} noValidate className="relative shrink-0 border-t border-border p-3">
             <AnimatePresence>
               {drawer && (
@@ -353,7 +360,7 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
                     name: field.name,
                     label: field.label,
                     labelClassName: "sr-only",
-                    placeholder: current.options ? `Pick an option or type your own…` : field.placeholder || field.label,
+                    placeholder: current.options && !current.label.startsWith("Area") ? "Pick an option or type your own…" : field.placeholder || field.label,
                     value: valueOf(field.name),
                     onChange: (event) => set(field.name, event.target.value),
                     maxLength: field.max,
@@ -362,11 +369,11 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
                   return field.long ? (
                     <Textarea key={field.name} {...shared} className="px-3 py-1.5 text-xs leading-5" minRows={2} maxRows={5} required onKeyDown={(event) => event.key === "Enter" && !event.shiftKey && send(event)} />
                   ) : (
-                    <Input size="sm" key={field.name} {...shared} type={field.type} autoComplete={field.autoComplete} required={current.required} />
+                    <Input size="sm" key={field.name} {...shared} type={field.type} autoComplete={field.autoComplete} required={needed.includes(field.name)} />
                   );
                 })}
               </div>
-              {!current.required && (
+              {!needed.length && (
                 <Button type="button" size="sm" className="text-xs" variant="ghost" onClick={skip} disabled={asking} iconBefore={<SkipForward size={14} aria-hidden="true" />}>
                   <span className="hidden sm:inline">Skip</span>
                   <span className="sr-only sm:hidden">Skip</span>
@@ -376,7 +383,7 @@ export default function PromptHero({ brief, onChange, onSubmit, error, usedUp, o
             </div>
             <p className="mt-1.5 px-1 text-[11px] text-secondary">
               Enter to send{current.fields[0].long ? " · Shift+Enter for a new line" : ""}
-              {!current.required && " · optional"}
+              {!needed.length && " · optional"}
             </p>
           </form>
         )}

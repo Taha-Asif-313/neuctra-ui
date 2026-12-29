@@ -23,7 +23,7 @@ test("a large project lists its sections, then returns the ones asked for", () =
 });
 
 test("hosted MCP opens the key owner's projects and nobody else's", async () => {
-  const config = { production: false, authix: { appId: "app" }, sessionSecret: "x".repeat(40), clientOrigins: [], cookieSameSite: "lax", adminToken: "a".repeat(40), accountUrl: "" };
+  const config = { production: false, authix: { appId: "app" }, sessionSecret: "x".repeat(40), clientOrigins: [], cookieSameSite: "lax", adminToken: "a".repeat(40), accountUrl: "", studioTool: true };
   const server = createApp({ config, authix: fakeAuthix() }).listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
   const base = `http://localhost:${server.address().port}`;
@@ -59,6 +59,11 @@ test("hosted MCP opens the key owner's projects and nobody else's", async () => 
 
     const record = await open(ada.key, { link: ada.keyId });
     assert.equal(record.isError, true, "other records, such as API keys, never open");
+
+    const names = async () => (await request("/mcp", { jsonrpc: "2.0", id: 1, method: "tools/list" }, { authorization: `Bearer ${ada.key}`, accept: "application/json, text/event-stream" })).body.result.tools.map(({ name }) => name);
+    assert.ok((await names()).includes("open-neuctra-studio-project"));
+    config.studioTool = false;
+    assert.ok(!(await names()).includes("open-neuctra-studio-project"), "hidden unless the config turns it on");
   } finally {
     server.close();
   }

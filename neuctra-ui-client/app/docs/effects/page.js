@@ -129,7 +129,7 @@ export default function EffectsPage() {
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Set it up with the MCP</h2>
         <p className="text-sm leading-6 text-secondary">
-          Connect the <Link href="/docs/mcp" className="text-primary underline">Neuctra UI MCP</Link> as a local server, open
+          Connect the <Link href="/docs/mcp" className="text-primary underline">Neuctra UI MCP</Link>, open
           your project, and ask your assistant:
         </p>
         <CodeBlock language="text" code={`Set up this project with Neuctra UI.`} />
@@ -141,14 +141,14 @@ export default function EffectsPage() {
         <CodeBlock language="json" code={`{
   "action": "setup",
   "framework": "nextjs",
-  "setupMode": "cli",
+  "project": "existing",
   "effects": ["aceternity", "react-bits"],
   "mcpClient": "claude"
 }`} />
         <p className="text-sm leading-6 text-muted-foreground">
           Pass <code className="text-primary">&quot;effects&quot;: []</code> for Neuctra UI only. <code className="text-primary">mcpClient</code> can
-          be claude, cursor, vscode, codex (returns the config.toml snippet) or none. Setup changes files on your
-          computer, so it needs the local MCP server, not the hosted one.
+          be claude, cursor, vscode, codex (returns the config.toml snippet) or none. Your
+          assistant runs the commands and writes the files that setup returns.
         </p>
 
         <h3 className="pt-2 text-sm font-semibold text-primary">What it changes</h3>

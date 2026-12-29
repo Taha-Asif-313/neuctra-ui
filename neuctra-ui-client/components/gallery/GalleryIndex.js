@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Button, ToggleGroup } from "@neuctra/ui";
+import { Badge, Button } from "@neuctra/ui";
 import gallery from "@/lib/gallery/items";
 
 /** One picture per theme. The hidden one is lazy, so the browser never fetches it. */
@@ -18,6 +18,7 @@ function CardText({ item }) {
   return (
     <div className="flex items-start justify-between gap-4 pt-4">
       <div>
+        {item.tag && <Badge text={item.tag} variant="outline" className="mb-2" />}
         <h3 className="font-semibold text-foreground">
           <Link href={gallery.hrefOf(item)} prefetch={false} className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-primary">{item.title}</Link>
         </h3>
@@ -62,35 +63,13 @@ function TemplateCard({ item, eager }) {
   );
 }
 
-/** Starts as a plan and turns into the built screen on hover, focus or with the switch. */
-function LayoutCard({ item, built }) {
-  return (
-    <li className="group relative">
-      <div className={`${frame} relative aspect-[8/5]`}>
-        <Shot id={item.id} className="size-full object-cover object-top" />
-        <svg aria-hidden="true" viewBox="0 0 100 62" className={`absolute inset-0 size-full bg-card text-primary transition-[clip-path] duration-700 ease-in-out motion-reduce:transition-none ${built ? "[clip-path:inset(0_0_0_100%)]" : "[clip-path:inset(0)] group-focus-within:[clip-path:inset(0_0_0_100%)] group-hover:[clip-path:inset(0_0_0_100%)]"}`}>
-          {item.wire.map(([x, y, width, height, label], index) => (
-            <g key={index}>
-              <rect x={x + 0.6} y={y + 0.6} width={width - 1.2} height={height - 1.2} rx="1.2" fill="currentColor" fillOpacity={label ? 0.12 : 0.05} stroke="currentColor" strokeWidth=".35" strokeOpacity=".7" />
-              {label && <text x={x + width / 2} y={y + height / 2 + 1} textAnchor="middle" fontSize="2.7" className="fill-foreground">{label}</text>}
-            </g>
-          ))}
-        </svg>
-      </div>
-      <CardText item={item} />
-    </li>
-  );
-}
-
 const GRID = {
   blocks: "grid gap-x-6 gap-y-10 sm:grid-cols-2 2xl:grid-cols-3",
   templates: "grid gap-x-10 gap-y-14 lg:grid-cols-2",
-  layouts: "grid gap-x-6 gap-y-10 sm:grid-cols-2 2xl:grid-cols-3",
 };
 
 export default function GalleryIndex({ area }) {
   const [group, setGroup] = useState("All");
-  const [built, setBuilt] = useState("plan");
   const items = gallery.inArea(area);
   const groups = gallery.groupsOf(area);
 
@@ -105,7 +84,6 @@ export default function GalleryIndex({ area }) {
               </Button>
             ))}
           </div>
-          {area === "layouts" && <ToggleGroup size="sm" value={built} onChange={(value) => value && setBuilt(value)} options={[{ value: "plan", label: "Plans" }, { value: "built", label: "Built" }]} />}
         </div>
       )}
       <div className="space-y-16">
@@ -115,7 +93,7 @@ export default function GalleryIndex({ area }) {
             <ul className={GRID[area]}>
               {items.filter((item) => item.group === name).map((item, index) => {
                 if (area === "templates") return <TemplateCard key={item.id} item={item} eager={index === 0 && name === groups[0]} />;
-                return area === "layouts" ? <LayoutCard key={item.id} item={item} built={built === "built"} /> : <BlockCard key={item.id} item={item} />;
+                return <BlockCard key={item.id} item={item} />;
               })}
             </ul>
           </section>

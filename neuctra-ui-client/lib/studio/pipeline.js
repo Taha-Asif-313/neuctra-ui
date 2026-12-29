@@ -5,6 +5,8 @@
 
 import { api } from "@/lib/account-api";
 import { readAISettings } from "./ai-settings";
+import { lookFor, withHeader } from "./headers";
+import { fitsBrief, templateOf, withoutTooth } from "./templates";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const MAX_WAITS = 15; // ~15 minutes at most for one call
@@ -47,16 +49,6 @@ export function shortlist(sections, items, each = 6) {
   return [...picked];
 }
 
-// A price list cannot be filled truthfully when the user gave no prices.
-const SHOWS_PRICES = /<Price|\b(price|was|amount):\s*\d/;
-const GIVES_PRICES = /[$£€₹₨¥]|\b(rs|pkr|inr|usd|eur|gbp|aed|sar|prices?|pricing|costs?)\b/i;
-
-// These are made of facts only the owner has (products, routes, reviews, staff), so the AI would have to invent them. Still in the builder.
-const OWNER_FACTS = new Set(["shop-shell", "find-us-map", "quote-spotlight", "team-roster", "dentist-cards", "frank-notes"]);
-
-/** Whether a block can be filled truthfully from this brief. */
-const fitsBrief = (item, brief) => !OWNER_FACTS.has(item.id) && (!SHOWS_PRICES.test(item.code) || GIVES_PRICES.test(JSON.stringify(brief ?? {})));
-
 /** "When to use", plus what the block's photos show: they stay, so a bakery must not get a block of headphones. */
 export function describeBlock({ whenUse, code }) {
   const alts = [...code.matchAll(/\balt(?:=|: )"([^"]{4,})"/g)].map((match) => match[1].slice(0, 45));
@@ -75,7 +67,7 @@ const roomyKey = () => usingOwnKey() && readAISettings().provider !== "groq";
  */
 export async function matchBlocks(spec, ticket, jobs, library, { onWait } = {}) {
   const fresh = jobs.filter((job) => !job.change && !job.block).map((job) => job.id);
-  const usable = (library?.items ?? []).filter((item) => item.whenUse && (spec.kind === "app" ? item.screen : item.type === "section" && fitsBrief(item, spec.brief)));
+  const usable = (library?.items ?? []).filter((item) => item.whenUse && (spec.kind === "app" ? item.screen : item.type === "section" && fitsBrief(item, spec.brief))).map(withoutTooth);
   if (!fresh.length || !usable.length) return jobs;
   const blocks = roomyKey() ? usable : shortlist(spec.sections.filter((item) => fresh.includes(item.id)), usable);
   try {
@@ -186,24 +178,15 @@ export async function writeSections(spec, ticket, jobs, { onSection, onWait, onS
   return spec;
 }
 
-/** A template's blocks that this brief can fill, as the server's plan takes them. */
-function templateOf(starter, library, brief) {
-  const items = starter.items.map((id) => library.items.find((item) => item.id === id)).filter((item) => starter.kind === "app" || fitsBrief(item, brief));
-  const names = items.map((item) => (item.group !== "Navigation" || starter.kind === "app" ? item.screen?.label ?? item.title : item.id.includes("foot") ? "Footer" : "Header"));
-  const blocks = Object.fromEntries(items.map((item, i) => [["Header", "Footer"].includes(names[i]) ? names[i].toLowerCase() : item.id.toLowerCase(), item]));
-  const sections = items.map((item, i) => ({ id: item.id.toLowerCase(), name: names[i], goal: item.description, ...(starter.kind === "app" && { inNav: true, icon: item.screen?.icon }) }));
-  return { blocks, template: { style: starter.style, sections } };
-}
-
 /**
  * A brand-new project from the brief: the plan (1 credit), then each section.
  * With a starter its sections are the plan; `blocks` then says which block each one uses.
  */
-export async function planProject(kind, brief, { onWait, starter, library }) {
-  const { blocks = {}, template } = starter ? templateOf(starter, library, brief) : {};
+export async function planProject(kind, brief, { onWait, starter, library, goals }) {
+  const { blocks = {}, template } = starter ? templateOf(starter, library, brief, goals) : {};
   const { plan, ticket, credits } = await studioCall("/studio/plan", { kind, brief, template }, { onWait });
   const spec = { kind, format: "html", version: 1, title: plan.title || brief.name, summary: plan.summary, style: plan.style, design: plan.design, brief, sections: plan.sections.map((item) => ({ ...item, code: "", uses: { ui: [], icons: [] } })) };
-  return { spec, ticket, credits, blocks };
+  return { spec: kind === "site" ? withHeader(spec, starter?.header ?? lookFor(spec.title)) : spec, ticket, credits, blocks };
 }
 
 /** A chat edit: the AI picks the parts to change (1 credit), then each is rewritten. */

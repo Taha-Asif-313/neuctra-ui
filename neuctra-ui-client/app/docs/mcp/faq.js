@@ -1,9 +1,11 @@
+import { MCP_ADDRESS } from "@/lib/mcp";
+
 // Shared by page.js (visible FAQ) and layout.js (FAQPage schema) so they never drift.
 export const mcpFaq = [
   {
     question: "How do I connect Neuctra UI MCP to my AI coding assistant?",
     answer:
-      "Add https://mcp.ui.neuctra.com/mcp as a remote MCP server in your AI tool's MCP settings, or run it locally with npx -y @neuctra/ui-mcp. In Claude Code: claude mcp add --scope user neuctra-ui --transport http https://mcp.ui.neuctra.com/mcp.",
+      `Create a free API key in the dashboard, then add ${MCP_ADDRESS} as a remote MCP server in your AI tool, with the header Authorization: Bearer YOUR_API_KEY. The API keys page shows the ready command for Claude Code and Cursor.`,
   },
   {
     question: "What can the AI do once Neuctra UI MCP is connected?",
@@ -11,9 +13,9 @@ export const mcpFaq = [
       "It can set up a project with Neuctra UI and the Aceternity UI and React Bits effects layer, ask you about style and goals, plan complete pages with components, design rules, SEO and per-section effects, look up exact component props, and validate the code it writes. The server has 9 tools, including open-neuctra-ui-link, neuctra-ui-setup, neuctra-ui-design-plan, neuctra-ui-design, get-neuctra-ui-component and validate-ui-code.",
   },
   {
-    question: "Do I need the local MCP server or the hosted one?",
+    question: "Do I need to install anything to use the MCP?",
     answer:
-      "Use the local server (npx -y @neuctra/ui-mcp) when you want the assistant to set up your project, because setup installs packages and edits files on your computer. Every other tool works the same on the hosted server at https://mcp.ui.neuctra.com/mcp.",
+      "No. The MCP is hosted, so there is no package to install or update. It cannot see or change your files: for project setup it returns the exact commands and files, and your assistant applies them. The older @neuctra/ui-mcp package gets no more updates.",
   },
   {
     question: "Why does the assistant ask me questions before building a page?",

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Button, CopyButton, IconButton, Popover } from "@neuctra/ui";
+import { Button, CopyButton, Popover } from "@neuctra/ui";
 import { Plug } from "lucide-react";
 import { SITE_URL } from "@/lib/seo/site";
 
@@ -24,15 +24,6 @@ export default function ConnectButton({ id }) {
   return (
     <Popover align="end" trigger={<Button size="sm" icon={<Plug size={15} aria-hidden="true" />}>Connect to AI</Button>}>
       <LinkPanel link={`${SITE_URL}/connect/${id}.md`} text="Paste it into Claude, Cursor or another assistant. It always opens the latest version." setup="/docs/mcp-http" setupLabel="Set up the MCP server" />
-    </Popover>
-  );
-}
-
-/** The same for a saved Studio project. Private: it opens only through the hosted MCP with the owner's API key. */
-export function ConnectProject({ item }) {
-  return (
-    <Popover align="end" trigger={<IconButton size="sm" variant="ghost" aria-label={`Connect ${item.name} to AI`} title="Connect to AI" icon={<Plug size={14} aria-hidden="true" />} />}>
-      <LinkPanel link={`${SITE_URL}/studio#${item.id}`} text="It opens your last saved version. The project stays private: your AI needs the MCP connected with your API key." setup="/dashboard/keys" setupLabel="Connect with an API key" />
     </Popover>
   );
 }

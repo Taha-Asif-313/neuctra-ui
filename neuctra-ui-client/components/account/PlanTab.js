@@ -5,7 +5,7 @@ import Panel from "@/components/dashboard/Panel";
 import ProgressLine from "@/components/dashboard/ProgressLine";
 import UsageCharts from "@/components/dashboard/UsageCharts";
 import { Spotlight } from "@/components/ui/spotlight";
-import { hasStudio, MAX_KEYS, MAX_SITES } from "@/lib/limits";
+import { MAX_KEYS } from "@/lib/limits";
 import { monthProgress } from "@/lib/usage";
 
 const OWNER = { name: "Owner", price: "", period: "", summary: "Everything unlocked, with no monthly limits." };
@@ -13,7 +13,7 @@ const OWNER = { name: "Owner", price: "", period: "", summary: "Everything unloc
 // A badge on a card already filled with the brand colour.
 const INVERTED = "bg-primary-foreground text-primary";
 
-export default function PlanTab({ account, credits, keys, sites, history }) {
+export default function PlanTab({ account, keys, history }) {
   const { user, plan, usage } = account;
   const current = plan.id === "owner" ? OWNER : PLANS.find((item) => item.id === plan.id) || PLANS[0];
   const month = monthProgress();
@@ -34,8 +34,6 @@ export default function PlanTab({ account, credits, keys, sites, history }) {
         </div>
         <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
           <ProgressLine inverted label="MCP tool calls" used={usage.used} limit={usage.limit} />
-          <ProgressLine inverted label="Studio credits" used={credits.used} limit={credits.limit} />
-          {hasStudio(plan) && <ProgressLine inverted label="Projects" used={sites?.length || 0} limit={MAX_SITES} />}
           <ProgressLine inverted label="API keys" used={keys?.length || 0} limit={MAX_KEYS} />
           <div className="sm:col-span-2">
             <ProgressLine inverted label="This month" used={month.day} limit={month.days} value={`Resets in ${month.left} day${month.left === 1 ? "" : "s"}`} />
@@ -43,7 +41,7 @@ export default function PlanTab({ account, credits, keys, sites, history }) {
         </div>
       </section>
 
-      <UsageCharts history={history} studio={hasStudio(plan)} initial="months" />
+      <UsageCharts history={history} initial="months" />
 
       <Panel aria-labelledby="profile-heading">
         <h2 id="profile-heading" className="text-sm font-semibold">Account</h2>

@@ -2,8 +2,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import AgentShowcase from "@/components/home/AgentShowcase";
 import ConnectedSections from "@/components/home/ConnectedSections";
-import StudioShowcase from "@/components/home/StudioShowcase";
-import VisualBuilder from "@/components/home/VisualBuilder";
 import Capabilities from "@/components/home/Capabilities";
 import FinalCta from "@/components/home/FinalCta";
 import HomeFaq from "@/components/home/HomeFaq";
@@ -50,7 +48,7 @@ const FAQS = [
     question:
       "Does Neuctra UI include complete dashboard or authentication templates?",
     answer:
-      "Yes. The Templates, Blocks and Layouts galleries hold complete websites, page sections, dashboards and sign-in screens with copyable code. They run on sample data: your app supplies the real data, validation, authentication and business logic.",
+      "Yes. The Templates and Blocks galleries hold complete websites, page sections, dashboards and sign-in screens with copyable code. They run on sample data: your app supplies the real data, validation, authentication and business logic.",
   },
   {
     question: "Which React frameworks can the Neuctra UI CLI set up?",
@@ -92,8 +90,6 @@ export default function LandingPage() {
         <HomeHero facts={FACTS} />
         <WorksWith />
         <WhatIsNeuctra componentCount={FACTS.components} />
-        <StudioShowcase />
-        <VisualBuilder />
         <UntangleCompare />
         <LiveShowcase />
         <SceneScroll />

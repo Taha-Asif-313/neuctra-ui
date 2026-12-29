@@ -8,11 +8,11 @@ The Neuctra UI backend: accounts through Neuctra Authix, API keys, plans, and th
 - **Plans** live in the Authix user's `packageInfo` (`{ plan: "pro", expiresAt? }`). Only a secret key can write it, so users can never give themselves Pro. Limits are in [src/plans.js](src/plans.js).
 - **API keys** are stored hashed (SHA-256) in each user's Authix user data, category `api_keys`. The full key is shown once. Up to 5 per user.
 - **Usage**: each MCP `tools/call` counts against the plan's monthly limit (category `usage`). `initialize` and `tools/list` are free.
-- **Hosted MCP** at `POST /mcp` with `Authorization: Bearer nui_live_...`. Free keys get the free sections; Pro and Team keys also get the code of Pro sections (`neuctra-ui-design` with `sections`). `open-neuctra-studio-project` opens the key owner's own saved Studio projects, read only.
+- **MCP** (tools and data in [mcp/](mcp/README.md)) at `POST /mcp` with `Authorization: Bearer nui_live_...`. Free keys get the free sections; Pro and Team keys also get the code of Pro sections (`neuctra-ui-design` with `sections`). Studio is hidden: its page and saved projects still work, but `open-neuctra-studio-project` is off unless the config has `studioTool: true`.
 
 ## Pro sections stay private
 
-Pro section sources live in `sections-pro/<id>/` (same format as `neuctra-ui-mcp/sections/`). `npm run sync-sections` in `neuctra-ui-mcp` lists them in the public `data/sections.json` **without code** and writes their code to `data/sections-pro.json` here.
+Pro section sources live in `sections-pro/<id>/` (same format as `mcp/sections/`). `npm run sync-sections` lists them in the public `mcp/data/sections.json` **without code** and writes their code to `data/sections-pro.json` here.
 
 Both `sections-pro/` and `data/sections-pro.json` are git-ignored in the public `neuctra-ui` repository. Keep them in a private repository. Without `data/sections-pro.json` the server still runs, and Pro sections stay locked.
 
@@ -22,7 +22,8 @@ Both `sections-pro/` and `data/sections-pro.json` are git-ignored in the public 
 cp .env.example .env   # fill in your Authix app id, secret key and a SESSION_SECRET
 npm install
 npm run dev            # http://localhost:4000
-npm test               # end-to-end tests against an in-memory Authix stand-in
+npm test               # end-to-end tests against an in-memory Authix stand-in, then the MCP checks
+npm run sync           # refresh the MCP data after changing components, sections or the catalogue
 ```
 
 In the Authix dashboard, leave the app's **allowed origins empty**: this server calls Authix without an Origin header, and serverless hosts have no fixed IP to allow.
@@ -31,7 +32,7 @@ The site (`neuctra-ui-client`) needs `NEXT_PUBLIC_NEUCTRA_API_URL=http://localho
 
 ## Deploy to Vercel
 
-1. New project, root directory `neuctra-ui-server`, Framework Preset **Express**. The MCP comes from npm (`@neuctra/ui-mcp`), so nothing outside this folder is needed.
+1. New project, root directory `neuctra-ui-server`, Framework Preset **Express**. The MCP is in `mcp/`, so nothing outside this folder is needed.
 2. Set the variables from `.env.example`, with `NODE_ENV=production`.
 3. Put the API on a subdomain of the site, such as `server.ui.neuctra.com`, so the session cookie works with `COOKIE_SAMESITE=lax`. On a different domain use `COOKIE_SAMESITE=none` (HTTPS only).
 4. Vercel uses `src/app.js` as the entry: its default export is the request handler.

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, Coffee, LineChart, Palette, Sparkles } from "lucide-react";
 import { useMotionPreference } from "@/components/patterns/MotionPreference";
 
-// Each scene is one prompt and the site that "Studio" builds from it.
+// Each scene is one prompt and the site an AI tool builds from it.
 const SCENES = [
   {
     kind: "Coffee", icon: Coffee, brand: "Brew & Bloom",
@@ -64,15 +64,15 @@ export default function BuildShowcase({ name = "", celebrate = false }) {
     `transition-all duration-500 ease-out motion-reduce:transition-none ${show(index) ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-[0.97] opacity-0"}`;
 
   return (
-    <aside aria-label="Neuctra Studio preview" className="relative m-4 ml-0 hidden flex-col overflow-hidden rounded-[2rem] border border-border bg-background p-8 lg:flex xl:p-10">
+    <aside aria-label="Example of an AI tool building with Neuctra UI" className="relative m-4 ml-0 hidden flex-col overflow-hidden rounded-[2rem] border border-border bg-background p-8 lg:flex xl:p-10">
 
       <div className="relative flex items-start justify-between gap-6">
         <div>
           <p className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/70 px-2.5 py-1 text-xs font-medium text-secondary backdrop-blur">
-            <Sparkles size={12} className="text-primary" aria-hidden="true" /> Neuctra Studio
+            <Sparkles size={12} className="text-primary" aria-hidden="true" /> Neuctra UI in your AI tool
           </p>
           <h2 className="mt-3 max-w-md text-2xl font-semibold leading-tight tracking-tight xl:text-3xl">
-            Describe a site. Watch it build itself.
+            Describe a site. Your AI builds it with Neuctra.
           </h2>
           <p className="mt-2 text-sm text-secondary">
             {first ? <>Building for <span className="font-medium text-foreground">{first}</span>. Try another name.</> : "Every block is a real Neuctra UI component."}

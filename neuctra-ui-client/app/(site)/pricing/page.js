@@ -11,7 +11,7 @@ export default function PricingPage() {
           <p className="text-sm font-medium uppercase tracking-wider text-primary">Pricing</p>
           <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">Free to build with. Pro when your AI needs more.</h1>
           <p className="mt-6 text-base leading-7 text-secondary sm:text-lg">
-            The component library, CLI and local MCP stay free and open source. Pro adds premium sections your assistant can drop in, already connected to working login and billing.
+            The component library and CLI stay free and open source, and a free key connects the MCP. Pro adds premium sections your assistant can drop in, already connected to working login and billing.
           </p>
         </header>
 

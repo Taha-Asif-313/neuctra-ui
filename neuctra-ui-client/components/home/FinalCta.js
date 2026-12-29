@@ -32,7 +32,7 @@ export default function FinalCta() {
         </div>
 
         <p className="mt-6 font-mono text-xs text-muted-foreground">
-          MCP: <Link href="/docs/mcp" className="text-primary underline-offset-4 hover:underline">npx -y @neuctra/ui-mcp</Link>
+          MCP: <Link href="/docs/mcp-http" className="text-primary underline-offset-4 hover:underline">connect your AI tool with a free API key</Link>
         </p>
       </div>
     </section>

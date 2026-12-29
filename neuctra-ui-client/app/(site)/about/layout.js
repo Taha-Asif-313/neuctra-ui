@@ -5,7 +5,7 @@ import { breadcrumbSchema } from "@/lib/seo/schemas/breadcrumbSchema";
 export const metadata = buildMetadata({
   title: "About Neuctra UI - Components, CLI, and AI Assistant",
   description:
-    "Learn about the Neuctra UI toolkit: its React component library, project setup CLI, and local or hosted MCP integrations for AI coding assistants.",
+    "Learn about the Neuctra UI toolkit: its React component library, project setup CLI, and hosted MCP for AI coding assistants.",
   path: "/about",
 });
 

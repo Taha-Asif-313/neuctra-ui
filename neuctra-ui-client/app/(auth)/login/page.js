@@ -37,7 +37,7 @@ export default function LoginPage() {
     <AuthScreen
       mode="login"
       title="Welcome back"
-      subtitle="Sign in to manage your API keys, plan and Studio sites."
+      subtitle="Sign in to manage your API keys and plan."
       celebrate={done}
     >
       <SocialButtons />

@@ -78,6 +78,24 @@
     "whenUse": "A product about night, sleep, weather, sound or travel that wants a live drawn background visitors can play with. Needs no photos."
   },
   {
+    "id": "wipe-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A service with a clear before and after: cleaning, painting, restoring, car care. Needs one good photo of the finished result."
+  },
+  {
+    "id": "give-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A charity or community project where giving is the main action and an amount can be turned into something countable."
+  },
+  {
+    "id": "press-hero",
+    "type": "block",
+    "category": "Hero",
+    "whenUse": "A trade that fixes or sells things found in one place: repairs, electricians, interiors, fittings. Needs one wide photo and a close-up for each spot."
+  },
+  {
     "id": "nav-mega-menu",
     "type": "block",
     "category": "Navigation",
@@ -408,6 +426,42 @@
     "whenUse": "Show one large product screen or run on a software page as it scrolls into view."
   },
   {
+    "id": "floor-picker",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Homes, offices or rooms are sold by floor and visitors compare size, price and what is still free."
+  },
+  {
+    "id": "day-puller",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "A place is best explained by what happens there through the day: hotels, retreats, schools, care homes. Needs five or six photos."
+  },
+  {
+    "id": "plot-planner",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Visitors plan a space from parts with a price each: gardens, landscaping, playgrounds, event floors."
+  },
+  {
+    "id": "source-answers",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "An AI, search or research product that must show where its answers come from: legal, finance, support, documents."
+  },
+  {
+    "id": "live-invoice",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "Software that turns a form into a finished document: invoices, quotes, contracts, receipts."
+  },
+  {
+    "id": "idea-votes",
+    "type": "block",
+    "category": "Features",
+    "whenUse": "A product with a public roadmap, feature requests or a community that decides what comes next."
+  },
+  {
     "id": "photo-steps",
     "type": "block",
     "category": "Process",
@@ -474,6 +528,18 @@
     "whenUse": "Show that you make something messy simple. A story moment, not a list of steps."
   },
   {
+    "id": "week-countdown",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "Preparation has many small steps with a deadline: moving, weddings, travel, exams, launches. Needs a photo for each step."
+  },
+  {
+    "id": "flow-test",
+    "type": "block",
+    "category": "Process",
+    "whenUse": "An automation, workflow or rules product where a condition sends things two ways."
+  },
+  {
     "id": "pricing-plans",
     "type": "block",
     "category": "Pricing",
@@ -516,6 +582,30 @@
     "whenUse": "Project work priced by the parts chosen, with a time estimate: studios, agencies, builders."
   },
   {
+    "id": "monthly-cost",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "A large price is paid over years: homes, cars, solar panels, machines. Shows own money, loan and interest."
+  },
+  {
+    "id": "visit-price",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "A home service is priced by size, frequency and extras: cleaning, painting, pest control, window washing."
+  },
+  {
+    "id": "made-to-measure",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "A product is made in custom sizes: windows, doors, shelves, curtains, signs. The drawing follows the measurements."
+  },
+  {
+    "id": "van-loader",
+    "type": "block",
+    "category": "Pricing",
+    "whenUse": "The price depends on a list of things: moving, storage, delivery, rubbish removal. Needs a small photo of each thing."
+  },
+  {
     "id": "quote-spotlight",
     "type": "block",
     "category": "Proof",
@@ -556,6 +646,18 @@
     "type": "block",
     "category": "Proof",
     "whenUse": "One sentence about your mission or belief should be read slowly, without photos. With photos use photo-sentence."
+  },
+  {
+    "id": "money-split",
+    "type": "block",
+    "category": "Proof",
+    "whenUse": "Trust depends on showing how money is spent: charities, cooperatives, fair trade, transparent pricing."
+  },
+  {
+    "id": "person-match",
+    "type": "block",
+    "category": "Proof",
+    "whenUse": "Visitors choose between people with different skills: therapists, coaches, tutors, lawyers, advisers. Needs a portrait of each."
   },
   {
     "id": "faq-search",
@@ -678,6 +780,12 @@
     "whenUse": "Close a page that opens with aurora-waves-hero, so the start and end match."
   },
   {
+    "id": "class-week",
+    "type": "block",
+    "category": "Questions and contact",
+    "whenUse": "A fixed weekly timetable with limited places: gyms, yoga, dance, language schools, workshops."
+  },
+  {
     "id": "product-grid",
     "type": "block",
     "category": "Shop and account",
@@ -754,6 +862,18 @@
     "type": "block",
     "category": "Shop and account",
     "whenUse": "A shop buys back old phones or devices and shows the price by condition."
+  },
+  {
+    "id": "seat-picker",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "People choose exact seats: coaches, trains, cinemas, theatres, small venues."
+  },
+  {
+    "id": "ticket-counter",
+    "type": "block",
+    "category": "Shop and account",
+    "whenUse": "An event sells a few kinds of ticket and people buy more than one: conferences, festivals, museums, tours."
   },
   {
     "id": "restaurant",
@@ -1138,119 +1258,5 @@
     "type": "template",
     "category": "Mobile apps",
     "whenUse": "A phone app for messages: friends, families, teams or customer support. Has threads, voice notes, video calls and shared photos."
-  },
-  {
-    "id": "dashboard-sidebar",
-    "type": "layout",
-    "category": "Dashboards",
-    "whenUse": "Start a general admin screen that has many sections to navigate and needs numbers, a chart and a queue."
-  },
-  {
-    "id": "dashboard-bento",
-    "type": "layout",
-    "category": "Dashboards",
-    "whenUse": "An overview screen where one number matters most and the rest are smaller tiles."
-  },
-  {
-    "id": "dashboard-table",
-    "type": "layout",
-    "category": "Dashboards",
-    "whenUse": "People work through many records and need filters and bulk actions: invoices, orders, users."
-  },
-  {
-    "id": "dashboard-focus",
-    "type": "layout",
-    "category": "Dashboards",
-    "whenUse": "One number over time is the whole point: balance, revenue, weight, savings."
-  },
-  {
-    "id": "app-kanban",
-    "type": "layout",
-    "category": "Apps",
-    "whenUse": "Work moves through stages: tasks, deals, hiring, orders."
-  },
-  {
-    "id": "app-inbox",
-    "type": "layout",
-    "category": "Apps",
-    "whenUse": "People read and answer items one by one: email, support tickets, requests."
-  },
-  {
-    "id": "app-chat",
-    "type": "layout",
-    "category": "Apps",
-    "whenUse": "An AI assistant or chat product with a history of conversations."
-  },
-  {
-    "id": "app-calendar",
-    "type": "layout",
-    "category": "Apps",
-    "whenUse": "People plan by day and hour: bookings, meetings, shifts, classes."
-  },
-  {
-    "id": "app-settings",
-    "type": "layout",
-    "category": "Apps",
-    "whenUse": "Account, profile or product settings split into several sections."
-  },
-  {
-    "id": "app-mobile",
-    "type": "layout",
-    "category": "Apps",
-    "whenUse": "A phone app screen with a tab bar and one column."
-  },
-  {
-    "id": "website-docs",
-    "type": "layout",
-    "category": "Website pages",
-    "whenUse": "Product documentation, guides, an API reference or a help centre."
-  },
-  {
-    "id": "website-article",
-    "type": "layout",
-    "category": "Website pages",
-    "whenUse": "One long article, essay or case study with side notes."
-  },
-  {
-    "id": "website-magazine",
-    "type": "layout",
-    "category": "Website pages",
-    "whenUse": "The front page of a blog, magazine or news site with many stories of different importance."
-  },
-  {
-    "id": "website-auth",
-    "type": "layout",
-    "category": "Website pages",
-    "whenUse": "A sign-up or sign-in page with brand space beside the form."
-  },
-  {
-    "id": "section-bento",
-    "type": "layout",
-    "category": "Sections",
-    "whenUse": "Lay out a few items of different importance in one section, with one leading. A bare layout: bring your own content."
-  },
-  {
-    "id": "section-sticky-split",
-    "type": "layout",
-    "category": "Sections",
-    "whenUse": "A long list needs its heading or summary to stay in view. A bare layout: bring your own content."
-  },
-  {
-    "id": "section-zigzag",
-    "type": "layout",
-    "category": "Sections",
-    "whenUse": "A few features each have some text and a picture. A bare layout: bring your own content."
-  },
-  {
-    "id": "section-masonry",
-    "type": "layout",
-    "category": "Sections",
-    "whenUse": "Items have different heights and their order does not matter: photos, quotes, notes. A bare layout: bring your own content."
-  },
-  {
-    "id": "section-edge-rail",
-    "type": "layout",
-    "category": "Sections",
-    "whenUse": "More cards than fit in one row should scroll sideways: products, articles, projects. A bare layout: bring your own content."
   }
 ]

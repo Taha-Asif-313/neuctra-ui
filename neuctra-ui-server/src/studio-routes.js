@@ -1,6 +1,6 @@
 import { KINDS, SITES, briefFacts, kindOf, normalizeAny, normalizeAnyBrief } from "./studio.js";
 import { readUserAI } from "./ai-client.js";
-import { HTML_KINDS, cleanSection, fillMessages, issueTicket, matchMessages, normalizeBlocks, normalizeFill, normalizeHtmlSpec, normalizeMatch, normalizePlan, normalizeQuestions, normalizeRoute, normalizeWords, templatePlan, parseJson, planMessages, questionMessages, routeMessages, sectionMessages, ticketAllows } from "./studio-html.js";
+import { HTML_KINDS, cleanSection, fillMessages, issueTicket, matchMessages, normalizeBlocks, normalizeFill, normalizeHtmlSpec, normalizeMatch, normalizePlan, normalizeQuestions, normalizeRoute, normalizeTemplates, normalizeWords, templatePlan, parseJson, planMessages, questionMessages, routeMessages, sectionMessages, ticketAllows } from "./studio-html.js";
 import { USAGE } from "./accounts.js";
 import { withinLimit } from "./plans.js";
 
@@ -77,7 +77,8 @@ export function registerStudioRoutes(app, { authix, accounts, ai, route, fail, s
     const kind = req.body?.kind;
     if (!KINDS.includes(kind)) return fail(res, 400, "Unknown project type.");
     const brief = normalizeAnyBrief(req.body?.brief, kind);
-    res.json(normalizeQuestions(await askJson(questionMessages(kind, briefFacts(brief)), req, 900)));
+    const templates = normalizeTemplates(req.body?.templates);
+    res.json(normalizeQuestions(await askJson(questionMessages(kind, briefFacts(brief), templates), req, 900), templates));
   }));
 
   app.post("/studio/plan", signedIn, studioUser, withCredits, route(async (req, res) => {

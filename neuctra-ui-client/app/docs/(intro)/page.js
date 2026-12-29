@@ -1,4 +1,5 @@
 import CodeBlock from "@/components/CodeBlock";
+import { MCP_JSON } from "@/lib/mcp";
 import { Rocket, Palette, Component, Terminal, ArrowRight, Lightbulb, Bot, Globe } from "lucide-react";
 import Link from "next/link";
 
@@ -16,7 +17,7 @@ const IntroductionDocPage = () => {
             Neuctra UI is a developer toolkit built around a React component
             library, setup CLI, and AI assistant integrations. Use its
             components in React apps, and connect compatible coding assistants
-            to structured UI knowledge through local or hosted MCP servers.
+            to structured UI knowledge through the hosted MCP server.
           </p>
         </section>
 
@@ -41,11 +42,11 @@ const IntroductionDocPage = () => {
 
         <section className="space-y-4 rounded-2xl border border-primary/20 bg-primary/[0.04] p-6">
           <div className="flex items-center gap-2"><Bot className="text-primary" size={19}/><h2 className="text-2xl font-semibold text-foreground">Meet the Neuctra UI Assistant</h2></div>
-          <p className="text-secondary leading-7">Give your AI coding tool access to component discovery, verified props and examples, theme tokens, design rules, page planning, and SEO guidance. Choose a local stdio server or a hosted HTTP connection to fit your MCP client.</p>
-          <CodeBlock language="json" code={`{\n  "mcpServers": {\n    "neuctra-ui": {\n      "command": "npx",\n      "args": ["-y", "@neuctra/ui-mcp"]\n    }\n  }`} />
+          <p className="text-secondary leading-7">Give your AI coding tool access to component discovery, verified props and examples, theme tokens, design rules, page planning, and SEO guidance. It is hosted: add one address and a free API key to your AI tool.</p>
+          <CodeBlock language="json" code={MCP_JSON} />
           <div className="flex flex-wrap gap-4 text-sm">
             <Link href="/docs/ai-assistant" className="inline-flex items-center gap-2 text-primary">AI assistant overview <ArrowRight size={15}/></Link>
-            <Link href="/docs/mcp-http" className="inline-flex items-center gap-2 text-primary"><Globe size={15}/>Remote MCP guide</Link>
+            <Link href="/docs/mcp-http" className="inline-flex items-center gap-2 text-primary"><Globe size={15}/>Connect the MCP</Link>
           </div>
         </section>
 

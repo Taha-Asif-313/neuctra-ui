@@ -137,7 +137,7 @@ export const normalizeAny = (spec) => {
   return { ...html, brief: normalizeAnyBrief(spec.brief ?? {}, html.kind) };
 };
 // Extra answers from the intake (fixed option questions and the AI's follow-ups), as question/answer pairs.
-export const normalizeExtras = (raw) => list(raw, 16, (item) => str(item?.q, 160) && str(item?.a, 400) && { q: str(item.q, 160), a: str(item.a, 400) });
+export const normalizeExtras = (raw) => list(raw, 16, (item) => str(item?.q, 160) && str(item?.a, 800) && { q: str(item.q, 160), a: str(item.a, 800) });
 export const normalizeAnyBrief = (raw, kind) => ({ ...KIND[kind].brief(raw), extras: normalizeExtras(raw?.extras) });
 
 /** The brief as lines of facts for a prompt; extras become "question: answer". */

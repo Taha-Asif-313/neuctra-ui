@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Bot, Boxes, Terminal, Globe, ArrowRight } from "lucide-react";
+import { Bot, Boxes, Globe, Wrench, ArrowRight } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
+import { MCP_JSON } from "@/lib/mcp";
 
 const options = [
-  { icon: Terminal, title: "Local MCP server", href: "/docs/mcp", text: "Run @neuctra/ui-mcp on your computer over stdio. Your MCP client starts the process when needed." },
-  { icon: Globe, title: "Hosted HTTP server", href: "/docs/mcp-http", text: "Connect to the hosted endpoint, or deploy the stateless HTTP server as a Cloudflare Worker." },
+  { icon: Globe, title: "Connect the MCP", href: "/docs/mcp-http", text: "One hosted address and a free API key. Nothing to install or update." },
+  { icon: Wrench, title: "MCP tools", href: "/docs/mcp", text: "What each tool does, the questions it asks and how to keep its answers short." },
   { icon: Boxes, title: "Neuctra UI CLI", href: "/docs/cli", text: "Prepare a supported React project with the library, theme CSS, context, and provider integration." },
 ];
 
@@ -27,16 +28,9 @@ export default function AiAssistantPage() {
       <p className="text-sm leading-6 text-muted-foreground">The assistant uses these references to inform its work. It still edits files through the coding environment and model provided by your chosen AI client. MCP works alongside a project; it does not require the project to be React, although the component registry itself describes the React library.</p>
     </section>
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Start with a local connection</h2>
-      <p className="text-sm text-secondary">For an MCP client that supports local stdio servers, add this entry to its MCP configuration:</p>
-      <CodeBlock language="json" code={`{
-  "mcpServers": {
-    "neuctra-ui": {
-      "command": "npx",
-      "args": ["-y", "@neuctra/ui-mcp"]
-    }
-  }
-}`} />
+      <h2 className="text-xl font-semibold">Connect in one step</h2>
+      <p className="text-sm text-secondary">Add this to your AI tool&apos;s MCP settings, with an API key from your dashboard:</p>
+      <CodeBlock language="json" code={MCP_JSON} />
     </section>
   </div>;
 }

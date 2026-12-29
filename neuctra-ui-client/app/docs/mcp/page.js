@@ -16,8 +16,8 @@ import {
 import { Container, Text } from "@neuctra/ui";
 import ComponentFaq from "@/components/ComponentFaq";
 import { mcpFaq } from "./faq";
+import { MCP_ADDRESS, MCP_CLAUDE, MCP_JSON } from "@/lib/mcp";
 
-const REMOTE_MCP_URL = "https://mcp.ui.neuctra.com/mcp";
 
 
 const McpDocPage = () => {
@@ -58,7 +58,7 @@ const McpDocPage = () => {
         <DocSection
           icon={Globe}
           title="Connect Neuctra UI MCP"
-          description="The easiest way to use Neuctra UI with an AI coding assistant is through the hosted remote MCP server."
+          description="The easiest way to use Neuctra UI with an AI coding assistant is through the hosted MCP server."
         >
           <div className="border border-primary/30 rounded-xl p-5 bg-primary/5 space-y-5">
             <div>
@@ -69,20 +69,20 @@ const McpDocPage = () => {
                 />
 
                 <h3 className="text-base font-semibold text-foreground">
-                  Remote MCP - Recommended
+                  One address, one free API key
                 </h3>
               </div>
 
               <p className="text-secondary text-sm leading-6">
-                If your AI tool supports remote MCP servers or MCP
-                connectors, use the URL below. No package installation
-                is required.
+                Create a key on the{" "}
+                <a className="text-primary underline" href="/dashboard/keys">API keys page</a>, then add
+                the address with your key to your AI tool. There is nothing to install.
               </p>
             </div>
 
             <CodeBlock
               language="text"
-              code={REMOTE_MCP_URL}
+              code={MCP_ADDRESS}
             />
 
             <p className="text-secondary text-sm leading-6">
@@ -194,7 +194,7 @@ AI generates Neuctra UI code`}
 
           <InfoRow
             title="Remote MCP URL"
-            value={REMOTE_MCP_URL}
+            value={MCP_ADDRESS}
           />
 
           <p className="text-foreground text-sm leading-6">
@@ -211,7 +211,6 @@ AI generates Neuctra UI code`}
               <li>Install Node.js packages for the MCP server.</li>
               <li>Run the MCP server manually.</li>
               <li>Clone the Neuctra UI MCP repository.</li>
-              <li>Maintain a local MCP process.</li>
             </ul>
           </div>
         </DocSection>
@@ -226,13 +225,12 @@ AI generates Neuctra UI code`}
           description="Connect Claude Code to the hosted Neuctra UI MCP server."
         >
           <p className="text-foreground text-sm leading-6">
-            If your Claude Code version supports remote MCP servers, add the
-            Neuctra UI MCP endpoint as a remote server.
+            Run this once, with your own API key.
           </p>
 
           <CodeBlock
             language="bash"
-            code={`claude mcp add --scope user neuctra-ui --transport http ${REMOTE_MCP_URL}`}
+            code={MCP_CLAUDE}
           />
 
           <p className="text-secondary text-sm leading-6">
@@ -241,44 +239,7 @@ AI generates Neuctra UI code`}
             option makes the MCP server available across your projects for
             your user account.
           </p>
-
-          <div className="border border-border rounded-lg p-4 bg-background/40">
-            <p className="text-sm text-secondary leading-6">
-              <span className="text-foreground font-semibold">
-                Prefer local MCP?
-              </span>{" "}
-              You can also run the Neuctra UI MCP package locally. See{" "}
-              <a className="text-primary underline" href="#local-mcp">Local MCP</a> below.
-            </p>
-          </div>
         </DocSection>
-
-        <div id="local-mcp" className="scroll-mt-24">
-        <DocSection
-          icon={Terminal}
-          title="Run a Local AI Assistant Connection"
-          description="The local package starts an MCP server on your machine using stdio. Add it to an MCP-compatible coding assistant to make Neuctra UI knowledge available while it works in your project."
-        >
-          <p className="text-foreground text-sm leading-6">
-            From your assistant&apos;s MCP settings, add a local server entry. The assistant launches the process with Node and communicates over standard input and output.
-          </p>
-          <CodeBlock language="json" code={`{
-  "mcpServers": {
-    "neuctra-ui": {
-      "command": "npx",
-      "args": ["-y", "@neuctra/ui-mcp"]
-    }
-  }
-}`} />
-          <p className="text-secondary text-sm leading-6">
-            This runs the Neuctra MCP server locally. The AI assistant itself may run locally or as a hosted product depending on the client you choose; MCP does not require Neuctra UI components to be installed in the assistant.
-          </p>
-          <CodeBlock language="bash" code={`npx -y @neuctra/ui-mcp`} />
-          <p className="text-secondary text-sm leading-6">
-            Local stdio setup is useful for clients that launch MCP processes on your computer. For a server connection without a local process, use <a className="text-primary underline" href="/docs/mcp-http">Remote MCP over HTTP</a>.
-          </p>
-        </DocSection>
-        </div>
 
         {/* =====================================================
             CURSOR
@@ -290,8 +251,10 @@ AI generates Neuctra UI code`}
           description="Add Neuctra UI MCP to Cursor using the remote server URL."
         >
           <p className="text-foreground text-sm leading-6">
-            Open Cursor&apos;s MCP settings and add a new remote MCP server.
+            Open Cursor&apos;s MCP settings and add this, with your own API key.
           </p>
+
+          <CodeBlock language="json" code={MCP_JSON} />
 
           <InfoRow
             title="Server name"
@@ -300,7 +263,7 @@ AI generates Neuctra UI code`}
 
           <InfoRow
             title="Server URL"
-            value={REMOTE_MCP_URL}
+            value={MCP_ADDRESS}
           />
 
           <p className="text-secondary text-sm leading-6">
@@ -319,8 +282,8 @@ AI generates Neuctra UI code`}
           description="Connect Antigravity to the hosted Neuctra UI MCP server."
         >
           <p className="text-foreground text-sm leading-6">
-            Open the MCP configuration in Antigravity and add the remote
-            Neuctra UI MCP endpoint.
+            Open the MCP configuration in Antigravity and add the address below,
+            with an Authorization header holding Bearer and your API key.
           </p>
 
           <InfoRow
@@ -330,7 +293,7 @@ AI generates Neuctra UI code`}
 
           <InfoRow
             title="Server URL"
-            value={REMOTE_MCP_URL}
+            value={MCP_ADDRESS}
           />
 
           <p className="text-secondary text-sm leading-6">
@@ -350,12 +313,13 @@ AI generates Neuctra UI code`}
         >
           <p className="text-foreground text-sm leading-6">
             If your AI application provides a remote MCP or connector
-            interface, use the Neuctra UI MCP URL:
+            interface, use the Neuctra UI MCP URL and send your API key in an
+            Authorization header (Bearer YOUR_API_KEY):
           </p>
 
           <CodeBlock
             language="text"
-            code={REMOTE_MCP_URL}
+            code={MCP_ADDRESS}
           />
 
           <p className="text-secondary text-sm leading-6">
@@ -580,11 +544,11 @@ AI generates Neuctra UI code`}
 
           <ToolCard
             name="neuctra-ui-setup"
-            description="One tool that sets up everything. It analyzes the project, asks the website type and the SEO level (none, basic or pro), then installs @neuctra/ui and lucide-react, configures Tailwind CSS v4, merges the theme into your global CSS and wraps the app in ThemeProvider and ToastProvider. It adds utilities (cn(), motion, typography for content sites), the Aceternity UI and React Bits effects layer (skipped for classic sites) and project SEO: site config, title template, canonical, robots and sitemap, plus Open Graph, a manifest and JSON-LD on pro. Choices are saved in neuctra.config.json. action: theme returns the theme tokens on their own. Works with Next.js, Vite, React Router and Remix."
+            description="Everything a project needs, as exact commands and files that your assistant runs and writes. It asks the website type and the SEO level (none, basic or pro), then returns the CLI command that installs @neuctra/ui and lucide-react, configures Tailwind CSS v4, merges the theme and adds the providers. It adds utilities (cn(), motion, typography for content sites), the Aceternity UI and React Bits effects layer (skipped for classic sites) and project SEO: site config, title template, canonical, robots and sitemap, plus Open Graph, a manifest and JSON-LD on pro. Choices are saved in neuctra.config.json. action: fix-effects returns the fixes for effect files you installed. action: theme returns the theme tokens on their own. Works with Next.js, Vite, React Router and Remix."
             input={`{
   "action": "setup",
   "framework": "nextjs",
-  "setupMode": "cli",
+  "project": "empty",
   "siteType": "services",
   "seo": "pro",
   "siteName": "Northside Plumbing",
@@ -592,7 +556,7 @@ AI generates Neuctra UI code`}
   "siteUrl": "https://northsideplumbing.example",
   "primaryColor": "#2563eb"
 }`}
-            useCase="Call it first with action: analyze, then with action: setup, and answer each question it returns. It changes files on your computer, so it needs the local MCP server. Page-level SEO and audits stay in neuctra-ui-seo-setup."
+            useCase="Call it first with action: analyze to learn what to check in the project, then with action: setup, and answer each question it returns. The answer holds the commands and files; your assistant applies them. Page-level SEO and audits stay in neuctra-ui-seo-setup."
           />
 
           <FrameworkTitle>Plan pages</FrameworkTitle>
@@ -664,7 +628,7 @@ AI generates Neuctra UI code`}
 
           <ToolCard
             name="open-neuctra-ui-link"
-            description="Get the current code of one block, template, layout or component from its link. Press Connect to AI on any block or component page, copy the link and paste it into your assistant. It reads this site on every call, so you always get the latest version."
+            description="Get the current code of one block, template or component from its link. Press Connect to AI on any block or component page, copy the link and paste it into your assistant. It reads this site on every call, so you always get the latest version."
             input={`{
   "link": "https://ui.neuctra.com/connect/hero-booking.md"
 }`}
@@ -808,24 +772,9 @@ bg-info`}
           <p className="text-foreground text-sm leading-6">
             The assistant can pass{" "}
             <code className="text-primary">budget</code> on each{" "}
-            <code className="text-primary">neuctra-ui-design</code> call. With
-            the local server you can also set the default once. The hosted
-            server uses <code className="text-primary">normal</code> unless the
-            assistant passes a budget.
+            <code className="text-primary">neuctra-ui-design</code> call. Without
+            one it is <code className="text-primary">normal</code>.
           </p>
-
-          <CodeBlock
-            language="json"
-            code={`{
-  "mcpServers": {
-    "neuctra-ui": {
-      "command": "npx",
-      "args": ["-y", "@neuctra/ui-mcp"],
-      "env": { "NEUCTRA_UI_BUDGET": "small" }
-    }
-  }
-}`}
-          />
 
           <FrameworkTitle>2. Settings on each tool</FrameworkTitle>
 
@@ -970,89 +919,6 @@ Check this page with validate-ui-code.`}
         </DocSection>
 
         {/* =====================================================
-            LOCAL MCP
-        ====================================================== */}
-
-        <DocSection
-          icon={Terminal}
-          title="Advanced: Local MCP"
-          description="Run the MCP server locally when you need a local development setup."
-        >
-          <p className="text-foreground text-sm leading-6">
-            Use the local server when you want your assistant to set up your
-            project: <code className="text-primary">neuctra-ui-setup</code>{" "}
-            installs packages and edits files, which only works on your own
-            computer. All other tools work the same on the hosted server.
-          </p>
-
-          <CodeBlock
-            language="bash"
-            code={`npx -y @neuctra/ui-mcp`}
-          />
-
-          <p className="text-secondary text-sm leading-6">
-            MCP clients can launch the package automatically, so you normally
-            don&apos;t need to install it globally.
-          </p>
-
-          <FrameworkTitle>
-            Example Local Configuration
-          </FrameworkTitle>
-
-          <CodeBlock
-            language="json"
-            code={`{
-  "mcpServers": {
-    "neuctra-ui": {
-      "command": "npx",
-      "args": ["-y", "@neuctra/ui-mcp"]
-    }
-  }
-}`}
-          />
-        </DocSection>
-
-        {/* =====================================================
-            LOCAL DEVELOPMENT
-        ====================================================== */}
-
-        <DocSection
-          icon={Settings}
-          title="Developing the MCP Server"
-          description="Contributors can run the MCP package directly from a local checkout."
-        >
-          <CodeBlock
-            language="bash"
-            code={`npm install
-npm start`}
-          />
-
-          <p className="text-foreground text-sm leading-6">
-            An MCP server normally waits for an MCP client to communicate
-            with it. Seeing little or no output in the terminal can therefore
-            be normal.
-          </p>
-
-          <FrameworkTitle>
-            Local Server Configuration
-          </FrameworkTitle>
-
-          <CodeBlock
-            language="json"
-            code={`{
-  "mcpServers": {
-    "neuctra-ui": {
-      "command": "node",
-      "args": [
-        "/absolute/path/to/neuctra-ui-mcp/bin/cli.mjs"
-      ]
-    }
-  }
-}`}
-          />
-        </DocSection>
-
-        {/* =====================================================
             REGISTRY
         ====================================================== */}
 
@@ -1105,11 +971,11 @@ AI assistant`}
 
           <Trouble
             title="The remote MCP server isn't connecting"
-            description="Check that your AI application supports remote MCP servers and that you entered the complete endpoint."
+            description="Check that your AI application supports remote MCP servers, that you entered the complete address, and that the Authorization header holds Bearer and a key that is not revoked."
           >
             <CodeBlock
               language="text"
-              code={REMOTE_MCP_URL}
+              code={MCP_ADDRESS}
             />
           </Trouble>
 
@@ -1124,18 +990,8 @@ AI assistant`}
           />
 
           <Trouble
-            title="The local MCP server doesn't show anything"
-            description="This can be normal. MCP servers wait for an MCP client instead of behaving like interactive terminal applications."
-          />
-
-          <Trouble
-            title="Local changes aren't reflected"
-            description="If you're developing the MCP package locally, regenerate or synchronize the component registry after changing component APIs."
-          />
-
-          <Trouble
             title="Setup didn't change my project"
-            description="neuctra-ui-setup only works with the local MCP server (npx -y @neuctra/ui-mcp). The hosted server runs on Cloudflare and cannot reach the files on your computer."
+            description="The server cannot reach your files: it returns commands and files, and your assistant applies them. Ask it to run the setup it received."
           />
 
           <Trouble

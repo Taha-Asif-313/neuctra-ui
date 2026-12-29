@@ -334,7 +334,7 @@ node -e "console.log(require('@neuctra/ui/registry/components.json').components.
 
 This exists for tooling that needs to know the library's API without parsing source
 files or relying on a model's memory of it — most directly, the
-[`@neuctra/ui-mcp`](../neuctra-ui-mcp) package, which serves this same data to AI coding
+[Neuctra UI MCP](../neuctra-ui-server/mcp), which serves this same data to AI coding
 assistants (Claude Code, Cursor, and similar tools) over the Model Context Protocol, so
 they write code against real prop names and defaults instead of guessing. You can also
 read the file directly in your own scripts, or paste relevant sections into an AI chat
@@ -433,7 +433,7 @@ https://neuctra-ui.vercel.app
 
 - [`@neuctra/ui-cli`](https://www.npmjs.com/package/@neuctra/ui-cli) — scaffolds the
   theme CSS from section 6 into a new or existing project.
-- [`@neuctra/ui-mcp`](../neuctra-ui-mcp) — serves this package's component registry to
+- [Neuctra UI MCP](../neuctra-ui-server/mcp) — serves this package's component registry to
   AI coding assistants over the Model Context Protocol.
 
 ---

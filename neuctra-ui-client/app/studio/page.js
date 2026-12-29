@@ -19,6 +19,7 @@ import { api } from "@/lib/account-api";
 import { blankSpec, fromStarter } from "@/lib/studio/builder";
 import { creditsLeft, hasStudio, isUnlimited, isUsedUp } from "@/lib/limits";
 import { downloadProject, kindOf } from "@/lib/studio/download";
+import { goalsOf } from "@/lib/studio/interview";
 import { matchBlocks, planProject, routeEdit, studioCall, usingOwnKey, writeSections } from "@/lib/studio/pipeline";
 
 const BACK = "/dashboard/websites";
@@ -31,7 +32,7 @@ const message = (role, text, extra) => ({ id: ++nextId, role, text, ...extra });
 const partsNoun = (spec) => (spec.kind === "app" ? "screens" : "sections");
 const planText = (spec, starter) =>
   starter
-    ? `Here's the plan for ${spec.title}: the ${starter.title} template, ${spec.sections.length} ${partsNoun(spec)}. I left out parts that need facts you haven't given me, such as prices or reviews. Press Implement and I'll write all the words for you.`
+    ? `Here's the plan for ${spec.title}: the ${starter.title} template, ${spec.sections.length} ${partsNoun(spec)}. I left out parts that need facts you haven't given me, such as prices or reviews.${starter.photos ? " The photos are samples: change them to your own in Build." : ""} Press Implement and I'll write all the words for you.`
     : `Here's my plan for ${spec.title}: ${spec.sections.length} ${partsNoun(spec)}, in a design made for this business. I use a ready-made Neuctra UI section where one fits and write the rest from scratch. Ask me to change anything, or press Implement to build the whole thing.`;
 
 function readyText(spec) {
@@ -274,9 +275,9 @@ export default function StudioPage() {
   async function generateHtml(kind, payload) {
     changePhase("generating");
     let planned;
-    const starter = templates.find((item) => item.kind === kind && item.title === brief.x_template);
+    const starter = templates.find((item) => item.kind === kind && item.id === brief.x_template);
     try {
-      planned = await planProject(kind, payload, { starter, library, onWait: (wait) => setStatus(wait ? `Waiting ${wait}s for the free AI…` : "") });
+      planned = await planProject(kind, payload, { starter, library, goals: goalsOf(brief), onWait: (wait) => setStatus(wait ? `Waiting ${wait}s for the free AI…` : "") });
     } catch (err) {
       setError(err.message);
       changePhase("brief");

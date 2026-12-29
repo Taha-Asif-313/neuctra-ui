@@ -10,13 +10,20 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/local.js",
     "start": "node src/local.js",
-    "test": "node --test test/*.test.js",
-    "seed:owner": "node --env-file-if-exists=.env scripts/seed-owner.js"
+    "test": "node --test test/*.test.js && npm run test:mcp",
+    "seed:owner": "node --env-file-if-exists=.env scripts/seed-owner.js",
+    "test:mcp": "node mcp/scripts/check-setup.mjs && node mcp/scripts/check-pagespeed-validation.mjs && node mcp/scripts/check-design-plan.mjs && node mcp/scripts/check-component-search.mjs && node mcp/scripts/check-links.mjs",
+    "sync": "npm run merge-local-components && npm run sync-landing-patterns && npm run sync-sections && npm run sync-catalog",
+    "sync-registry": "node mcp/scripts/sync-registry.mjs",
+    "merge-local-components": "node mcp/scripts/merge-local-components.mjs",
+    "enrich-search-data": "node mcp/scripts/enrich-search-data.mjs",
+    "sync-landing-patterns": "node mcp/scripts/sync-landing-patterns.mjs",
+    "sync-sections": "node mcp/scripts/sync-sections.mjs",
+    "sync-catalog": "node -e \"fs.copyFileSync('../neuctra-ui-client/public/ai-catalog.json', 'mcp/data/ai-catalog.json')\""
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@neuctra/authix": "^3.0.6",
-    "@neuctra/ui-mcp": "^1.0.11",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
     "zod": "^3.25.76"
