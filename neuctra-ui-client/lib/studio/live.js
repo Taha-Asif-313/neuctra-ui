@@ -24,8 +24,9 @@ const looksLikeCode = (value) => !isPhoto(value) && !isLink(value) && ((/^[a-z0-
 const labelOf = (name) => (/^\d/.test(name) ? "Text" : String(name)).replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
 
 // all: also the few words the editing panel leaves out, for when a whole block gets new ones.
-function readFields(code, all = false) {
-  const found = [];
+// only: the name of one screen of a template's app. Its own words come first, then the data it shows.
+function readFields(code, all = false, only = "") {
+  let found = [];
   const strings = [];
   const keys = [];
   Babel.transform("function __section() {\n" + code + "\n}", {
@@ -79,8 +80,15 @@ function readFields(code, all = false) {
       });
     } } })],
   });
+  const place = (item) => item.at[0][0];
+  found.sort((a, b) => place(a) - place(b));
+  if (only) {
+    const spans = reach(code, only);
+    const spanOf = (item) => spans.findIndex(([start, end]) => place(item) >= start && place(item) < end);
+    found = found.filter((item) => spanOf(item) >= 0).sort((a, b) => Math.min(spanOf(a), 1) - Math.min(spanOf(b), 1));
+  }
   const fields = [];
-  for (const item of found.sort((a, b) => a.at[0][0] - b.at[0][0])) {
+  for (const item of found) {
     // The same word used as data in several places (a filter and its button) changes everywhere at once.
     if (item.mode === "string") {
       if (fields.some((field) => field.mode === "string" && field.value === item.value)) continue;
@@ -90,6 +98,31 @@ function readFields(code, all = false) {
     fields.push({ ...item, kind, label: kind === "photo" ? "Photo" : kind === "link" ? "Link" : item.label === "Alt" ? "Photo description" : item.label });
   }
   return fields;
+}
+
+/** Where a screen's code is: [start, end] of its component, then of everything it uses. */
+function reach(code, screen) {
+  const declared = new Map(); // name → its statement
+  const spans = [];
+  Babel.transform("function __section() {\n" + code + "\n}", {
+    code: false,
+    parserOpts: { plugins: ["jsx"] },
+    plugins: [() => ({ visitor: { Program(program) {
+      for (const path of program.get("body.0.body.body")) for (const name of Object.keys(path.getOuterBindingIdentifiers())) declared.set(name, path);
+      const pages = declared.get("PAGES").node.declarations[0].init.properties;
+      const entry = pages.find(({ key }) => (key.name || key.value) === screen);
+      const queue = [entry.value.name];
+      const seen = new Set(["PAGES", ...pages.map(({ value }) => value.name).filter((name) => name !== entry.value.name)]);
+      for (const name of queue) {
+        if (seen.has(name) || !declared.has(name)) continue;
+        seen.add(name);
+        const path = declared.get(name);
+        spans.push([path.node.start, path.node.end]);
+        path.traverse({ "Identifier|JSXIdentifier"({ node }) { queue.push(node.name); } });
+      }
+    } } })],
+  });
+  return spans;
 }
 
 const PREFIX = "function __section() {\n".length;
@@ -149,6 +182,7 @@ css.textContent = "[data-part]{position:relative}"
   + ".st-edit [data-part]:hover::after,.st-edit [data-part][data-on]::after{content:'';position:absolute;inset:0;border:calc(2px*var(--st-zoom)) dashed var(--primary);pointer-events:none;z-index:9998}"
   + ".st-edit [data-part][data-on]::after{border-style:solid}"
   + ".st-edit [data-part]:not([data-screen]){min-height:calc(24px*var(--st-zoom))}"
+  + "[data-scroll] [data-screen]{display:flex;flex-direction:column;flex:1;min-height:0}"
   + ".st-bar{position:absolute;top:0;right:0;z-index:9999;display:none;gap:2px;padding:4px;zoom:var(--st-zoom);background:#18181b;border-radius:0 0 0 10px;font:500 12px system-ui}"
   + ".st-bar button{display:grid;place-items:center;width:32px;height:32px;color:#fff;border-radius:7px;background:none;border:0;cursor:pointer}.st-bar button:hover,.st-bar button:focus-visible{background:#3f3f46}"
   + ".st-edit [data-part][data-on]>.st-bar{display:flex}"
@@ -168,7 +202,7 @@ Frame = function Frame({ part, screen, children }) {
   return h("div", { "data-part": part.id, "data-screen": screen ? "" : undefined, "data-on": ui.selected === part.id ? "" : undefined },
     children,
     h("div", { className: "st-bar" },
-      tool("up", "ArrowUp", "Move up"), tool("down", "ArrowDown", "Move down"), tool("duplicate", "Copy", "Duplicate"), tool("remove", "Trash2", "Delete")),
+      tool("up", "ArrowUp", "Move up"), tool("down", "ArrowDown", "Move down"), !part.inner && tool("duplicate", "Copy", "Duplicate"), tool("remove", "Trash2", "Delete")),
     h("button", { type: "button", className: "st-add", title: "Add below", "aria-label": "Add below " + part.name, onClick: () => send("studio-insert", { after: part.id }) }, h(Icons.Plus, { size: 18 })));
 };
 DropLine = () => h("div", { className: "st-drop", "aria-hidden": true });
@@ -211,7 +245,7 @@ document.addEventListener("keydown", (event) => {
   if (ui.mode === "edit" && event.key === "Escape") send("studio-select", { id: null });
 });
 
-const scroller = () => document.querySelector("main[data-app]") || document.scrollingElement;
+const scroller = () => document.querySelector("[data-scroll]") || document.querySelector("main[data-app]") || document.scrollingElement;
 const paint = () => {
   document.documentElement.classList.toggle("st-edit", ui.mode === "edit");
   document.documentElement.style.setProperty("--st-zoom", ui.zoom);
@@ -236,8 +270,8 @@ window.addEventListener("message", (event) => {
   } else if (type === "studio-fields" || type === "studio-edit") {
     try {
       const code = body.code;
-      if (type === "studio-fields") return send(type, { id: body.id, code, fields: readFields(code).map(({ at, mode, ...field }) => field) });
-      const field = readFields(code)[body.index];
+      if (type === "studio-fields") return send(type, { id: body.id, code, fields: readFields(code, false, body.only).map(({ at, mode, ...field }) => field) });
+      const field = readFields(code, false, body.only)[body.index];
       if (field) send("studio-code", { id: body.id, index: body.index, code: writeFields(code, [[field, body.value]]) });
     } catch {
       send("studio-fields", { id: body.id, code: body.code, fields: [] });

@@ -51,6 +51,8 @@ async function shoot(context, item, theme, phone) {
     return page.close();
   }
   await resize(1280, 800);
+  // A footer can sit under a sample page.
+  if (item.group === "Footers") await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await save("", 1040);
   if (item.area === "templates") {
     await whole(1280);

@@ -11,7 +11,7 @@ export function linkId(link) {
 // Read from the site on every call, so an updated block needs no new MCP release.
 // Only the id is taken from the link: the address is always Neuctra UI's own.
 export async function openLink(link) {
-  if (/ui\.neuctra\.com\/studio/i.test(link)) return { error: `Studio projects are private. Ask the user to open the project, download its code and share that.` };
+  if (/ui\.neuctra\.com\/((web-)?app-)?studio/i.test(link)) return { error: `That is a private Studio project. Open it with open-neuctra-studio-project, which needs the hosted MCP with the owner's API key.` };
   const id = linkId(link);
   if (!id) return { error: `Not a Neuctra UI link. Copy one from "Connect to AI" on a block or component page, e.g. ${SITE}/connect/hero-booking.md.` };
   try {

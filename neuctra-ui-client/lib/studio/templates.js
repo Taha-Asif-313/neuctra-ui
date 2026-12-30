@@ -67,7 +67,7 @@ export function templateOf(starter, library, brief, goals = []) {
   const site = starter.kind !== "app";
   const chosen = (site ? forGoals(starter, goals) : starter.items).map((id) => library.items.find((item) => item.id === id)).filter((item) => !site || fitsBrief(item, brief));
   const items = withPhotos(starter.id === "clinic" ? chosen : chosen.map(withoutTooth), starter.photos);
-  const names = items.map((item) => (item.group !== "Navigation" || !site ? item.screen?.label ?? labelOf(item.id) ?? item.title : isFooter(item.id) ? "Footer" : "Header"));
+  const names = items.map((item) => (!["Headers", "Footers"].includes(item.group) || !site ? item.screen?.label ?? labelOf(item.id) ?? item.title : isFooter(item.id) ? "Footer" : "Header"));
   const blocks = Object.fromEntries(items.map((item, i) => [["Header", "Footer"].includes(names[i]) ? names[i].toLowerCase() : item.id.toLowerCase(), item]));
   const sections = items.map((item, i) => ({ id: item.id.toLowerCase(), name: names[i], goal: item.description, ...(!site && { inNav: true, icon: item.screen?.icon }) }));
   return { blocks, template: { style: starter.style, sections } };

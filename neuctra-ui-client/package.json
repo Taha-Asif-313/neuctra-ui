@@ -30,6 +30,8 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@babel/parser": "^7.29.21",
+    "@babel/traverse": "^7.29.20",
     "@tailwindcss/postcss": "^4",
     "eslint": "^9",
     "eslint-config-next": "16.3.4",

@@ -64,8 +64,9 @@ Choices go in `neuctra.config.json`, so the next setup need not ask again.
 Call it first for any new website, page or app screen. It replaces `neuctra-ui-sections`.
 
 1. It asks the questions described under `neuctra-ui-design`: context, website type, then the design details.
-2. With the answers it returns the full catalogue, read live from https://ui.neuctra.com/ai-catalog.json (`data/ai-catalog.json` is the offline fallback): every block and template on ui.neuctra.com with its id and when to use it, plus the sections wired to Neuctra Authix or Neuctra Finance. It also returns the steps and the format for a complete design plan.
-3. The assistant writes the plan (pages, section ids, why each is there, real content) and shows it to you for approval.
+2. With the answers it returns the full catalogue, read live from https://ui.neuctra.com/ai-catalog.json (`data/ai-catalog.json` is the offline fallback): every block and template on ui.neuctra.com with its id, when to use it and the looks it suits (`technical`, `elegant`, `playful`, `trust`, `modern`: the same five the style question offers), plus the sections wired to Neuctra Authix or Neuctra Finance. It also returns the steps and the format for a complete design plan.
+3. For a website, the assistant opens 2 or 3 templates, picks the best sections from them and from the blocks, and redesigns each one, so the site is new and not a copy. Name or link a template to use that one as the base.
+4. The assistant writes the plan (pages, the source of each section, why it is there, real content, the redesign) and shows it to you for approval.
 
 ```json
 { "request": "A website for a neighbourhood bakery that takes orders" }

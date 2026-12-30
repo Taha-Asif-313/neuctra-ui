@@ -2,8 +2,8 @@ import { MotionPreferenceProvider } from "@/components/patterns/MotionPreference
 import { buildMetadata } from "@/lib/seo/buildMetadata";
 
 export const metadata = buildMetadata({
-  title: "Studio - Neuctra UI",
-  description: "Describe your business and get a finished website built with Neuctra UI.",
+  title: "Website Studio - Neuctra UI",
+  description: "Drag ready-made sections onto a page, then give your AI assistant the link to get the code.",
   path: "/studio",
   noIndex: true,
 });

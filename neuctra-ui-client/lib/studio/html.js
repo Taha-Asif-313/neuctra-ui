@@ -8,9 +8,10 @@
 
 import { SITE_URL } from "@/lib/seo/site";
 import { LIVE } from "./live";
+import { innerOf } from "./builder";
 import { styleCss } from "./theme";
 
-const VERSIONS = { react: "19.2.0", ui: "1.1.6", lucide: "0.548.0" };
+const VERSIONS = { react: "19.2.0", ui: "1.1.6", lucide: "0.548.0", motion: "13.2.0" };
 
 const IMPORT_MAP = {
   imports: {
@@ -20,6 +21,7 @@ const IMPORT_MAP = {
     "react-dom/": `https://esm.sh/react-dom@${VERSIONS.react}/`,
     "@neuctra/ui": `https://esm.sh/@neuctra/ui@${VERSIONS.ui}?external=react,react-dom`,
     "lucide-react": `https://esm.sh/lucide-react@${VERSIONS.lucide}?external=react`,
+    "framer-motion": `https://esm.sh/framer-motion@${VERSIONS.motion}?bundle&external=react,react-dom`,
   },
 };
 
@@ -38,6 +40,8 @@ import * as N from "@neuctra/ui";
 import * as Icons from "lucide-react";
 
 let data = JSON.parse(document.getElementById("studio-data").textContent);
+// Only whole pages move with Framer Motion, so other projects do not wait for it.
+const Motion = data.sections.some((s) => s.uses.motion) ? await import("framer-motion") : {};
 const h = React.createElement;
 const report = (id, message) => window.parent !== window && window.parent.postMessage({ type: "studio-error", id, message: String(message).slice(0, 300) }, "*");
 const Icon = (name) => Icons[name] || Icons[name + "Icon"] || Icons.Circle;
@@ -51,7 +55,9 @@ class Boundary extends React.Component {
   render() { return this.state.error ? Notice("\\u201c" + this.props.name + "\\u201d could not be shown.") : this.props.children; }
 }
 
-const HOOKS = "const { useState, useEffect, useRef, useMemo, useCallback, useId, Fragment } = React;";
+const HOOKS = "const { useState, useEffect, useRef, useMemo, useCallback, useId, Fragment, createContext, useContext, useSyncExternalStore, useLayoutEffect, useReducer } = React;";
+// A name may be renamed, as in an import: "Menu as MenuIcon".
+const bind = (use, from) => { const [name, local = name] = use.split(" as "); return "const " + local + " = " + from(JSON.stringify(name)) + ";"; };
 function compile(section) {
   if (!section.code) return () => h("div", { "aria-hidden": true, className: "m-4 h-56 animate-pulse rounded-2xl bg-muted" });
   try {
@@ -63,10 +69,10 @@ function compile(section) {
 }
 function build(section) {
     const js = Babel.transform("function __section() {\\n" + section.code + "\\nreturn Section;\\n}", { presets: ["react"] }).code;
-    const names = section.uses.ui.map((n) => "const " + n + " = N." + n + " || Fallback(" + JSON.stringify(n) + ");")
-      .concat(section.uses.icons.map((n) => "const " + n + " = Icon(" + JSON.stringify(n) + ");"))
+    const names = section.uses.ui.map((use) => bind(use, (n) => "N[" + n + "] || Fallback(" + n + ")"))
+      .concat(section.uses.icons.map((use) => bind(use, (n) => "Icon(" + n + ")")), (section.uses.motion || []).map((use) => bind(use, (n) => "Motion[" + n + "]")))
       .join("\\n");
-    const Section = new Function("React", "N", "Icon", "Fallback", HOOKS + "\\n" + names + "\\n" + js + "\\nreturn __section();")(React, N, Icon, Fallback);
+    const Section = new Function("React", "N", "Icon", "Fallback", "Motion", HOOKS + "\\n" + names + "\\n" + js + "\\nreturn __section();")(React, N, Icon, Fallback, Motion);
     if (typeof Section !== "function") throw new Error("No Section component");
     return Section;
 }
@@ -95,7 +101,9 @@ function Site() {
 }
 
 function App() {
-  const screens = data.sections.filter((s) => !s.screen);
+  // A template's app: its shell draws the tab bar and holds what the screens share.
+  const shell = data.sections.find((s) => s.shell);
+  const screens = data.sections.filter((s) => !s.screen && !s.shell);
   const tabs = screens.filter((s) => s.inNav);
   const [current, setCurrent] = React.useState((tabs[0] || screens[0] || {}).id);
   const go = (id) => data.sections.some((s) => s.id === id && !s.screen) && setCurrent(id);
@@ -104,6 +112,27 @@ function App() {
   React.useEffect(() => { if (Frame && screen) window.parent.postMessage({ type: "studio-screen", id: screen.id }, "*"); }, [screen && screen.id]);
   if (!screen) return Empty ? h(Empty) : null;
   const parts = [screen, ...data.sections.filter((s) => s.screen === screen.id)];
+  if (shell) {
+    const { Section, version } = componentOf(shell);
+    // Alone, the template's screen fills the phone and scrolls by itself; with parts under it, they scroll together.
+    const fill = !screen.inner ? "" : parts.length > 1 ? "flex min-h-full shrink-0 flex-col" : "flex min-h-0 flex-1 flex-col";
+    const shown = (show) => h("div", { "data-scroll": "", className: "flex min-h-0 flex-1 flex-col overflow-y-auto" },
+      withDrop(parts.map((s, i) => (i ? part(s, { go }) : h("div", { key: s.id, className: fill }, part(s, { go, show }, true))))));
+    return h("main", { "data-app": "", className: "h-dvh" }, h(Boundary, { key: version, id: shell.id, name: shell.name },
+      h(Section, { app: { id: screen.id, go, items: tabs.map((t) => [t.id, t.name, Icon(t.icon)]), screen: shown } })));
+  }
+  if (data.web) {
+    // A template's page sets the colours and font of the whole app, so it stays on the page while another one is open.
+    const base = screens.find((s) => s !== screen && s.code.includes("html:root{"));
+    const font = data.sections.map((s) => s.code.match(/page-font-[a-z0-9-]+/)).find(Boolean) || "";
+    return h("div", { className: "flex h-dvh flex-col bg-background text-foreground md:flex-row " + font },
+      tabs.length > 1 && h("nav", { "data-tabs": "", "aria-label": "Pages", className: "flex shrink-0 gap-1 overflow-auto border-border p-2 [scrollbar-width:none] max-md:border-b md:w-22 md:flex-col md:border-r" }, tabs.map((t) => h("button", {
+        key: t.id, type: "button", "aria-current": t.id === screen.id ? "page" : undefined, onClick: () => go(t.id),
+        className: "flex min-w-18 shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-xl px-1 py-2.5 text-xs font-medium text-secondary transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-[current]:bg-primary aria-[current]:text-primary-foreground md:min-w-0",
+      }, h(Icon(t.icon), { size: 20, "aria-hidden": true }), h("span", { className: "max-w-full truncate" }, t.name)))),
+      h("main", { key: screen.id, "data-app": "", className: "min-h-0 min-w-0 flex-1 overflow-y-auto" }, withDrop(parts.map((s, i) => part(s, { go }, i === 0)))),
+      base && h("div", { key: "look", hidden: true, inert: true }, h(Boundary, { key: componentOf(base).version, id: base.id, name: base.name }, h(componentOf(base).Section, { go }))));
+  }
   return h("div", { className: "flex h-dvh flex-col bg-background text-foreground" },
     h("main", { key: screen.id, "data-app": "", className: "min-h-0 flex-1 overflow-y-auto" }, withDrop(parts.map((s, i) => part(s, { go }, i === 0)))),
     tabs.length > 1 && h("div", { "data-tabs": "" }, h(N.BottomNavigation, {
@@ -126,7 +155,8 @@ createRoot(document.getElementById("root")).render(h(Root));
 /** What the page needs from a spec. */
 export const pageData = (spec) => ({
   kind: spec.kind,
-  sections: spec.sections.map(({ id, name, inNav, icon, screen, code, uses }) => ({ id, name, inNav, icon, screen, code, uses: uses ?? { ui: [], icons: [] } })),
+  web: spec.studio === "web",
+  sections: spec.sections.map(({ id, name, inNav, icon, screen, shell, code, uses }) => ({ id, name, inNav, icon, screen, shell, inner: Boolean(innerOf({ code })), code, uses: uses ?? { ui: [], icons: [] } })),
 });
 
 /**
@@ -137,7 +167,7 @@ export const pageData = (spec) => ({
 export function buildHtml(spec, themeCss, { live = false } = {}) {
   const loader = LOADER.replace("/*LIVE*/", () => (live ? LIVE : ""));
   // The preview runs on this site; a download is opened anywhere, so its photos need full addresses.
-  const data = live ? scriptJson(pageData(spec)) : scriptJson(pageData(spec)).replaceAll("/gallery/photos/", `${SITE_URL}/gallery/photos/`);
+  const data = live ? scriptJson(pageData(spec)) : scriptJson(pageData(spec)).replace(/(?<=["'`(])\/gallery\//g, `${SITE_URL}/gallery/`);
   return `<!doctype html>
 <html lang="en" class="${spec.style.theme === "dark" ? "dark" : "light"}">
 <head>
@@ -149,7 +179,7 @@ ${spec.summary ? `<meta name="description" content="${escapeHtml(spec.summary)}"
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@neuctra/ui@${VERSIONS.ui}/dist/style.css" />
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <style type="text/tailwindcss">${browserTheme(themeCss)}</style>
-<style>main[data-app]{container-type:size}main[data-app] .h-dvh{height:100cqh}main[data-app] .min-h-dvh{min-height:100cqh}</style>
+<style>main[data-app],[data-scroll]{container-type:size}main[data-app] .h-dvh{height:100cqh}main[data-app] .min-h-dvh{min-height:100cqh}</style>
 <style id="studio-style">${styleCss(spec.style)}</style>
 <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7/babel.min.js"></script>
 </head>

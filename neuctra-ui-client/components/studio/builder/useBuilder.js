@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as ops from "@/lib/studio/builder";
 
+const MAX_CODE = 80_000; // the server keeps this much of one part
 let library = null;
 let asked = 0;
 /** Blocks, pages, components and starters, fetched once. null while loading, "error" if it failed. */
@@ -51,9 +52,12 @@ export function useBuilder({ spec, changeSpec, busy }) {
   }, [spec]);
 
   const screens = spec ? ops.screensOf(spec) : [];
-  const currentScreen = spec?.kind === "app" ? (screens.find((item) => item.id === screen) ?? screens[0])?.id : undefined;
+  // The preview starts on the first tab too.
+  const currentScreen = spec?.kind === "app" ? (screens.find((item) => item.id === screen) ?? screens.find((item) => item.inNav) ?? screens[0])?.id : undefined;
   const parts = spec ? ops.partsOf(spec, currentScreen) : [];
   const part = spec?.sections?.find((item) => item.id === selected) ?? null;
+  const source = part && ops.sourceOf(spec, part);
+  const partCode = source?.code;
   const full = (spec?.sections?.length ?? 0) >= ops.MAX_PARTS;
 
   const send = useCallback((message) => frame.current?.contentWindow?.postMessage(message, "*"), []);
@@ -83,14 +87,15 @@ export function useBuilder({ spec, changeSpec, busy }) {
   }), [send]);
   const readFields = useCallback((item) => {
     if (!item?.code) return;
+    const source = ops.sourceOf(specRef.current, item);
     refreshing.current = true;
-    code.current = item.code;
-    send({ type: "studio-fields", id: item.id, code: item.code });
+    code.current = source.code;
+    send({ type: "studio-fields", id: item.id, code: source.code, only: source.only });
   }, [send]);
   // Undo or the AI changed the selected part: read its words again.
   useEffect(() => {
-    if (part?.code && part.code !== code.current) readFields(part);
-  }, [part, readFields]);
+    if (partCode && partCode !== code.current) readFields(part);
+  }, [part, partCode, readFields]);
 
   const select = (id, clicked = null) => {
     setSelected(id);
@@ -120,13 +125,16 @@ export function useBuilder({ spec, changeSpec, busy }) {
   function act(id, action) {
     if (busy) return;
     const current = specRef.current;
-    if (!current.sections.some((item) => item.id === id)) return;
+    const target = current.sections.find((item) => item.id === id);
+    if (!target) return;
+    const last = current.kind === "app" && !target.screen && ops.screensOf(current).length === 1; // an app keeps a screen
     if (action === "up" || action === "down") changeSpec(ops.move(current, id, action === "up" ? -1 : 1));
-    if (action === "remove") {
+    if (action === "remove" && !last) {
       changeSpec(ops.remove(current, id));
       setSelected(null);
     }
-    if (action === "duplicate" && !full) {
+    // A template's screen has one copy of its words, so a second one could not differ.
+    if (action === "duplicate" && !full && !ops.innerOf(target)) {
       const { spec: next, id: copy } = ops.duplicate(current, id);
       if (next.sections.length > ops.MAX_PARTS) return;
       changeSpec(next);
@@ -145,7 +153,7 @@ export function useBuilder({ spec, changeSpec, busy }) {
       return;
     }
     edited.current = index;
-    send({ type: "studio-edit", id: fields.id, code: fields.code, index, value });
+    send({ type: "studio-edit", id: fields.id, code: fields.code, only: source.only, index, value });
   };
 
   // Runs with the latest render's values; the frame component subscribes once.
@@ -166,12 +174,12 @@ export function useBuilder({ spec, changeSpec, busy }) {
       edited.current = typed ? typed.index : null;
       // What was typed during the reading stays in its box.
       setFields({ id: data.id, code: data.code, fields: typed ? data.fields.map((field, i) => (i === typed.index ? { ...field, value: typed.value } : field)) : data.fields });
-      if (waiting.current) send({ type: "studio-edit", id: data.id, code: data.code, ...waiting.current });
+      if (waiting.current) send({ type: "studio-edit", id: data.id, code: data.code, only: source.only, ...waiting.current });
       waiting.current = null;
     }
-    else if (data.type === "studio-code" && data.id === selected && !busy && typeof data.code === "string" && data.code.length <= 16_000) {
+    else if (data.type === "studio-code" && data.id === selected && !busy && typeof data.code === "string" && data.code.length <= MAX_CODE) {
       code.current = data.code;
-      changeSpec(ops.update(specRef.current, data.id, { code: data.code }), { merge: `words:${data.id}:${data.index}` });
+      changeSpec(ops.update(specRef.current, source.id, { code: data.code }), { merge: `words:${data.id}:${data.index}` });
     }
   };
 

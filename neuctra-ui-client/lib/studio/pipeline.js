@@ -78,7 +78,7 @@ export async function matchBlocks(spec, ticket, jobs, library, { onWait } = {}) 
       if (spec.kind === "app") return { ...job, block };
       // Header and footer blocks go to those two parts only, and those two always get one.
       const usual = { header: "status-header", footer: "footer-slim" }[job.id];
-      const frame = block?.group === "Navigation";
+      const frame = ["Headers", "Footers"].includes(block?.group);
       return { ...job, block: Boolean(usual) === frame ? block : usual && usable.find((item) => item.id === usual) };
     });
   } catch {

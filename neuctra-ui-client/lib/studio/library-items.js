@@ -29,8 +29,29 @@ export const ELEMENTS = [
   ["SettingsList", "Switches", "ToggleRight", "Forms"],
 ];
 
-// Tab bar label and icon for the items that make sense as a whole app screen.
+// Tab bar label and icon for the items that make sense as a whole app screen. `false`: people
+// reach it from another screen, so it starts outside the tab bar.
 export const SCREENS = {
+  "mobile-welcome": ["Welcome", "Smile", false],
+  "mobile-code": ["Code", "KeyRound", false],
+  "mobile-interests": ["Interests", "Heart", false],
+  "mobile-home": ["Home", "House"],
+  "mobile-search": ["Search", "Search"],
+  "mobile-nearby": ["Nearby", "MapPin"],
+  "mobile-messages": ["Chat", "MessageCircle", false],
+  "mobile-alerts": ["Alerts", "Bell"],
+  "mobile-product": ["Product", "Tag", false],
+  "mobile-checkout": ["Checkout", "CreditCard", false],
+  "mobile-tracking": ["Order", "Package"],
+  "mobile-booking": ["Book", "CalendarDays", false],
+  "mobile-ticket": ["Tickets", "Luggage"],
+  "mobile-plans": ["Plans", "Star", false],
+  "mobile-wallet": ["Wallet", "Wallet"],
+  "mobile-steps": ["Steps", "Footprints"],
+  "mobile-day": ["Today", "ListChecks"],
+  "mobile-player": ["Player", "ListMusic"],
+  "mobile-course": ["Learn", "BookOpen"],
+  "mobile-profile": ["Profile", "UserRound"],
   "dashboard-sidebar": ["Today", "LayoutDashboard"],
   "dashboard-bento": ["Overview", "LayoutGrid"],
   "dashboard-table": ["Invoices", "Receipt"],
@@ -43,12 +64,34 @@ export const SCREENS = {
   "product-grid": ["Shop", "Store"],
   "cart-summary": ["Bag", "ShoppingBag"],
   "journal-list": ["Journal", "Newspaper"],
+  "website-auth": ["Sign up", "UserRound", false],
+  "website-docs": ["Docs", "BookOpen"],
   "sign-in-code": ["Sign in", "LogIn"],
 };
 
 // Whole app and website screens. Only Studio has these: they are not in the gallery or the AI catalog.
 const screen = (group, id, title, src, description, whenUse) => ({ group, id, title, src: `components/studio/screens/${src}.js`, description, whenUse });
 const APP_SCREENS = [
+  screen("Start", "mobile-welcome", "Welcome slides", "MobileWelcome", "Three photo slides, then create an account.", "The first time someone opens the app: three photo slides and an account button."),
+  screen("Start", "mobile-code", "Code entry", "MobileCode", "Four boxes with its own number pad.", "Confirm a phone number or email with a short code."),
+  screen("Start", "mobile-interests", "Pick interests", "MobileInterests", "Photo tiles to choose from, three at least.", "Ask new people what they like, to fill their first screen."),
+  screen("Main", "mobile-home", "Home", "MobileHome", "Today's card, four shortcuts and a sideways photo row.", "The first tab: what matters today, shortcuts and things to discover."),
+  screen("Main", "mobile-search", "Search and filters", "MobileSearch", "Search, type and price filters over a photo list.", "People look through many places, products or listings by name, type and price."),
+  screen("Main", "mobile-nearby", "Map nearby", "MobileNearby", "A full map with photo pins and one place below.", "Places on a map: shops, stops, stays, services near the person."),
+  screen("Main", "mobile-messages", "Chat with a person", "MobileMessages", "Bubbles, a photo, quick replies and a message box.", "Two people write to each other: buyer and seller, driver, support."),
+  screen("Main", "mobile-alerts", "Notifications", "MobileAlerts", "Today and earlier, unread filter, an invite to answer.", "A list of updates, some unread, some that need an answer."),
+  screen("Shop and book", "mobile-product", "Product", "MobileProduct", "Large photo, sizes, quantity and a fixed add button.", "One product with photos, sizes and a quantity to add to the bag."),
+  screen("Shop and book", "mobile-checkout", "Checkout", "MobileCheckout", "Address, delivery, payment and a total that updates.", "The last step before paying for a delivery."),
+  screen("Shop and book", "mobile-tracking", "Order tracking", "MobileTracking", "Route on a map, the rider and four steps.", "Follow a delivery, a driver or a repair until it arrives."),
+  screen("Shop and book", "mobile-booking", "Book a time", "MobileBooking", "Choose a person, a day and a free time.", "Appointments with a person: barber, clinic, coach, repair."),
+  screen("Shop and book", "mobile-ticket", "Ticket", "MobileTicket", "A tear-off ticket with seat and barcode, both ways.", "A travel, event or cinema ticket shown at the gate."),
+  screen("Shop and book", "mobile-plans", "Plans", "MobilePlans", "Three plans, monthly or yearly, with a free trial.", "Sell a subscription inside the app."),
+  screen("Every day", "mobile-wallet", "Wallet", "MobileWallet", "Balance, four actions and payments by day.", "Money in an app: balance, send, receive and past payments."),
+  screen("Every day", "mobile-steps", "Steps", "MobileSteps", "A goal ring and a week of bars you can tap.", "One daily goal with a week of history: steps, water, sleep, study."),
+  screen("Every day", "mobile-day", "Day plan", "MobileDay", "A week strip, tasks by the hour and quick add.", "Plan a day hour by hour and tick things off."),
+  screen("Every day", "mobile-player", "Audio player", "MobilePlayer", "Large cover, scrubber, speed and chapters.", "Play a podcast, audiobook, lesson or meditation."),
+  screen("Every day", "mobile-course", "Course", "MobileCourse", "Video, progress and lessons that unlock in order.", "Lessons taken in order with progress: courses, training, onboarding."),
+  screen("Every day", "mobile-profile", "Profile", "MobileProfile", "Portrait, numbers, follow button and a photo grid.", "A person's public page with their posts."),
   screen("Dashboards", "dashboard-sidebar", "Sidebar dashboard", "DashboardSidebar", "Grouped sidebar, three numbers, a chart and a queue.", "Start a general admin screen that has many sections to navigate and needs numbers, a chart and a queue."),
   screen("Dashboards", "dashboard-bento", "Bento dashboard", "DashboardBento", "One main number and tiles of different sizes.", "An overview screen where one number matters most and the rest are smaller tiles."),
   screen("Dashboards", "dashboard-table", "Records table", "DashboardTable", "Top navigation, filters and a table with bulk actions.", "People work through many records and need filters and bulk actions: invoices, orders, users."),
@@ -65,8 +108,14 @@ const APP_SCREENS = [
 ];
 
 // Moving sections import shared animation code and templates carry their own colours, so the
-// builder offers neither.
-export const LIBRARY_ITEMS = [...gallery.items.filter((item) => item.area === "blocks" && !item.motion), ...APP_SCREENS];
+// builder offers neither. Moving headers are single files, so they work here, except the ones that
+// need something from the page: room beside the rail, the checkout step, or a dark photo below.
+const NEEDS_PAGE = ["side-rail-header", "checkout-header", "tuck-header"];
+const fits = (item) => !item.motion || (item.group === "Headers" && !NEEDS_PAGE.includes(item.id));
+export const LIBRARY_ITEMS = [...gallery.items.filter((item) => item.area === "blocks" && fits(item)), ...APP_SCREENS];
+
+/** Gallery templates made only of blocks open as those blocks, so their sections can be moved. */
+export const FROM_BLOCKS = { "dental-clinic": "clinic", "design-studio": "design-studio", "ceramics-store": "electronics-store" };
 
 /** Ready-made starting points: library ids in order, plus a look. ai: also offered as a template when the AI writes the page. */
 export const STARTERS = [

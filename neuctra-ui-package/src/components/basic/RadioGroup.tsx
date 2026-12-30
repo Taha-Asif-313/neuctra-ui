@@ -18,6 +18,8 @@ export interface Option {
 }
 
 export interface RadioGroupProps {
+  /** Accessible name for the group. */
+  "aria-label"?: string;
   /** Shared `name` for the native radio inputs; auto-generated when omitted. */
   name?: string;
   /** Mutually-exclusive options to render — selecting one always deselects the rest. */
@@ -99,6 +101,7 @@ export interface RadioGroupProps {
 /* -------------------------------------------------------------------------- */
 
 export const RadioGroup: React.FC<RadioGroupProps> = ({
+  "aria-label": ariaLabel,
   name,
   options,
   selectedValue,
@@ -194,6 +197,7 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
     <div
       ref={containerRef}
       role="radiogroup"
+      aria-label={ariaLabel}
       aria-required={required}
       aria-invalid={!!error}
       aria-describedby={errorId}

@@ -18,7 +18,7 @@ import { ACCENTS } from "./studio-kinds.js";
 
 const str = (value, max) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "");
 const oneOf = (value, list, fallback) => (list.includes(value) ? value : fallback);
-const list = (value, max, map) => (Array.isArray(value) ? value.slice(0, 40).map(map).filter(Boolean).slice(0, max) : []);
+const list = (value, max, map) => (Array.isArray(value) ? value.slice(0, Math.max(40, max)).map(map).filter(Boolean).slice(0, max) : []);
 const slug = (text) => str(text, 40).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
 const fence = (text) => String(text).replace(/<\/?(brief|facts)>/gi, "");
 const identifier = (name) => typeof name === "string" && /^[A-Z][A-Za-z0-9]{0,40}$/.test(name);
@@ -29,6 +29,11 @@ const identifier = (name) => typeof name === "string" && /^[A-Z][A-Za-z0-9]{0,40
 // Providers, hooks and app-level plumbing: the page shell sets these up, sections never do.
 const NOT_FOR_SECTIONS = new Set(["ThemeProvider", "ThemeScript", "ThemeToggleButton", "useOptionalTheme", "useTheme", "useToast", "toast", "ToastProvider", "ErrorBoundary", "LiveAnnouncer", "SkipLink", "OnboardingTour", "CommandPalette", "AppShell", "VirtualList"]);
 const COMPONENTS = new Map(registry.components.filter((c) => !NOT_FOR_SECTIONS.has(c.name) && identifier(c.name)).map((c) => [c.name, c]));
+
+// Ready-made screens may use any component, so a saved project keeps them all.
+/** The first name in "Menu" or "Menu as MenuIcon". Null when it is not an import. */
+const imported = (use) => (typeof use === "string" ? (use.match(/^([A-Z]\w{0,40})( as [A-Z]\w{0,40})?$/)?.[1] ?? null) : null);
+const ALL_COMPONENTS = new Set(registry.components.map((c) => c.name));
 
 // ---------- Shared prompt pieces ----------
 
@@ -427,7 +432,7 @@ export function ticketAllows(secret, ticket, userId, id, now = Date.now()) {
 function normalizeStyle(raw) {
   const color = typeof raw?.color === "string" && /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color.toLowerCase() : "";
   const extra = { color, tone: oneOf(raw?.tone, TONES, ""), radius: oneOf(raw?.radius, RADII, ""), font: oneOf(raw?.font, FONTS, "") };
-  return { accent: oneOf(raw?.accent, ACCENTS, "green"), theme: oneOf(raw?.theme, THEMES, "light"), ...Object.fromEntries(Object.entries(extra).filter(([, value]) => value)) };
+  return { accent: oneOf(raw?.accent, ACCENTS, "green"), theme: oneOf(raw?.theme, THEMES, "light"), ...(raw?.own === true && { own: true }), ...Object.fromEntries(Object.entries(extra).filter(([, value]) => value)) };
 }
 
 /** A saved HTML-mode project, made safe: same shape as the plan, plus each part's code. */
@@ -435,27 +440,35 @@ export function normalizeHtmlSpec(raw = {}) {
   const r = raw && typeof raw === "object" ? raw : {};
   const kind = oneOf(r.kind, HTML_KINDS, "site");
   const seen = new Set();
+  let shell = false; // a mobile template's shared code: one at most, and never a screen
   const sections = list(r.sections, MAX_PARTS, (item) => {
     // A part whose name was cleared in the builder is kept, not dropped.
     const section = item && typeof item === "object" ? normalizeItem(kind, seen)({ ...item, name: str(item.name, 40) || "Section" }) : null;
     if (!section) return null;
-    const code = typeof item.code === "string" ? item.code.slice(0, 16_000) : "";
+    const code = typeof item.code === "string" ? item.code.slice(0, 80_000) : ""; // a whole finished page is one part
     const uses = {
-      ui: list(item.uses?.ui, 30, (name) => (COMPONENTS.has(name) ? name : null)),
-      icons: list(item.uses?.icons, 40, (name) => (identifier(name) ? name : null)),
+      ui: list(item.uses?.ui, 40, (use) => (ALL_COMPONENTS.has(imported(use)) ? use : null)),
+      icons: list(item.uses?.icons, 80, (use) => (imported(use) ? use : null)),
+      ...(item.uses?.motion && { motion: list(item.uses.motion, 40, (name) => (/^[a-zA-Z]{2,40}$/.test(name) ? name : null)) }),
     };
+    if (kind === "app" && item.shell === true && !shell) {
+      shell = true;
+      return { ...section, inNav: false, shell, code, uses };
+    }
     return { ...section, ...(kind === "app" && slug(item.screen) && { screen: slug(item.screen) }), code, uses };
   });
   // A part belongs to a screen that exists; otherwise it becomes a screen itself.
-  const screens = new Set(sections.filter((item) => !item.screen).map((item) => item.id));
+  const screens = new Set(sections.filter((item) => !item.screen && !item.shell).map((item) => item.id));
   for (const item of sections) if (item.screen && !screens.has(item.screen)) delete item.screen;
   return {
     kind,
+    ...(kind === "app" && r.studio === "web" && { studio: "web" }), // a web app: its screens are pages with a side menu
     format: "html",
     version: 1,
     title: str(r.title, 80) || "Untitled",
     summary: str(r.summary, 240),
     style: normalizeStyle(r.style),
+    css: str(r.css, 6000), // the look as finished CSS, written by the client for assistants
     design: str(r.design, 600),
     brief: r.brief && typeof r.brief === "object" ? r.brief : {},
     sections,

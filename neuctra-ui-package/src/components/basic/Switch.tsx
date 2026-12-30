@@ -26,6 +26,8 @@ export interface SwitchGroupProps {
   // For single mode
   /** Text shown next to the switch in `"single"` mode. */
   label?: string;
+  /** Accessible name. In `"single"` mode it names the switch when there is no visible `label`; in `"group"` mode it names the group. */
+  "aria-label"?: string;
   /** Checked state of the switch in `"single"` mode. */
   checked?: boolean;
   /** Called with the new checked state in `"single"` mode. */
@@ -84,6 +86,7 @@ export const Switch: React.FC<SwitchGroupProps> = ({
   selectedValues = [],
   onChange,
   label,
+  "aria-label": ariaLabel,
   checked = false,
   onCheckedChange,
 
@@ -165,6 +168,7 @@ export const Switch: React.FC<SwitchGroupProps> = ({
         checked={isChecked}
         disabled={disabled || readOnly}
         required={isRequired}
+        aria-label={mode === "single" && !label ? ariaLabel : undefined}
         aria-describedby={errorId}
         onChange={onToggle}
       />
@@ -213,6 +217,7 @@ export const Switch: React.FC<SwitchGroupProps> = ({
       // control and the error text — and without aria-checked. The role now
       // lives on the real input, where it belongs.
       role={mode === "group" ? "group" : undefined}
+      aria-label={mode === "group" ? ariaLabel : undefined}
       aria-invalid={!!error}
       aria-describedby={errorId}
       className={cn("flex flex-col gap-2 text-foreground", className)}

@@ -3,6 +3,11 @@
 import dynamic from "next/dynamic";
 import { MotionPreferenceProvider } from "@/components/patterns/MotionPreference";
 
+const HeaderStage = dynamic(() => import("./HeaderStage"));
+const onPage = (Header, title, photo, inset) => function HeaderOnPage() {
+  return <HeaderStage title={title} photo={photo} inset={inset}><Header /></HeaderStage>;
+};
+
 // Each item is its own chunk, so a preview loads only the component it shows.
 const PREVIEWS = {
   "hero-booking": dynamic(() => import("./blocks/HeroBooking")),
@@ -218,6 +223,46 @@ const PREVIEWS = {
   "habit-app": dynamic(() => import("./templates/HabitApp")),
   "podcast-app": dynamic(() => import("./templates/PodcastApp")),
   "chat-app": dynamic(() => import("./templates/ChatApp")),
+  "island-header": onPage(dynamic(() => import("./blocks/IslandHeader")), "A guesthouse on a small island", "hotel-bay"),
+  "centre-logo-header": onPage(dynamic(() => import("./blocks/CentreLogoHeader")), "Coats made from our own wool", "wear-pair"),
+  "photo-index-header": onPage(dynamic(() => import("./blocks/PhotoIndexHeader")), "Houses for steep and narrow places", "home-view"),
+  "side-rail-header": onPage(dynamic(() => import("./blocks/SideRailHeader")), "Pottery courses in an old kiln", "pottery", "max-lg:pb-20 lg:pl-24"),
+  "dock-header": onPage(dynamic(() => import("./blocks/DockHeader")), "Short films about people and their work", "studio-build"),
+  "photo-shelf-header": onPage(dynamic(() => import("./blocks/PhotoShelfHeader")), "Furniture made to be repaired", "living"),
+  "folder-tabs-header": onPage(dynamic(() => import("./blocks/FolderTabsHeader")), "Solicitors for homes and families", "office"),
+  "search-first-header": onPage(dynamic(() => import("./blocks/SearchFirstHeader")), "Services for everyone in Merebrook", "home-corner"),
+  "audience-header": onPage(dynamic(() => import("./blocks/AudienceHeader")), "Fibre and mobile for homes and offices", "network-cables"),
+  "news-line-header": onPage(dynamic(() => import("./blocks/NewsLineHeader")), "An outdoor pool, open all year", "swim"),
+  "path-header": onPage(dynamic(() => import("./blocks/PathHeader")), "Releases for the web shop", "screen-print"),
+  "cell-grid-header": onPage(dynamic(() => import("./blocks/CellGridHeader")), "Machines that cut, fold and press", "win-fit"),
+  "chapter-header": onPage(dynamic(() => import("./blocks/ChapterHeader")), "How a small river turned a town around", "lake"),
+  "tuck-header": onPage(dynamic(() => import("./blocks/TuckHeader")), "Walks between mountain huts", "peaks"),
+  "stay-bar-header": onPage(dynamic(() => import("./blocks/StayBarHeader")), "A small hotel above the harbour", "hotel-terrace"),
+  "flip-board-header": onPage(dynamic(() => import("./blocks/FlipBoardHeader")), "Trains across Europe on one ticket", "coach-platform"),
+  "four-corners-header": onPage(dynamic(() => import("./blocks/FourCornersHeader")), "Portraits and places", "map-wharf"),
+  "open-now-header": onPage(dynamic(() => import("./blocks/OpenNowHeader")), "Bread from half past four in the morning", "bread"),
+  "region-header": onPage(dynamic(() => import("./blocks/RegionHeader")), "Bags that last twenty years", "wear-tote"),
+  "checkout-header": dynamic(() => import("./CheckoutHeaderDemo")),
+  "curtain-footer": dynamic(() => import("./CurtainFooterDemo")),
+  "index-footer": dynamic(() => import("./blocks/IndexFooter")),
+  "write-line-footer": dynamic(() => import("./blocks/LetterFooter")),
+  "receipt-footer": dynamic(() => import("./blocks/ReceiptFooter")),
+  "ticket-footer": dynamic(() => import("./blocks/TicketFooter")),
+  "tiles-footer": dynamic(() => import("./blocks/TilesFooter")),
+  "status-footer": dynamic(() => import("./blocks/StatusFooter")),
+  "full-photo-footer": dynamic(() => import("./blocks/FullPhotoFooter")),
+  "rolling-name-footer": dynamic(() => import("./blocks/RollingNameFooter")),
+  "a-to-z-footer": dynamic(() => import("./blocks/LetterIndexFooter")),
+  "photo-name-footer": dynamic(() => import("./blocks/PhotoNameFooter")),
+  "lift-footer": dynamic(() => import("./blocks/LiftFooter")),
+  "help-footer": dynamic(() => import("./blocks/HelpFooter")),
+  "week-hours-footer": dynamic(() => import("./blocks/WeekHoursFooter")),
+  "branches-footer": dynamic(() => import("./blocks/BranchesFooter")),
+  "colophon-footer": dynamic(() => import("./blocks/ColophonFooter")),
+  "steps-footer": dynamic(() => import("./blocks/StepsFooter")),
+  "tree-footer": dynamic(() => import("./blocks/TreeFooter")),
+  "small-print-footer": dynamic(() => import("./blocks/LegalFooter")),
+  "clocks-footer": dynamic(() => import("./blocks/ClocksFooter")),
 };
 
 // Home page sections take their content from the page that uses them.

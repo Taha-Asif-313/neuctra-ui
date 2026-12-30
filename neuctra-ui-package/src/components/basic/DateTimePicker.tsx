@@ -47,6 +47,8 @@ export interface DateTimePickerProps {
   weekStartsOn?: 0 | 1;
   /** Label rendered above the trigger. */
   label?: string;
+  /** Accessible name for the trigger when there is no visible `label`; the shown date is read after it. */
+  "aria-label"?: string;
   /** Helper text rendered below the trigger. */
   helperText?: string;
   /** Error state. A string is rendered as the message; `true` only toggles error styling. */
@@ -199,6 +201,7 @@ export const DateTimePicker = forwardRef<HTMLDivElement, DateTimePickerProps>(
       locale,
       weekStartsOn = 1,
       label,
+      "aria-label": ariaLabel,
       helperText,
       error,
       success = false,
@@ -355,6 +358,7 @@ export const DateTimePicker = forwardRef<HTMLDivElement, DateTimePickerProps>(
             aria-expanded={open}
             aria-controls={open ? panelId : undefined}
             aria-labelledby={label ? `${labelId} ${triggerId}` : undefined}
+            aria-label={!label && ariaLabel ? `${ariaLabel}: ${display}` : undefined}
             aria-describedby={bottomText ? helperId : undefined}
             aria-invalid={hasError || undefined}
             aria-required={required || undefined}

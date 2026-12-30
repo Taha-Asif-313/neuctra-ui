@@ -43,8 +43,7 @@ export function mcpHandler(accounts, config, authix) {
     }
 
     const server = createServer(account.plan.proSections ? proData : baseData);
-    // Studio is no longer offered, so assistants are not told about it. studioTool: true brings it back.
-    if (config.studioTool) registerStudioProjectTool(server, { authix, userId: account.userId });
+    registerStudioProjectTool(server, { authix, userId: account.userId });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on("close", () => {
       transport.close();

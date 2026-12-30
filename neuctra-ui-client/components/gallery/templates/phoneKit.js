@@ -71,8 +71,9 @@ export const Back = ({ label = "Back", onClick, className = "bg-muted text-foreg
   <button type="button" aria-label={label} onClick={onClick} className={`grid size-11 shrink-0 place-items-center rounded-full ${tap} ${className}`}><ArrowLeft size={20} aria-hidden="true" /></button>
 );
 
+// In Studio the app brings its own items: the screens as the user named and ordered them.
 export const Tabs = ({ app, items, className, ...rest }) => (
-  <NavButtons label={app.label} name={app.nav} items={items} value={app.id} onChange={app.go} className={`shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:pb-4 ${className}`} {...rest} />
+  <NavButtons label={app.label} name={app.nav} items={app.items ?? items} value={app.id} onChange={app.go} className={`shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:pb-4 ${className}`} {...rest} />
 );
 
 /** Corners that ease into the edge like on a phone. Browsers without corner-shape draw normal round ones. */

@@ -9,10 +9,14 @@ import ProjectCard from "@/components/studio/ProjectCard";
 import { api } from "@/lib/account-api";
 import ProgressLine from "@/components/dashboard/ProgressLine";
 import { Spotlight } from "@/components/ui/spotlight";
+import { AI_CHAT, STUDIOS, studioOf } from "@/lib/studio/builder";
 import { creditsLeft, MAX_SITES } from "@/lib/limits";
 
-/** The dashboard's list of saved websites. Each opens full-screen in /studio. */
-export default function SiteGallery({ sites, reloadSites, credits }) {
+/** The dashboard's list of one Studio's saved projects. Each opens full-screen in that Studio. */
+export default function SiteGallery({ studio, sites, reloadSites, credits }) {
+  const { path } = STUDIOS[studio];
+  const noun = STUDIOS[studio].noun;
+  const own = sites?.filter((item) => studioOf(item) === studio);
   const [error, setError] = useState("");
   const left = creditsLeft(credits);
   const canCreate = (sites?.length || 0) < MAX_SITES;
@@ -30,17 +34,17 @@ export default function SiteGallery({ sites, reloadSites, credits }) {
 
   if (sites === null) return <Spinner label="Loading your projects" />;
 
-  if (sites.length === 0) {
+  if (own.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-border p-6 sm:p-10">
         <EmptyState
           icon={<Wand2 size={28} aria-hidden="true" />}
-          title="Make your first project"
-          description="Drag sections and components onto a page, or let the AI build a website, an app or a system design from a short chat."
+          title={`Make your first ${noun}`}
+          description={!canCreate ? `You can keep up to ${MAX_SITES} projects, websites and apps together. Delete one to make another.` : studio !== "site" ? `Start from a blank ${noun} or a finished one, then edit its ${studio === "web" ? "pages" : "screens"}.` : "Start from a blank page or a finished one, and drag in the sections you want."}
           action={
             canCreate ? (
-              <Link href="/studio#new" className="inline-flex min-h-9 items-center gap-2 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90">
-                <Plus size={16} aria-hidden="true" /> Start a project
+              <Link href={`${path}#new`} className="inline-flex min-h-9 items-center gap-2 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90">
+                <Plus size={16} aria-hidden="true" /> New {noun}
               </Link>
             ) : null
           }
@@ -51,24 +55,24 @@ export default function SiteGallery({ sites, reloadSites, credits }) {
 
   return (
     <div className="dash-enter space-y-4">
-      <div className="grid gap-x-10 gap-y-4 rounded-2xl border border-border p-4 sm:grid-cols-2">
-        <ProgressLine label="Projects" used={sites.length} limit={MAX_SITES} />
-        <ProgressLine label="Studio credits this month" used={credits.used} limit={credits.limit} />
+      <div className={`grid gap-x-10 gap-y-4 rounded-2xl border border-border p-4 ${AI_CHAT ? "sm:grid-cols-2" : ""}`}>
+        <ProgressLine label="Projects, websites and apps together" used={sites.length} limit={MAX_SITES} />
+        {AI_CHAT && <ProgressLine label="Studio credits this month" used={credits.used} limit={credits.limit} />}
       </div>
       <FormError error={error} />
       <ul className="grid gap-x-4 gap-y-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         <li>
           {canCreate ? (
             <Link
-              href="/studio#new"
+              href={`${path}#new`}
               className="group relative flex h-57 overflow-hidden w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border p-6 text-secondary transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Spotlight />
               <span className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:scale-110 motion-reduce:transition-none">
                 <Plus size={18} aria-hidden="true" />
               </span>
-              <span className="text-xs font-medium">New project</span>
-              <span className="text-xs">{left === null ? "Unlimited credits" : `${left} credit${left === 1 ? "" : "s"} left this month`}</span>
+              <span className="text-xs font-medium">New {noun}</span>
+              <span className="text-xs">{!AI_CHAT ? `Blank ${studio === "site" ? "page" : noun} or template` : left === null ? "Unlimited credits" : `${left} credit${left === 1 ? "" : "s"} left this month`}</span>
             </Link>
           ) : (
             <div className="flex h-57 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border p-6 text-center text-xs text-secondary">
@@ -76,7 +80,7 @@ export default function SiteGallery({ sites, reloadSites, credits }) {
             </div>
           )}
         </li>
-        {sites.map((item) => (
+        {own.map((item) => (
           <li key={item.id}><ProjectCard item={item} onDelete={remove} /></li>
         ))}
       </ul>

@@ -40,8 +40,8 @@ export function buildLibrary() {
   });
   const whenUse = new Map(JSON.parse(read("public/ai-catalog.json")).map((item) => [item.id, item.whenUse]));
   const items = LIBRARY_ITEMS.map((item) => {
-    const [label, icon] = SCREENS[item.id] ?? [];
-    return { id: item.id, type: item.area === "blocks" ? "section" : "page", group: item.group, title: item.title, description: item.description, whenUse: item.whenUse ?? whenUse.get(item.id), ...(label && { screen: { label, icon } }), ...toSection(read(item.src), item.id) };
+    const [label, icon, tab] = SCREENS[item.id] ?? [];
+    return { id: item.id, type: item.area === "blocks" ? "section" : "page", group: item.group, title: item.title, description: item.description, whenUse: item.whenUse ?? whenUse.get(item.id), ...(label && { screen: { label, icon, tab } }), ...toSection(read(item.src), item.id) };
   });
   const ids = new Set([...elements, ...items].map((item) => item.id));
   for (const starter of STARTERS) for (const id of starter.items) if (!ids.has(id)) throw new Error(`Starter ${starter.id}: no item ${id}`);

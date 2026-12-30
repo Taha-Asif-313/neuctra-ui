@@ -11,5 +11,10 @@ assert.deepEqual(
   items.map(({ id, area, group }) => row({ id, type: area.slice(0, -1), category: group })).sort(),
   "public/ai-catalog.json does not match lib/gallery/items.js",
 );
-for (const { id, whenUse } of catalog) assert.ok(whenUse?.trim(), `${id} has no whenUse in public/ai-catalog.json`);
+// The same five looks the MCP asks the user to choose from (STYLES in its discovery.mjs).
+const STYLES = ["technical", "elegant", "playful", "trust", "modern"];
+for (const { id, type, category, whenUse, styles } of catalog) {
+  assert.ok(whenUse?.trim(), `${id} has no whenUse in public/ai-catalog.json`);
+  if (type === "block" || category === "Websites") assert.ok(styles?.length && styles.every((style) => STYLES.includes(style)), `${id} needs styles from: ${STYLES.join(", ")}`);
+}
 console.log(`AI catalog: ${catalog.length} items`);

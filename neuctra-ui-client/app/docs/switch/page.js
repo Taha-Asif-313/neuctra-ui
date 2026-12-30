@@ -427,6 +427,16 @@ function SwitchGroupExample() {
                 </tr>
 
                 <tr>
+                  <td className="p-3">aria-label</td>
+                  <td className="p-3">string</td>
+                  <td className="p-3">-</td>
+                  <td className="p-3">
+                    Accessible name. Names the switch when there is no visible
+                    label, or the group in group mode.
+                  </td>
+                </tr>
+
+                <tr>
                   <td className="p-3">checked</td>
                   <td className="p-3">boolean</td>
                   <td className="p-3">false</td>

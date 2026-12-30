@@ -27,6 +27,8 @@ export interface DatePickerProps {
   formatDate?: (date: Date) => string;
   /** Label rendered above the trigger. */
   label?: string;
+  /** Accessible name for the trigger when there is no visible `label`; the shown date is read after it. */
+  "aria-label"?: string;
   /** Error message; paints the border and replaces helperText below the trigger. */
   error?: string;
   /** Helper text shown below the trigger when there is no error. */
@@ -87,6 +89,7 @@ const DatePickerBase = forwardRef<HTMLButtonElement, DatePickerProps>(
       placeholder = "Pick a date",
       formatDate,
       label,
+      "aria-label": ariaLabel,
       error,
       helperText,
       size = "md",
@@ -216,6 +219,7 @@ const DatePickerBase = forwardRef<HTMLButtonElement, DatePickerProps>(
             aria-expanded={open}
             aria-controls={open ? panelId : undefined}
             aria-invalid={error ? true : undefined}
+            aria-label={!label && ariaLabel ? `${ariaLabel}: ${display ?? placeholder}` : undefined}
             aria-describedby={describedBy}
             onClick={() => setOpen((p) => !p)}
             className={cn(

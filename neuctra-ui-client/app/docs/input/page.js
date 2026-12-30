@@ -286,6 +286,15 @@ function BasicExample() {
                 </tr>
 
                 <tr>
+                  <td className="p-3">aria-label</td>
+                  <td className="p-3">string</td>
+                  <td className="p-3">-</td>
+                  <td className="p-3">
+                    Accessible name for a field without a visible label.
+                  </td>
+                </tr>
+
+                <tr>
                   <td className="p-3">name</td>
                   <td className="p-3">string</td>
                   <td className="p-3">""</td>

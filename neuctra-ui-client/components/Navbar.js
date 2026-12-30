@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, BookOpen, Bot, ChevronDown, CircleUser, Cloud, Component, Info, Mail, Menu, Moon, Newspaper, PanelsTopLeft, Plug, Sun, Terminal, X } from "lucide-react";
+import { AppWindow, ArrowRight, BookOpen, Bot, ChevronDown, CircleUser, Cloud, Component, Info, Mail, Menu, Moon, Newspaper, PanelsTopLeft, Plug, Smartphone, Sun, Terminal, X } from "lucide-react";
 import Logo from "@/components/Logo";
 import { useTheme } from "@/contexts/ThemeContext";
 
@@ -24,6 +24,14 @@ const NAV = [
     items: [
       { label: "Blocks", href: "/blocks", icon: Component, description: "Page sections with live previews and code" },
       { label: "Templates", href: "/templates", icon: PanelsTopLeft, description: "Complete websites, dashboards and mobile apps" },
+    ],
+  },
+  {
+    label: "Studio",
+    items: [
+      { label: "Website Studio", href: "/studio", icon: PanelsTopLeft, description: "Drag sections onto a page, then get the code" },
+      { label: "Web App Studio", href: "/web-app-studio", icon: AppWindow, description: "Build the pages of a web app or dashboard" },
+      { label: "Mobile App Studio", href: "/app-studio", icon: Smartphone, description: "Edit every screen of a mobile app" },
     ],
   },
   { label: "Pricing", href: "/pricing" },

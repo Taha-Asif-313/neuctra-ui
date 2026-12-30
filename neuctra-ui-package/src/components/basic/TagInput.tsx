@@ -13,6 +13,8 @@ export interface TagInputProps {
   onChange?: (tags: string[]) => void;
   /** Label rendered above the field. */
   label?: string;
+  /** Accessible name for the field when there is no visible `label`; ignored when `label` is set. */
+  "aria-label"?: string;
   /** Placeholder for the inline text input. */
   placeholder?: string;
   /** Maximum number of tags; further entries are ignored. */
@@ -62,6 +64,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
       defaultValue = [],
       onChange,
       label,
+      "aria-label": ariaLabel,
       placeholder = "Add a tag…",
       maxTags,
       validate,
@@ -193,6 +196,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
             onBlur={() => addOnBlur && addTag(draft)}
             placeholder={atLimit ? "" : placeholder}
             disabled={disabled || atLimit}
+            aria-label={label ? undefined : ariaLabel}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
             className={cn(

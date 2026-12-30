@@ -155,7 +155,7 @@ export function registerStudioRoutes(app, { authix, accounts, ai, route, fail, s
   const summary = ({ id, name, updatedAt, spec }) => {
     const kind = kindOf(spec);
     const headline = spec?.format === "html" ? spec.summary : kind === "app" ? spec?.app?.tagline : kind === "architecture" ? spec?.system?.summary : spec?.hero?.headline;
-    return { id, name, updatedAt, kind, accent: spec?.style?.color || spec?.style?.accent || null, headline: headline || null };
+    return { id, name, updatedAt, kind, studio: kind !== "app" ? "site" : spec?.studio === "web" ? "web" : "app", accent: spec?.style?.color || spec?.style?.accent || null, headline: headline || null };
   };
 
   app.get("/studio/sites", signedIn, route(async (req, res) => {

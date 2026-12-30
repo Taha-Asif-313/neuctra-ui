@@ -39,6 +39,7 @@ assert.equal((await call("neuctra-ui-design-plan", { request })).status, "needs-
 const plan = await call("neuctra-ui-design-plan", { request, skipQuestions: true });
 const listed = Object.values(plan.catalogue).flatMap((categories) => Object.values(categories).flatMap(Object.keys));
 assert.ok(catalog.every(({ id }) => listed.includes(id)), "the whole catalogue is in the plan");
+assert.match(plan.catalogue.block.Headers["centre-logo-header"], /\[elegant\]$/, "each item shows the looks it suits");
 assert.ok(listed.includes(fresh.id), "a section added on the site shows up without a release");
 assert.ok(listed.includes("authix-app-header"), "wired sections are listed too");
 assert.equal(new Set(listed).size, listed.length, "no id appears twice");

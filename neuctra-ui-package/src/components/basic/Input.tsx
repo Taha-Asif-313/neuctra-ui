@@ -73,6 +73,8 @@ const SIZE_CONFIG = {
 export interface InputFieldProps {
   /** Label text rendered above the field. */
   label?: string;
+  /** Accessible name for the field when there is no visible `label`; ignored when `label` is set. */
+  "aria-label"?: string;
   /** Name attribute for the underlying input/textarea element. */
   name?: string;
   /** HTML id for the field; falls back to a generated id when omitted. */
@@ -177,6 +179,7 @@ export const Input = forwardRef<
 >(function InputField(props, ref) {
   const {
     label,
+    "aria-label": ariaLabel,
     name = "",
     id,
     type = "text",
@@ -344,6 +347,7 @@ export const Input = forwardRef<
             disabled={disabled}
             readOnly={readOnly}
             maxLength={maxLength}
+            aria-label={label ? undefined : ariaLabel}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
             style={inputStyle}
@@ -375,6 +379,7 @@ export const Input = forwardRef<
             max={type === "number" ? max : undefined}
             step={type === "number" ? step : undefined}
             maxLength={maxLength}
+            aria-label={label ? undefined : ariaLabel}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
             style={inputStyle}

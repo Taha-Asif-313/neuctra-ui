@@ -43,7 +43,22 @@ const CORNERS = {
 
 export const brandOf = (style) => style.color || ACCENTS[style.accent] || ACCENTS.green;
 
-export function styleCss(style) {
+/** A finished page brings its own colours and font: only what the user picked goes on top of them. */
+function ownCss(style) {
+  const all = lookCss({ ...style, own: false }, (name) => (/primary|ring/.test(name) ? style.color : style.tone));
+  // The page sets its tokens the same way, later in the document, so these selectors must weigh more.
+  // Some pages set them on a wrapper instead of the root, under both the plain and the --color- name.
+  const wrapper = '[class*="[--background:"]';
+  return all
+    .replace(/--((?:primary|ring|background|card|popover|muted|accent|input|border)[a-z-]*):([^;]+);/g, "--$1:$2;--color-$1:$2;")
+    .replaceAll("html:root{", `html:root:root,html:root:root ${wrapper}{`)
+    .replaceAll("html.dark{", `html.dark:root:root,html.dark:root:root ${wrapper}{`)
+    .replace("html body{", `html:root body,html:root body [class*="page-font"],html:root body ${wrapper}{`);
+}
+
+export const styleCss = (style) => (style.own ? ownCss(style) : lookCss(style));
+
+function lookCss(style, wanted = () => true) {
   const brand = brandOf(style);
   const tint = { warm: "#c2410c", cool: "#1d4ed8", brand }[style.tone];
   const tokens = (theme) => {
@@ -53,7 +68,7 @@ export function styleCss(style) {
     // In the dark it must read on black and still carry white text, so it settles near 4.5:1 with both.
     const primary = !style.color ? brand : theme === "light" ? readable(brand, surface.muted) : readable(readable(brand, "#ffffff"), "#000000");
     const all = { ...surface, primary, ring: primary, "primary-foreground": "#ffffff" };
-    return Object.entries(all).map(([name, value]) => `--${name}:${value};`).join("");
+    return Object.entries(all).filter(([name]) => wanted(name)).map(([name, value]) => `--${name}:${value};`).join("");
   };
   const font = FONTS[style.font];
   const corners = Object.entries(CORNERS[style.radius] ?? {}).map(([name, rem]) => `--radius-${name}:${rem}rem;`).join("");

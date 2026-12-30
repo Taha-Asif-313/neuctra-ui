@@ -28,6 +28,8 @@ export interface SelectOption {
 export interface SelectProps {
   /** Label text rendered above the select. */
   label?: string;
+  /** Accessible name for the field when there is no visible `label`; ignored when `label` is set. */
+  "aria-label"?: string;
   /** Name passed through to `onValueChange`, useful when handling multiple selects with one handler. */
   name?: string;
   /** Controlled value: a string in single-select mode, a string array when `multiple` is set. */
@@ -135,6 +137,7 @@ export interface SelectProps {
 const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
   const {
     label,
+    "aria-label": ariaLabel,
     name,
     value,
     defaultValue,
@@ -724,6 +727,7 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
           aria-invalid={hasError}
           aria-describedby={helperTextId}
           aria-labelledby={label ? labelId : undefined}
+          aria-label={label ? undefined : ariaLabel}
           className={clsx(
             "w-full flex items-center justify-between gap-1.5",
             "rounded-lg transition-all outline-none",

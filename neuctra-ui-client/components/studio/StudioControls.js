@@ -12,6 +12,7 @@ import { ACCENTS } from "@/components/studio/site/options";
 import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
 import { isUsedUp } from "@/lib/limits";
 import { HEADERS, lookOf, withHeader } from "@/lib/studio/headers";
+import { AI_CHAT } from "@/lib/studio/builder";
 import { buildHtml, loadThemes, pageData } from "@/lib/studio/html";
 import { FONTS, RADII, TONES, SOLID_TOGGLE, brandOf, styleCss } from "@/lib/studio/theme";
 import { kindOf } from "@/lib/studio/download";
@@ -366,7 +367,7 @@ export function DesignPanel({ spec, onChange, busy }) {
   const switches = spec.format === "html" ? HTML_SWITCHES : KIND_INFO[kindOf(spec)].switches;
   const html = spec.format === "html";
   // One undo step per control, however far a colour is dragged.
-  const setStyle = (key, value) => onChange({ ...spec, style: { ...spec.style, ...(key === "accent" && { color: "" }), [key]: value } }, { merge: `style:${key}` });
+  const setStyle = (key, value) => onChange({ ...spec, style: { ...spec.style, ...(key === "accent" && { color: spec.style.own ? ACCENTS[value] : "" }), [key]: value } }, { merge: `style:${key}` });
   return (
     <div className="space-y-6 overflow-y-auto p-3">
       <section>
@@ -377,7 +378,7 @@ export function DesignPanel({ spec, onChange, busy }) {
               key={name}
               type="button"
               role="radio"
-              aria-checked={!spec.style.color && spec.style.accent === name}
+              aria-checked={spec.style.own ? spec.style.color === hex : !spec.style.color && spec.style.accent === name}
               aria-label={name}
               title={name}
               disabled={busy}
@@ -386,7 +387,7 @@ export function DesignPanel({ spec, onChange, busy }) {
             >
               {/* The swatch shows the colour itself, so it is the one place a literal colour is right. */}
               <span className="flex size-6 items-center justify-center rounded-full text-white" style={{ background: hex }}>
-                {!spec.style.color && spec.style.accent === name && <Check size={14} aria-hidden="true" />}
+                {(spec.style.own ? spec.style.color === hex : !spec.style.color && spec.style.accent === name) && <Check size={14} aria-hidden="true" />}
               </span>
             </button>
           ))}
@@ -399,7 +400,7 @@ export function DesignPanel({ spec, onChange, busy }) {
           <h2 className="text-xs font-semibold uppercase tracking-wider text-secondary">Font · free</h2>
           <div role="radiogroup" aria-label="Font" className="mt-3 grid grid-cols-2 gap-2">
             {Object.entries(FONTS).map(([key, { label }]) => (
-              <button key={key} type="button" role="radio" aria-checked={(spec.style.font || "system") === key} disabled={busy} onClick={() => setStyle("font", key)} className="min-h-8 rounded-md border border-border px-3 text-left text-xs font-medium transition-colors hover:border-primary aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground focus-visible:outline-2 focus-visible:outline-primary">
+              <button key={key} type="button" role="radio" aria-checked={(spec.style.font || (spec.style.own ? "" : "system")) === key} disabled={busy} onClick={() => setStyle("font", key)} className="min-h-8 rounded-md border border-border px-3 text-left text-xs font-medium transition-colors hover:border-primary aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground focus-visible:outline-2 focus-visible:outline-primary">
                 {label}
               </button>
             ))}
@@ -407,7 +408,7 @@ export function DesignPanel({ spec, onChange, busy }) {
         </section>
       )}
 
-      {html && kindOf(spec) === "site" && (
+      {html && kindOf(spec) === "site" && !spec.style.own && (
         <section>
           <h2 className="text-xs font-semibold uppercase tracking-wider text-secondary">Menu · free</h2>
           <div role="radiogroup" aria-label="Menu style" className="mt-3 grid grid-cols-2 gap-2">
@@ -434,7 +435,7 @@ export function DesignPanel({ spec, onChange, busy }) {
       </section>}
 
       <p className="rounded-xl border border-dashed border-border p-4 text-xs leading-5 text-secondary">
-        {html ? "Want different words or sections? Open Build to change them yourself, or Chat to ask the AI." : "Want different words, screens or parts? Switch to Chat and ask."} Changes here never use a credit.
+        {html ? `Want different words or sections? Open Build to change them${AI_CHAT ? " yourself, or Chat to ask the AI" : ""}.` : "Want different words, screens or parts? Switch to Chat and ask."} Changes here never use a credit.
       </p>
     </div>
   );
@@ -544,7 +545,8 @@ function HtmlFrame({ spec, width, height, scale, name, builder, busy, onFix }) {
       if (data.type === "studio-ready") setReady(true);
       else if (data.type === "studio-layout") setLayout(Array.isArray(data.parts) ? data.parts : []);
       else if (data.type === "studio-error") setFailed((value) => ({ ...value, [data.id]: { code: spec.sections.find((item) => item.id === data.id)?.code, message: String(data.message ?? "").slice(0, 200) } }));
-      else onMessage(data);
+      // While loading, the preview reports its first screen; the one chosen meanwhile wins.
+      else if (ready || data.type !== "studio-screen") onMessage(data);
     };
   });
   useEffect(() => {
@@ -644,8 +646,9 @@ export function PreviewStage({ spec, kind, name, building, words, busy, flash, p
   const info = KIND_INFO[kind];
   const html = spec?.format === "html";
   const htmlApp = html && kind === "app";
-  // An app is previewed on a phone or a tablet only.
-  const device = htmlApp && chosenDevice === "desktop" ? "mobile" : chosenDevice;
+  const onPhone = htmlApp && spec.studio !== "web";
+  // A mobile app is previewed on a phone or a tablet only.
+  const device = onPhone && chosenDevice === "desktop" ? "mobile" : chosenDevice;
   const site = kind === "site" || htmlApp;
   const phone = site && device === "mobile";
   const tablet = site && device === "tablet";
@@ -688,7 +691,7 @@ export function PreviewStage({ spec, kind, name, building, words, busy, flash, p
             onChange={(value) => value && setDevice(value)}
             className="ml-auto"
             options={[
-              ...(htmlApp ? [] : [{ value: "desktop", icon: <Monitor size={15} aria-hidden="true" />, ariaLabel: "Desktop" }]),
+              ...(onPhone ? [] : [{ value: "desktop", icon: <Monitor size={15} aria-hidden="true" />, ariaLabel: "Desktop" }]),
               { value: "tablet", icon: <Tablet size={15} aria-hidden="true" />, ariaLabel: "Tablet" },
               { value: "mobile", icon: <Smartphone size={15} aria-hidden="true" />, ariaLabel: "Phone" },
             ]}
@@ -704,7 +707,7 @@ export function PreviewStage({ spec, kind, name, building, words, busy, flash, p
             layout
             animate={site ? { width: Math.round(deviceWidth * scale) + bezel, height: Math.round(deviceHeight * scale) + bezel + chrome } : { width: "100%", height: "100%" }}
             transition={{ type: "spring", stiffness: 260, damping: 30 }}
-            className={`relative flex max-w-full flex-col overflow-hidden ${phone ? "rounded-[2rem] border-[5px] border-foreground bg-background" : tablet ? "rounded-[1.5rem] border-[5px] border-foreground bg-background" : kind === "app" ? "" : "rounded-xl border border-border bg-background"}`}
+            className={`relative flex max-w-full flex-col overflow-hidden ${phone ? "rounded-[2rem] border-[5px] border-foreground bg-background" : tablet ? "rounded-[1.5rem] border-[5px] border-foreground bg-background" : kind === "app" && !html ? "" : "rounded-xl border border-border bg-background"}`}
           >
             {(phone || tablet) && (
               // Device status bar: a notch on the phone, a camera dot on the tablet.

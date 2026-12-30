@@ -8,7 +8,7 @@ The Neuctra UI backend: accounts through Neuctra Authix, API keys, plans, and th
 - **Plans** live in the Authix user's `packageInfo` (`{ plan: "pro", expiresAt? }`). Only a secret key can write it, so users can never give themselves Pro. Limits are in [src/plans.js](src/plans.js).
 - **API keys** are stored hashed (SHA-256) in each user's Authix user data, category `api_keys`. The full key is shown once. Up to 5 per user.
 - **Usage**: each MCP `tools/call` counts against the plan's monthly limit (category `usage`). `initialize` and `tools/list` are free.
-- **MCP** (tools and data in [mcp/](mcp/README.md)) at `POST /mcp` with `Authorization: Bearer nui_live_...`. Free keys get the free sections; Pro and Team keys also get the code of Pro sections (`neuctra-ui-design` with `sections`). Studio is hidden: its page and saved projects still work, but `open-neuctra-studio-project` is off unless the config has `studioTool: true`.
+- **MCP** (tools and data in [mcp/](mcp/README.md)) at `POST /mcp` with `Authorization: Bearer nui_live_...`. Free keys get the free sections; Pro and Team keys also get the code of Pro sections (`neuctra-ui-design` with `sections`). `open-neuctra-studio-project` opens the key owner's own saved Studio designs, read only, so an assistant can build them.
 
 ## Pro sections stay private
 

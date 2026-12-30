@@ -63,6 +63,8 @@ export interface ComboboxProps
   placeholder?: string;
   /** Label rendered above the field. */
   label?: string;
+  /** Accessible name for the field when there is no visible `label`; ignored when `label` is set. */
+  "aria-label"?: string;
   /** Helper text rendered below the field. */
   helperText?: string;
   /** Error state. A string is rendered as the message; `true` only toggles error styling. */
@@ -230,6 +232,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
       groupBy,
       placeholder = "Search...",
       label,
+      "aria-label": ariaLabel,
       helperText,
       error,
       success = false,
@@ -690,6 +693,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
             aria-controls={open ? listboxId : undefined}
             aria-activedescendant={activeId}
             aria-labelledby={label ? labelId : undefined}
+            aria-label={label ? undefined : ariaLabel}
             aria-describedby={bottomText ? helperId : undefined}
             aria-invalid={hasError || undefined}
             aria-required={required || undefined}
@@ -782,7 +786,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
                 role="listbox"
                 aria-multiselectable={multiple || undefined}
                 aria-labelledby={label ? labelId : undefined}
-                aria-label={label ? undefined : placeholder}
+                aria-label={label ? undefined : (ariaLabel ?? placeholder)}
                 className="overflow-y-auto overscroll-contain"
                 style={{ maxHeight: listMaxHeight }}
               >

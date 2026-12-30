@@ -76,7 +76,7 @@ export default function FoodApp() {
         screens={SCREENS}
         className="bg-background text-[#1c1714] md:bg-[#ffc928]"
         render={({ id, go }) => { const Page = PAGES[id]; return <Page {...app} go={go} />; }}
-        tabs={(phone) => ["home", "basket", "track"].includes(phone.id) && <Tabs app={phone} items={TABS} counts={{ basket: count }} className="flex gap-1 border-t border-border bg-background px-3 pt-2" itemClass="flex-1 justify-center gap-2 rounded-full px-2 text-sm font-semibold" onClass="text-primary-foreground" offClass="text-secondary" markClass="rounded-full bg-primary" />}
+        tabs={(phone) => !["start", "menu", "dish"].includes(phone.id) && <Tabs app={phone} items={TABS} counts={{ basket: count }} className="flex gap-1 border-t border-border bg-background px-3 pt-2" itemClass={`flex-1 justify-center rounded-full font-semibold ${phone.items?.length > 3 ? "min-h-14! flex-col gap-1 px-0 text-[0.6875rem] [&_b]:absolute [&_b]:right-1 [&_b]:top-0" : "gap-2 px-2 text-sm"}`} onClass="text-primary-foreground" offClass="text-secondary" markClass="rounded-full bg-primary" />}
       />
     </div>
   );

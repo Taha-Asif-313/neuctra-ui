@@ -23,11 +23,11 @@ async function loadCatalog() {
   return items;
 }
 
-/** Every ready-made item, as { block: { Hero: { id: whenUse } } }: grouping costs far fewer tokens than repeated keys. */
+/** Every ready-made item, as { block: { Hero: { id: "whenUse [styles]" } } }: grouping costs far fewer tokens than repeated keys. */
 export async function catalogByType(data) {
   const grouped = {};
   const add = (type, category, id, whenUse) => (((grouped[type] ??= {})[category] ??= {})[id] = whenUse);
-  for (const { id, type, category, whenUse } of await loadCatalog()) add(type, category, id, whenUse);
+  for (const { id, type, category, whenUse, styles } of await loadCatalog()) add(type, category, id, styles?.length ? `${whenUse} [${styles.join(", ")}]` : whenUse);
   // Sections wired to Neuctra Authix or Finance (sections/ and the server's sections-pro/).
   for (const { id, tier, backend, description } of data.sections?.sections ?? []) add("wired section", backend ?? "other", id, `${tier === "pro" ? "[Pro] " : ""}${description}`);
   return grouped;
@@ -56,7 +56,7 @@ export async function getPlannedSections(data, wanted) {
   if (sections.length && sections.every((section) => section.error)) return { error: sections[0].error };
 
   return {
-    useAs: `Working code to adapt, not paste: keep the Neuctra UI components and any backend wiring, and rewrite the copy, content and layout to match the plan. ${DESIGN_THINKING.principle}`,
+    useAs: `Working code to redesign, not paste: keep the Neuctra UI components, the working logic and any backend wiring, and rewrite the copy, content, layout and visual treatment to match the plan. The result must not look like the source. ${DESIGN_THINKING.principle}`,
     pageSpeed: PAGESPEED_RULES.target,
     sections,
     ...(remaining.length && { remaining, remainingNote: "Too large for one answer. Build the sections above first, then call neuctra-ui-design again with sections set to these ids." }),

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Download, MailCheck, MessageSquareText, Sparkles, Wand2 } from "lucide-react";
+import { MailCheck, Plug, LayoutTemplate, MousePointer2, Sparkles } from "lucide-react";
 import Site from "@/components/studio/site/Site";
+import { PageHeader, useDashboard } from "@/components/dashboard/DashboardShell";
 import SiteGallery from "@/components/studio/SiteGallery";
 import { hasStudio } from "@/lib/limits";
+import { STUDIOS } from "@/lib/studio/builder";
 
 // A finished example so free users can scroll a real Studio site before upgrading.
 const DEMO = {
@@ -28,10 +30,10 @@ const DEMO = {
 };
 
 const STEPS = [
-  { icon: MessageSquareText, title: "Describe the business", body: "A few sentences: what you offer, who for, how to reach you." },
-  { icon: Wand2, title: "Studio writes and designs it", body: "A complete, fast, accessible site in about 20 seconds." },
-  { icon: Sparkles, title: "Change anything by asking", body: "“Make it warmer.” “Add an FAQ about parking.” Colours and layouts are free." },
-  { icon: Download, title: "Download the code", body: "A Vite + React project built on Neuctra UI. Host it anywhere." },
+  { icon: LayoutTemplate, title: "Start blank or from a template", body: "A website or a mobile app." },
+  { icon: MousePointer2, title: "Drag in the sections", body: "Headers, heroes, prices, questions, footers and more." },
+  { icon: Sparkles, title: "Make it yours", body: "Change the words, photos, colours, corners and font." },
+  { icon: Plug, title: "Connect to AI", body: "Give the link to Claude and it turns your page into React code." },
 ];
 
 function BrowserFrame({ label, children }) {
@@ -48,7 +50,18 @@ function BrowserFrame({ label, children }) {
   );
 }
 
-export default function StudioTab({ account, credits, sites, reloadSites }) {
+/** The dashboard page of one Studio. */
+export default function StudioTab({ studio, description }) {
+  return (
+    <>
+      <PageHeader title={STUDIOS[studio].title} description={description} />
+      <Projects studio={studio} />
+    </>
+  );
+}
+
+function Projects({ studio }) {
+  const { account, credits, sites, reloadSites } = useDashboard();
   const { user, plan } = account;
 
   if (!user.isVerified) {
@@ -66,7 +79,7 @@ export default function StudioTab({ account, credits, sites, reloadSites }) {
     return (
       <div className="dash-enter grid gap-8 xl:grid-cols-[1fr_1.3fr] xl:items-start">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">A website for any business, from a few sentences</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Design the page yourself, let your AI write the code</h2>
           <ol className="mt-6 space-y-4">
             {STEPS.map(({ icon: Icon, title, body }, index) => (
               <li key={title} className="flex gap-3">
@@ -100,5 +113,5 @@ export default function StudioTab({ account, credits, sites, reloadSites }) {
     );
   }
 
-  return <SiteGallery credits={credits} sites={sites} reloadSites={reloadSites} />;
+  return <SiteGallery studio={studio} credits={credits} sites={sites} reloadSites={reloadSites} />;
 }

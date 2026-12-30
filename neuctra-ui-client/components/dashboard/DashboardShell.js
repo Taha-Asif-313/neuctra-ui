@@ -4,20 +4,23 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AppShell, Avatar, Badge, Skeleton } from "@neuctra/ui";
-import { ArrowUpRight, BookOpen, Bot, Gauge, Home, KeyRound, LayoutDashboard, LogOut, Moon, Newspaper, Pause, Play, Sparkles, Sun, Tag } from "lucide-react";
+import { AppWindow, ArrowUpRight, BookOpen, Bot, Gauge, Home, KeyRound, LayoutDashboard, LogOut, Moon, Newspaper, PanelsTopLeft, Pause, Play, Smartphone, Sparkles, Sun, Tag } from "lucide-react";
 import { useMotionPreference } from "@/components/patterns/MotionPreference";
 import FormError from "@/components/account/FormError";
 import Logo from "@/components/Logo";
 import { useTheme } from "@/contexts/ThemeContext";
 import { api } from "@/lib/account-api";
 import { hasStudio } from "@/lib/limits";
+import { studioOf } from "@/lib/studio/builder";
 
 // The signed-in app: its own shell (sidebar + top bar), never the public Navbar and Footer.
 // Account data loads once here and every dashboard page reads it with useDashboard().
 
-// Studio is hidden: /dashboard/websites and /dashboard/ai still open by direct link.
 const WORKSPACE = [
   { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
+  { href: "/dashboard/websites", label: "Website Studio", Icon: PanelsTopLeft, count: "site" },
+  { href: "/dashboard/web-apps", label: "Web App Studio", Icon: AppWindow, count: "web" },
+  { href: "/dashboard/apps", label: "Mobile App Studio", Icon: Smartphone, count: "app" },
   { href: "/dashboard/keys", label: "API keys", Icon: KeyRound, count: "keys" },
   { href: "/dashboard/plan", label: "Plan & usage", Icon: Gauge },
 ];
@@ -196,7 +199,8 @@ export default function DashboardShell({ children }) {
     );
   }
 
-  const counts = { keys: keys?.length || null };
+  const counts = { keys: keys?.length };
+  for (const item of sites ?? []) counts[studioOf(item)] = (counts[studioOf(item)] ?? 0) + 1;
   const page = WORKSPACE.find((item) => isCurrent(pathname, item.href));
   const sidebar = <SidebarContent account={account} counts={counts} pathname={pathname} onSignOut={signOut} />;
 
