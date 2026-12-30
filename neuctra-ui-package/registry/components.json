@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema#",
   "package": "@neuctra/ui",
-  "version": "1.1.9",
-  "generatedAt": "2026-12-30T18:18:39.137Z",
+  "version": "1.1.10",
+  "generatedAt": "2026-12-30T19:19:51.098Z",
   "componentCount": 134,
   "components": [
     {
