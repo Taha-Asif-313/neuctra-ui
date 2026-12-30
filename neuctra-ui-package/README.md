@@ -154,7 +154,7 @@ component's markup resolves to whichever value is currently active.
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --primary: #00c214;          --primary-foreground: #ffffff;
+  --primary: #f25c0a;          --primary-foreground: #ffffff;
   --background: #ffffff;       --foreground: #09090b;
   --secondary: #3f3f46;
   --muted: #f4f4f5;            --muted-foreground: #71717a;
@@ -169,7 +169,7 @@ component's markup resolves to whichever value is currently active.
 }
 
 .dark {
-  --primary: #00c214;          --primary-foreground: #ffffff;
+  --primary: #f25c0a;          --primary-foreground: #ffffff;
   --background: #09090b;       --foreground: #fafafa;
   --secondary: #d4d4d8;
   --muted: #27272a;            --muted-foreground: #a1a1aa;

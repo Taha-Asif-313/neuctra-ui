@@ -152,7 +152,7 @@ export default function Conference() {
   const [mine, setMine] = useState([3]);
   const [about, setAbout] = useState("Tickets");
   return (
-    <Site font={font} light={["#b83a10", "#ffffff", "#f6f1e3", "#1d1a14", "#5d5648", "#eae2cd", "#fffcf4", "#dbd1b8"]} dark={["#ff8a5c", "#2f0d00", "#12110d", "#f6f1e3", "#c2b9a5", "#26231b", "#1b1913", "#3d382b"]}>
+    <Site font={font} light={["#b83a10", "#ffffff", "#f6f1e3", "#1d1a14", "#5d5648", "#eae2cd", "#fffcf4", "#dbd1b8"]} dark={["#cf4112", "#ffffff", "#12110d", "#f6f1e3", "#c2b9a5", "#26231b", "#1b1913", "#3d382b", "#ff8a5c"]}>
       <main>
         <Hero />
         <section className={`${wrap} grid gap-10 py-16 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:py-28`}><Reveal><p className="text-balance text-4xl font-bold leading-[1.08] tracking-[-0.035em] sm:text-6xl">A phone tells you where you are. It never asks if you like it there.</p></Reveal><Reveal order={1}><p className="text-lg leading-8 text-secondary">Contour is two days of talks, ink and walking. We look at how maps are made, who gets to make them, and what is left out.</p><Go href="#programme" tone="dark" className="mt-6">See the route <ArrowRight size={18} aria-hidden="true" /></Go></Reveal></section>

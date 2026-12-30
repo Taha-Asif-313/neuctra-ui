@@ -16,7 +16,7 @@ const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "sw
 const THEME =
   `${onest.variable} font-[family-name:var(--font-onest)] [&_*]:font-[family-name:inherit] ` +
   "[--night:#0b1433] [--brand:#2f4bff] [--signal:#9db0ff] [--alarm:#ff7a6b] [--tint:#dfe5ff] [--primary:#2f4bff] [--color-primary:#2f4bff] [--color-primary-foreground:#fff] [--primary-foreground:#fff] [--color-background:#fff] [--background:#fff] [--color-card:#f1f3fb] [--card:#f1f3fb] [--color-border:#dbe0f2] [--border:#dbe0f2] " +
-  "dark:[--night:#121d49] dark:[--tint:#1c2a63] dark:[--primary:#8fa4ff] dark:[--color-primary:#8fa4ff] dark:[--color-primary-foreground:#070b1a] dark:[--primary-foreground:#070b1a] dark:[--color-background:#070b1a] dark:[--background:#070b1a] dark:[--color-card:#10172f] dark:[--card:#10172f] dark:[--color-border:#263055] dark:[--border:#263055]";
+  "dark:[--night:#121d49] dark:[--tint:#1c2a63] dark:[--primary:#4f64f1] dark:[--color-primary:#4f64f1] dark:[--color-primary-foreground:#fff] dark:[--primary-foreground:#fff] dark:[--color-background:#070b1a] dark:[--background:#070b1a] dark:[--color-card:#10172f] dark:[--card:#10172f] dark:[--color-border:#263055] dark:[--border:#263055]";
 
 const spring = { type: "spring", stiffness: 190, damping: 24 };
 const section = `${wrap} scroll-mt-28 pt-24 sm:pt-36`;

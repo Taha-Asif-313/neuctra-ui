@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { EmptyState, Spinner } from "@neuctra/ui";
 import { Plus, Wand2 } from "lucide-react";
-import FormError from "@/components/account/FormError";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import ProjectCard from "@/components/studio/ProjectCard";
 import { api } from "@/lib/account-api";
 import ProgressLine from "@/components/dashboard/ProgressLine";
@@ -17,20 +17,19 @@ export default function SiteGallery({ studio, sites, reloadSites, credits }) {
   const { path } = STUDIOS[studio];
   const noun = STUDIOS[studio].noun;
   const own = sites?.filter((item) => studioOf(item) === studio);
-  const [error, setError] = useState("");
+  const [ask, setAsk] = useState(null);
   const left = creditsLeft(credits);
   const canCreate = (sites?.length || 0) < MAX_SITES;
 
-  async function remove(item) {
-    if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) return;
-    setError("");
-    try {
+  const remove = (item) => setAsk({
+    title: `Delete "${item.name}"?`,
+    description: "The project and its Connect to AI link are removed for good. This cannot be undone.",
+    confirmLabel: "Delete",
+    onConfirm: async () => {
       await api(`/studio/sites/${item.id}`, { method: "DELETE" });
       reloadSites();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+    },
+  });
 
   if (sites === null) return <Spinner label="Loading your projects" />;
 
@@ -59,8 +58,8 @@ export default function SiteGallery({ studio, sites, reloadSites, credits }) {
         <ProgressLine label="Projects, websites and apps together" used={sites.length} limit={MAX_SITES} />
         {AI_CHAT && <ProgressLine label="Studio credits this month" used={credits.used} limit={credits.limit} />}
       </div>
-      <FormError error={error} />
-      <ul className="grid gap-x-4 gap-y-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      <ConfirmDialog ask={ask} onClose={() => setAsk(null)} />
+      <ul className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         <li>
           {canCreate ? (
             <Link

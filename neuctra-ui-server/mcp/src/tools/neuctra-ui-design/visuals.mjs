@@ -37,9 +37,9 @@ const OUTLINE_SLOTS = [
 
 // Sections that animated diagrams can carry, and the signatures that build them.
 const DIAGRAM_SIGNATURES = {
-  hero: ["zoom-through-hero", "assembly-hero", "self-building-hero", "kinetic-headline", "aurora-waves-hero"],
+  hero: ["zoom-through-hero", "assembly-hero", "self-building-hero", "kinetic-headline"],
   explain: ["untangle", "before-after-wipe", "scroll-statement", "chapter-snap"],
-  overview: ["hub-diagram", "audience-map", "glow-bento", "bento-grid", "stack-loop"],
+  overview: ["hub-diagram", "audience-map", "bento-grid", "stack-loop"],
   process: ["scroll-flowchart", "sideways-pipeline", "pinned-steps", "stacking-cards"],
   showcase: ["agent-scroll-showcase", "token-tree", "morphing-tabs", "live-mini-demos", "spotlight-demo"],
   compare: ["before-after-wipe", "honest-compare"],
@@ -47,20 +47,20 @@ const DIAGRAM_SIGNATURES = {
 const DIAGRAM_SLOTS = new Set(["explain", "overview", "process", "compare"]);
 
 const STYLE_BY_MOOD = {
-  technical: "premium dark glassmorphism 3D isometric render, matte black and charcoal surfaces, frosted glass edges, soft neon glow on the accent parts",
+  technical: "precise 3D isometric render, matte black and charcoal surfaces, crisp edges, solid accent parts, even light",
   elegant: "refined editorial 3D render, soft warm neutral materials, gentle studio light, generous negative space, subtle accent highlights",
   playful: "bold 3D clay-style render, rounded friendly shapes, confident colour blocking, energetic but clean composition",
   trust: "calm, clean 3D illustration, soft matte surfaces, restrained palette, even daylight, nothing flashy",
-  modern: "crisp minimal 3D product render, frosted glass and matte surfaces, soft shadows, balanced composition",
+  modern: "crisp minimal 3D product render, matte surfaces, even light, balanced composition",
 };
 const CLASSIC_STYLE = "simple traditional illustration or clean photograph style, flat lighting, no glow, no glass, no 3D gloss";
 
-const NEGATIVE = "readable text, letters, words, numbers, logos, brand names, watermarks, UI copy, colours outside the palette, cluttered background, cropped objects, distorted shapes, low detail, blurry";
+const NEGATIVE = "gradients, glow, neon, glass, blur, readable text, letters, words, numbers, logos, brand names, watermarks, UI copy, colours outside the palette, cluttered background, cropped objects, distorted shapes, low detail, blurry";
 
 const slugify = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function themePrimary(theme) {
-  return theme?.tokens?.find((token) => token.token === "primary")?.light ?? "#00c214";
+  return theme?.tokens?.find((token) => token.token === "primary")?.light ?? "#f25c0a";
 }
 
 /** The slots that should carry visuals on this page, in page order. */
@@ -92,7 +92,8 @@ function imagePrompt(spec, { subject, style, accent, background }) {
  * Builds the visuals block of a plan from the user's visuals answer.
  * diagrams: animated workflow diagrams instead of images.
  * placeholders / own: image slots with file names (prompts too when imagePrompts is true).
- * mix: diagrams for explain/overview/process/compare, images for the rest.
+ * photos: image slots to fill with photos by URL.
+ * mix: diagrams for explain/overview/process/compare, photos for the rest.
  */
 export function buildVisualPlan({ preferences = {}, pageId, layout, landingSections, theme, catalogIds = [] }) {
   const mode = preferences.visuals;
@@ -110,12 +111,22 @@ export function buildVisualPlan({ preferences = {}, pageId, layout, landingSecti
   const diagramFor = (slot) => (mode === "diagrams" || (mode === "mix" && DIAGRAM_SLOTS.has(slot)));
   const diagrams = slots.filter(diagramFor).map((slot) => ({
     section: slot,
-    build: "An animated workflow diagram made of real Neuctra UI components (Card, Badge, Avatar, Progress...) connected and revealed with Framer Motion; Aceternity UI or React Bits only for the background or glow around it.",
+    build: "An animated workflow diagram made of real Neuctra UI components (Card, Badge, Avatar, Progress...) connected and revealed with Framer Motion; Aceternity UI or React Bits only for the background around it.",
     signatures: (DIAGRAM_SIGNATURES[slot] ?? []).filter((id) => !known.size || known.has(id)).slice(0, 3),
   }));
 
+  // Photo URLs change and die, so the assistant looks each one up; only the slots come from here.
+  const usesPhotos = mode === "photos" || mode === "mix";
+  const photos = !usesPhotos ? [] : slots.filter((slot) => !diagramFor(slot)).flatMap((section) =>
+    (IMAGE_SLOTS[section] ?? []).map(({ shows, icon, width, height }) => ({
+      section,
+      shows: icon ? shows.replace("an icon for", "a photo of") : shows,
+      width: icon ? 960 : width,
+      height: icon ? 720 : height,
+    })));
+
   const images = [];
-  for (const slot of slots.filter((s) => !diagramFor(s))) {
+  for (const slot of usesPhotos ? [] : slots.filter((s) => !diagramFor(s))) {
     for (const spec of IMAGE_SLOTS[slot] ?? []) {
       const fileName = `${page}-${spec.key}.png`;
       images.push({
@@ -132,7 +143,7 @@ export function buildVisualPlan({ preferences = {}, pageId, layout, landingSecti
       });
     }
   }
-  if (mode !== "diagrams") {
+  if (mode !== "diagrams" && !usesPhotos) {
     const fileName = `${page}-og.png`;
     images.push({
       section: "social share (Open Graph)",
@@ -156,6 +167,10 @@ export function buildVisualPlan({ preferences = {}, pageId, layout, landingSecti
       "Get section code with neuctra-ui-design { signatures: [...] } and adapt it to this content.",
       "Respect reduced motion (show the finished diagram), keep it readable on phones (stack vertically under 768px), and pause animation off-screen.",
     ] }),
+    ...(usesPhotos && {
+      photos,
+      photoRule: `Find one matching photo for each slot, and for any other section that is clearer with one. Subject: ${subject}. Follow websiteRules 80. Use the hero photo at 1200x630 for the social share image. Tell the user which photos are stock, so they can replace them with their own.`,
+    }),
     ...(images.length && {
       images,
       placeholderRule: `Render every image slot now at its src with explicit width and height, lazy-loaded (eager only for the hero), on a themed placeholder (bg-muted, motion-safe pulse) that shows the expected file name until the file exists. The foundation file LazyImage.jsx (returned with any neuctra-ui-design signatures call) does this: <LazyImage src="/assets/<file>" width={...} height={...} alt="..." fallbackLabel="Add public/assets/<file>" />. Never use stock photos or random placeholder services.`,

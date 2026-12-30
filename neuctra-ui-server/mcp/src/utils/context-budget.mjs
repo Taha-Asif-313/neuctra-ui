@@ -57,7 +57,7 @@ function compactComponents(result, registry, budget) {
 function compactRules(designRules = {}, budget, sharedRules = true) {
   const anti = designRules.antiAiDesignRules ?? {};
   const rules = designRules.rules ?? [];
-  const more = `get_design_rules returns the theme and anti-AI rules in full; get_design_rules { numbers: [${rules.slice(0, 3).map(({ number }) => number).join(", ")}, ...] } the full text of numbered rules.`;
+  const more = `get-neuctra-ui-component { rules: [${rules.slice(0, 3).map(({ number }) => number).join(", ")}, ...] } returns the full text of numbered rules, { ruleGroups: ["theme"] } the theme and anti-AI rules.`;
   const numbered = rules.map(({ number, title }) => `${number}. ${title}`);
   // Later pages in the same session: the theme and anti-AI rules from the first plan still apply.
   if (!sharedRules) return { note: "Shared theme and anti-AI rules omitted (sharedRules: false); the ones from the first plan still apply.", rules: numbered, more };

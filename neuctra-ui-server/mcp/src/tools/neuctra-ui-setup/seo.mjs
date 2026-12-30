@@ -92,7 +92,7 @@ export default function manifest()${ts ? ": MetadataRoute.Manifest" : ""} {
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
-    theme_color: ${jsString(primaryColor ?? "#00c214")},
+    theme_color: ${jsString(primaryColor ?? "#f25c0a")},
   };
 }
 `;
@@ -157,7 +157,7 @@ function viteSeo(options, files, steps) {
         `<meta property="og:description" content="${escapeHtml(siteDescription)}" />`,
         `<meta property="og:url" content="${url}/" />`,
         '<meta name="twitter:card" content="summary_large_image" />',
-        `<meta name="theme-color" content="${primaryColor ?? "#00c214"}" />`,
+        `<meta name="theme-color" content="${primaryColor ?? "#f25c0a"}" />`,
         '<link rel="manifest" href="/site.webmanifest" />',
         `<script type="application/ld+json">${JSON.stringify(siteJsonLd({ ...options, siteUrl: url })).replace(/</g, "\\u003c")}</script>`,
       ] : []),
@@ -166,7 +166,7 @@ function viteSeo(options, files, steps) {
   files["public/robots.txt"] = robotsTxt(url);
   files["public/sitemap.xml"] = sitemapXml(url);
   if (level === "pro") {
-    files["public/site.webmanifest"] = `${JSON.stringify({ name: siteName, short_name: siteName, description: siteDescription, start_url: "/", display: "standalone", background_color: "#ffffff", theme_color: primaryColor ?? "#00c214" }, null, 2)}\n`;
+    files["public/site.webmanifest"] = `${JSON.stringify({ name: siteName, short_name: siteName, description: siteDescription, start_url: "/", display: "standalone", background_color: "#ffffff", theme_color: primaryColor ?? "#f25c0a" }, null, 2)}\n`;
   }
   steps.push("A Vite SPA serves one HTML page: per-route titles need a head manager or prerendering. Run neuctra-ui-seo-setup for page-level SEO.");
 }

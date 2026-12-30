@@ -15,7 +15,7 @@ export function registerNeuctraUiSetupTool(server, data = {}) {
         installed: z.array(z.string()).max(30).optional().describe("For fix-effects: names of the installed files in components/ui without extension, such as compare or meteors."),
         framework: z.enum(["nextjs", "vite", "remix", "react-router"]).optional().describe("The project's framework, or the user's choice for an empty folder. Default to recommend: Next.js App Router with TypeScript and Tailwind CSS v4."),
         language: z.enum(["ts", "js"]).optional().describe("TypeScript or JavaScript. Defaults to the project's language, or TypeScript for a new project."),
-        primaryColor: z.string().optional().describe("Brand accent as a hex color (e.g. #2563eb). Defaults to the Neuctra green #00c214."),
+        primaryColor: z.string().optional().describe("Brand accent as a hex color (e.g. #2563eb). Defaults to the Neuctra orange #f25c0a."),
         staticExport: z.boolean().optional().describe("Next.js only: add output: \"export\" to next.config (merged, not overwritten). Off by default because it disables API routes, server rendering and image optimization."),
         effects: z.array(z.enum(["aceternity", "react-bits"])).optional().describe("Effect libraries to add on top of Neuctra UI. Defaults to both; pass [] for Neuctra UI only."),
         mcpClient: z.enum(["claude", "cursor", "vscode", "codex", "none"]).optional().describe("Agent the user works in, for the shadcn MCP server step. Defaults to claude."),

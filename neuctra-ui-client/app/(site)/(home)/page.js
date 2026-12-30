@@ -24,7 +24,7 @@ const FACTS = {
     .filter((section) => !GUIDE_SECTIONS.has(section.title))
     .reduce((total, section) => total + section.links.length, 0),
   layouts: 48,
-  tools: 9,
+  tools: 8,
   frameworks: 4,
 };
 

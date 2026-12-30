@@ -303,7 +303,7 @@
             "On mobile drop the inset margin and use a `<Modal placement=\"left\">` for navigation."
           ],
           "avoid": [
-            "Shadows or gradients on the inset panel"
+            "Shadows on the inset panel"
           ],
           "components": [
             "AppShell",

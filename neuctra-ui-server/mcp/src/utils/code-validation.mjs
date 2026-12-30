@@ -218,6 +218,42 @@ function pageSpeedViolations(text, tags) {
   return found;
 }
 
+const SOFT_EFFECT = /(?<=[\s"'`:])(?:(?:backdrop-)?blur(?:-(?:xs|sm|md|lg|xl|2xl|3xl)|-\[[^\]]+\])|backdrop-blur(?![-\w])|bg-(?:gradient-to|linear|radial|conic)-?[^\s"'`]*|bg-clip-text|(?:shadow|drop-shadow)-\[0_0[^\]]*\]|shadow-primary[^\s"'`]*)(?=[\s"'`])/g;
+
+/** The look the user asked for: no gradient, glow or blur (rule 43) and the website rules 78 to 84. */
+function lookViolations(text) {
+  const found = [];
+  const add = (rule, message, extra = {}) => found.push({ severity: "warning", category: "look", rule, message, ...extra });
+
+  const soft = unique([...text.matchAll(SOFT_EFFECT)].map(([name]) => name));
+  if (/\bfilter["']?\s*:\s*["'`]?blur\((?!0)/.test(text)) soft.push("filter: blur()");
+  // Hairline grids (1px stops) and masks are drawn with gradients but do not look like one.
+  if (text.split("\n").some((line) => /(?:linear|radial|conic)-gradient\(/.test(line) && !/\b1px\b|mask/i.test(line))) soft.push("CSS gradient");
+  if (soft.length) add(43, "Gradient, glow or blur. Use solid theme colours, lines, photos and motion; for text on a photo, a flat overlay such as bg-black/50.", { found: soft });
+
+  // Plain "shadow" is also an ordinary word, so it only counts inside a className.
+  const shadows = unique([...text.matchAll(/(?<=[\s"'`:])(?:drop-)?shadow-(?:2xs|xs|sm|md|lg|xl|2xl)(?=[\s"'`])/g)].map(([name]) => name));
+  if (/className=\{?["'`](?:[^"'`]*\s)?shadow[\s"'`]/.test(text)) shadows.push("shadow");
+  if (shadows.length) add(40, "Shadow on a surface you style yourself. Use a border, a background change or space.", { found: shadows });
+
+  const lines = [...text.matchAll(/<(?:section|footer|motion\.section)\b[^>]*?className=(?:"([^"]*)"|\{`([^`]*)`)/g)]
+    .filter(([, a, b]) => /(?:^|\s)border-[tby](?=\s|$)/.test(a ?? b)).length;
+  if (lines > 1) add(81, `${lines} sections have a line at the top or bottom. Keep one at most; separate sections with space or a change of background.`);
+
+  const classes = (text.match(/(?<=["'`])[^"'`<>=;{}]*\bbg-primary\b[^"'`<>=;{}]*(?=["'`])/g) ?? []).map((list) => ` ${list.replace(/\s+/g, " ")} `);
+  if (classes.some((list) => list.includes(" bg-primary ") && / text-(?:foreground|secondary|muted-foreground|background|black|card-foreground) /.test(list))) {
+    add(78, "Text on bg-primary is not white. Use text-primary-foreground.");
+  }
+  const onPrimary = text.match(/--primary-foreground\s*:\s*([^;]+);/g)?.filter((line) => !/#fff(?:fff)?\b|white|var\(|\$\{|oklch\(1(?:\.0+)? 0|0 0% 100%/i.test(line));
+  if (onPrimary?.length) add(78, "--primary-foreground is not white. Set it to #ffffff and darken --primary if white is hard to read on it.");
+
+  const radii = unique([...text.matchAll(/(?<=[\s"'`:])rounded-(?:none|sm|md|lg|xl|2xl|3xl|\[(?!inherit)[^\]]+\])(?=[\s"'`])/g)].map(([name]) => name));
+  if (radii.some((name) => name.includes("[")) || (radii.includes("rounded-none") && radii.length > 1)) {
+    add(82, "Mixed corner styles. Set the chosen style once with the --radius-* variables and use rounded-md to rounded-2xl. A drawn phone or device may keep its own shape.", { found: radii });
+  }
+  return found;
+}
+
 export function validateUiCode(code, {
   sourcePolicy = "neuctra-first",
   registry,
@@ -311,6 +347,8 @@ export function validateUiCode(code, {
   // PageSpeed is not a source-policy matter: these keep their severity under every policy.
   violations.push(...pageSpeedViolations(text, tags));
 
+  violations.push(...lookViolations(text));
+
   const score = Math.max(0, 100 - violations.reduce((total, violation) => total + (severityWeight[violation.severity] ?? 1), 0));
   const passed = !violations.some((violation) => violation.severity === "error");
 
@@ -328,7 +366,9 @@ export function validateUiCode(code, {
       ? "No blocking Neuctra UI contract errors found."
       : "Fix the errors before presenting the generated UI.",
     nextAction: passed
-      ? "Rerun after any edits, then do a visual review."
+      ? violations.some((violation) => violation.severity === "warning")
+        ? "Fix the warnings too, unless one is clearly wrong for this page, then call validate-ui-code again."
+        : "Rerun after any edits, then do a visual review."
       : "Fix every error, then call validate-ui-code again.",
   };
 }

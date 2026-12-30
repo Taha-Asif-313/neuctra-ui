@@ -431,7 +431,7 @@ export function createComponentSearch(registry) {
     });
 
     // `full` and `lean` resolve each rule once for the whole result so the
-    // caller never has to call get_design_rules after a component search.
+    // caller never has to look rules up after a component search.
     // `lean` keeps per-component rules as { number, title } and avoids
     // repeating the same prose on every hit.
     const extraRuleIds = [

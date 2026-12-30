@@ -33,6 +33,28 @@ export async function catalogByType(data) {
   return grouped;
 }
 
+/** The catalogue for this site type and look. leftOut says what is missing and how to get it. */
+export async function catalogFor(data, { siteType, effectsMood } = {}) {
+  const catalogue = await catalogByType(data);
+  const all = Object.values(catalogue).flatMap(Object.values).flatMap(Object.keys).length;
+  const isApp = siteType === "web-app";
+  // "custom" can be anything, so it keeps every type.
+  if (siteType && siteType !== "custom" && catalogue.template) {
+    const { Websites, ...apps } = catalogue.template;
+    catalogue.template = isApp ? apps : { Websites };
+  }
+  if (isApp && catalogue.block) for (const category of ["Hero", "Footers", "Proof"]) delete catalogue.block[category];
+  // Headers and footers are the longest lists: keep the ones that suit the look.
+  if (effectsMood && catalogue.block) {
+    for (const category of ["Headers", "Footers"]) {
+      const kept = Object.entries(catalogue.block[category] ?? {}).filter(([, text]) => !/\]$/.test(text) || new RegExp(`\\[[^\\]]*\\b${effectsMood}\\b[^\\]]*\\]$`).test(text));
+      if (kept.length >= 5) catalogue.block[category] = Object.fromEntries(kept);
+    }
+  }
+  const missing = all - Object.values(catalogue).flatMap(Object.values).flatMap(Object.keys).length;
+  return { catalogue, ...(missing && { leftOut: `${missing} items for other kinds of site or other looks. Call again with fullCatalogue: true only if nothing here fits.` }) };
+}
+
 /** The code of the sections a plan chose, in the plan's order. */
 export async function getPlannedSections(data, wanted) {
   const ids = [...new Set(wanted)];

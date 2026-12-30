@@ -13,7 +13,7 @@ const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat
 const THEME =
   `${montserrat.variable} font-[family-name:var(--font-montserrat)] [&_*]:font-[family-name:inherit] [&_button]:font-semibold ` +
   "[--olive:#17352a] [--sun:#ffc83d] [--ink:#17201b] [--primary:#c9341c] [--color-primary:#c9341c] [--color-primary-foreground:#fff] [--primary-foreground:#fff] [--color-background:#fff] [--background:#fff] [--color-card:#f3f4ee] [--card:#f3f4ee] [--color-border:#dfe2d8] [--border:#dfe2d8] " +
-  "dark:[--olive:#1d4335] dark:[--primary:#ff7f61] dark:[--color-primary:#ff7f61] dark:[--color-primary-foreground:#210a04] dark:[--primary-foreground:#210a04] dark:[--color-background:#0e1411] dark:[--background:#0e1411] dark:[--color-card:#1a231e] dark:[--card:#1a231e] dark:[--color-border:#2c3831] dark:[--border:#2c3831]";
+  "dark:[--olive:#1d4335] dark:[--primary:#d6371e] dark:[--color-primary:#d6371e] dark:[--color-primary-foreground:#fff] dark:[--primary-foreground:#fff] dark:[&_.text-primary]:text-[#ff7f61] dark:[--color-background:#0e1411] dark:[--background:#0e1411] dark:[--color-card:#1a231e] dark:[--card:#1a231e] dark:[--color-border:#2c3831] dark:[--border:#2c3831]";
 
 const NAV = [["Menu", "#menu"], ["Deals", "#deals"], ["Plan ahead", "#plan"], ["Services", "#services"], ["About", "#about"], ["FAQs", "#faqs"]];
 const WAYS = [{ value: "delivery", label: "Delivery" }, { value: "pickup", label: "Pickup" }];

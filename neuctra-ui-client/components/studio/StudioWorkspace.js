@@ -7,6 +7,7 @@ import { flushSync } from "react-dom";
 import { Badge, Button, ChatMessage, ResizableHandle, ResizablePanel, ResizablePanelGroup, Spinner, ToggleGroup } from "@neuctra/ui";
 import { ArrowLeft, Blocks, Download, MessagesSquare, Palette, Pause, Play, Save, Undo2 } from "lucide-react";
 import { ConnectProject } from "@/components/ConnectButton";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import FormError from "@/components/account/FormError";
 import { useMotionPreference } from "@/components/patterns/MotionPreference";
 import Logo from "@/components/Logo";
@@ -221,8 +222,13 @@ export default function StudioWorkspace({ studio }) {
     setDirty(true);
     setStatus("");
   };
+  const [ask, setAsk] = useState(null);
   const confirmLeave = (event) => {
-    if (dirty && !window.confirm("Leave without saving your changes?")) event.preventDefault();
+    // A new tab keeps this page, and its changes, open.
+    if (!dirty || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    const href = event.currentTarget.getAttribute("href");
+    setAsk({ title: "Leave without saving?", description: "Your latest changes to this project will be lost.", confirmLabel: "Leave", onConfirm: () => router.push(href) });
   };
 
   const handMade = site?.spec?.format === "html";
@@ -428,6 +434,7 @@ export default function StudioWorkspace({ studio }) {
 
   return (
       <div className="flex min-h-dvh flex-col bg-background text-foreground lg:h-dvh">
+        <ConfirmDialog ask={ask} onClose={() => setAsk(null)} />
         <TopBar studio={studio} onBack={building ? undefined : confirmLeave}>
           {building ? (
             <span className="truncate text-sm font-medium">Building {brief.name || `your ${info.noun}`}…</span>

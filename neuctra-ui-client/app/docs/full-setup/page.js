@@ -39,15 +39,15 @@ const THEME_SCRIPT =
   '(function(){try{var m=null;try{m=localStorage.getItem("neuctra-theme")}catch(e){}if(m!=="light"&&m!=="dark"&&m!=="system")m="system";var d=m==="dark"||(m==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light"}catch(e){}})();';
 
 // Same block the CLI writes (buildThemeBlock in @neuctra/ui-cli) with the
-// default primary color #00c214.
+// default primary color #f25c0a.
 const THEME_BLOCK = `/* NEUCTRA_THEME_START */
 /* Managed by @neuctra/ui-cli. Edit the values freely; re-running
    "npx @neuctra/ui-cli init" only replaces what is between these markers. */
 
 /* Light theme (default) */
 :root {
-  --primary: #00c214;
-  --primary-foreground: #09090b;
+  --primary: #f25c0a;
+  --primary-foreground: #ffffff;
 
   --background: #fafafa;
   --foreground: #18181b;
@@ -61,7 +61,7 @@ const THEME_BLOCK = `/* NEUCTRA_THEME_START */
 
   --border: #e4e4e7;
   --input: #f4f4f5;
-  --ring: #00c214;
+  --ring: #f25c0a;
 
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
@@ -84,8 +84,8 @@ const THEME_BLOCK = `/* NEUCTRA_THEME_START */
 
 /* Dark theme: applied by the .dark class on <html> */
 .dark {
-  --primary: #00c214;
-  --primary-foreground: #09090b;
+  --primary: #f25c0a;
+  --primary-foreground: #ffffff;
 
   --background: #09090b;
   --foreground: #fafafa;
@@ -99,7 +99,7 @@ const THEME_BLOCK = `/* NEUCTRA_THEME_START */
 
   --border: #27272a;
   --input: #1c1c1f;
-  --ring: #00c214;
+  --ring: #f25c0a;
 
   --destructive: #ef4444;
   --destructive-foreground: #fafafa;
@@ -411,7 +411,7 @@ export default config;`}
           <p className="text-foreground text-sm">
             Then add the theme block at the end of the file. These are the
             exact values the CLI writes with the default primary color{" "}
-            <code>#00c214</code>; change <code>--primary</code> and{" "}
+            <code>#f25c0a</code>; change <code>--primary</code> and{" "}
             <code>--ring</code> to your brand color (and{" "}
             <code>--primary-foreground</code> to a readable text color on it).
           </p>

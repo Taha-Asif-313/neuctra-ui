@@ -401,7 +401,7 @@ const variantClasses: Record<ListVariant, string> = {
 
 const activeClasses: Record<ListVariant, string> = {
   default: "bg-accent text-foreground",
-  nav: "bg-primary text-foreground",
+  nav: "bg-primary text-primary-foreground",
   menu: "bg-accent text-foreground",
   card: "border-primary bg-primary/10 text-foreground",
   ghost: "bg-accent text-foreground",

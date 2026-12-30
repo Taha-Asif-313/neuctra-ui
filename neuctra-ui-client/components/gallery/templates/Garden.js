@@ -134,7 +134,7 @@ function Wild() {
 export default function Garden() {
   const [size, setSize] = useState("Middle");
   return (
-    <Site font={body} light={["#2f6a34", "#ffffff", "#f6f4ea", "#1c2718", "#53604b", "#e8ead8", "#fffefa", "#d8dcc6"]} dark={["#a5d79a", "#0f2a10", "#0e130c", "#eff4e8", "#b4c1aa", "#1e271a", "#161d13", "#334029"]}>
+    <Site font={body} light={["#2f6a34", "#ffffff", "#f6f4ea", "#1c2718", "#53604b", "#e8ead8", "#fffefa", "#d8dcc6"]} dark={["#3a8240", "#ffffff", "#0e130c", "#eff4e8", "#b4c1aa", "#1e271a", "#161d13", "#334029", "#a5d79a"]}>
       <header className="relative z-40 flex h-24 items-center justify-between px-6 sm:px-9"><a href="#top" className={`${serif.className} flex items-center gap-2 rounded-xl text-3xl ${focus}`}><TreeDeciduous size={28} strokeWidth={1.6} aria-hidden="true" className="text-primary" />Mossline</a><NavLinks links={LINKS} className="rounded-full bg-card p-1" /><div className="flex items-center gap-1"><Go className="min-h-12 px-5 text-sm max-sm:hidden">Ask for a walk</Go><Menu links={LINKS} action="Ask for a walk" /></div></header>
       <main>
         <Hero />

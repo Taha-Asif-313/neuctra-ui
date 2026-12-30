@@ -19,16 +19,6 @@
         "content": "Use a predictable structure:\n\n```text\nPage\n ├── Page Header\n │    ├── Title\n │    ├── Description\n │    └── Primary Action\n │\n ├── Optional Context / Callout\n │\n ├── Filters / Controls\n │\n └── Main Content\n```\n\nDo not add every section automatically.\n\nIf the page does not need a Callout, Card, Badge, or Divider, do not use it.\n\nLess UI is often better UI."
       },
       {
-        "number": 41,
-        "title": "Modern UI Rule",
-        "content": "Modern does NOT mean:\n\n* excessive gradients\n* glassmorphism everywhere\n* giant rounded cards\n* excessive shadows\n* huge text\n* neon colors\n* random icons\n* excessive animations\n\nModern means:\n\n* clear hierarchy\n* intentional spacing\n* restrained color\n* predictable interaction\n* strong typography\n* useful whitespace\n* consistent components\n* subtle motion\n* responsive behavior"
-      },
-      {
-        "number": 42,
-        "title": "Human-Designed UI Rule",
-        "content": "Before generating the final UI, mentally ask:\n\n> \"Would a professional product designer intentionally put this element here?\"\n\nIf the answer is no, remove it.\n\nDo not add UI simply because a component exists.\n\nThe component library is a toolbox, not a checklist."
-      },
-      {
         "number": 44,
         "title": "Component Selection Principle",
         "content": "When choosing a component, use this decision process. Always prefer the dedicated @neuctra/ui component over hand-building the same pattern, and call get-neuctra-ui-component for its exact props.\n\n```text\nNeed an app frame or navigation?\n→ AppShell (responsive frame: sidebar + header + main, mobile slide-in panel)\n→ Sidebar (grouped, collapsible or icon-rail navigation with badges and tooltips)\n→ BottomNavigation (mobile tab bar, 3 to 5 destinations)\n→ Menubar (desktop-style File / Edit / View menus)\n→ Tabs / Breadcrumb / Pagination / TableOfContents (in-page navigation)\n→ CommandPalette (Cmd/Ctrl+K global search and quick actions)\n\nNeed a multi-step flow?\n→ Wizard (validated steps with Back / Next and async checks)\n→ Wizard stepsOnly (progress indicator only)\n→ OnboardingTour (spotlight walkthrough of existing UI)\n\nNeed an action?\n→ Button (Button icon aria-label for icon-only, Button copyValue for copy-to-clipboard)\n→ Dropdown (overflow menu) / Dropdown openOn=\"contextmenu\" (right-click menu)\n→ FloatingToolbar selection (actions for selected rows) / FloatingToolbar (selection or canvas tools)\n→ SwipeActions (touch row actions, always also reachable by keyboard)\n\nNeed selection?\n→ Select (short fixed list) / Select combobox (searchable, async, multi or creatable)\n→ RadioGroup / Checkbox / Checkbox appearance=\"switch\" (on/off) / Checkbox appearance=\"button\" (pressed toggle) / ToggleGroup\n→ Slider / Slider range (min and max) / NumberInput / Rating\n→ DatePicker / DatePicker mode=\"range\" / DatePicker mode=\"datetime\" / TimePicker / TimePicker range\n→ ColorPicker / TagInput / PinInput / FileUpload\n\nNeed a form structure?\n→ FormSection (titled group of fields) / SettingRow (label + description + control)\n\nNeed compact metadata?\n→ Badge (Badge removable for tags and filters) / Kbd / Price\n\nNeed grouped content?\n→ Card (+ Card.Body)\n\nNeed persistent message?\n→ Callout (in the page) / Callout banner (app-wide banner)\n\nNeed temporary message?\n→ the toast system (import { toast, ToastProvider } from \"@neuctra/ui\" — not a \"Toast\" component)\n→ NotificationCenter (persistent read / unread history behind a bell)\n\nNeed focused interaction?\n→ Modal / AlertDialog (confirm destructive or irreversible actions)\n→ Modal placement=\"left|right|top|bottom\" (side panel) / Modal placement=\"sheet\" (mobile action list)\n→ Popover / Popover openOn=\"hover\" (preview on hover or focus)\n→ Lightbox / Lightbox gallery (media viewing)\n\nNeed clarification?\n→ Tooltip\n\nNeed structured records?\n→ Table columns data (sorting, selection, pagination, loading and empty states) / Table with Table.Head, Table.Body, Table.Row (static display)\n→ FilterBar (active filters and saved views above a table or list)\n→ List / VirtualList (thousands of rows) / List tree (hierarchies) / Timeline\n\nNeed a workspace layout?\n→ ResizablePanelGroup + ResizablePanelGroup.Panel + ResizablePanelGroup.Handle / ScrollArea\n\nNeed chat or AI output?\n→ ChatMessage.List + ChatMessage / AttachmentCard / CodeBlock\n\nNeed loading?\n→ Skeleton / Spinner / Spinner overlay (block a region while saving)\n\nNeed progress?\n→ Progress\n\nNeed to display code?\n→ react-syntax-highlighter (see Code Blocks rule)\n\nNeed to visualize stats or trends (dashboards)?\n→ Stat / Sparkline (inline trend) / ActivityHeatmap (activity density)\n→ ApexCharts via react-apexcharts for full charts (see Dashboard Charts rule)\n\nNeed hierarchy?\n→ Accordion / Breadcrumb / Wizard stepsOnly / List tree\n\nNeed resilience or accessibility helpers?\n→ ErrorBoundary / SkipLink / VisuallyHidden / LiveAnnouncer / ThemeProvider\n```\n\nNever select a component merely because it looks attractive."
@@ -47,18 +37,8 @@
     "layout": [
       {
         "number": 4,
-        "title": "Sidebar Design",
-        "content": "The sidebar is navigation, not content.\n\nKeep it visually quiet.\n\nBuild it with the Sidebar component (sections with small muted titles, items with icon, label and badge, collapsible icon-rail mode with tooltips, header and footer slots) inside AppShell, which handles the responsive mobile panel. Do not hand-build nav items from Buttons. On mobile-first products use BottomNavigation instead.\n\nThis is the content structure for a grouped sidebar, which is only one of several navigation shells. Choose the shell from context (see rule 66: Context-Driven Variety), for example an icon rail for focused tools, a rail plus panel for inbox or chat products, a top navbar for simple analytics, an inset sidebar for modern AI products, or a bottom tab bar for mobile-first apps.\n\nGrouped sidebar content structure:\n\n```text\nLogo / Product\nVersion\n\nMain Navigation\n\nSection Label\nNavigation items\n\nSection Label\nNavigation items\n\nResources\n\nAbout\n```\n\nUse:\n\n* Sidebar sections and items for primary navigation links\n* Sidebar section titles for labels and grouping\n* the item `badge` field for counts, Badge for version information in the header slot\n* Icon Button for compact actions\n* collapsed Sidebar, which shows labels in a Tooltip automatically\n* Divider only when separation improves scanning\n\nDo not:\n\n* Put large cards inside the sidebar\n* Use excessive borders\n* Use multiple competing accent colors\n* Put descriptions beside every navigation item\n* Turn every navigation item into a Badge\n* Add decorative illustrations unnecessarily\n\nThe sidebar should support the page, not dominate it."
-      },
-      {
-        "number": 5,
-        "title": "Navigation Grouping",
-        "content": "Group navigation according to the user's mental model. 'Navigation items' here means hand-built links (Button ghost/link variant), not a dedicated component — see the note in the Sidebar Design section.\n\nFor example:\n\n```text\nGetting Started\n\nOverview\nFull Setup Guide\nTheme Toggle\n\nAI & Integrations\n\nNeuctra UI MCP\n\nLayout & Structure\n\nContainer\nCard\nDivider\n\nTypography & Media\n\nText\nImage\nAvatar\nAvatar Group\nBadge\nKbd\n```\n\nSection labels should be:\n\n* Small\n* Muted\n* Uppercase or subtle typography\n* Visually separated from navigation items\n\nDo not over-group.\n\nA section should contain enough related items to justify the heading."
-      },
-      {
-        "number": 6,
-        "title": "Navigation Item Rules",
-        "content": "Navigation items (rendered by Sidebar, BottomNavigation or Menubar, which already implement these states; only hand-build items for a custom top navbar) should have:\n\n* Clear label\n* Optional icon\n* Strong hover state\n* Obvious active state\n* Comfortable click target\n\nRecommended hierarchy:\n\n```text\nInactive:\nmuted foreground\n\nHover:\nsubtle background\n\nActive:\nprimary-tinted background\nprimary/strong foreground\n```\n\nAvoid making every item look like a Button.\n\nNavigation should visually feel different from action controls."
+        "title": "Navigation",
+        "content": "The sidebar and menus are navigation, not content. Keep them quiet: they support the page.\n\nBuild them with Sidebar, BottomNavigation or Menubar (inside AppShell for apps), which already have the item states, the collapsed icon rail with tooltips and the phone panel. Never rebuild items from Buttons; hand-build items only for a custom website header.\n\n* Choose the shell from context (rule 66), not by habit.\n* Group items by the user's mental model, under short muted labels. A group needs enough related items to deserve a heading; do not over-group.\n* Every item has a clear label, an optional icon, a comfortable click target, a visible hover and an obvious active state (primary-tinted background, primary or strong text).\n* Counts go in the item's `badge`, the version in the header slot. Use a Divider only when it helps scanning.\n* No cards, descriptions, illustrations, heavy borders or several accent colours in a sidebar."
       },
       {
         "number": 8,
@@ -66,19 +46,14 @@
         "content": "Use `Container` to control readable page width.\n\nPrefer:\n\n```text\nFull viewport\n └── Container\n      └── Content\n```\n\nDo not allow text-heavy interfaces to become excessively wide.\n\nFor documentation:\n\n* Keep reading width comfortable.\n* Allow code examples to use more horizontal space.\n* Keep navigation independent from the reading column."
       },
       {
-        "number": 9,
-        "title": "Divider",
-        "content": "Use `Divider` only when whitespace is insufficient to communicate separation.\n\nPrefer:\n\n```text\nSection\n\nlarge spacing\n\nNext Section\n```\n\nover:\n\n```text\nSection\n────────────\nNext Section\n```\n\nUse Dividers primarily for:\n\n* Navigation groups\n* Dense settings\n* Table-like layouts\n* Clearly separated sections\n\nDo not place Dividers everywhere."
-      },
-      {
         "number": 35,
         "title": "Responsive Design",
-        "content": "Design mobile-first.\n\nDesktop:\n\n```text\nSidebar + Main Content\n```\n\nTablet:\n\n```text\nCollapsed Sidebar + Main Content\n```\n\nMobile:\n\n```text\nTop Bar\nContent\n```\n\nNavigation should become more compact rather than simply shrinking.\n\nForms should become single-column where necessary.\n\nCards should stack naturally.\n\nTables may require:\n\n* horizontal scrolling\n* responsive transformation\n* reduced columns\n\nNever allow the layout to become horizontally broken.\n\nSee the Breakpoint Checklist (section 59) for the widths and checks every page must pass."
+        "content": "Design mobile-first, then check every page at 360, 768, 1024, 1280 and 1536px. At every width:\n\n* No horizontal scroll. Tables sit inside `overflow-x-auto`, or show fewer columns.\n* Touch targets are at least 44px.\n* Navigation gets more compact, not just smaller: full sidebar, icon rail, then a top bar with a `<Modal placement=\"left\">` panel below `md`.\n* Forms and cards become a single column.\n* Images use an `aspect-*` class with `object-cover`, so nothing shifts while loading.\n* On phones, content stacks in order of importance (`order-*` when the source order differs)."
       },
       {
         "number": 36,
-        "title": "Spacing Rules",
-        "content": "Use spacing to establish hierarchy.\n\nUse smaller spacing:\n\n* Within a component\n* Between label and input\n* Between icon and text\n\nUse larger spacing:\n\n* Between sections\n* Between page regions\n* Before major headings\n\nAvoid equal spacing everywhere.\n\nUnequal spacing creates hierarchy."
+        "title": "Spacing",
+        "content": "Big gaps separate ideas, small gaps group them. If everything has the same gap, nothing is grouped. Use the 4/8 spacing scale only:\n\n```text\nPage gutters        px-4 sm:px-6 lg:px-8\nBetween sections    py-16 sm:py-20 lg:py-28\nBetween blocks      mt-10 / mt-12\nHeading to body     mt-4\nInside a component  gap-2 / gap-3\n```"
       },
       {
         "number": 37,
@@ -87,28 +62,13 @@
       },
       {
         "number": 38,
-        "title": "Border Rules",
-        "content": "Borders should clarify structure, not decorate it.\n\nPrefer:\n\n```text\nspacing\n+\nsubtle background differences\n```\n\nbefore adding borders.\n\nUse borders for:\n\n* Inputs\n* Tables\n* Cards when necessary\n* Dividers\n* Clear interactive boundaries\n\nAvoid heavy borders around every element."
+        "title": "Borders and Dividers",
+        "content": "Borders clarify structure, they do not decorate. Try space and a small background difference first.\n\n* Use borders for inputs, tables, clear interactive edges, and cards when necessary.\n* Use `Divider` only where space is not enough: navigation groups, dense settings, table-like layouts.\n* No heavy borders around every element."
       },
       {
         "number": 39,
         "title": "Radius Rules",
-        "content": "Use consistent corner radii.\n\nDo not randomly mix:\n\n```text\nrounded-sm\nrounded-md\nrounded-lg\nrounded-xl\nrounded-full\n```\n\nUse full rounding primarily for:\n\n* Chips\n* Badges\n* Avatars\n* Compact controls\n\nUse moderate rounding for:\n\n* Cards\n* Inputs\n* Buttons\n* Modals"
-      },
-      {
-        "number": 52,
-        "title": "Type Scale",
-        "content": "Use one fixed, responsive type scale on every page:\n\n```text\nDisplay / H1  text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight\nH2            text-3xl sm:text-4xl font-semibold tracking-tight\nH3            text-xl sm:text-2xl font-semibold\nBody          text-base\nSmall         text-sm\nMeta          text-xs\n```\n\nRules:\n\n* Never use more than 4 text sizes on one screen.\n* Add `text-balance` to headings so lines break evenly.\n* Add `text-pretty` to paragraphs to avoid single-word last lines.\n* Step headings down one level at a time. Do not jump from H1 straight to small text.\n* `tracking-tight` only on `text-3xl` and larger. Everything smaller stays at the default tracking.\n* Line-height comes from the text-size class. Do not add `leading-*` on top of it."
-      },
-      {
-        "number": 53,
-        "title": "Readable Measure",
-        "content": "Long lines are hard to read.\n\n* Paragraphs: `max-w-prose` or `max-w-2xl`.\n* Headings may run wider: `max-w-3xl`.\n* Never let body text stretch the full width of a wide container.\n\nThe layout can be wide. The reading column should not be."
-      },
-      {
-        "number": 54,
-        "title": "Spacing Rhythm",
-        "content": "Use the 4/8 spacing scale only. Space shrinks as you go deeper into the layout.\n\n```text\nPage gutters        px-4 sm:px-6 lg:px-8\nBetween sections    py-16 sm:py-20 lg:py-28\nBetween blocks      mt-10 / mt-12\nHeading to body     mt-4\nInside a component  gap-2 / gap-3\n```\n\nBig gaps separate ideas. Small gaps group them. If everything has the same gap, nothing is grouped."
+        "content": "Use consistent corner radii. On websites the corner style the user chose decides them: see rule 82.\n\nDo not randomly mix:\n\n```text\nrounded-sm\nrounded-md\nrounded-lg\nrounded-xl\nrounded-full\n```\n\nUse full rounding primarily for:\n\n* Chips\n* Badges\n* Avatars\n* Compact controls\n\nUse moderate rounding for:\n\n* Cards\n* Inputs\n* Buttons\n* Modals"
       },
       {
         "number": 55,
@@ -123,17 +83,12 @@
       {
         "number": 57,
         "title": "Focal Point & Visual Interest",
-        "content": "Eye-catching does not mean piling on effects. Shadows on content surfaces stay banned. Gradients, glows and blur are allowed only as brand effects: theme tokens only, one effect per element.\n\nVisual interest comes from:\n\n* **Scale contrast:** a very large headline next to small, quiet metadata.\n* **One bold element per viewport:** a single `bg-primary` block, button or highlight that the eye lands on first.\n* **Surface layering:** alternate sections between `bg-background`, `bg-card` and `bg-accent` bands to create depth without shadows.\n* **Big numbers:** metrics in large type with `tabular-nums`.\n* **Real imagery:** product screenshots and photos, not decorative filler.\n* **One brand accent:** gradient headline words, a soft primary glow or a theme-colored animated background, never all of them on one screen.\n* **Whitespace:** give the most important element more space than anything around it.\n\nColor ratio: roughly 60% neutral surfaces, 30% text and borders, 10% primary."
+        "content": "Eye-catching does not mean piling on effects. No shadows, gradients, glow or blur: see rule 43.\n\nVisual interest comes from:\n\n* **Scale contrast:** a very large headline next to small, quiet metadata.\n* **One bold element per viewport:** a single `bg-primary` block, button or highlight that the eye lands on first.\n* **Surface layering:** alternate sections between `bg-background`, `bg-card` and `bg-accent` bands to create depth without shadows.\n* **Big numbers:** metrics in large type with `tabular-nums`.\n* **Real imagery:** product screenshots and photos, not decorative filler.\n* **One brand accent:** a headline word in solid `text-primary`, a `bg-primary` panel, or a quiet animated background of lines or dots.\n* **Whitespace:** give the most important element more space than anything around it.\n\nColor ratio: roughly 60% neutral surfaces, 30% text and borders, 10% primary. Websites use more primary: see rule 79."
       },
       {
         "number": 58,
         "title": "Section Variety",
         "content": "A page should feel composed, not stamped out.\n\n* Never use the same layout for two sections in a row.\n* Mix patterns: split, card grid, bento, full-width band, stat row, testimonial, FAQ, CTA band.\n* Alternate background surfaces between neighbouring sections.\n* End every landing page with a clear call-to-action section."
-      },
-      {
-        "number": 59,
-        "title": "Breakpoint Checklist",
-        "content": "Design mobile-first, then check every page at:\n\n```text\n360px   small phone\n768px   tablet\n1024px  small laptop\n1280px  desktop\n1536px  large desktop\n```\n\nAt every width:\n\n* No horizontal scroll.\n* Touch targets are at least 44px.\n* Navigation collapses into a `<Modal placement=\"left\">` side panel below `md`.\n* Tables sit inside `overflow-x-auto`.\n* Images use an `aspect-*` class with `object-cover`, so nothing shifts while loading.\n* On mobile, stack content in order of importance (use `order-*` when the source order differs)."
       }
     ],
     "accessibilityInteraction": [
@@ -144,8 +99,8 @@
       },
       {
         "number": 48,
-        "title": "Interaction Design",
-        "content": "Every interactive element should provide feedback.\n\nExamples:\n\n```text\nDefault\n→ Hover\n→ Active\n→ Focus\n→ Disabled\n→ Loading\n→ Success/Error\n```\n\nDo not animate everything.\n\nUse subtle transitions for:\n\n* Hover\n* Opening/closing\n* State changes\n* Navigation\n* Feedback\n\nMotion should explain interaction, not distract."
+        "title": "Motion and Feedback",
+        "content": "Every interactive element answers: hover, press, focus, disabled, loading, success or error. Motion explains a change; it is noticeable, never busy.\n\nUse Framer Motion for page and section motion. It ships with `@neuctra/ui`:\n\n```tsx\nimport { motion, MotionConfig } from \"framer-motion\";\n```\n\n```text\nHover / press       transition-colors duration-150, lift y -2 to -4px, press scale 0.97\nOpen / close        200 to 300ms, ease-out\nSection reveal      opacity 0 to 1, y 16 to 0, 0.4 to 0.6s, ease-out, once\nGrid / list stagger 0.06 to 0.1s between items, at most about 6 items\nHero on load        one short movement (under 0.6s), nothing else animates on load\nBackground loops    lines or dots, slow (8s or more), low opacity, one per viewport\n```\n\n* Wrap the page in `<MotionConfig reducedMotion=\"user\">`.\n* Reveal with `whileInView` and `viewport={{ once: true, amount: 0.2 }}`, never again on every scroll.\n* Animate only opacity and transform. No bounce, wobble, scale-105 zooms, parallax on text or endless loops on content.\n* Animate sections and grid items, not every element. Wrap `@neuctra/ui` components in a `motion.div`; do not restyle their own animation.\n* App and dashboard pages: hover, press, open, close and list changes only."
       }
     ],
     "modernDesign": [
@@ -160,11 +115,6 @@
         "content": "* Use lucide-react icons only.\n* Match icon size to the text beside it: 16px with `text-sm`, 20px with `text-base`, 24px next to headings.\n* Keep the same stroke width across the whole interface.\n* Icons support labels. They do not replace them, except in an icon-only Button (`icon` + `aria-label`) with a Tooltip.\n* Do not wrap every icon in a colored circle."
       },
       {
-        "number": 62,
-        "title": "Motion (Framer Motion)",
-        "content": "Motion explains a change and adds a light brand feel. Aim for a medium level: noticeable, never busy.\n\nUse Framer Motion for page and section motion. It already ships as a dependency of `@neuctra/ui`:\n\n```tsx\nimport { motion, MotionConfig } from \"framer-motion\";\n```\n\n```text\nHover / press       transition-colors duration-150, lift y -2 to -4px, press scale 0.97\nOpen / close        200 to 300ms, ease-out\nSection reveal      opacity 0 to 1, y 16 to 0, 0.4 to 0.6s, ease-out, once\nGrid / list stagger 0.06 to 0.1s between items, at most about 6 items\nHero on load        one short reveal (under 0.6s), nothing else animates on load\nBackground loops    slow (8s or more), low opacity, one per viewport\n```\n\n* Wrap the page in `<MotionConfig reducedMotion=\"user\">`.\n* Reveal with `whileInView` and `viewport={{ once: true, amount: 0.2 }}`. Never re-animate on every scroll.\n* Animate only opacity and transform (x, y, scale). Never animate width, height, top, left or the layout of text being read.\n* Use `ease-out` tweens or soft springs (`stiffness` about 200 to 300, `damping` 25 or more). No bounce, wobble, scale-105 zooms, parallax on text, or infinite loops on content.\n* Animate sections and grid items, not every element. Wrap `@neuctra/ui` components in a `motion.div`; do not restyle their internal animation.\n* Marketing and public pages: section reveals, stagger and an optional animated background. App and dashboard pages: hover/press, open/close and list item enter/exit only."
-      },
-      {
         "number": 63,
         "title": "Microcopy",
         "content": "Words are part of the design.\n\n* Sentence case for headings, buttons and labels.\n* Buttons start with a verb: \"Create project\", not \"Submit\".\n* Headlines state the benefit, not the feature name.\n* One idea per sentence. Short sentences.\n* No em dashes. Use a period, comma or colon instead."
@@ -173,8 +123,8 @@
     "antiAiDesignRules": [
       {
         "number": 43,
-        "title": "Avoid AI-Generated UI Patterns",
-        "content": "Never generate:\n\n* Multicolor or rainbow gradients, or any color outside the theme\n* Shadows on buttons or cards, or large stacked shadows (shadow-xl, shadow-2xl)\n* A gradient on every heading, or gradient buttons\n* More than one animated background per viewport\n* Glow on buttons or text\n* Excessive rounded containers, every section inside a Card\n* Random decorative icons, unnecessary badges, emoji as icons\n* Multiple primary buttons, huge empty spaces, decorative statistics without meaning\n* Repeated identical layouts\n\nAllowed when on brand: theme-colored gradient headline words, soft primary glows, frosted sticky bars, and a theme-colored animated background that respects reduced motion."
+        "title": "Modern, Not AI-Generated",
+        "content": "Before you finish, ask of each element: would a professional designer put this here on purpose? If not, remove it. The library is a toolbox, not a checklist.\n\nModern means clear hierarchy, intentional spacing, restrained colour, strong typography, useful whitespace and quiet motion.\n\nNever use:\n\n* Gradients, glow, blur or glass, anywhere: no gradient text, buttons, borders or backgrounds, no glowing shadows, no blurred shapes, no `backdrop-blur`. Use solid theme colours, lines, photos and motion.\n* Colours outside the theme, or neon.\n* Shadows on buttons, cards or other surfaces.\n* Every section inside a Card, giant rounded boxes, or the same layout again and again.\n* Random icons, unneeded badges, emoji as icons, statistics without meaning.\n* Several primary buttons on one screen, or huge empty spaces."
       }
     ],
     "uxLaws": [
@@ -228,6 +178,43 @@
         "title": "Applying UX Laws (priority and conflicts)",
         "content": "These laws are a checklist for judgment, not a template.\n\n* Apply them to the user's task. Do not add elements only to tick a law.\n* Marketing and landing pages lean on choice load, targets, emphasis and end moment. App and dashboard pages lean on status, safety, findability and consistency. Forms and checkout lean on choice load, safety and the end moment.\n* When laws conflict, such as fewer choices versus power-user efficiency, resolve it with progressive disclosure: simple by default, depth on demand.\n* Accessibility is a floor, not a trade-off. Never give up contrast, keyboard access or focus visibility for visual or emphasis goals.\n* The Gestalt laws of Closure, Common Fate and Prägnanz are already served by rules 2, 57 and 62: keep structures simple, and move related elements together."
       }
+    ],
+    "website": [
+      {
+        "number": 78,
+        "title": "White on Primary",
+        "content": "Text and icons on a primary background are always white, in light and dark mode.\n\n* Write them with `text-primary-foreground`, and set `--primary-foreground: #ffffff` in both theme blocks (the setup may have picked a dark one).\n* White must reach 4.5:1 on the primary. If the brand colour is too light, keep its hue and darken `--primary` until it does. Never switch to dark text.\n* Supporting text on primary is white too, not `text-secondary`."
+      },
+      {
+        "number": 79,
+        "title": "Prominent Primary Colour",
+        "content": "The brand colour must be easy to remember after one look at a landing page. Aim for about 20 to 30% of the page.\n\n* Give two or three sections or large panels a solid `bg-primary` fill, such as the hero panel, one middle band and the closing call to action. Never put two of them next to each other.\n* Use it for main buttons, active states, key numbers and icons as well.\n* Use solid colour, not a pale tint of it."
+      },
+      {
+        "number": 80,
+        "title": "Real Photos by URL",
+        "content": "Show the business with real photos from image URLs. Every photo must match this business and the text next to it: a cleaning service shows cleaners at work, not a random office.\n\n* Use the user's own photos first. Otherwise use free-licence photos (Unsplash, Pexels) by direct `https` image URL.\n* Find each URL with a search, open it, and look at what it shows before using it. Never write an image URL from memory.\n* Ask the image host for the size you need (such as `?w=1200&q=75&auto=format`), give `width`, `height` and a real `alt`, and use each photo once.\n* In Next.js add the host to `images.remotePatterns`.\n* Never present a stock photo as the user's real staff, customers or work.\n* If the user chose diagrams or placeholders for visuals, follow that choice."
+      },
+      {
+        "number": 81,
+        "title": "Few Section Borders",
+        "content": "Do not draw lines at the top or bottom of sections (`border-t`, `border-b`, `border-y`, `divide-y` between sections). Separate them with space, a photo, or a change of background.\n\nAt most one such line on the whole page, for example above the footer's small print. Borders on inputs, tables and cards are fine."
+      },
+      {
+        "number": 82,
+        "title": "Corner Style",
+        "content": "Ask the user for the corner style: smooth, plain or circular. Use smooth if they did not choose.\n\nUse that one style for the whole site: buttons, inputs, cards, images, panels and menus. Set it once with the `--radius-*` variables, so Neuctra UI components follow it as well. Avatars and round icon buttons stay round in every style."
+      },
+      {
+        "number": 83,
+        "title": "Smooth Transitions",
+        "content": "Every change of state is smooth: hover, press, focus, menus, tabs, accordions, dialogs and page sections.\n\n* 150 to 300ms with `ease-out` for controls, 400 to 600ms for sections that appear on scroll, once.\n* Animate only opacity, transform and colour. Use `scroll-behavior: smooth` for links inside the page.\n* The first screen is visible at once, never faded in.\n* Turn movement off under `prefers-reduced-motion`."
+      },
+      {
+        "number": 84,
+        "title": "Full, Rich Pages",
+        "content": "A home or landing page has as many sections as the business can fill with real content: usually 8 to 12 between the hero and the closing action. Other pages have 4 to 8.\n\nEach section does a different job and has a different layout, for example services, how it works, photos of the work, areas served, plans, comparison, questions and contact. Never repeat a job, pad with filler or invent facts to reach the number. If there is not enough content, ask the user for more."
+      }
     ]
   },
   "goldenRule": {
@@ -244,7 +231,7 @@
       "sectionReveal": "<motion.section initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.5, ease: \"easeOut\" }}>",
       "staggerContainer": "const container = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } };\nconst item = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: \"easeOut\" } } };\n<motion.ul variants={container} initial=\"hidden\" whileInView=\"show\" viewport={{ once: true, amount: 0.2 }}>{items.map((i) => <motion.li key={i.id} variants={item}>...</motion.li>)}</motion.ul>",
       "hoverLift": "<motion.div whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }} transition={{ type: \"spring\", stiffness: 260, damping: 26 }}>",
-      "animatedBackground": "<motion.div aria-hidden className=\"pointer-events-none absolute -z-10 left-1/2 top-0 size-96 -translate-x-1/2 rounded-full bg-primary/20 blur-[120px]\" animate={{ opacity: [0.5, 0.8, 0.5], scale: [1, 1.1, 1] }} transition={{ duration: 10, repeat: Infinity, ease: \"easeInOut\" }} />"
+      "animatedBackground": "<motion.svg aria-hidden className=\"pointer-events-none absolute inset-0 -z-10 size-full stroke-border\" fill=\"none\"><motion.path d=\"...\" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 8, ease: \"easeInOut\" }} /></motion.svg>"
     },
     "byPageKind": {
       "marketing": "Hero reveal on load, section reveals on scroll, staggered feature and pricing grids, at most one animated background per viewport.",

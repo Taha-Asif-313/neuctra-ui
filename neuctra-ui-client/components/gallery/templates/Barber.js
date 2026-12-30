@@ -105,7 +105,7 @@ export default function Barber() {
   // A new barber or day keeps the time only if it is still free there.
   const change = (part) => setVisit((now) => { const next = { ...now, ...part }; return { ...next, time: next.time && !taken(next.barber, next.day, TIMES.indexOf(next.time)) ? next.time : "" }; });
   return (
-    <Site font={font} light={["#8a4f1d", "#ffffff", "#ffffff", "#1c1511", "#62564d", "#e9e3de", "#f5f2ef", "#d8cfc8"]} dark={["#f0b57c", "#2a1402", "#110d0a", "#f7f3ef", "#beb2a8", "#30271f", "#1e1813", "#4a3e34"]}>
+    <Site font={font} light={["#8a4f1d", "#ffffff", "#ffffff", "#1c1511", "#62564d", "#e9e3de", "#f5f2ef", "#d8cfc8"]} dark={["#aa6124", "#ffffff", "#110d0a", "#f7f3ef", "#beb2a8", "#30271f", "#1e1813", "#4a3e34", "#f0b57c"]}>
       <Header />
       <main>
         <Hero visit={visit} change={change} />

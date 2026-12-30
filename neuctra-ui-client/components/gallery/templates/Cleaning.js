@@ -170,7 +170,7 @@ function Area() {
 export default function Cleaning() {
   const [day, setDay] = useState("Tuesday");
   return (
-    <Site font={font} light={["#0b6b80", "#ffffff", "#eef6f7", "#0c2329", "#44616a", "#dcebee", "#ffffff", "#c5dade"]} dark={["#5fd0e6", "#04262e", "#071519", "#e6f4f7", "#a5c1c8", "#14292f", "#0f2127", "#26434b"]}>
+    <Site font={font} light={["#0b6b80", "#ffffff", "#eef6f7", "#0c2329", "#44616a", "#dcebee", "#ffffff", "#c5dade"]} dark={["#0d7e97", "#ffffff", "#071519", "#e6f4f7", "#a5c1c8", "#14292f", "#0f2127", "#26434b", "#5fd0e6"]}>
       <header className="sticky top-3 z-40 mx-3"><div className="mx-auto flex h-16 max-w-7xl items-center justify-between rounded-full bg-card pl-5 pr-2"><a href="#top" className={`flex items-center gap-2 rounded-full text-xl font-bold tracking-tight ${focus}`}><Droplets size={24} aria-hidden="true" className="text-primary" />Tidewell</a><NavLinks links={LINKS} /><div className="flex items-center gap-1"><Go className="min-h-12 px-5 text-sm max-sm:hidden">Book a visit</Go><Menu links={LINKS} action="Book a visit" /></div></div></header>
       <main>
         <section className={`${wrap} grid items-center gap-10 pb-16 pt-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:pb-24 lg:pt-16`}>

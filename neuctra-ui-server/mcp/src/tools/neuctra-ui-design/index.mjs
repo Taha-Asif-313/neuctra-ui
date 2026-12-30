@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { FRAMEWORKS } from "../../seo.mjs";
-import { OUTPUT_MODES, SOURCE_POLICIES } from "../../utils/ui-policy.mjs";
+import { OUTPUT_MODES } from "../../utils/ui-policy.mjs";
 import { buildPageBrief, getDiscovery, getLayouts, getPageKind } from "../neuctra-ui-page-builder/index.mjs";
 import { siteTypeBrief, SITE_TYPES } from "../neuctra-ui-page-builder/discovery.mjs";
 import { buildDesignFromPrompt } from "./plan.mjs";
 import { getLandingGuidance, getLandingSignatures, getLandingTechniques } from "./landing.mjs";
 import { buildVisualPlan } from "./visuals.mjs";
 import { getPlannedSections } from "./sections.mjs";
+import { CORNER_STYLES, getWebsiteRules } from "../../utils/design-rules.mjs";
 import { DESIGN_THINKING, PAGESPEED_RULES } from "../../utils/craft-rules.mjs";
 import { applyDesignBudget, applyPlanBudget, BUDGETS, defaultBudget } from "../../utils/context-budget.mjs";
 
@@ -59,7 +60,7 @@ export function designPage(data, input) {
 
   // The lighter page plan (formerly neuctra-ui-page-builder): no UX-rule stage, gaps, landing plan or code.
   if (input.output === "plan") {
-    const brief = withThinking(data, buildPageBrief(data, { request, pageType, framework: input.framework ?? "auto", preferences, variation: variation ?? 0, avoid: avoid ?? [] }), preferences);
+    const brief = withThinking(data, buildPageBrief(data, { request, pageType, framework: input.framework ?? "auto", preferences, variation: variation ?? 0, avoid: avoid ?? [] }), preferences, input.sharedRules);
     return applyPlanBudget(brief, { budget, registry: data.registry, sharedRules: input.sharedRules });
   }
 
@@ -78,20 +79,30 @@ export function designPage(data, input) {
     // The chosen plan and its rules only: the full catalogs stay out of an already large response.
     result.landingPlan = Object.fromEntries(LANDING_PLAN_KEYS.filter((key) => guidance[key] !== undefined).map((key) => [key, guidance[key]]));
   }
-  const full = withThinking(data, result, preferences);
+  const full = withThinking(data, result, preferences, input.sharedRules);
   return input.output === "minimal" ? full : applyDesignBudget(full, { budget, registry: data.registry, sharedRules: input.sharedRules });
 }
 
-/** Adds visuals, then the design-thinking step every plan must start from. */
-function withThinking(data, result, preferences) {
+const isAppLayout = (data, result) => {
+  const layout = getLayouts(data.layouts).find(({ id }) => id === result.layout?.id);
+  return Boolean(layout) && getPageKind(layout) === "app";
+};
+
+/** Adds visuals and the rules every page follows. The design-thinking steps come once, with neuctra-ui-design-plan. */
+function withThinking(data, result, preferences, sharedRules = true) {
   const withVis = withVisuals(data, result, preferences);
-  return withVis.error ? withVis : { designThinking: DESIGN_THINKING, pageSpeed: PAGESPEED_RULES, ...withVis };
+  if (withVis.error) return withVis;
+  const isApp = preferences.siteType === "web-app" || isAppLayout(data, result);
+  return {
+    designThinking: { required: "Build from the design note in your plan. No note yet? Call neuctra-ui-design-plan first: it returns the steps.", principle: DESIGN_THINKING.principle },
+    ...(sharedRules && { pageSpeed: PAGESPEED_RULES, ...(!isApp && { websiteRules: getWebsiteRules(data.aiDesignRules, preferences) }) }),
+    ...withVis,
+  };
 }
 
 /** Adds the visuals block (image slots and prompts, or workflow diagrams) to non-app pages once the user chose visuals. */
 function withVisuals(data, result, preferences) {
-  const layoutRecord = getLayouts(data.layouts).find(({ id }) => id === result.layout?.id);
-  if (!preferences.visuals || (layoutRecord && getPageKind(layoutRecord) === "app")) return result;
+  if (!preferences.visuals || isAppLayout(data, result)) return result;
   const visuals = buildVisualPlan({
     preferences,
     pageId: result.layout?.id,
@@ -115,7 +126,8 @@ export const PREFERENCES = z.object({
     assets: z.string().optional(),
     references: z.string().optional(),
   }).optional().describe("Answers to the context questions, in the user's words."),
-  visuals: z.enum(["mix", "diagrams", "placeholders", "own"]).optional(),
+  visuals: z.enum(["photos", "mix", "diagrams", "placeholders", "own"]).optional(),
+  corners: z.enum(CORNER_STYLES).optional().describe("Corner style of the whole website."),
   imagePrompts: z.boolean().optional(),
   visualDirection: z.string().optional(),
   density: z.enum(["compact", "balanced", "spacious"]).optional(),
@@ -139,33 +151,22 @@ export function registerNeuctraUiDesignTool(server, data) {
     {
       title: "Design a website or page with Neuctra UI",
       description:
-        "Build a design made with neuctra-ui-design-plan. With sections (ids from that plan) it returns their working code. With request and the same preferences it returns the page brief (or the questions still open): layout, components, design rules, effects plan, SEO notes, pageSpeed rules, designThinking (write that note before building) and, for landing sites, landingPlan with section signature ids; call again with signatures for their code. output=plan is lighter and enough when you already have a design plan, output=code adds a skeleton.",
+        "Build a design made with neuctra-ui-design-plan. With sections (ids from that plan) it returns their working code. With request and the same preferences it returns the page brief (or the questions still open): layout, components, design rules, effects plan, SEO notes, pageSpeed rules, websiteRules and, for landing sites, landingPlan with section signature ids; call again with signatures for their code. output=plan is lighter and enough when you already have a design plan, output=code adds a skeleton.",
       inputSchema: {
         request: z.string().optional().describe("What to design: the product or business, who it is for, and what the page should achieve. Required unless you only ask for sections, signatures or techniques."),
         pageType: z.string().default("auto").describe("auto, or a layout id to force (e.g. landing-page, pricing-page, dashboard); an unknown id returns the list."),
         framework: z.enum(["auto", ...FRAMEWORKS, "remix"]).default("auto").describe("Framework and router for framework-specific SEO guidance."),
         preferences: PREFERENCES,
         budget: z.enum(BUDGETS).optional().describe("normal (default, ~15k tokens), small (low-context models, ~7k), full (~40k, everything)."),
-        sharedRules: z.boolean().optional().describe("false for later pages in a session: theme and anti-AI rules are not resent."),
+        sharedRules: z.boolean().optional().describe("false for later pages in a session: the theme, anti-AI, website and PageSpeed rules are not resent."),
         skipQuestions: z.boolean().default(false).describe("Only when the user explicitly asked to skip questions or to just build it. Otherwise the first calls return questions for the user."),
         variation: z.number().int().min(0).max(50).optional().describe("0 gives the best match; any other number gives a different archetype, direction, sections and hero background/interaction."),
-        avoid: z.array(z.string()).optional().describe("Archetype, direction, signature or effect ids to avoid (e.g. aurora-waves-hero, aurora-background, Aurora), usually the usedIds of earlier pages."),
-        sections: z.array(z.string()).max(12).optional().describe("Section ids from the approved design plan, in page order. Returns their code instead of a brief."),
+        avoid: z.array(z.string()).optional().describe("Archetype, direction, signature or effect ids to avoid (e.g. zoom-through-hero, background-lines, DotGrid), usually the usedIds of earlier pages."),
+        sections: z.array(z.string()).max(20).optional().describe("Section ids from the approved design plan, in page order. Returns their code instead of a brief."),
         signatures: z.array(z.string()).optional().describe("Follow-up: signature ids from landingPlan or visuals. Returns their code and motion techniques instead of a plan."),
         techniques: z.array(z.string()).optional().describe("Follow-up: motion technique ids. Returns their Framer Motion snippets."),
         includeFoundation: z.boolean().optional().describe("With signatures, also return the shared motion code and CSS. Defaults to true; set false if the project already has them."),
-        detail: z.enum(["summary", "full"]).default("summary").describe("With budget full: full returns raw component specs."),
-        limit: z.number().int().min(1).max(80).default(24),
-        guidance: z.enum(["lean", "full", "compact", "none"]).default("lean").describe("With budget full: how much rule prose per component."),
-        sourcePolicy: z.enum(SOURCE_POLICIES).default("neuctra-first").describe("neuctra-first allows scoped fallbacks for gaps; neuctra-only forbids other UI sources; universal allows any."),
         output: z.enum([...OUTPUT_MODES, "plan"]).default("brief").describe("brief (plan), code (plus JSX skeleton), minimal (routing view), plan (lighter page plan)."),
-        projectContext: z.object({
-          framework: z.string().optional(),
-          router: z.string().optional(),
-          neuctraUiVersion: z.string().optional(),
-          themeTokens: z.array(z.string()).optional(),
-          existingShell: z.string().optional(),
-        }).default({}),
       },
     },
     async (input) => {

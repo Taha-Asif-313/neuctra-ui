@@ -5,7 +5,7 @@ import {
   detectNeuctraGaps,
   narrowResponse,
 } from "../../utils/ui-policy.mjs";
-import { getDesignRulesContext } from "../get-design-rules/index.mjs";
+import { getDesignRulesContext } from "../../utils/design-rules.mjs";
 import { buildPageBrief, resolveLayout } from "../neuctra-ui-page-builder/index.mjs";
 import { pageTypeForSite } from "../neuctra-ui-page-builder/discovery.mjs";
 
@@ -31,7 +31,7 @@ const UX_SIGNALS = [
     id: "responsive",
     label: "Responsive and adaptive layout",
     pattern: /\b(mobile|responsive|tablet|desktop|small screen|phone)\b/i,
-    rules: [35, 59, 72],
+    rules: [35, 72],
     hints: "responsive mobile tablet desktop layout",
     componentQuery: "responsive grid container layout",
   },
@@ -79,7 +79,7 @@ const UX_SIGNALS = [
     id: "navigation",
     label: "Navigation and wayfinding",
     pattern: /\b(navigation|navigate|sidebar|menu|tabs?|breadcrumb|stepper|wizard|app shell|command palette|bottom nav\w*)\b/i,
-    rules: [4, 5, 6, 21, 30, 74],
+    rules: [4, 21, 30, 74],
     hints: "navigation sidebar tabs breadcrumb stepper",
     componentQuery: "sidebar navigation app shell bottom navigation breadcrumb command palette",
   },
@@ -87,7 +87,7 @@ const UX_SIGNALS = [
     id: "feedback",
     label: "Feedback and system status",
     pattern: /\b(loading|skeleton|spinner|progress|toast|notification|alert|error|success|status)\b/i,
-    rules: [25, 26, 27, 28, 72],
+    rules: [25, 26, 27, 72],
     hints: "feedback loading skeleton toast notification status",
     componentQuery: "toast notification center loading overlay skeleton",
   },
@@ -111,7 +111,7 @@ const UX_SIGNALS = [
     id: "documentation",
     label: "Documentation and help content",
     pattern: /\b(documentation|docs|help|article|guide|faq|tutorial)\b/i,
-    rules: [21, 30, 45, 53, 64],
+    rules: [21, 30, 10, 64],
     hints: "documentation help article guide faq",
     componentQuery: "code block table of contents sidebar navigation",
   },
@@ -135,7 +135,7 @@ const UX_SIGNALS = [
     id: "motion",
     label: "Motion and animation",
     pattern: /\b(animat\w*|motion|transition|framer)\b/i,
-    rules: [62],
+    rules: [48],
     hints: "motion animation transition",
     componentQuery: "motion animation transition",
   },
@@ -143,7 +143,7 @@ const UX_SIGNALS = [
     id: "premium",
     label: "Premium, calm and human-designed UI",
     pattern: /\b(premium|calm|clean|modern|polished|human|minimal| clutter)\b/i,
-    rules: [36, 37, 38, 39, 41, 42, 43],
+    rules: [36, 37, 38, 39, 43],
     hints: "premium clean calm modern minimal",
     componentQuery: "card button typography",
   },

@@ -130,7 +130,7 @@ export default function Moving() {
   const [floors, setFloors] = useState(2);
   const pick = (name) => { setHome(name); setItems(HOMES[name]); };
   return (
-    <Site font={font} light={["#0b6b4f", "#ffffff", "#ffffff", "#10201a", "#4a5a53", "#eaf0ed", "#f3f7f5", "#d3ddd8"]} dark={["#6fdcb0", "#04281b", "#0a120f", "#edf5f1", "#b0beb7", "#1b2823", "#121c18", "#2f3f38"]}>
+    <Site font={font} light={["#0b6b4f", "#ffffff", "#ffffff", "#10201a", "#4a5a53", "#eaf0ed", "#f3f7f5", "#d3ddd8"]} dark={["#0e8361", "#ffffff", "#0a120f", "#edf5f1", "#b0beb7", "#1b2823", "#121c18", "#2f3f38", "#6fdcb0"]}>
       <header className={`${wrap} sticky top-0 z-40 flex h-20 items-center justify-between rounded-b-[2rem] bg-background`}><a href="#top" className={`rounded-xl text-3xl font-bold tracking-[-0.05em] ${focus}`}>Boxcar</a><NavLinks links={LINKS} /><div className="flex items-center gap-1"><Go href="tel:+4989000000" className="min-h-12 px-6 text-sm max-sm:hidden"><Phone size={16} aria-hidden="true" />089 000 000</Go><Menu links={LINKS} action="Book a move" /></div></header>
       <main>
         <section className="px-4 sm:px-6"><div className="relative mx-auto max-w-[77rem] overflow-hidden rounded-[2.5rem] bg-muted"><img src="/gallery/photos/move-street.webp" alt="A man in a cap carrying four boxes past a white van in front of a house" width={1800} height={1013} fetchPriority="high" className="h-80 w-full object-cover object-[62%_60%] sm:h-[max(28rem,calc(100svh-6rem))] sm:max-h-[46rem] sm:object-[50%_70%]" />

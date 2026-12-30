@@ -1,5 +1,5 @@
 import { findNeuctraUiComponents } from "../get-neuctra-ui-component/index.mjs";
-import { getDesignRulesContext } from "../get-design-rules/index.mjs";
+import { getDesignRulesContext } from "../../utils/design-rules.mjs";
 import { buildSeoGuideContext } from "../neuctra-ui-seo-setup/index.mjs";
 import { selectDesignVariants } from "./variants.mjs";
 import { buildEffectsPlan } from "./effects-plan.mjs";
@@ -144,7 +144,7 @@ export function buildPageBrief(data, { request, pageType = "auto", framework = "
   const components = getComponentGuidance(data.registry, request, layout);
   const pageKind = getPageKind(layout);
   const designRuleNumbers = layout.designRuleNumbers
-    ? [...new Set([...layout.designRuleNumbers, 57, 62, ...getUxLawNumbers(layout, pageKind)])]
+    ? [...new Set([...layout.designRuleNumbers, 57, 48, ...getUxLawNumbers(layout, pageKind)])]
     : undefined;
   const design = getDesignRulesContext(data.theme, data.aiDesignRules, designRuleNumbers);
   const motion = getMotionGuidance(data.aiDesignRules.motion, layout);
@@ -205,7 +205,7 @@ export function buildPageBrief(data, { request, pageType = "auto", framework = "
       "Keep the primary task visually clear; do not add sections that do not serve the request.",
       ...(designVariants ? ["Build the navigation shell, page header, stat cards and dashboard grid from designVariants.selections. Use the recommended variant unless an alternative clearly fits the brief better; if the project already has an app shell, keep that instead."] : []),
       "Use Neuctra UI components with the exact props and semantic theme tokens from the supplied context.",
-      ...(motion ? [`Add medium-level motion with Framer Motion using the motion presets: ${motion.forThisPage} Respect reduced motion and keep brand effects (gradients, glows, blur, animated backgrounds) to theme tokens only.`] : []),
+      ...(motion ? [`Add medium-level motion with Framer Motion using the motion presets: ${motion.forThisPage} Respect reduced motion and keep animated backgrounds to lines, dots or shapes in theme tokens: no gradients, glow or blur.`] : []),
       ...(effectsPlan.sections.length ? ["Apply effectsPlan section by section: install each pick with its command, wrap or layer it around the Neuctra components for that section, colour it with Neuctra tokens, and follow effectsPlan.rules for budget, mobile and reduced motion."] : []),
       "Make it responsive from 360px up: single column first, fluid type with clamp(), section padding that grows at md and lg, 44px tap targets, images with sizes and dimensions.",
       "Apply the SEO steps only when the page is public and indexable; protect private application pages.",

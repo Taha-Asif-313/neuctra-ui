@@ -37,21 +37,21 @@ const rules = [
   "Colour effects with Neuctra tokens (bg-primary, text-foreground, var(--primary)). Replace the demo hex colours and neutral-* classes.",
   "At most one WebGL or canvas effect per page, at most two full backgrounds, and one decorated call to action per view.",
   "No effects on forms, navigation, tables, FAQs or legal text.",
-  "Below the md breakpoint, swap WebGL backgrounds for a static token gradient. Nothing important may appear only on hover.",
+  "Below the md breakpoint, swap WebGL backgrounds for a plain token background. Nothing important may appear only on hover.",
+  "No gradients, glow or blur: pick effects made of lines, dots, photos and movement.",
   "Honour prefers-reduced-motion: show the final state and stop loops. Keep decorative layers aria-hidden and pointer-events-none.",
   "Spend the boldest effect on the hero; later sections stay quieter so the page has rhythm.",
 ];
 
 const heroExample = `import { Button, Container, Text } from "@neuctra/ui";
-import { BackgroundBeams } from "@/components/ui/background-beams";
-import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
+import { BackgroundLines } from "@/components/ui/background-lines";
 
 export function Hero() {
   return (
     <section className="relative overflow-hidden bg-background">
       {/* Decorative layer behind the content */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <BackgroundBeams />
+        <BackgroundLines className="h-full bg-transparent md:h-full dark:bg-transparent">{null}</BackgroundLines>
       </div>
 
       <Container size="lg" className="py-24 text-center">
@@ -62,14 +62,9 @@ export function Hero() {
           Send, track and chase invoices from one place.
         </Text>
 
-        {/* The effect wraps the Neuctra Button; it does not replace it */}
-        <HoverBorderGradient
-          as="div"
-          containerClassName="mx-auto mt-8 rounded-full"
-          className="bg-background p-0"
-        >
+        <div className="mt-8">
           <Button>Start free trial</Button>
-        </HoverBorderGradient>
+        </div>
       </Container>
     </section>
   );
@@ -206,12 +201,12 @@ export default function EffectsPage() {
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Install effects</h2>
         <p className="text-sm leading-6 text-secondary">
-          Ask your assistant for an effect in plain words, for example <em>&quot;Add the Background Beams effect from Aceternity
+          Ask your assistant for an effect in plain words, for example <em>&quot;Add the Background Lines effect from Aceternity
           behind the hero&quot;</em>. It searches the registry through the shadcn MCP server and installs it. Or run the
           command yourself:
         </p>
         <CodeBlock language="bash" code={`# Aceternity UI: installs into src/components/ui/
-npx shadcn@latest add @aceternity/background-beams
+npx shadcn@latest add @aceternity/background-lines
 
 # React Bits: installs into src/components/
 npx shadcn@latest add @react-bits/SplitText-TS-TW
@@ -240,9 +235,9 @@ npx shadcn@latest search @aceternity -q "background"`} />
         </p>
         <CodeBlock language="jsx" code={heroExample} />
         <p className="text-sm leading-6 text-muted-foreground">
-          Demo colours come hardcoded. In <code className="text-primary">background-beams.tsx</code>, for example, replace
-          each <code className="text-primary">stopColor=&quot;#18CCFC&quot;</code> with{" "}
-          <code className="text-primary">{`style={{ stopColor: "var(--primary)" }}`}</code>. SVG attributes do not accept{" "}
+          Demo colours come hardcoded. In <code className="text-primary">background-lines.tsx</code>, for example, change{" "}
+          <code className="text-primary">{`stroke={colors[idx]}`}</code> to{" "}
+          <code className="text-primary">{`style={{ stroke: "var(--primary)" }}`}</code>. SVG attributes do not accept{" "}
           <code className="text-primary">var()</code>, but the style property does. The effect then follows your brand
           colour and dark mode.
         </p>
@@ -290,11 +285,11 @@ export function HeroParticles() {
           "role": "heroBackground",
           "pick": {
             "library": "react-bits",
-            "component": "DarkVeil",
-            "install": "npx shadcn@latest add @react-bits/DarkVeil-TS-TW",
-            "heavy": "WebGL/canvas: lazy-load, one per page, static token gradient on mobile and reduced motion"
+            "component": "DotGrid",
+            "install": "npx shadcn@latest add @react-bits/DotGrid-TS-TW",
+            "heavy": "WebGL/canvas: lazy-load, one per page, plain token background on mobile and reduced motion"
           },
-          "alternatives": ["aceternity/background-beams", "aceternity/lamp"]
+          "alternatives": ["aceternity/background-lines", "react-bits/Threads"]
         }
       ]
     }

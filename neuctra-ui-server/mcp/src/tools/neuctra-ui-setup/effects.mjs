@@ -2,7 +2,7 @@
 // through shadcn registries. `shadcn init` is never run: its tokens share Neuctra's
 // names (--background, --primary, ...) and would overwrite the Neuctra theme.
 export const EFFECT_LIBRARIES = {
-  aceternity: { registry: "@aceternity", url: "https://ui.aceternity.com/registry/{name}.json", example: "npx shadcn@latest add @aceternity/background-beams" },
+  aceternity: { registry: "@aceternity", url: "https://ui.aceternity.com/registry/{name}.json", example: "npx shadcn@latest add @aceternity/background-lines" },
   "react-bits": { registry: "@react-bits", url: "https://reactbits.dev/r/{name}.json", example: "npx shadcn@latest add @react-bits/SplitText-TS-TW" },
 };
 
@@ -10,7 +10,7 @@ export const MCP_CLIENTS = ["claude", "cursor", "vscode", "codex", "none"];
 
 export const EFFECTS_RULES = [
   "@neuctra/ui owns every reusable surface: forms and fields, buttons, cards, dialogs, tables, navigation, toasts, tours/onboarding, layout. Never replace one with an Aceternity or React Bits component.",
-  "Aceternity UI and React Bits are only for effects: animated backgrounds, hover/spotlight effects, text animations, scroll and motion reveals. Wrap or decorate Neuctra components with them; do not rebuild Neuctra components from them.",
+  "Aceternity UI and React Bits are only for effects: animated backgrounds of lines, dots or shapes, hover effects, text animations, scroll and motion reveals. Never gradients, glow or blur: remove them from an installed effect. Wrap or decorate Neuctra components with them; do not rebuild Neuctra components from them.",
   "Search and install them through the shadcn MCP server: registry @aceternity for Aceternity, @react-bits for React Bits. For React Bits pick the -TS-TW variant (or -JS-TW in JavaScript projects) so it uses Tailwind.",
   "Keep the Neuctra theme: colour effects with Neuctra tokens (bg-primary, text-foreground, var(--primary)) instead of the hex or neutral-* colours in the demos. Never add :root/.dark colour tokens to effects.css; delete any a component install adds.",
   "Never run `npx shadcn init`: it rewrites the global CSS with its own tokens and replaces the Neuctra theme.",

@@ -20,12 +20,13 @@ html { scroll-padding-top: 6.5rem; }
 @keyframes site-photo { from { transform: scale(1.18); } to { transform: scale(1); } }`;
 
 /** Font and colours for the whole page, also for menus that open outside it.
- * Order: primary, text on primary, background, foreground, secondary, muted, card, border. */
+ * Order: primary, text on primary (always white), background, foreground, secondary, muted, card, border,
+ * and for dark a lighter brand colour for text on the page, because the primary is too deep to read there. */
 export function Site({ font, light, dark, offset = "6.5rem", className = "", children }) {
   const vars = ([primary, on, background, foreground, secondary, muted, card, border]) => `--primary:${primary};--primary-foreground:${on};--background:${background};--foreground:${foreground};--secondary:${secondary};--muted-foreground:${secondary};--muted:${muted};--accent:${muted};--accent-foreground:${foreground};--card:${card};--card-foreground:${foreground};--border:${border};`;
   return (
     <MotionConfig reducedMotion="user">
-      <style>{`html:root{${vars(light)}}html.dark:root{${vars(dark)}}html body{font-family:${font.style.fontFamily};}${CSS}html{scroll-padding-top:${offset};}`}</style>
+      <style>{`html:root{${vars(light)}}html.dark:root{${vars(dark)}}html.dark .text-primary:not(.bg-primary-foreground){color:${dark[8]};}html body{font-family:${font.style.fontFamily};}${CSS}html{scroll-padding-top:${offset};}`}</style>
       <div id="top" className={`overflow-x-clip bg-background text-foreground selection:bg-primary selection:text-primary-foreground ${className}`}>{children}</div>
     </MotionConfig>
   );

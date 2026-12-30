@@ -112,7 +112,7 @@ export default function Therapy() {
   // The way chosen before may not be one this person offers.
   const meet = options.some(([key]) => key === how) ? how : options[0][0];
   return (
-    <Site font={font} offset="1rem" light={["#4a2f8f", "#ffffff", "#cbbcf3", "#1c1530", "#433a5e", "#ebe4fd", "#fbfaff", "#d6c9f7"]} dark={["#c9b6ff", "#1d1338", "#150f27", "#f4f0ff", "#c3b9df", "#322851", "#231a3d", "#46396d"]}>
+    <Site font={font} offset="1rem" light={["#4a2f8f", "#ffffff", "#cbbcf3", "#1c1530", "#433a5e", "#ebe4fd", "#fbfaff", "#d6c9f7"]} dark={["#7e60cb", "#ffffff", "#150f27", "#f4f0ff", "#c3b9df", "#322851", "#231a3d", "#46396d", "#c9b6ff"]}>
       <main>
         <section className="p-3"><div className="relative flex min-h-[min(calc(100svh-1.5rem),56rem)] flex-col items-center justify-start overflow-hidden rounded-[2rem] px-4 pb-10 pt-28 text-center text-[#1c1530] sm:pt-28">
           <picture><source media="(max-width: 640px)" srcSet="/gallery/photos/calm-hero-phone.webp" /><motion.img initial={{ scale: 1.1 }} animate={{ scale: 1 }} transition={{ duration: 2, ease: EASE }} src="/gallery/photos/calm-hero.webp" alt="A field of purple heather with one tree in the morning mist" width={1800} height={1200} fetchPriority="high" className="absolute inset-0 size-full object-cover object-[30%_0%]" /></picture>

@@ -7,27 +7,17 @@
   {
     "number": 10,
     "title": "Typography",
-    "content": "Typography should create hierarchy without requiring excessive decoration.\n\nRecommended hierarchy:\n\n```text\nPage title\n↓\nSection title\n↓\nComponent title\n↓\nBody text\n↓\nMetadata\n```\n\nUse:\n\n* Strong weight for headings\n* Regular weight for descriptions\n* `text-secondary` for paragraphs and descriptions\n* Muted color for metadata\n* Comfortable line-height for reading — but from the text-size class itself (text-sm, text-base, text-lg, ...), not a separate leading-* utility layered on top; the text-size class already pairs a line-height, so adding leading-* alongside it is redundant\n\nSee Type Scale (section 52) and Readable Measure (section 53) for exact classes.\n\nAvoid:\n\n* Excessive bold text\n* Too many font sizes\n* All-caps body text\n* Huge headings on every page\n* Centering everything\n* Adding leading-* on top of a text-size class that already sets line-height"
+    "content": "Type carries the hierarchy: page title, section title, component title, body, metadata.\n\n```text\nDisplay / H1  text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight\nH2            text-3xl sm:text-4xl font-semibold tracking-tight\nH3            text-xl sm:text-2xl font-semibold\nBody          text-base\nSmall         text-sm\nMeta          text-xs\n```\n\n* At most 4 text sizes on one screen, one heading level at a time.\n* Colour: `text-foreground` for headings, `text-secondary` for every paragraph, `text-muted-foreground` only for small metadata, captions, hints and disabled states. `secondary` is a text colour only, never a background.\n* Line length: paragraphs `max-w-prose` or `max-w-2xl`, headings up to `max-w-3xl`. The layout can be wide; the reading column should not be.\n* `text-balance` on headings, `text-pretty` on paragraphs.\n* `tracking-tight` only on `text-3xl` and larger. Line height comes from the text-size class: do not add `leading-*` on top.\n* No excessive bold, all-caps body text, huge headings on every page or centred everything."
   },
   {
     "number": 11,
     "title": "Badge",
-    "content": "Use `Badge` for compact semantic information.\n\nGood:\n\n```text\nv1.0\nNew\nBeta\nActive\nDeprecated\nSuccess\nWarning\n```\n\nBad:\n\n```text\nEvery navigation item\nEvery card\nEvery paragraph\nEvery heading\n```\n\nA Badge should communicate information, not decoration."
-  },
-  {
-    "number": 12,
-    "title": "Removable Badge (tags)",
-    "content": "Use `<Badge removable>` (`label`, `onRemove`) for lightweight categories or selectable labels. It replaces the old Chip.\n\nGood:\n\n```text\nReact\nTailwind\nTypeScript\nFrontend\nDesign\n```\n\nUse a removable Badge when users may perceive the value as a category, filter, or tag.\n\nDo not use a plain status Badge and a removable tag Badge interchangeably."
+    "content": "Use `Badge` for compact information, never as decoration: a version, New, Beta, Active, Success, Warning. Not on every card, heading or navigation item.\n\nUse `<Badge removable>` (`label`, `onRemove`) for a value people see as a category, filter or tag. It replaces the old Chip. Do not mix the two uses."
   },
   {
     "number": 13,
     "title": "Button",
-    "content": "Buttons represent actions.\n\nHierarchy:\n\n```text\nPrimary Button\nSecondary Button\nTertiary / subtle Button\nDestructive Button\n```\n\nEvery page should generally have one visually dominant primary action, when an important action exists.\n\nAvoid having multiple primary buttons competing with each other.\n\nExample:\n\n```text\nCreate Project        ← Primary\n\nImport        Export  ← Secondary\n```"
-  },
-  {
-    "number": 14,
-    "title": "Icon-only Button",
-    "content": "Use an icon-only `<Button icon={...} aria-label=\"...\">` when the action is universally understandable from the icon or when space is limited.\n\nGood examples:\n\n* Close\n* Search\n* Settings\n* More\n* Edit\n* Delete\n* Copy\n* Previous\n* Next\n\nUse `Tooltip` when an icon's meaning is not immediately obvious.\n\nNever sacrifice usability for minimalism."
+    "content": "Buttons are actions: primary, secondary, subtle, destructive.\n\nA page has one visually dominant primary action. Do not let several primary buttons compete: `Create project` is primary, `Import` and `Export` are secondary.\n\nIcon-only: `<Button icon={...} aria-label=\"...\">` when the icon is understood everywhere (close, search, settings, more, edit, delete, copy, previous, next) or space is short. Add a `Tooltip` when the meaning is not obvious."
   },
   {
     "number": 15,
@@ -36,13 +26,8 @@
   },
   {
     "number": 16,
-    "title": "Modal",
-    "content": "Use Modal for focused decisions or short tasks.\n\nGood:\n\n* Confirm deletion\n* Create item\n* Edit item\n* Important settings\n* Focused forms\n\nDo not use Modal for:\n\n* Long documentation\n* Large dashboards\n* Complex workflows\n* Information that deserves its own page\n\nIf the content requires significant scrolling, consider a page or a side panel (`<Modal placement=\"right\">`) instead.\n\nModal overflow, compulsory:\n\n* A Modal must never grow taller than the viewport. Cap the modal body height (for example `max-h-[70vh]` or `max-h-[calc(100vh-8rem)]`) and give the body `overflow-y-auto`.\n* Only the body scrolls. Keep the header (title, close button) and footer (actions) fixed and always visible.\n* Never let content be clipped or push the action buttons off screen. If the content can exceed the available height (long forms, lists, terms, previews), apply the vertical scroll.\n* Do not add horizontal scroll to a Modal. Wrap or reflow wide content instead."
-  },
-  {
-    "number": 17,
-    "title": "Side panels (Modal placement)",
-    "content": "Use `<Modal placement=\"left|right|top|bottom\">` (the old Drawer) for contextual content that should remain connected to the current page.\n\nGood:\n\n* Filters\n* Detail views\n* Editing\n* Mobile navigation\n* Secondary settings\n\nA side-placed Modal is especially useful when the user should keep the underlying page context."
+    "title": "Modal and Side Panels",
+    "content": "Use Modal for focused decisions or short tasks.\n\nGood:\n\n* Confirm deletion\n* Create item\n* Edit item\n* Important settings\n* Focused forms\n\nDo not use Modal for:\n\n* Long documentation\n* Large dashboards\n* Complex workflows\n* Information that deserves its own page\n\nIf the content requires significant scrolling, consider a page or a side panel (`<Modal placement=\"right\">`) instead.\n\nModal overflow, compulsory:\n\n* A Modal must never grow taller than the viewport. Cap the modal body height (for example `max-h-[70vh]` or `max-h-[calc(100vh-8rem)]`) and give the body `overflow-y-auto`.\n* Only the body scrolls. Keep the header (title, close button) and footer (actions) fixed and always visible.\n* Never let content be clipped or push the action buttons off screen. If the content can exceed the available height (long forms, lists, terms, previews), apply the vertical scroll.\n* Do not add horizontal scroll to a Modal. Wrap or reflow wide content instead.\n\nSide panels: `<Modal placement=\"left|right|top|bottom\">` (the old Drawer) keeps the page visible behind it. Use it for filters, detail views, editing, mobile navigation and secondary settings."
   },
   {
     "number": 18,
@@ -91,13 +76,8 @@
   },
   {
     "number": 27,
-    "title": "Skeleton",
-    "content": "Use Skeleton when content is loading and the final layout is known.\n\nThe skeleton should resemble the final content structure.\n\nAvoid replacing the entire page with a generic spinner when the layout can be preserved."
-  },
-  {
-    "number": 28,
-    "title": "Spinner",
-    "content": "Use Spinner for short, localized loading operations.\n\nGood:\n\n```text\n[Save] → spinner → Saving...\n```\n\nAvoid full-page spinners for normal page loading when Skeleton can preserve layout."
+    "title": "Loading: Skeleton and Spinner",
+    "content": "Use Skeleton when the final layout is known; it copies the shape of the final content. Do not replace a whole page with a spinner.\n\nUse Spinner for short, local work, such as a button that is saving."
   },
   {
     "number": 29,
@@ -135,24 +115,9 @@
     "content": "Never add a shadow yourself, compulsory. Prefer:\n\n```text\nbackground\n+\nborder\n+\nspacing\n```\n\nover a shadow on anything you're styling by hand — buttons, cards, inputs, hand-built panels.\n\nThis is about classNames/markup you author. A number of `@neuctra/ui` components ship their own built-in elevation shadow as part of their default design (overlay/floating components like Modal (every placement), Dropdown, Popover, Tooltip, and others like Table, DatePicker's calendar panel, Avatar's status dot, Kbd, and the Toast notification, among others — this isn't an exhaustive list to memorize). Leave every component's shipped defaults exactly as they ship: never add a shadow yourself, and never strip a component's built-in one with an override either — both are the same mistake in opposite directions."
   },
   {
-    "number": 45,
-    "title": "Documentation UI Rules",
-    "content": "For component documentation, prefer:\n\n```text\nSidebar\n+\nDocumentation Container\n+\nBreadcrumb / Section Context\n+\nComponent Title\n+\nDescription\n+\nLive Preview\n+\nCode\n+\nUsage Guidelines\n+\nProps\n+\nAccessibility\n+\nFAQ\n```\n\nThe documentation page should prioritize the component preview and developer understanding.\n\nKeep code visually distinct from prose."
-  },
-  {
-    "number": 46,
-    "title": "Component Preview Rules",
-    "content": "Every preview should feel like a real product interface.\n\nDo not make previews look like isolated component experiments.\n\nInstead of:\n\n```text\nButton\nButton\nButton\n```\n\nprefer contextual examples:\n\n```text\nProject Settings\n\nProject name\n[ My Project                  ]\n\n[ Cancel ] [ Save Changes ]\n```\n\nThis demonstrates how the component actually behaves in a product."
-  },
-  {
     "number": 50,
     "title": "Do Not Overwrite Built-in Component Design",
     "content": "Use each `@neuctra/ui` component's built-in design — its default spacing, radius, colors, and layout — as-is.\n\nDo not pass a `className` just to restyle a component's built-in appearance because of personal preference. The component's own design is already the intended, consistent look.\n\nOnly override with Tailwind's `!` important-modifier (e.g. `!bg-red-500`, `!p-2`, `!rounded-lg`) when there is a real, specific need:\n\n* The component's default would otherwise break the current page's existing layout.\n* The default collides or conflicts with the current UI/design of the site.\n* The component has no prop for the needed variation, and leaving the default would visually damage the surrounding design.\n\nNever reach for `!important` overrides as a routine styling habit, a stylistic preference, or 'just because'.\n\nPrefer:\n\n> built-in component design → prop-based variation (variant, size, etc.) → `!important` override (rare, only to prevent breakage)\n\nover:\n\n> restyle every component by default with className overrides\n\nA component that has been overridden with `!important` on every use is a sign the component itself, or the way it's being used, is wrong — not that every instance needs forcing."
-  },
-  {
-    "number": 51,
-    "title": "Paragraph Text Color",
-    "content": "Use `text-secondary` for all paragraph text: body copy, section descriptions, card descriptions, and supporting text under headings.\n\nDo not use `text-muted-foreground` for paragraphs. It is too low-contrast for reading text.\n\nKeep `text-muted-foreground` for small, low-priority text only:\n\n* Timestamps\n* Metadata\n* Captions\n* Placeholders\n* Helper and hint text\n* Disabled states\n\nUse `text-foreground` for headings, titles, and anything that needs full emphasis.\n\n`secondary` is a text color only. Do not use it as a background (`bg-secondary`).\n\nOrder of emphasis:\n\n```text\ntext-foreground        ← headings\n↓\ntext-secondary         ← paragraphs\n↓\ntext-muted-foreground  ← metadata and hints\n```\n\nToken values:\n\n* Light theme: `--secondary: #3f3f46`\n* Dark theme: `--secondary: #d4d4d8`"
   },
   {
     "number": 64,

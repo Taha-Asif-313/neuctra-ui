@@ -182,7 +182,7 @@ function Gallery() {
 export default function Events() {
   const [kind, setKind] = useState("Wedding");
   return (
-    <Site font={body} light={["#6b2145", "#ffffff", "#fbf5ef", "#26131d", "#69535d", "#f2e6dd", "#ffffff", "#e6d4cb"]} dark={["#f2a3c4", "#37081d", "#140b10", "#f9edf2", "#cbb2bd", "#2a1a22", "#1f1218", "#432b36"]}>
+    <Site font={body} light={["#6b2145", "#ffffff", "#fbf5ef", "#26131d", "#69535d", "#f2e6dd", "#ffffff", "#e6d4cb"]} dark={["#c44181", "#ffffff", "#140b10", "#f9edf2", "#cbb2bd", "#2a1a22", "#1f1218", "#432b36", "#f2a3c4"]}>
       <main>
         <Hero />
         <section className={`${wrap} py-20 lg:py-32`}><Reveal><p className={`${display.className} max-w-5xl text-balance text-4xl leading-[1.1] sm:text-6xl`}>Most hosts miss their own party. They look for the ice, the extension lead and Aunt Vera. That is our job now.</p></Reveal></section>

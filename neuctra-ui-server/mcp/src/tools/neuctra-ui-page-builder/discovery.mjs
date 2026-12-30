@@ -5,7 +5,7 @@ import { detectMood } from "./effects-plan.mjs";
 
 const STYLES = {
   technical: ["Sleek & technical", "Dark-leaning, precise, code and data feel (dev tools, AI, SaaS)."],
-  elegant: ["Elegant & premium", "Refined type, generous space, soft light (luxury, hospitality, beauty)."],
+  elegant: ["Elegant & premium", "Refined type, generous space, quiet colour (luxury, hospitality, beauty)."],
   playful: ["Bold & playful", "Vibrant colour, big type, energetic motion (creative, events, consumer apps)."],
   trust: ["Calm & trustworthy", "Clear, restrained, credible (law, health, finance, education)."],
   modern: ["Clean & modern", "Crisp, balanced, product-first (most startups and services)."],
@@ -195,7 +195,8 @@ export function siteTypeDiscovery(request, context) {
 }
 
 const VISUALS = [
-  ["mix", "Mix of both", "Animated workflow diagrams where something must be explained, images everywhere else."],
+  ["photos", "Real photos", "Free photos from the internet that match your business, already in place."],
+  ["mix", "Mix of both", "Animated workflow diagrams where something must be explained, real photos everywhere else."],
   ["diagrams", "Animated workflow diagrams", "No images: animated diagrams built from Neuctra UI components with Framer Motion, effects from Aceternity UI or React Bits."],
   ["placeholders", "Image placeholders", "Themed placeholders at fixed file paths; you add the images later and they appear without code changes."],
   ["own", "I have my own images", "Use your photos or product shots; the plan lists the file name and size for each slot."],
@@ -203,8 +204,7 @@ const VISUALS = [
 
 function suggestedVisuals(siteType, mood) {
   if (["ecommerce", "ecommerce-product"].includes(siteType)) return "own";
-  if (["classic", "content-site"].includes(siteType)) return "placeholders";
-  return mood === "technical" ? "diagrams" : "mix";
+  return mood === "technical" ? "diagrams" : "photos";
 }
 
 /** Follow-up after the visuals answer: offer image-generation prompts for every placeholder. */
@@ -261,6 +261,19 @@ export function buildDiscovery({ request, layout, pageKind, preferences = {}, sk
       });
     }
   } else {
+    if (!preferences.corners) {
+      questions.push({
+        id: "corners",
+        header: "Corners",
+        question: "Which corners should buttons, cards and photos have?",
+        setsPreference: "corners",
+        options: [
+          { label: "Smooth (suggested)", value: "smooth", description: "Softly rounded corners." },
+          { label: "Plain", value: "plain", description: "Straight, square corners." },
+          { label: "Circular", value: "circular", description: "Pill-shaped buttons and very round cards and photos." },
+        ],
+      });
+    }
     if ((!preferences.effects || preferences.effects === "auto") && site.effects !== "none") {
       const suggested = detected === "trust" ? "balanced" : "expressive";
       questions.push({
@@ -301,7 +314,8 @@ export function buildDiscovery({ request, layout, pageKind, preferences = {}, sk
         header: "Visuals",
         question: "How should the page show things: images, animated workflow diagrams, or both?",
         setsPreference: "visuals",
-        options: VISUALS.map(([value, label, description]) => ({ label: `${label}${value === suggested ? " (suggested)" : ""}`, value, description })),
+        // Question tools take four options: shops are asked about their own photos, others about placeholders.
+        options: VISUALS.filter(([value]) => value !== (suggested === "own" ? "placeholders" : "own")).map(([value, label, description]) => ({ label: `${label}${value === suggested ? " (suggested)" : ""}`, value, description })),
       });
     }
     if (!preferences.brandColor) {
@@ -320,14 +334,14 @@ export function buildDiscovery({ request, layout, pageKind, preferences = {}, sk
   }
 
   if (!questions.length) {
-    const wantsImages = ["placeholders", "mix"].includes(preferences.visuals);
+    const wantsImages = preferences.visuals === "placeholders";
     return wantsImages && typeof preferences.imagePrompts !== "boolean" && pageKind !== "app" ? imagePromptsDiscovery(preferences) : null;
   }
   return {
     status: "needs-user-input",
     step: "3 of 3: design details",
     siteType: { value: preferences.siteType, label: site.label },
-    instruction: "STOP. Do not plan, design or write any code yet. Ask the user these questions in one message (use your question tool, such as AskUserQuestion, with these options when you have one; every question also accepts the user's own answer). Then call this tool again with the same request and the answers in preferences, keeping preferences.context and preferences.siteType. If the user picks image placeholders or a mix, the next call asks whether they want image-generation prompts. Only if the user explicitly says to skip questions or to just build it, call again with skipQuestions: true and state the assumptions you made.",
+    instruction: "STOP. Do not plan, design or write any code yet. Ask the user these questions in one message (use your question tool, such as AskUserQuestion, with these options when you have one; every question also accepts the user's own answer). Then call this tool again with the same request and the answers in preferences, keeping preferences.context and preferences.siteType. If the user picks image placeholders, the next call asks whether they want image-generation prompts. Only if the user explicitly says to skip questions or to just build it, call again with skipQuestions: true and state the assumptions you made.",
     layoutPreview: { id: layout.id, name: layout.name, outline: layout.outline },
     questions,
   };

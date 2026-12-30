@@ -97,7 +97,7 @@ function Month() {
 export default function Gym() {
   const [booked, setBooked] = useState([]);
   return (
-    <Site font={font} offset="1.5rem" light={["#ff5a14", "#170700", "#ffffff", "#141210", "#5c5752", "#e6e3df", "#f3f1ef", "#d6d2cd"]} dark={["#ff6a26", "#170700", "#0e0d0c", "#f6f4f2", "#bab4ae", "#2c2926", "#1b1917", "#46413c"]}>
+    <Site font={font} offset="1.5rem" light={["#ca4810", "#ffffff", "#ffffff", "#141210", "#5c5752", "#e6e3df", "#f3f1ef", "#d6d2cd"]} dark={["#ca4810", "#ffffff", "#0e0d0c", "#f6f4f2", "#bab4ae", "#2c2926", "#1b1917", "#46413c", "#ff6a26"]}>
       <header className="fixed inset-x-3 bottom-3 z-40 mx-auto flex h-16 max-w-3xl items-center justify-between rounded-full bg-[#141210] pl-6 pr-2 text-white ring-2 ring-white/25 sm:bottom-5"><a href="#top" className="rounded-xl text-2xl font-extrabold tracking-[-0.05em] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">Liftyard</a><nav aria-label="Main" className="hidden md:flex">{LINKS.map(([label, href]) => <a key={href} href={href} className="flex min-h-11 items-center rounded-full px-3.5 text-sm font-semibold transition-colors duration-300 hover:bg-white hover:text-[#141210] focus-visible:outline-3 focus-visible:outline-white">{label}</a>)}</nav><div className="flex items-center gap-1"><Menu side="bottom" links={LINKS} action="Try a day free" className="text-white! hover:bg-white/15! md:hidden" /><Go className="min-h-12 px-5 text-sm">{booked.length ? `${booked.length} booked` : "Try it free"}</Go></div></header>
       <main>
         <Hero />

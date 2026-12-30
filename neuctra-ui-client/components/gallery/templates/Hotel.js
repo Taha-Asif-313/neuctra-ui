@@ -109,7 +109,7 @@ export default function Hotel() {
   const total = stay.extras.reduce((sum, name) => sum + count(name, stay.nights, stay.guests), nightly * stay.nights);
   const plan = { stay, change, nightly, total };
   return (
-    <Site font={font} light={["#17405f", "#ffffff", "#ffffff", "#10222f", "#4c5f6d", "#e2eaef", "#eff4f7", "#cfdbe3"]} dark={["#a9d3ee", "#06202f", "#0b151c", "#eef4f8", "#adbdc8", "#21333f", "#14222c", "#33475a"]}>
+    <Site font={font} light={["#17405f", "#ffffff", "#ffffff", "#10222f", "#4c5f6d", "#e2eaef", "#eff4f7", "#cfdbe3"]} dark={["#2b78b2", "#ffffff", "#0b151c", "#eef4f8", "#adbdc8", "#21333f", "#14222c", "#33475a", "#a9d3ee"]}>
       <header className="sticky top-0 z-40 border-b border-border bg-background"><div className={`${wrap} grid h-20 grid-cols-[1fr_auto_1fr] items-center`}><div className="flex"><Menu side="left" links={LINKS} action="Book a room" className="-ml-2" /><nav aria-label="Main" className="hidden gap-7 lg:flex">{LINKS.slice(0, 3).map(([label, href]) => <a key={href} href={href} className={line}>{label}</a>)}</nav></div><a href="#top" className={`rounded-xl text-center text-[1.75rem] font-semibold leading-none tracking-[-0.03em] sm:text-4xl ${focus}`}>Saltrow</a><div className="flex items-center justify-end gap-7"><a href="#way" className={`${line} max-lg:hidden`}>Getting here</a><a href="#stay" className={`${line} font-bold`}>Book<span className="max-sm:hidden">&nbsp;a room</span></a></div></div></header>
       <main>
         <Hero {...plan} />

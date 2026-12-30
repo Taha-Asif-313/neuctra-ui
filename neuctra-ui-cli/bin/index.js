@@ -32,7 +32,7 @@ const showHelp = () => {
   console.log("  -y, --yes                Use detected/default answers, no prompts");
   console.log("  --framework <id>         next | vite | react-router | remix");
   console.log("  --language <id>          ts | js");
-  console.log("  --primary-color <hex>    Brand color, e.g. #2563eb (default #00c214)");
+  console.log("  --primary-color <hex>    Brand color, e.g. #2563eb (default #f25c0a)");
   console.log("  --css <path>             Global stylesheet to configure");
   console.log("  --skip-install           Do not install packages; print what to install\n");
   console.log("Examples:");

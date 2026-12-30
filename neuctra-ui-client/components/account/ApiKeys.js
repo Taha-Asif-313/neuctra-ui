@@ -5,6 +5,7 @@ import { Button, CodeBlock, CopyButton, EmptyState, Input, Spinner } from "@neuc
 import { KeyRound, Plus } from "lucide-react";
 import Panel from "@/components/dashboard/Panel";
 import ProgressLine from "@/components/dashboard/ProgressLine";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import FormError from "@/components/account/FormError";
 import { api, MCP_URL } from "@/lib/account-api";
 import { MAX_KEYS } from "@/lib/limits";
@@ -27,6 +28,7 @@ export default function ApiKeys({ keys, reload, canCreate }) {
   const [newKey, setNewKey] = useState("");
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
+  const [ask, setAsk] = useState(null);
 
   async function create(event) {
     event.preventDefault();
@@ -51,22 +53,22 @@ export default function ApiKeys({ keys, reload, canCreate }) {
     document.getElementById("keys-heading")?.focus();
   }
 
-  async function revoke({ id, name, prefix }) {
-    if (!window.confirm(`Revoke "${name}"? Tools using it stop working at once.`)) return;
-    setError("");
-    try {
+  const revoke = ({ id, name, prefix }) => setAsk({
+    title: `Revoke "${name}"?`,
+    description: "Tools using this key stop working at once. This cannot be undone.",
+    confirmLabel: "Revoke",
+    onConfirm: async () => {
       await api(`/keys/${id}`, { method: "DELETE" });
       if (newKey.startsWith(prefix)) setNewKey("");
       await reload();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+    },
+  });
 
   const tabs = connectTabs(newKey);
 
   return (
     <div className="dash-enter grid gap-4 xl:grid-cols-2">
+      <ConfirmDialog ask={ask} onClose={() => setAsk(null)} />
       <Panel aria-labelledby="keys-heading">
         <h2 id="keys-heading" tabIndex={-1} className="text-sm font-semibold outline-none">Your keys</h2>
         <p className="mt-1 text-xs leading-5 text-secondary">Use one key per tool or machine. Anyone with a key uses your plan, so keep it secret.</p>

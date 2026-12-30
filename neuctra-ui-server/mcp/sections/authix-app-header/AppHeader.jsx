@@ -10,7 +10,7 @@ export default function AppHeader({ logo, links = [], signInHref = "/login", dar
   const authix = useAuthix();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
         <a href="/" className="flex min-h-11 items-center font-semibold text-foreground">
           {logo}

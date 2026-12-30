@@ -1,5 +1,6 @@
 import { propsSignature } from "../../utils/context-budget.mjs";
 import { z } from "zod";
+import { lookUpRules, RULE_GROUPS } from "../../utils/design-rules.mjs";
 import { createComponentSearch } from "../../utils/component-search.mjs";
 import { MODE_CUES } from "../../utils/search-taxonomy.mjs";
 
@@ -217,7 +218,7 @@ function shapeModes(component, request, partners) {
   };
 }
 
-export function registerGetNeuctraUiComponentTool(server, registry) {
+export function registerGetNeuctraUiComponentTool(server, registry, designRules) {
   const componentsByName = new Map(
     [...registry.components, ...(registry.parts ?? [])].flatMap((component) => [
       [component.name.toLowerCase(), component],
@@ -236,7 +237,7 @@ export function registerGetNeuctraUiComponentTool(server, registry) {
     {
       title: "Get Neuctra UI components for a UI need",
       description:
-        "Get real @neuctra/ui components for a UI need: exact imports, props, examples and usage guidance with rule numbers (get_design_rules { numbers } for a rule's full text). Use componentName for one component, request for a need, layout for a screen's whole set, family for related components (table, toast...). No arguments: a one-line index of all components.",
+        "Get real @neuctra/ui components for a UI need: exact imports, props, examples and usage guidance with rule numbers (pass rules for their full text). Use componentName for one component, request for a need, layout for a screen's whole set, family for related components (table, toast...). No arguments: a one-line index of all components. Also returns design rules: rules by number, or ruleGroups when reviewing a page.",
       inputSchema: {
         request: z.string().optional().describe("Describe the UI need naturally, e.g. 'a dismissible confirmation dialog' or 'responsive carousel for product images'."),
         componentName: z.string().optional().describe("Exact component name when already known, e.g. Container, Input, Carousel, Card, Modal, or Modal.Header."),
@@ -245,10 +246,13 @@ export function registerGetNeuctraUiComponentTool(server, registry) {
         family: z.string().optional().describe("Component family (e.g. modal, drawer, table, toast); an unknown id returns the list."),
         detail: z.enum(["summary", "full"]).default("summary").describe("summary returns compact component summaries; full returns raw specs with props and examples."),
         limit: z.number().int().min(1).max(80).default(5).describe("Maximum number of components to return. Layout/family searches can need more than 5."),
-        guidance: z.enum(["lean", "full", "compact", "none"]).default("compact").describe("compact (default) keeps guidance notes and rule numbers and titles; get_design_rules { numbers } returns a rule's full text. lean adds the full rule prose once in designRules; full repeats it per component; none omits guidance."),
+        rules: z.array(z.number().int().min(1)).optional().describe("Design rule numbers from a plan or component: returns their full text instead of components."),
+        ruleGroups: z.array(z.enum(RULE_GROUPS)).optional().describe("Whole groups of design rules instead of components. Each can be long: ask for one or two."),
+        guidance: z.enum(["lean", "full", "compact", "none"]).default("compact").describe("compact (default) keeps guidance notes and rule numbers and titles; rules: [numbers] returns the full text. lean adds the full rule prose once in designRules; full repeats it per component; none omits guidance."),
       },
     },
-    async ({ request, componentName, category, layout, family, detail, limit, guidance }) => {
+    async ({ request, componentName, category, layout, family, detail, limit, guidance, rules, ruleGroups }) => {
+      if (rules?.length || ruleGroups?.length) return { content: [{ type: "text", text: JSON.stringify(lookUpRules(designRules, { rules, ruleGroups })) }] };
       // Deep search is intentionally opt-in via layout/family so the existing
       // ranked lookup (also used by the page builder) keeps its behaviour.
       // Ids are plain strings in the schema to keep the tool list small; check them here.

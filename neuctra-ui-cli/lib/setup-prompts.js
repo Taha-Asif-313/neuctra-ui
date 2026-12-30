@@ -9,7 +9,8 @@ export const FRAMEWORKS = [
 ];
 
 export const COLORS = [
-  { label: "Neuctra Green", value: "#00c214" },
+  { label: "Neuctra Orange", value: "#f25c0a" },
+  { label: "Green", value: "#00c214" },
   { label: "Blue", value: "#2563eb" },
   { label: "Violet", value: "#7c3aed" },
   { label: "Rose", value: "#e11d48" },
@@ -100,7 +101,7 @@ export const parseArgs = (argv = []) => {
 export const promptSetup = async ({ detectedFramework, detectedLanguage = "js", args = parseArgs(process.argv.slice(3)), input = process.stdin, output = process.stdout } = {}) => {
   const frameworkDefault = FRAMEWORKS.some(({ id }) => id === detectedFramework) ? detectedFramework : "next";
   const languageDefault = detectedLanguage === "ts" ? "ts" : "js";
-  const colorDefault = "#00c214";
+  const colorDefault = "#f25c0a";
   const interactive = Boolean(input.isTTY && output.isTTY && !args.yes && !process.env.CI);
 
   if (!interactive) {

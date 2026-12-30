@@ -74,7 +74,7 @@ export default function Charity() {
   const [cause, setCause] = useState(KITCHENS[0][0]);
   const round = `grid size-12 place-items-center rounded-full border border-foreground/25 ${press} ${focus}`;
   return (
-    <Site font={font} offset="1.5rem" light={["#1a7a35", "#ffffff", "#f8ecd8", "#17130d", "#625441", "#efe0c6", "#ffffff", "#d9c6a6"]} dark={["#6fd88c", "#06250f", "#17130d", "#fbf3e6", "#c9b99f", "#352c20", "#241e15", "#4a3e2d"]}>
+    <Site font={font} offset="1.5rem" light={["#1a7a35", "#ffffff", "#f8ecd8", "#17130d", "#625441", "#efe0c6", "#ffffff", "#d9c6a6"]} dark={["#1c853a", "#ffffff", "#17130d", "#fbf3e6", "#c9b99f", "#352c20", "#241e15", "#4a3e2d", "#6fd88c"]}>
       <header className={`${wrap} relative z-40`}><div className="flex h-24 items-center justify-between"><a href="#top" className={`flex items-center gap-3 rounded-full text-2xl font-bold tracking-tight ${focus}`}><span aria-hidden="true" className="relative grid size-11 place-items-center rounded-full bg-primary text-primary-foreground"><span className="size-6 rounded-full border-3 border-current" /></span>Full Table</a>
         <nav aria-label="Main" className="hidden gap-8 lg:flex">{LINKS.map(([label, href]) => <a key={href} href={href} className={`flex min-h-11 items-center text-lg font-semibold underline-offset-8 hover:underline ${focus}`}>{label}</a>)}</nav>
         <div className="flex items-center gap-2"><a href="tel:+3530000000" aria-label="Call us" className={`${round} max-sm:hidden`}><Phone size={19} aria-hidden="true" /></a><a href="#give" className={`grid h-12 place-items-center rounded-full bg-foreground px-6 text-lg font-bold text-background ${press} ${focus}`}>Give</a>

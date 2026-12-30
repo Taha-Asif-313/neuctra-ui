@@ -21,9 +21,9 @@ import TryCta from "../blocks/TryCta";
 
 const outfit = Outfit({ subsets: ["latin"], display: "swap", preload: false });
 
-// The shop's own colours. Yellow is only ever a surface, never text on white. Set on the page and not on a wrapper, so the drawers follow too.
+// The shop's own colours. White is the only text colour on the orange. Set on the page and not on a wrapper, so the drawers follow too.
 const THEME = `
-html:root { --primary: #ffd11a; --primary-foreground: #15130a; --background: #ffffff; --foreground: #15130a; --secondary: #55524a; --muted: #f0f0ed; --muted-foreground: #5f5c53; --card: #ffffff; --card-foreground: #15130a; --border: #d9d8d2; }
+html:root { --primary: #b45309; --primary-foreground: #ffffff; --background: #ffffff; --foreground: #15130a; --secondary: #55524a; --muted: #f0f0ed; --muted-foreground: #5f5c53; --card: #ffffff; --card-foreground: #15130a; --border: #d9d8d2; }
 html.dark:root { --background: #100f0b; --foreground: #f6f4ec; --secondary: #c2beb1; --muted: #211f19; --muted-foreground: #aeaa9c; --card: #191813; --card-foreground: #f6f4ec; --border: #3a372e; }
 html body { font-family: ${outfit.style.fontFamily}; }
 @media (prefers-reduced-motion: no-preference) { html:root { scroll-behavior: smooth; } }`;

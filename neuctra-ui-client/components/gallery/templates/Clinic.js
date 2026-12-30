@@ -26,7 +26,8 @@ const figtree = Figtree({ subsets: ["latin"], display: "swap", preload: false })
 // The clinic's own colours. Set on the page and not on a wrapper, so the menu and the calendar, which open outside it, follow too.
 const THEME = `
 html:root { --primary: #0b7a70; --primary-foreground: #ffffff; --background: #ffffff; --foreground: #0c2f2d; --secondary: #3d5957; --muted: #ecf5f3; --muted-foreground: #4b6664; --card: #ffffff; --card-foreground: #0c2f2d; --border: #d3e5e2; }
-html.dark:root { --primary: #5fd9c9; --primary-foreground: #04211f; --background: #061413; --foreground: #e3f4f1; --secondary: #b3cbc8; --muted: #0f2624; --muted-foreground: #9db8b5; --card: #0b1d1b; --card-foreground: #e3f4f1; --border: #1d3f3b; }
+html.dark:root { --primary: #0c8177; --primary-foreground: #ffffff; --background: #061413; --foreground: #e3f4f1; --secondary: #b3cbc8; --muted: #0f2624; --muted-foreground: #9db8b5; --card: #0b1d1b; --card-foreground: #e3f4f1; --border: #1d3f3b; }
+html.dark .text-primary:not(.bg-primary-foreground) { color: #5fd9c9; }
 html body { font-family: ${figtree.style.fontFamily}; }`;
 
 export default function Clinic() {

@@ -90,13 +90,32 @@ export function buildSeoGuideContext(seoGuide, { framework = "auto", ruleIds } =
 
 const SECTION_IDS = ["on-page", "technical", "geo", "aeo", "local", "launch-checklist", "common-fixes"];
 
+/** The names of every check, so the assistant asks only for the parts it needs. */
+function seoOverview(guide) {
+  const names = (list = []) => list.map(({ name }) => name);
+  return {
+    workflow: guide.workflow,
+    safeImplementation: guide.safe_implementation,
+    sections: {
+      "on-page": names(guide.on_page_checklist),
+      technical: Object.keys(guide.technical_seo ?? {}),
+      geo: names(guide.geo_checklist),
+      aeo: names(guide.aeo_checklist),
+      local: "Only for a business that serves a local area.",
+      "launch-checklist": "Checks and tools to verify the result, and how to report it.",
+      "common-fixes": (guide.common_fixes?.fixes ?? []).map(({ name, priority }) => `${name} (${priority})`),
+    },
+    nextStep: "Call again with sections set to the parts this page needs, usually on-page and common-fixes, for their full rules and fixes.",
+  };
+}
+
 export function registerNeuctraUiSeoSetupTool(server, { seoGuide }) {
   server.registerTool(
     "neuctra-ui-seo-setup",
     {
       title: "Neuctra UI SEO setup guide",
       description:
-        "Return the current SEO Agent Rules for planning or carrying out an evidence-based SEO review in a Neuctra UI project. Covers technical and on-page SEO, GEO, AEO, local and off-page SEO, safe implementation, validation, and reporting. Includes a prioritized common-fixes guide (empty initial HTML, lost social images, inaccurate claims, stale URLs, unsafe schema, and more) with detection, fix, and verification steps. The default mode is read-only audit; implementation should follow the guide and existing project conventions. It does not guarantee rankings, indexing, rich results, or AI citations.",
+        "Return the current SEO Agent Rules: a short overview first, then the full text of the sections you ask for. For planning or carrying out an evidence-based SEO review in a Neuctra UI project. Covers technical and on-page SEO, GEO, AEO, local and off-page SEO, safe implementation, validation, and reporting. Includes a prioritized common-fixes guide (empty initial HTML, lost social images, inaccurate claims, stale URLs, unsafe schema, and more) with detection, fix, and verification steps. The default mode is read-only audit; implementation should follow the guide and existing project conventions. It does not guarantee rankings, indexing, rich results, or AI citations.",
       inputSchema: {
         framework: z
           .enum(FRAMEWORK_OPTIONS)
@@ -109,10 +128,11 @@ export function registerNeuctraUiSeoSetupTool(server, { seoGuide }) {
         sections: z
           .array(z.enum(SECTION_IDS))
           .optional()
-          .describe("Only these parts of the guide, to save context: on-page, technical, geo, aeo, local, launch-checklist, common-fixes. Omit for the whole guide."),
+          .describe("Only these parts of the guide, to save context: on-page, technical, geo, aeo, local, launch-checklist, common-fixes. Omit for a short overview of all of them."),
       },
     },
     async ({ framework, projectContext, sections }) => {
+      if (seoGuide && !sections?.length) return { content: [{ type: "text", text: JSON.stringify(seoOverview(seoGuide)) }] };
       // "common-fixes" maps to no checklist group, so asking for it alone returns only the fixes.
       const built = buildSeoGuideContext(seoGuide, { framework, ruleIds: sections });
       // seoRules and implementationSteps repeat the checklists and workflow for the page builder; the tool sends them once.

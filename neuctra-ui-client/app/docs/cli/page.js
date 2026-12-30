@@ -17,7 +17,7 @@ const flags = [
   ["-y, --yes", "Use detected or default answers, no prompts"],
   ["--framework <id>", "next | vite | react-router | remix"],
   ["--language <id>", "ts | js"],
-  ["--primary-color <hex>", "Brand color, for example #2563eb (default #00c214)"],
+  ["--primary-color <hex>", "Brand color, for example #2563eb (default #f25c0a)"],
   ["--css <path>", "Global stylesheet to configure instead of the detected one"],
   ["--skip-install", "Do not install packages; print what to install instead"],
 ];

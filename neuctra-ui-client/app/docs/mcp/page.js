@@ -442,15 +442,17 @@ AI generates Neuctra UI code`}
               invented.
             </li>
             <li>
-              The third step asks about style, animation, visuals, main action,
+              The third step asks about style, corners (smooth, plain or
+              circular), animation, visuals, main action,
               audience and brand colour on marketing pages, and style and
               density on app screens.
             </li>
             <li>
-              Visuals: image placeholders, animated workflow diagrams (Neuctra UI
+              Visuals: real photos from the internet that match your business,
+              image placeholders, animated workflow diagrams (Neuctra UI
               components with Framer Motion, effects from Aceternity UI or React
-              Bits), a mix of both, or your own images. With placeholders or a
-              mix it then asks whether you want image-generation prompts.
+              Bits), photos and diagrams together, or your own images. With
+              placeholders it then asks whether you want image-generation prompts.
             </li>
             <li>
               The suggested option comes first, based on your request. A law firm
@@ -480,7 +482,8 @@ AI generates Neuctra UI code`}
       "differentiator": "fixed-fee first consultation"
     },
     "siteType": "services",
-    "visuals": "mix",
+    "corners": "smooth",
+    "visuals": "placeholders",
     "imagePrompts": true,
     "effectsMood": "trust",
     "visualDirection": "Calm and credible, like a modern private bank",
@@ -508,10 +511,7 @@ AI generates Neuctra UI code`}
           <CodeBlock
             language="json"
             code={`"visuals": {
-  "mode": "mix",
-  "diagrams": [
-    { "section": "process", "signatures": ["scroll-flowchart", "sideways-pipeline", "pinned-steps"] }
-  ],
+  "mode": "placeholders",
   "images": [
     {
       "section": "hero",
@@ -519,7 +519,7 @@ AI generates Neuctra UI code`}
       "src": "/assets/agency-services-hero.png",
       "width": 1600,
       "height": 1000,
-      "prompt": "The main visual: ..., for Harbor Family Law ... Colour: #00c214 as the only accent ...",
+      "prompt": "The main visual: ..., for Harbor Family Law ... Colour: #f25c0a as the only accent ...",
       "negativePrompt": "readable text, letters, logos, watermarks, ..."
     }
   ],
@@ -538,7 +538,7 @@ AI generates Neuctra UI code`}
         <DocSection
           icon={Wrench}
           title="Available MCP Tools"
-          description="Neuctra UI MCP has 9 tools. Your assistant chooses them itself; the inputs below show what it sends."
+          description="Neuctra UI MCP has 8 tools. Your assistant chooses them itself; the inputs below show what it sends."
         >
           <FrameworkTitle>Project setup</FrameworkTitle>
 
@@ -563,7 +563,7 @@ AI generates Neuctra UI code`}
 
           <ToolCard
             name="neuctra-ui-design-plan"
-            description="Start here. It asks for the full context first (what you build, for whom, your offer, pages, assets, references), then the website type, then style, animation, visuals, main action, audience and brand colour. With your answers it gives the assistant the whole catalogue of blocks, templates, layouts and sections wired to Neuctra Authix or Finance, with when to use each one. The assistant writes a full design plan from it: every page, its sections in order, why each is there and what it says."
+            description="Start here. It asks for the full context first (what you build, for whom, your offer, pages, assets, references), then the website type, then style, animation, visuals, main action, audience and brand colour. With your answers it gives the assistant the blocks, templates and wired sections that suit your kind of site and look, with when to use each one. The assistant writes a full design plan from it: every page, its sections in order, why each is there and what it says."
             input={`{
   "request": "A website for a neighbourhood bakery that takes orders",
   "preferences": {
@@ -608,20 +608,11 @@ AI generates Neuctra UI code`}
 
           <ToolCard
             name="get-neuctra-ui-component"
-            description="Find components for a need in plain words, look one up by name, or get whole sets by layout (forms, dashboards, authentication) or family (table, toast). Returns imports, props, examples and usage guidance with rule numbers and titles; get_design_rules returns any rule's full text. With no arguments it returns a short index of every component."
+            description="Find components for a need in plain words, look one up by name, or get whole sets by layout (forms, dashboards, authentication) or family (table, toast). Returns imports, props, examples and usage guidance with rule numbers and titles. Pass rules for the full text of any design rule, or ruleGroups (core, layout, uxLaws, website and more) when reviewing a page. With no arguments it returns a short index of every component."
             input={`{
   "componentName": "Modal"
 }`}
             useCase="Use it before writing a component, to get its exact props. Look up only the components the page uses, by name."
-          />
-
-          <ToolCard
-            name="get_design_rules"
-            description="Return design guidance in blocks: core, layout, components, accessibilityInteraction, modernDesign, uxLaws and antiAiDesignRules. Pass numbers for the full text of the rules a plan or component lists."
-            input={`{
-  "numbers": [43, 56]
-}`}
-            useCase="Use it for broader design questions. neuctra-ui-design already includes the rules each page needs."
           />
 
           <FrameworkTitle>Ready-made blocks</FrameworkTitle>
@@ -635,11 +626,20 @@ AI generates Neuctra UI code`}
             useCase="Paste a link and say where the block should go. An assistant without MCP can open the same link as a web page."
           />
 
+          <ToolCard
+            name="open-neuctra-studio-project"
+            description="Get a page or app you designed in Website Studio, Web App Studio or Mobile App Studio, from its link. It returns every section or screen in your order, with its code."
+            input={`{
+  "link": "https://ui.neuctra.com/studio#..."
+}`}
+            useCase="Press Connect to AI in a studio, copy the link and paste it into your assistant. It builds that design as it is."
+          />
+
           <FrameworkTitle>Quality and SEO</FrameworkTitle>
 
           <ToolCard
             name="validate-ui-code"
-            description="Check generated code for foreign UI libraries, raw controls that should be Neuctra components, unknown props, missing imports, composition gaps and hardcoded colours."
+            description="Check generated code for foreign UI libraries, raw controls that should be Neuctra components, unknown props, missing imports, composition gaps, hardcoded colours and look mistakes: gradients, glow, blur, shadows, lines between sections, text that is not white on the brand colour, and mixed corners."
             input={`{
   "code": "import { Button } from \\"@neuctra/ui\\";\\nexport default () => <Button>Save</Button>;",
   "sourcePolicy": "neuctra-first"
@@ -655,15 +655,6 @@ AI generates Neuctra UI code`}
   "sections": ["on-page", "common-fixes"]
 }`}
             useCase="Use it before launching public pages. Private app screens only need noindex."
-          />
-
-          <ToolCard
-            name="check-neuctra-ui-registry"
-            description="Report the version of the component registry the MCP server uses, and compare it with a version you pass."
-            input={`{
-  "upstreamVersion": "1.1.6"
-}`}
-            useCase="Use it when the AI seems to know an older component API."
           />
         </DocSection>
 
@@ -785,8 +776,8 @@ bg-info`}
               ["neuctra-ui-design with signatures", "includeFoundation: false after the first call", "About 3k per call: shared motion code is not sent again"],
               ["neuctra-ui-design", "output: \"plan\" for simple pages", "About 5k: a lighter plan without UX stages, gaps or landing plan"],
               ["get-neuctra-ui-component", "componentName for one component", "About 1k instead of about 4.5k for a search"],
-              ["get_design_rules", "numbers: [43]", "One rule (about 0.2k) instead of every block (about 5.8k)"],
-              ["neuctra-ui-seo-setup", "sections: [\"on-page\"]", "About 2.4k instead of about 7k for the whole guide"],
+              ["get-neuctra-ui-component", "rules: [43]", "One rule (about 0.2k) instead of a whole group"],
+              ["neuctra-ui-seo-setup", "sections: [\"on-page\"]", "About 2.4k. Without sections you get a 0.7k overview that names every check"],
             ]}
           />
 
@@ -861,8 +852,8 @@ neuctra-ui-design-plan    asks for context, the website
                           type, then the design questions
         ↓
 AI asks you               what you build and for whom; website
-                          type; style, animation, visuals, main
-                          action, audience, colour; image prompts?
+                          type; style, corners, animation, visuals,
+                          main action, audience, colour
         ↓
 neuctra-ui-design-plan    with your answers: the catalogue of
                           ready-made sections

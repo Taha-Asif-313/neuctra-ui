@@ -1,4 +1,4 @@
-// Self-check: hero picks vary by site context and never default to aurora.
+// Self-check: hero picks vary by site context and are never a gradient, glow or blur effect.
 // Run: node scripts/check-hero-variety.mjs
 import assert from "node:assert/strict";
 import { loadDataFromDisk } from "../src/load-data.mjs";
@@ -28,7 +28,7 @@ const seen = new Set();
 for (const r of requests) {
   const h = hero(run(r));
   console.log(r.slice(0, 40).padEnd(42), JSON.stringify(h));
-  assert.notEqual(h.signature, "aurora-waves-hero", `aurora hero picked without being asked: ${r}`);
+  assert.doesNotMatch(JSON.stringify(run(r).designUi.effectsPlan.sections), /aurora|glow|gradient|blur|spotlight/i);
   assert.ok(h.bg, `no hero background for: ${r}`);
   seen.add(h.bg);
 }
@@ -37,7 +37,6 @@ assert.ok(seen.size >= 4, "hero backgrounds should differ across contexts");
 const base = hero(run(requests[0]));
 const retry = hero(run(requests[0], { variation: 3, avoid: [base.bg, base.signature] }));
 assert.notEqual(retry.bg, base.bg, "variation/avoid must change the backdrop");
-assert.equal(hero(run("Product launch with an aurora and waves animated background")).signature, "aurora-waves-hero");
-assert.ok(run(requests[0]).designThinking?.steps?.length, "plans must carry the design-thinking step");
+assert.ok(run(requests[0]).designThinking?.required, "plans must carry the design-thinking step");
 assert.match(designPage(data, { signatures: ["kinetic-headline"] }).useAs, /Reference code/);
 console.log("ok");

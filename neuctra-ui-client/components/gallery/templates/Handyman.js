@@ -102,7 +102,7 @@ function Yourself() {
 export default function Handyman() {
   const [part, setPart] = useState("Morning");
   return (
-    <Site font={font} light={["#d3290f", "#ffffff", "#ffffff", "#16181a", "#54595f", "#eceeef", "#f4f5f6", "#d5d9dc"]} dark={["#ff8a70", "#2b0600", "#0e0f10", "#f3f4f5", "#b6bbc0", "#24272a", "#181a1c", "#3a3f43"]}>
+    <Site font={font} light={["#d3290f", "#ffffff", "#ffffff", "#16181a", "#54595f", "#eceeef", "#f4f5f6", "#d5d9dc"]} dark={["#dd2d12", "#ffffff", "#0e0f10", "#f3f4f5", "#b6bbc0", "#24272a", "#181a1c", "#3a3f43", "#ff8a70"]}>
       <header className={`${wrap} sticky top-0 z-40 flex h-20 items-center justify-between rounded-b-[2rem] bg-background`}><a href="#top" className={`rounded-xl text-3xl font-bold tracking-[-0.055em] ${focus}`}>Fixwright</a><NavLinks links={LINKS} /><div className="flex items-center gap-1"><Go href="tel:+4940000000" className="min-h-12 px-6 text-sm max-sm:hidden"><Phone size={16} aria-hidden="true" />040 000 000</Go><Menu links={LINKS} action="Book someone" /></div></header>
       <main>
         <Hero />

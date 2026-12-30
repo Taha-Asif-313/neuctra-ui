@@ -253,7 +253,7 @@ const FORM_GUIDANCE = {
 };
 
 const TYPOGRAPHY_GUIDANCE = {
-  ruleIds: [10, 51, 52, 53],
+  ruleIds: [10],
   composition: "Page title > Section title > Component title > Body text > Metadata",
   requirements: [
     "text-foreground for headings, text-secondary for all paragraphs and descriptions, text-muted-foreground only for metadata and hints.",
@@ -288,7 +288,7 @@ const FAMILY_GUIDANCE = {
     ],
   },
   drawer: {
-    ruleIds: [17],
+    ruleIds: [16],
     useFor: ["Side panels with placement=\"left|right\": filters, detail views, editing, mobile navigation, secondary settings"],
     requirements: ["For side panels use <Modal placement=\"left|right|top|bottom\"> and keep the underlying page context connected and visible while it is open."],
   },
@@ -315,7 +315,7 @@ const FAMILY_GUIDANCE = {
     avoid: ["Using Tabs just because a page has multiple sections", "Hiding sections users should see together"],
   },
   table: {
-    ruleIds: [22, 59],
+    ruleIds: [22, 35],
     composition: "Table columns data (sortable, selectable, pagination) | Table > Table.Head > Table.Body > Table.Row > Table.Th / Table.Td",
     useFor: ["Users", "Orders", "Transactions", "Logs", "Products", "Comparing structured records"],
     avoid: ["Overly dense tables unless the product requires high information density"],
@@ -361,7 +361,7 @@ const FAMILY_GUIDANCE = {
     requirements: ["Make the skeleton resemble the final content structure."],
   },
   spinner: {
-    ruleIds: [28],
+    ruleIds: [27],
     useFor: ["Short, localized operations", "Saving or busy buttons"],
     avoid: ["Full-page spinners for normal page loading (use Skeleton)"],
   },
@@ -398,7 +398,7 @@ const FAMILY_GUIDANCE = {
     avoid: ["Decorative images added just to fill empty space"],
   },
   image: {
-    ruleIds: [33, 59],
+    ruleIds: [33, 35],
     useFor: ["Visual content"],
     avoid: ["Decorative images added just to fill empty space"],
     requirements: ["Use an aspect-* class with object-cover so nothing shifts while loading."],
@@ -415,7 +415,7 @@ const FAMILY_GUIDANCE = {
     requirements: ["A Badge communicates information, not decoration."],
   },
   chip: {
-    ruleIds: [12],
+    ruleIds: [11],
     useFor: ["Categories", "Filters", "Tags"],
     avoid: ["Using a status Badge and a removable tag Badge interchangeably"],
     requirements: ["Use <Badge removable label onRemove> when users perceive the value as a category, filter, or tag."],
@@ -427,7 +427,7 @@ const FAMILY_GUIDANCE = {
     requirements: ["When an important action exists, give the page one visually dominant primary action."],
   },
   "icon-button": {
-    ruleIds: [14, 19],
+    ruleIds: [13, 19],
     useFor: ["Close", "Search", "Settings", "More", "Edit", "Delete", "Copy", "Previous", "Next"],
     avoid: ["Sacrificing usability for minimalism"],
     requirements: ["Icon-only actions are <Button icon={...} aria-label=\"...\">; add a Tooltip when the icon's meaning is not immediately obvious."],
@@ -438,7 +438,7 @@ const FAMILY_GUIDANCE = {
     avoid: ["Adding every section automatically (less UI is often better UI)"],
   },
   divider: {
-    ruleIds: [9],
+    ruleIds: [38],
     useFor: ["Grouping sections"],
     avoid: ["Dividers that do not improve scanning"],
   },
@@ -514,7 +514,7 @@ Object.assign(FAMILY_GUIDANCE, {
     requirements: ["Expose role, streaming, and thinking states explicitly; never fake completion."],
   },
   "filter-bar": {
-    ruleIds: [12, 22],
+    ruleIds: [11, 22],
     useFor: ["Data filtering", "Saved views", "Faceted search"],
     requirements: ["Show active filters as removable chips and provide clear-all."],
   },
@@ -555,7 +555,7 @@ Object.assign(FAMILY_GUIDANCE, {
   },
   "form-section": FORM_GUIDANCE,
   "floating-toolbar": {
-    ruleIds: [14, 18],
+    ruleIds: [13, 18],
     useFor: ["Selection formatting", "Canvas actions"],
   },
   menubar: {
@@ -672,7 +672,7 @@ Object.assign(COMPONENT_GUIDANCE, {
 
 // Action sheets are <Modal placement="sheet"> since 1.1.5; the family stays as a search keyword.
 FAMILY_INFO["action-sheet"] = { label: "Action sheets", aliases: ["bottom sheet", "mobile action menu"] };
-FAMILY_GUIDANCE["action-sheet"] = { ruleIds: [17, 18], useFor: ["Short lists of actions for one item on mobile (placement=\"sheet\")"], avoid: ["Desktop menus"] };
+FAMILY_GUIDANCE["action-sheet"] = { ruleIds: [16, 18], useFor: ["Short lists of actions for one item on mobile (placement=\"sheet\")"], avoid: ["Desktop menus"] };
 
 // Families of components merged in @neuctra/ui 1.1.5. They stay searchable by
 // their old name but resolve to the main component's family, whose components
@@ -721,12 +721,12 @@ const redirectedInto = (family) => Object.keys(FAMILY_REDIRECTS).filter((old) =>
 const LAYOUT_GUIDANCE = {
   forms: FORM_GUIDANCE,
   display: { ruleIds: [7, 22, 23, 33], useFor: ["Structured records", "Lists", "Cards", "Media and status at a glance"] },
-  dialogs: { ruleIds: [16, 17, 18, 19, 20] },
-  "data-tables": { ruleIds: [22, 31, 59] },
-  navigation: { ruleIds: [4, 5, 6, 44] },
-  feedback: { ruleIds: [24, 25, 26, 27, 28] },
-  layout: { ruleIds: [3, 8, 9] },
-  actions: { ruleIds: [13, 14] },
+  dialogs: { ruleIds: [16, 18, 19, 20] },
+  "data-tables": { ruleIds: [22, 31, 35] },
+  navigation: { ruleIds: [4, 44] },
+  feedback: { ruleIds: [24, 25, 26, 27] },
+  layout: { ruleIds: [3, 8, 38] },
+  actions: { ruleIds: [13] },
   typography: TYPOGRAPHY_GUIDANCE,
   dashboards: { ruleIds: [65, 7, 44], requirements: ["Visualize dashboard stats with ApexCharts, not divs or static images."] },
   authentication: { ruleIds: [15, 44] },
@@ -736,8 +736,8 @@ const LAYOUT_GUIDANCE = {
   onboarding: { ruleIds: [32, 44] },
   commerce: { ruleIds: [11, 33, 65] },
   docs: { ruleIds: [30, 64], useFor: ["API references", "Guides", "Long-form documentation"] },
-  "mobile-apps": { ruleIds: [4, 13, 17, 47], useFor: ["Phone-first navigation", "Touch row actions", "Mobile action menus"], requirements: ["Touch targets of at least 44px; content keeps bottom padding above a fixed BottomNavigation."] },
-  "workspace-tools": { ruleIds: [3, 8, 14, 18], useFor: ["Editors", "IDEs", "Builders", "File managers"], requirements: ["Keyboard shortcuts for frequent actions, shown with Kbd in menus and the command palette."] },
+  "mobile-apps": { ruleIds: [4, 13, 16, 47], useFor: ["Phone-first navigation", "Touch row actions", "Mobile action menus"], requirements: ["Touch targets of at least 44px; content keeps bottom padding above a fixed BottomNavigation."] },
+  "workspace-tools": { ruleIds: [3, 8, 13, 18], useFor: ["Editors", "IDEs", "Builders", "File managers"], requirements: ["Keyboard shortcuts for frequent actions, shown with Kbd in menus and the command palette."] },
 };
 
 function mergeGuidance(...parts) {

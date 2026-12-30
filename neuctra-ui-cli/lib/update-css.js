@@ -22,8 +22,8 @@ const contrast = (a, b) => {
   return (l1 + 0.05) / (l2 + 0.05);
 };
 
-/** White or near-black text, whichever reads better on `hex`. */
-export const readableOn = (hex) => (contrast(hex, "#ffffff") >= contrast(hex, "#09090b") ? "#ffffff" : "#09090b");
+/** White text on the brand colour. Near-black only on colours so light that white falls under 3:1, the minimum for large text and icons. */
+export const readableOn = (hex) => (contrast(hex, "#ffffff") >= 3 ? "#ffffff" : "#09090b");
 
 // Resolves the @source path from the CSS file's own folder to
 // node_modules/@neuctra/ui so Tailwind scans the library's class names.
@@ -185,7 +185,7 @@ const DARK_VARIANT = "@custom-variant dark (&:where(.dark, .dark *));";
  *     versions is removed so tokens are not declared twice
  * The original file is backed up once to `<file>.neuctra-backup`.
  */
-export const updateCssFile = async (cssFile, cwd = process.cwd(), primaryColor = "#00c214") => {
+export const updateCssFile = async (cssFile, cwd = process.cwd(), primaryColor = "#f25c0a") => {
   if (!HEX.test(primaryColor)) {
     throw new Error("Primary color must be a 3- or 6-digit hex color, such as #2563eb.");
   }

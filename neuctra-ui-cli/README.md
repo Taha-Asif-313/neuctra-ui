@@ -68,7 +68,7 @@ npx @neuctra/ui-cli@latest init [options]
 | `-y`, `--yes` | Use the detected values and defaults; no prompts (also used automatically in CI or without a TTY) |
 | `--framework <id>` | `next`, `vite`, `react-router` or `remix` |
 | `--language <id>` | `ts` or `js` |
-| `--primary-color <hex>` | Brand color, e.g. `#2563eb` (default `#00c214`). The text color on top of it is chosen automatically for contrast |
+| `--primary-color <hex>` | Brand color, e.g. `#2563eb` (default `#f25c0a`). The text on top of it is white, or near-black on very light colors |
 | `--css <path>` | Use this stylesheet instead of auto-detecting one |
 | `--skip-install` | Do not install packages; print what to install instead |
 

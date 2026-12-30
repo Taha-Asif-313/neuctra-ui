@@ -23,7 +23,8 @@ const familjen = Familjen_Grotesk({ subsets: ["latin"], display: "swap", preload
 // The studio's own colours. Set on the page and not on a wrapper, so the phone menu, which opens outside it, follows too.
 const THEME = `
 html:root { --primary: #c2255c; --primary-foreground: #ffffff; --background: #ffffff; --foreground: #240f18; --secondary: #5c4650; --muted: #f6eff2; --muted-foreground: #6b545e; --card: #ffffff; --card-foreground: #240f18; --border: #e6d6dc; }
-html.dark:root { --primary: #ff7aa8; --primary-foreground: #2b0413; --background: #140a0e; --foreground: #f8ebf0; --secondary: #cfb8c1; --muted: #26161c; --muted-foreground: #bda5af; --card: #1d1015; --card-foreground: #f8ebf0; --border: #43282f; }
+html.dark:root { --primary: #d72c68; --primary-foreground: #ffffff; --background: #140a0e; --foreground: #f8ebf0; --secondary: #cfb8c1; --muted: #26161c; --muted-foreground: #bda5af; --card: #1d1015; --card-foreground: #f8ebf0; --border: #43282f; }
+html.dark .text-primary:not(.bg-primary-foreground) { color: #ff7aa8; }
 html body { font-family: ${familjen.style.fontFamily}; }`;
 
 export default function Studio() {

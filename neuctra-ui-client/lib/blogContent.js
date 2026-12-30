@@ -99,13 +99,13 @@ export const blogContent = {
         code: `:root {
   --background: #ffffff;
   --foreground: #09090b;
-  --primary: #00c214;
+  --primary: #f25c0a;
 }
 
 .dark {
   --background: #09090b;
   --foreground: #fafafa;
-  --primary: #00c214;
+  --primary: #f25c0a;
 }
 
 @theme {
