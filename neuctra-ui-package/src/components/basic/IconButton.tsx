@@ -3,6 +3,7 @@
 import React, { forwardRef } from "react";
 
 import { cn } from "../../lib/cn";
+import { toneText } from "../../lib/tone";
 
 /* -------------------------------------------------------------------------- */
 /* 🧩 Types                                                                  */
@@ -81,7 +82,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     > = {
       default: "bg-primary text-primary-foreground hover:opacity-90",
 
-      soft: "bg-primary/10 text-primary hover:bg-primary/15",
+      soft: `bg-primary/10 ${toneText.primary} hover:bg-primary/15`,
 
       outline:
         "border border-border bg-background text-foreground hover:bg-accent",
@@ -99,7 +100,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
 
       info: "bg-info text-info-foreground hover:opacity-90",
 
-      link: "bg-transparent text-primary hover:underline hover:opacity-90",
+      link: `bg-transparent ${toneText.primary} hover:underline hover:opacity-90`,
     };
 
     const isDisabled = disabled;

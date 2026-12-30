@@ -1,6 +1,7 @@
 "use client";
 
-import React, { forwardRef, useMemo } from "react";
+import clsx from "clsx";
+import React, { forwardRef, useId, useMemo } from "react";
 
 /* -------------------------------------------------------------------------- */
 /* 🧩 Types                                                                  */
@@ -51,9 +52,9 @@ export interface ImageProps extends React.HTMLAttributes<HTMLDivElement> {
   overlayColor?: string;
 
   // Interaction
-  /** Makes the wrapper a keyboard-accessible button (role="button", Enter/Space support). */
+  /** Makes the wrapper a keyboard-accessible button (role="button", Enter/Space support). Implied by `onClick`. */
   clickable?: boolean;
-  /** Click handler; also triggered by Enter/Space when `clickable` is set. */
+  /** Click handler; also triggered by Enter/Space. */
   onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
 
   // States
@@ -88,12 +89,34 @@ export interface ImageProps extends React.HTMLAttributes<HTMLDivElement> {
 /* 🛠 Utility                                                                 */
 /* -------------------------------------------------------------------------- */
 
-const resolveResponsive = <T,>(
-  value: Responsive<T> | undefined
-): T | undefined => {
-  if (!value) return undefined;
-  if (typeof value !== "object" || !("base" in value)) return value as T;
-  return value.base;
+const MIN_WIDTHS = { sm: 640, md: 768, lg: 1024, xl: 1280 } as const;
+
+type Size = number | string;
+
+const isResponsive = (
+  value: Responsive<Size> | undefined,
+): value is Exclude<Responsive<Size>, Size> =>
+  typeof value === "object" && value !== null;
+
+/** CSS rules for one responsive prop: `base` always, the rest from their breakpoint up. */
+const responsiveCss = (
+  selector: string,
+  property: "width" | "height",
+  value: Responsive<Size> | undefined,
+) => {
+  if (!isResponsive(value)) return "";
+  const rule = (size: Size | undefined) =>
+    size === undefined
+      ? ""
+      : `${selector}{${property}:${typeof size === "number" ? `${size}px` : size}}`;
+  const base = rule(value.base ?? (property === "width" ? "100%" : undefined));
+  return (
+    base +
+    (Object.keys(MIN_WIDTHS) as Array<keyof typeof MIN_WIDTHS>)
+      .filter((key) => value[key] !== undefined)
+      .map((key) => `@media (min-width:${MIN_WIDTHS[key]}px){${rule(value[key])}}`)
+      .join("")
+  );
 };
 
 /* -------------------------------------------------------------------------- */
@@ -118,8 +141,9 @@ export const Image = forwardRef<HTMLDivElement, ImageProps>(
       overlay,
       overlayColor = "color-mix(in srgb, var(--background) 60%, transparent)",
 
-      clickable,
       onClick,
+      clickable = !!onClick,
+      onKeyDown,
 
       fallback,
       loading = "lazy",
@@ -137,8 +161,13 @@ export const Image = forwardRef<HTMLDivElement, ImageProps>(
       ...rest
     } = props;
 
-    const resolvedWidth = resolveResponsive(width);
-    const resolvedHeight = resolveResponsive(height);
+    const resolvedWidth = isResponsive(width) ? undefined : width;
+    const resolvedHeight = isResponsive(height) ? undefined : height;
+
+    const sizeClass = `nui-image-${useId().replace(/\W/g, "")}`;
+    const sizeCss =
+      responsiveCss(`.${sizeClass}`, "width", width) +
+      responsiveCss(`.${sizeClass}`, "height", height);
 
     /* Wrapper styles */
     const wrapperStyles: React.CSSProperties = useMemo(
@@ -186,7 +215,7 @@ export const Image = forwardRef<HTMLDivElement, ImageProps>(
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      color: "var(--primary-foreground)",
+      color: "var(--foreground)",
       ...overlayStyle,
     };
 
@@ -204,7 +233,9 @@ export const Image = forwardRef<HTMLDivElement, ImageProps>(
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (!clickable) return;
+      onKeyDown?.(e);
+      // Keys on a control in the overlay belong to that control.
+      if (!clickable || e.defaultPrevented || e.target !== e.currentTarget) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         onClick?.(e as any);
@@ -218,12 +249,13 @@ export const Image = forwardRef<HTMLDivElement, ImageProps>(
         tabIndex={clickable ? 0 : undefined}
         aria-label={alt}
         title={title}
-        onClick={clickable ? onClick : undefined}
+        onClick={onClick}
         onKeyDown={handleKeyDown}
         style={wrapperStyles}
-        className={className}
+        className={clsx(sizeCss && sizeClass, className) || undefined}
         {...rest}
       >
+        {sizeCss && <style>{sizeCss}</style>}
         {src ? (
           <img
             src={src}

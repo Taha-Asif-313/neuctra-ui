@@ -424,7 +424,7 @@ function extractDescription(text) {
 function extractExample(text, componentName) {
   // Two shapes appear across docs pages: `code={\`...\`}` inline, and
   // `code: \`...\`,` inside an examples array literal.
-  const patterns = [/code=\{`([\s\S]*?)`\}/g, /code:\s*`([\s\S]*?)`/g];
+  const patterns = [/code=\{`((?:\\[\s\S]|[^`\\])*)`\}/g, /code:\s*`((?:\\[\s\S]|[^`\\])*)`/g];
   // Hooks are called rather than rendered as JSX, so match `useThing(...)` in
   // addition to `<Thing` for names that follow React's use* convention.
   const hookCall = /^use[A-Z]/.test(componentName)
@@ -434,7 +434,7 @@ function extractExample(text, componentName) {
     let m;
     while ((m = re.exec(text))) {
       if (m[1].includes(`<${componentName}`) || hookCall?.test(m[1])) {
-        return m[1].trim();
+        return m[1].replace(/\\([`$\\])/g, "$1").trim();
       }
     }
   }
@@ -585,7 +585,8 @@ function main() {
       if (!ifaceName && types.length === 1) ifaceName = types[0];
 
       const extracted = ifaceName
-        ? extractProps(sourceFile, ifaceName, defaults)
+        ? // ThemeScript's options live in the server-safe entry.
+          extractProps(name === "ThemeScript" ? project.addSourceFileAtPath(path.join(SRC, "theme-script.ts")) : sourceFile, ifaceName, defaults)
         : null;
 
       const { description, example } = scrapeDocsPage(name, file);

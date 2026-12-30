@@ -54,7 +54,7 @@ const THEME_BLOCK = `/* NEUCTRA_THEME_START */
   --secondary: #52525b;
 
   --muted: #f4f4f5;
-  --muted-foreground: #71717a;
+  --muted-foreground: #696971;
 
   --accent: #f4f4f5;
   --accent-foreground: #18181b;
@@ -121,7 +121,7 @@ const THEME_BLOCK = `/* NEUCTRA_THEME_START */
 }
 
 /* Tailwind v4: expose the tokens as utilities (bg-primary, text-foreground, ...) */
-@theme {
+@theme inline {
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
 

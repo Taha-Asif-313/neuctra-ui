@@ -32,7 +32,7 @@
           "type": "number[]",
           "required": false,
           "default": "[]",
-          "description": "Indexes of items that start open."
+          "description": "Indexes of items that start open; without `allowMultiple` only the first one counts."
         },
         {
           "name": "className",
@@ -150,22 +150,22 @@
           "name": "borderColor",
           "type": "string",
           "required": false,
-          "default": "\"var(--border)\"",
-          "description": "Declared for future theming but not currently applied anywhere in the render."
+          "default": null,
+          "description": "Border color (any CSS color) of each item; no border by default."
         },
         {
           "name": "radius",
           "type": "string | number",
           "required": false,
-          "default": "\"0.5rem\"",
-          "description": "Declared for future theming but not currently applied anywhere in the render."
+          "default": null,
+          "description": "Corner radius of each item: pixels, or any CSS length."
         },
         {
           "name": "shadow",
           "type": "string",
           "required": false,
-          "default": "\"none\"",
-          "description": "Declared for future theming but not currently applied anywhere in the render."
+          "default": null,
+          "description": "CSS `box-shadow` of each item."
         },
         {
           "name": "duration",
@@ -596,7 +596,7 @@
           "type": "{ date: string | Date; count: number }[]",
           "required": true,
           "default": null,
-          "description": "Daily activity records; dates may be ISO strings (\"2024-03-05\") or Date objects. Missing days count as 0."
+          "description": "Daily activity records; dates may be ISO strings (the day written in them is used, also with a time: \"2024-03-05T00:00:00Z\") or Date objects (local day). Missing days count as 0."
         },
         {
           "name": "weeks",
@@ -648,10 +648,17 @@
           "description": "Shows month labels above the grid."
         },
         {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": "\"en-US\"",
+          "description": "BCP 47 locale for the month and weekday labels and the default day label. Defaults to \"en-US\", so server and browser render the same text."
+        },
+        {
           "name": "formatLabel",
           "type": "(day: { date: Date; count: number }) => string",
           "required": false,
-          "default": "defaultLabel",
+          "default": null,
           "description": "Builds the accessible label and tooltip for each day."
         },
         {
@@ -767,6 +774,7 @@
           "legend",
           "labels",
           "month",
+          "locale",
           "format",
           "label",
           "aria",
@@ -1472,15 +1480,15 @@
           "name": "mainId",
           "type": "string",
           "required": false,
-          "default": "\"main-content\"",
-          "description": "Id assigned to the main landmark, used as a skip-link target."
+          "default": null,
+          "description": "Id of the main region, used as a skip-link target. Defaults to `\"main-content\"`; a `contained` or nested shell has no id unless you set one, as the page's own main region uses it."
         },
         {
           "name": "contained",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Fits the shell inside its parent instead of the viewport: the root fills\nthe parent's height, the main region scrolls internally, and the mobile\npanel is positioned absolutely without locking page scroll. Use for\nembedded previews, split views, or shells inside another layout."
+          "description": "Fits the shell inside its parent instead of the viewport: the root fills\nthe parent's height, the main region scrolls internally, and the mobile\npanel is positioned absolutely without locking page scroll. Use for\nembedded previews, split views, or shells inside another layout. Its main\nregion is a plain `<div>`, since a page has only one `<main>`."
         },
         {
           "name": "mobileNavLabel",
@@ -1501,7 +1509,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Styles the desktop sidebar column (default width `w-64`)."
+          "description": "Styles the desktop sidebar column (default width `w-64`; it shrinks along with a collapsed `Sidebar`)."
         },
         {
           "name": "headerClassName",
@@ -1972,8 +1980,8 @@
           "name": "alt",
           "type": "string",
           "required": false,
-          "default": "\"User avatar\"",
-          "description": "Accessibility label for the image, and the source used to derive initials when fallback isn't provided."
+          "default": null,
+          "description": "Accessibility label for the image (default \"User avatar\"; the online/offline status is added to it), and the source used to derive initials when fallback isn't provided."
         },
         {
           "name": "size",
@@ -2205,7 +2213,7 @@
           "type": "number",
           "required": false,
           "default": null,
-          "description": "Show at most this many; the rest collapse into a \"+N\" counter."
+          "description": "Show at most this many; the rest collapse into a \"+N\" counter. 0 shows only the counter."
         },
         {
           "name": "size",
@@ -2354,7 +2362,7 @@
           "name": "variant",
           "type": "\"solid\" | \"outline\" | \"soft\"",
           "required": false,
-          "default": "\"solid\"",
+          "default": null,
           "description": "Visual style: solid fill, outlined border, or soft tinted background."
         },
         {
@@ -2368,28 +2376,28 @@
           "name": "iconPosition",
           "type": "\"left\" | \"right\"",
           "required": false,
-          "default": "\"left\"",
+          "default": null,
           "description": "Which side of the text the icon renders on."
         },
         {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
-          "default": "\"sm\"",
+          "default": null,
           "description": "Controls the badge's padding, font size, and icon size."
         },
         {
           "name": "rounded",
           "type": "boolean",
           "required": false,
-          "default": "true",
+          "default": null,
           "description": "Fully rounded pill shape when true, rounded-md corners when false."
         },
         {
           "name": "notificationDot",
           "type": "boolean",
           "required": false,
-          "default": "false",
+          "default": null,
           "description": "Shows a small dot in the top-right corner; hidden whenever count is set."
         },
         {
@@ -2397,7 +2405,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Declared for a custom dot color, but not wired into the render — the dot always uses the destructive color. Use dotStyle or dotClassName instead."
+          "description": "Notification dot color (any CSS color); the destructive color by default."
         },
         {
           "name": "count",
@@ -2410,7 +2418,7 @@
           "name": "pulse",
           "type": "boolean",
           "required": false,
-          "default": "false",
+          "default": null,
           "description": "Adds an animated ping ring behind the notification dot. Has no effect when count is shown, since the dot itself doesn't render then."
         },
         {
@@ -2485,10 +2493,10 @@
         },
         {
           "name": "onClick",
-          "type": "() => void",
+          "type": "React.MouseEventHandler<HTMLSpanElement>",
           "required": false,
           "default": null,
-          "description": "Click handler; when provided, the badge becomes a keyboard-focusable button."
+          "description": "Click handler; when provided, the badge becomes a keyboard-focusable button. Give an icon-only one an `aria-label`."
         },
         {
           "name": "removable",
@@ -2546,7 +2554,9 @@
           "description": "(removable=true mode) Styles the icon inside the remove button."
         }
       ],
-      "extends": [],
+      "extends": [
+        "React.HTMLAttributes<HTMLSpanElement>"
+      ],
       "example": "import { Badge } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Badge\n      text=\"New\"\n      variant=\"solid\"\n      size=\"md\"\n    />\n  );\n}",
       "modes": [
         {
@@ -3250,7 +3260,7 @@
       "extends": [
         "React.HTMLAttributes<HTMLDivElement>"
       ],
-      "example": "const [selected, setSelected] = useState([\"f1\", \"f3\"]);\nconst [archiving, setArchiving] = useState(false);\n\n<BulkActionBar\n  position=\"inline\"\n  count={selected.length}\n  total={files.length}\n  onSelectAll={() => setSelected(files.map((file) => file.id))}\n  selectedLabel=\"files selected\"\n  onClear={() => setSelected([])}\n  actions={[\n    { id: \"download\", label: \"Download\", icon: <Download />, onClick: download },\n    { id: \"archive\", label: \"Archive\", icon: <Archive />, loading: archiving, onClick: archive },\n    { id: \"delete\", label: \"Delete\", icon: <Trash2 />, destructive: true, onClick: remove },\n  ]}\n/>\n<DataTable\n  selectable\n  getRowLabel={(file) => \\`Select \\${file.name}\\",
+      "example": "const [selected, setSelected] = useState([\"f1\", \"f3\"]);\nconst [archiving, setArchiving] = useState(false);\n\n<BulkActionBar\n  position=\"inline\"\n  count={selected.length}\n  total={files.length}\n  onSelectAll={() => setSelected(files.map((file) => file.id))}\n  selectedLabel=\"files selected\"\n  onClear={() => setSelected([])}\n  actions={[\n    { id: \"download\", label: \"Download\", icon: <Download />, onClick: download },\n    { id: \"archive\", label: \"Archive\", icon: <Archive />, loading: archiving, onClick: archive },\n    { id: \"delete\", label: \"Delete\", icon: <Trash2 />, destructive: true, onClick: remove },\n  ]}\n/>\n<DataTable\n  selectable\n  getRowLabel={(file) => `Select ${file.name}`}\n  selectedIds={selected}\n  onSelectedIdsChange={setSelected}\n  data={files}\n  columns={[\n    { key: \"name\", header: \"Name\" },\n    { key: \"owner\", header: \"Owner\" },\n    { key: \"size\", header: \"Size\", align: \"right\" },\n  ]}\n/>",
       "deprecated": "Use <FloatingToolbar selection> instead. Kept for 1.x, removed in 2.0.",
       "search": {
         "family": "bulk-action-bar",
@@ -3376,7 +3386,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows a spinner + `loadingText` in place of the icons/children and disables the button."
+          "description": "Shows a spinner + `loadingText` in place of the icons/children and blocks clicks. The button stays focusable, so keyboard users keep their place."
         },
         {
           "name": "loadingText",
@@ -3486,7 +3496,7 @@
           "type": "React.ReactNode",
           "required": false,
           "default": null,
-          "description": "(copyValue=(any) mode) Optional visible label next to the icon."
+          "description": "(copyValue=(any) mode) Optional visible label next to the icon; `children` work too."
         },
         {
           "name": "feedbackDuration",
@@ -3742,7 +3752,7 @@
           "type": "(date: Date) => void",
           "required": false,
           "default": null,
-          "description": "Fired with the clicked day when a non-disabled cell is selected."
+          "description": "Fired with the clicked day when a non-disabled cell is selected. It keeps the time of the current value."
         },
         {
           "name": "defaultMonth",
@@ -4000,7 +4010,14 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Renders a close button; the callout removes itself unless controlled."
+          "description": "Renders a close button; the callout removes itself unless `open` is set. A dismissed one stays away, so give it a new `key` for a new message."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Controlled visibility; when set, the callout no longer hides itself on dismiss."
         },
         {
           "name": "onDismiss",
@@ -4070,13 +4087,6 @@
           "required": false,
           "default": null,
           "description": "(banner=true mode) Storage key used to remember a dismissal across visits (localStorage)."
-        },
-        {
-          "name": "open",
-          "type": "boolean",
-          "required": false,
-          "default": null,
-          "description": "(banner=true mode) Controlled visibility; when set, the bar no longer hides itself on dismiss."
         },
         {
           "name": "action",
@@ -4183,6 +4193,7 @@
           "icon",
           "variant",
           "dismissible",
+          "open",
           "dismiss",
           "class",
           "name",
@@ -4193,7 +4204,6 @@
           "tone",
           "storage",
           "key",
-          "open",
           "action",
           "aria",
           "label"
@@ -4702,6 +4712,13 @@
           "description": "Heading text/node shown next to the optional icon."
         },
         {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "default": "3",
+          "description": "Heading level of the title, to fit the page's outline."
+        },
+        {
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
@@ -4796,6 +4813,8 @@
           "tailwind",
           "css",
           "title",
+          "heading",
+          "level",
           "description",
           "icon",
           "variant",
@@ -4914,7 +4933,7 @@
           "type": "number",
           "required": false,
           "default": "0",
-          "description": "Auto-advance interval in ms; 0 disables. Pauses on hover/focus."
+          "description": "Auto-advance interval in ms; 0 disables. Pauses on hover/focus and adds a pause button; starts paused under `prefers-reduced-motion`."
         },
         {
           "name": "loop",
@@ -4970,7 +4989,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Styles both the previous and next arrow buttons."
+          "description": "Styles the previous and next arrow buttons."
         },
         {
           "name": "prevArrowClassName",
@@ -5426,8 +5445,15 @@
           "name": "selectedValues",
           "type": "string[]",
           "required": false,
-          "default": "[]",
+          "default": null,
           "description": "(appearance=switch mode) Values of the currently-checked switches in `\"group\"` mode."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "(appearance=switch mode) Values that start checked in `\"group\"` mode when `selectedValues` is not passed."
         },
         {
           "name": "onChange",
@@ -5444,11 +5470,39 @@
           "description": "(appearance=switch mode) Text shown next to the switch in `\"single\"` mode."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(appearance=switch mode) Accessible name. In `\"single\"` mode it names the switch when there is no visible `label`; in `\"group\"` mode it names the group."
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(appearance=switch mode) Id of the element that names the switch in `\"single\"` mode, when that is not its own `label`."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(appearance=switch mode) Id applied to the input in `\"single\"` mode."
+        },
+        {
           "name": "checked",
           "type": "boolean",
           "required": false,
-          "default": "false",
+          "default": null,
           "description": "(appearance=switch mode) Checked state of the switch in `\"single\"` mode."
+        },
+        {
+          "name": "defaultChecked",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(appearance=switch mode) Initial state in `\"single\"` mode when `checked` is not passed."
         },
         {
           "name": "onCheckedChange",
@@ -5483,7 +5537,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": "(appearance=switch mode) Error message shown below the switch(es); also sets `aria-invalid`."
+          "description": "(appearance=switch mode) Error message shown below the switch(es); also sets `aria-invalid` on the input(s)."
         },
         {
           "name": "className",
@@ -5638,9 +5692,14 @@
             "name",
             "options",
             "selectedValues",
+            "defaultValue",
             "onChange",
             "label",
+            "aria-label",
+            "aria-labelledby",
+            "id",
             "checked",
+            "defaultChecked",
             "onCheckedChange",
             "disabled",
             "readOnly",
@@ -5734,7 +5793,11 @@
           "name",
           "selected",
           "values",
+          "default",
+          "value",
           "label",
+          "aria",
+          "labelledby",
           "checked",
           "change",
           "disabled",
@@ -5748,8 +5811,7 @@
           "thumb",
           "style",
           "icon",
-          "size",
-          "default"
+          "size"
         ],
         "related": [],
         "guidance": {
@@ -6030,14 +6092,14 @@
           "type": "string",
           "required": false,
           "default": "\"text\"",
-          "description": "Language label shown in the header."
+          "description": "Language label shown in the header; it also picks the colouring. \"text\" and \"markdown\" stay plain."
         },
         {
           "name": "filename",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Filename shown in the header instead of the language."
+          "description": "Filename shown in the header instead of the language, or before the tabs."
         },
         {
           "name": "showLineNumbers",
@@ -6141,7 +6203,7 @@
       "extends": [
         "React.HTMLAttributes<HTMLDivElement>"
       ],
-      "example": "const fetchUser = \\`import { createClient } from \"@acme/sdk\";\n\nconst client = createClient({ apiKey: process.env.ACME_KEY });\n\nexport async function getUser(id) {\n  // Retries twice on network errors\n  const user = await client.users.get(id, { retries: 2 });\n  return user ?? null;\n}\\`;\n\n<CodeBlock code={fetchUser} language=\"js\" />",
+      "example": "const fetchUser = `import { createClient } from \"@acme/sdk\";\n\nconst client = createClient({ apiKey: process.env.ACME_KEY });\n\nexport async function getUser(id) {\n  // Retries twice on network errors\n  const user = await client.users.get(id, { retries: 2 });\n  return user ?? null;\n}`;\n\n<CodeBlock code={fetchUser} language=\"js\" />",
       "search": {
         "family": "code-block",
         "aliases": [
@@ -6344,6 +6406,13 @@
           "description": "Error message rendered below the panel (replaces helperText)."
         },
         {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Submits the color with the surrounding form under this name."
+        },
+        {
           "name": "disabled",
           "type": "boolean",
           "required": false,
@@ -6464,11 +6533,11 @@
           "aria",
           "helper",
           "error",
+          "name",
           "disabled",
           "show",
           "channels",
           "class",
-          "name",
           "panel"
         ],
         "related": [],
@@ -6576,7 +6645,7 @@
           "type": "ComboboxOption[]",
           "required": false,
           "default": "[]",
-          "description": "Static option list. Use either this or `loadOptions`."
+          "description": "Static option list. With `loadOptions` it is not shown; it only supplies the labels of values selected before loading."
         },
         {
           "name": "loadOptions",
@@ -6642,6 +6711,13 @@
           "description": "Label rendered above the field."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the field when there is no visible `label`; ignored when `label` is set."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false,
@@ -6667,7 +6743,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Marks the field as required and shows a `*` next to the label."
+          "description": "Marks the field as required: shows a `*` next to the label and blocks submitting the form while empty."
         },
         {
           "name": "disabled",
@@ -6843,6 +6919,7 @@
           "create",
           "group",
           "placeholder",
+          "aria",
           "error",
           "success",
           "required",
@@ -7389,7 +7466,7 @@
           "type": "React.ReactNode",
           "required": true,
           "default": null,
-          "description": "Area that opens the menu on right-click (or the keyboard context-menu key)."
+          "description": "Area that opens the menu on right-click, long-press or the keyboard context-menu key."
         },
         {
           "name": "items",
@@ -7582,7 +7659,7 @@
           "type": "React.ReactNode",
           "required": false,
           "default": null,
-          "description": "Optional visible label next to the icon."
+          "description": "Optional visible label next to the icon; `children` work too."
         },
         {
           "name": "feedbackDuration",
@@ -7743,7 +7820,7 @@
           "type": "(row: T, index: number) => string",
           "required": false,
           "default": null,
-          "description": "Returns a stable id for a row; defaults to its `id` field or its index."
+          "description": "Returns a stable id for a row; defaults to its `id` field, or its position in `data`. Set it when rows have no `id` and `data` is paged or filtered outside the table, because positions repeat there."
         },
         {
           "name": "sortable",
@@ -7841,7 +7918,7 @@
           "type": "(row: T, index: number) => void",
           "required": false,
           "default": null,
-          "description": "Fired when a body row is activated by click, Enter, or Space."
+          "description": "Fired when a body row is clicked, or activated from the keyboard through the visually hidden button in its first cell. Clicks on controls inside cells don't count."
         },
         {
           "name": "size",
@@ -8071,7 +8148,7 @@
           "type": "(date: Date | null) => void",
           "required": false,
           "default": null,
-          "description": "Fired with the newly selected date, or null when cleared."
+          "description": "Fired with the newly selected date, or null when cleared. A new day keeps the time of the current value."
         },
         {
           "name": "placeholder",
@@ -8095,6 +8172,13 @@
           "description": "Label rendered above the trigger."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the trigger when there is no visible `label`; the shown date is read after it."
+        },
+        {
           "name": "error",
           "type": "string",
           "required": false,
@@ -8107,6 +8191,20 @@
           "required": false,
           "default": null,
           "description": "Helper text shown below the trigger when there is no error."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Form field name. When set, the date is submitted as \"YYYY-MM-DD\"."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Marks the field as required: shows a `*` next to the label and blocks submitting the form while empty."
         },
         {
           "name": "size",
@@ -8224,7 +8322,7 @@
           "type": "DateRangePreset[]",
           "required": false,
           "default": null,
-          "description": "(mode=range mode) Shortcuts rendered next to the month grids."
+          "description": "(mode=range mode) Shortcuts rendered next to the month grids. One that starts or ends on a disabled day is disabled."
         },
         {
           "name": "minDate",
@@ -8248,6 +8346,13 @@
           "description": "(mode=range mode) Return true to disable a specific day."
         },
         {
+          "name": "excludeDisabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "(mode=range mode) Never selects a range with a disabled day in it, e.g. for bookings: the click starts a new range instead."
+        },
+        {
           "name": "locale",
           "type": "string",
           "required": false,
@@ -8269,11 +8374,18 @@
           "description": "(mode=range mode) Applies success styling to the trigger."
         },
         {
-          "name": "required",
-          "type": "boolean",
+          "name": "startName",
+          "type": "string",
           "required": false,
-          "default": "false",
-          "description": "(mode=range mode) Marks the field as required and shows a `*` next to the label."
+          "default": null,
+          "description": "(mode=range mode) Form field name for the start date (submitted as \"YYYY-MM-DD\")."
+        },
+        {
+          "name": "endName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(mode=range mode) Form field name for the end date (submitted as \"YYYY-MM-DD\")."
         },
         {
           "name": "closeOnSelect",
@@ -8376,14 +8488,18 @@
             "minDate",
             "maxDate",
             "isDateDisabled",
+            "excludeDisabled",
             "placeholder",
             "formatDate",
             "locale",
             "weekStartsOn",
             "label",
+            "aria-label",
             "helperText",
             "error",
             "success",
+            "startName",
+            "endName",
             "required",
             "disabled",
             "size",
@@ -8419,9 +8535,11 @@
             "locale",
             "weekStartsOn",
             "label",
+            "aria-label",
             "helperText",
             "error",
             "success",
+            "name",
             "required",
             "size",
             "clearable",
@@ -8491,15 +8609,17 @@
           "placeholder",
           "format",
           "label",
+          "aria",
           "error",
           "helper",
           "text",
+          "name",
+          "required",
           "disabled",
           "clearable",
           "props",
           "wrapper",
           "class",
-          "name",
           "icon",
           "clear",
           "button",
@@ -8508,11 +8628,13 @@
           "presets",
           "min",
           "max",
+          "exclude",
           "locale",
           "week",
           "starts",
           "success",
-          "required",
+          "start",
+          "end",
           "close",
           "select",
           "preset",
@@ -8635,7 +8757,7 @@
           "type": "DateRangePreset[]",
           "required": false,
           "default": null,
-          "description": "Shortcuts rendered next to the month grids."
+          "description": "Shortcuts rendered next to the month grids. One that starts or ends on a disabled day is disabled."
         },
         {
           "name": "minDate",
@@ -8657,6 +8779,13 @@
           "required": false,
           "default": null,
           "description": "Return true to disable a specific day."
+        },
+        {
+          "name": "excludeDisabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Never selects a range with a disabled day in it, e.g. for bookings: the click starts a new range instead."
         },
         {
           "name": "placeholder",
@@ -8694,6 +8823,13 @@
           "description": "Label rendered above the trigger."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the trigger when there is no visible `label`; the shown date is read after it."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false,
@@ -8715,11 +8851,25 @@
           "description": "Applies success styling to the trigger."
         },
         {
+          "name": "startName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Form field name for the start date (submitted as \"YYYY-MM-DD\")."
+        },
+        {
+          "name": "endName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Form field name for the end date (submitted as \"YYYY-MM-DD\")."
+        },
+        {
           "name": "required",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Marks the field as required and shows a `*` next to the label."
+          "description": "Marks the field as required: shows a `*` next to the label and blocks submitting the form until both dates are picked."
         },
         {
           "name": "disabled",
@@ -8857,18 +9007,22 @@
           "value",
           "months",
           "disabled",
+          "exclude",
           "placeholder",
           "format",
           "locale",
           "week",
           "starts",
+          "aria",
           "error",
           "success",
+          "start",
+          "name",
+          "end",
           "required",
           "clearable",
           "close",
           "class",
-          "name",
           "trigger",
           "icon",
           "panel",
@@ -8968,14 +9122,14 @@
           "type": "Date",
           "required": false,
           "default": null,
-          "description": "Earliest selectable date."
+          "description": "Earliest selectable moment: earlier days, and earlier times on that day, are disabled."
         },
         {
           "name": "maxDate",
           "type": "Date",
           "required": false,
           "default": null,
-          "description": "Latest selectable date."
+          "description": "Latest selectable moment. With a time of 00:00 the whole day counts."
         },
         {
           "name": "isDateDisabled",
@@ -9034,6 +9188,13 @@
           "description": "Label rendered above the trigger."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the trigger when there is no visible `label`; the shown date is read after it."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false,
@@ -9055,11 +9216,18 @@
           "description": "Applies success styling to the trigger."
         },
         {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Form field name. When set, the value is submitted as \"YYYY-MM-DDTHH:mm\"."
+        },
+        {
           "name": "required",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Marks the field as required and shows a `*` next to the label."
+          "description": "Marks the field as required: shows a `*` next to the label and blocks submitting the form while empty."
         },
         {
           "name": "size",
@@ -9194,15 +9362,16 @@
           "week",
           "starts",
           "label",
+          "aria",
           "helper",
           "text",
           "error",
           "success",
+          "name",
           "required",
           "clearable",
           "done",
           "class",
-          "name",
           "trigger",
           "icon",
           "select",
@@ -9830,7 +9999,7 @@
         }
       ],
       "extends": [],
-      "example": "// Headless = you control everything inside\nconst [open, setOpen] = useState(false);\n\n<DrawerButton\n  label=\"Headless Drawer\"\n  onClick={() => setOpen(true)}\n/>\n\n<Drawer\n  isOpen={open}\n  onClose={() => setOpen(false)}\n  position=\"right\"\n  renderContent={(close) => (\n    <div className=\"p-6\">\n      <p className=\"mb-4 text-lg font-semibold\">\n        Fully custom content\n      </p>\n\n      <button\n        onClick={close}\n        className=\"px-4 py-2 rounded bg-primary text-white hover:opacity-90\"\n      >\n        Close Drawer\n      </button>\n    </div>\n  )}\n/>",
+      "example": "// Headless = you control everything inside\nconst [open, setOpen] = useState(false);\n\n<DrawerButton\n  label=\"Headless Drawer\"\n  onClick={() => setOpen(true)}\n/>\n\n<Drawer\n  isOpen={open}\n  onClose={() => setOpen(false)}\n  position=\"right\"\n  renderContent={(close) => (\n    <div className=\"p-6\">\n      <p className=\"mb-4 text-lg font-semibold\">\n        Fully custom content\n      </p>\n\n      <button\n        onClick={close}\n        className=\"px-4 py-2 rounded bg-primary text-primary-foreground hover:opacity-90\"\n      >\n        Close Drawer\n      </button>\n    </div>\n  )}\n/>",
       "deprecated": "Use <Button>. Kept for 1.x, removed in 2.0.",
       "partOf": "Drawer",
       "use": "DrawerButton",
@@ -10888,6 +11057,13 @@
           "description": "Headline (required)."
         },
         {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "default": "3",
+          "description": "Heading level of the title, to fit the page's outline."
+        },
+        {
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
@@ -10980,6 +11156,8 @@
           "built",
           "tailwind",
           "css",
+          "heading",
+          "level",
           "variant",
           "class",
           "name"
@@ -11345,6 +11523,13 @@
           "description": "Hide the built-in selected-files list."
         },
         {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Submits the files with the surrounding form under this name."
+        },
+        {
           "name": "id",
           "type": "string",
           "required": false,
@@ -11489,8 +11674,8 @@
           "description",
           "disabled",
           "hide",
-          "class",
           "name",
+          "class",
           "icon",
           "variant",
           "item",
@@ -12208,7 +12393,7 @@
           "name": "separatorBefore",
           "type": "boolean",
           "required": false,
-          "default": null,
+          "default": "false",
           "description": "Draws a vertical divider before this item."
         },
         {
@@ -12382,7 +12567,7 @@
           "type": "React.ReactNode",
           "required": true,
           "default": null,
-          "description": "Section title rendered as the fieldset legend."
+          "description": "Section title; names the fieldset."
         },
         {
           "name": "description",
@@ -12445,7 +12630,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Additional classes for the legend (header row)."
+          "description": "Additional classes for the header row."
         },
         {
           "name": "titleClassName",
@@ -12656,6 +12841,13 @@
           "description": "Accessible label and tooltip text; defaults to \"N contributions on <date>\"."
         },
         {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": "\"en-US\"",
+          "description": "BCP 47 locale of the date in the default label. Defaults to \"en-US\"."
+        },
+        {
           "name": "onDayClick",
           "type": "(day: { date: string | Date; count: number }) => void",
           "required": false,
@@ -12718,6 +12910,7 @@
           "class",
           "name",
           "label",
+          "locale",
           "click"
         ],
         "related": [],
@@ -12819,7 +13012,7 @@
           "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
           "required": false,
           "default": "\"bottom\"",
-          "description": "Preferred side of the trigger; top/bottom flip automatically when there is no room."
+          "description": "Preferred side of the trigger; flips automatically when there is no room."
         },
         {
           "name": "align",
@@ -12855,6 +13048,13 @@
           "required": false,
           "default": "false",
           "description": "Prevents the card from opening."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name of the panel. Defaults to the trigger's text."
         },
         {
           "name": "triggerClassName",
@@ -12926,6 +13126,8 @@
           "default",
           "change",
           "disabled",
+          "aria",
+          "label",
           "class",
           "name",
           "style"
@@ -13264,14 +13466,14 @@
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "Makes the wrapper a keyboard-accessible button (role=\"button\", Enter/Space support)."
+          "description": "Makes the wrapper a keyboard-accessible button (role=\"button\", Enter/Space support). Implied by `onClick`."
         },
         {
           "name": "onClick",
           "type": "(e: React.MouseEvent<HTMLDivElement>) => void",
           "required": false,
           "default": null,
-          "description": "Click handler; also triggered by Enter/Space when `clickable` is set."
+          "description": "Click handler; also triggered by Enter/Space."
         },
         {
           "name": "fallback",
@@ -13611,6 +13813,13 @@
           "description": "Label text rendered above the field."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the field when there is no visible `label`; ignored when `label` is set."
+        },
+        {
           "name": "name",
           "type": "string",
           "required": false,
@@ -13643,14 +13852,14 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Short descriptive text shown next to the label."
+          "description": "Short descriptive text shown next to the label, and read out with the field."
         },
         {
           "name": "value",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Controlled value. When provided, the component ignores its internal state."
+          "description": "Controlled value. Leave it out and the field keeps its own, like a native input."
         },
         {
           "name": "defaultValue",
@@ -13921,6 +14130,7 @@
           "visibility",
           "toggle",
           "label",
+          "aria",
           "name",
           "type",
           "placeholder",
@@ -14189,7 +14399,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Lets users toggle a magnified view by clicking the image."
+          "description": "Lets users toggle a magnified view by clicking the image; dragging then moves it."
         },
         {
           "name": "loop",
@@ -14590,7 +14800,7 @@
           "type": "(id: string | number, item: ListItemType) => void",
           "required": false,
           "default": null,
-          "description": "Called with the id and item whenever a selectable row is activated."
+          "description": "Called with the id and item whenever a row is activated. Setting it makes every row clickable."
         },
         {
           "name": "expandedIds",
@@ -15177,7 +15387,21 @@
           "type": "number",
           "required": false,
           "default": null,
-          "description": "Index among its siblings; used for numbered bullets and default id generation."
+          "description": "Index among its siblings; used for default id generation."
+        },
+        {
+          "name": "number",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "1-based number shown by `bulletVariant=\"number\"`; defaults to `index + 1`."
+        },
+        {
+          "name": "parentId",
+          "type": "string | number",
+          "required": false,
+          "default": null,
+          "description": "Resolved id of the parent item; used for default id generation."
         },
         {
           "name": "depth",
@@ -15289,7 +15513,7 @@
           "type": "Set<string | number>",
           "required": false,
           "default": null,
-          "description": "Set of currently expanded item ids."
+          "description": "Set of currently expanded item ids. When omitted, the item keeps its own expanded state."
         },
         {
           "name": "toggleExpanded",
@@ -15304,6 +15528,13 @@
           "required": false,
           "default": null,
           "description": "Called to mark this item as the active/selected one."
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Makes the row clickable even without an href, onClick or children."
         },
         {
           "name": "linkComponent",
@@ -15515,6 +15746,9 @@
           "leading",
           "trailing",
           "index",
+          "number",
+          "parent",
+          "id",
           "depth",
           "variant",
           "inline",
@@ -15528,11 +15762,11 @@
           "mode",
           "bullet",
           "active",
-          "id",
           "expanded",
           "ids",
           "toggle",
           "select",
+          "selectable",
           "link",
           "class",
           "name",
@@ -15668,7 +15902,14 @@
           "type": "number",
           "required": false,
           "default": null,
-          "description": "Clears the region this many ms after announcing, so the same message can be announced again later."
+          "description": "Clears the region this many ms after announcing, so it isn't found later while reading the page."
+        },
+        {
+          "name": "announceKey",
+          "type": "string | number",
+          "required": false,
+          "default": null,
+          "description": "Change this to announce the same message again, e.g. a counter of the saves."
         },
         {
           "name": "visible",
@@ -15693,7 +15934,7 @@
         }
       ],
       "extends": [],
-      "example": "const [count, setCount] = useState(0);\nconst [message, setMessage] = useState(\"\");\n\nconst add = () => {\n  const next = count + 1;\n  setCount(next);\n  setMessage(\\`Added to cart. \\${next} item\\${next === 1 ? \"\" : \"s\"} in cart.\\`);\n};\n\n<Card className=\"w-full max-w-sm\">\n  <CardBody className=\"space-y-3\">\n    <p className=\"text-sm font-semibold text-foreground\">Wireless Headphones</p>\n    <p className=\"text-sm text-secondary\">Noise cancelling, 30 hour battery.</p>\n    <div className=\"flex items-center justify-between gap-3\">\n      <span className=\"text-xs text-muted-foreground\">Cart: {count}</span>\n      <Button size=\"sm\" onClick={add}>Add to cart</Button>\n    </div>\n    <LiveAnnouncer clearAfter={3000}>{message}</LiveAnnouncer>\n  </CardBody>\n</Card>",
+      "example": "const [count, setCount] = useState(0);\nconst [message, setMessage] = useState(\"\");\n\nconst add = () => {\n  const next = count + 1;\n  setCount(next);\n  setMessage(`Added to cart. ${next} item${next === 1 ? \"\" : \"s\"} in cart.`);\n};\n\n<Card className=\"w-full max-w-sm\">\n  <CardBody className=\"space-y-3\">\n    <p className=\"text-sm font-semibold text-foreground\">Wireless Headphones</p>\n    <p className=\"text-sm text-secondary\">Noise cancelling, 30 hour battery.</p>\n    <div className=\"flex items-center justify-between gap-3\">\n      <span className=\"text-xs text-muted-foreground\">Cart: {count}</span>\n      <Button size=\"sm\" onClick={add}>Add to cart</Button>\n    </div>\n    <LiveAnnouncer clearAfter={3000}>{message}</LiveAnnouncer>\n  </CardBody>\n</Card>",
       "search": {
         "family": "accessibility",
         "aliases": [
@@ -15745,7 +15986,9 @@
           "relevant",
           "delay",
           "clear",
-          "after"
+          "after",
+          "announce",
+          "key"
         ],
         "related": [
           "SkipLink",
@@ -15864,7 +16107,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Covers the whole viewport instead of just this region."
+          "description": "Covers the whole viewport instead of just this region; `blockInteraction` then applies to the whole page."
         },
         {
           "name": "blockInteraction",
@@ -16533,7 +16776,7 @@
         }
       ],
       "extends": [],
-      "example": "const REPLY = \"Your Pro plan renews on December 3. You can switch to annual billing from Settings, Billing to save 20%.\";\n\nconst [messages, setMessages] = useState([\n  { id: \"m1\", role: \"assistant\", text: \"Hi Sara, how can I help with your workspace today?\" },\n]);\nconst [draft, setDraft] = useState(\"When does my plan renew?\");\nconst [streaming, setStreaming] = useState(null);\nconst timer = useRef(null);\n\nuseEffect(() => () => clearInterval(timer.current), []);\n\nconst send = (event) => {\n  event.preventDefault();\n  if (!draft.trim() || streaming) return;\n  const replyId = \\`r\\${Date.now()}\\`;\n  setMessages((current) => [\n    ...current,\n    { id: \\`u\\${Date.now()}\\`, role: \"user\", text: draft.trim() },\n    { id: replyId, role: \"assistant\", text: \"\" },\n  ]);\n  setDraft(\"\");\n  setStreaming(replyId);\n  let index = 0;\n  timer.current = setInterval(() => {\n    index += 4;\n    setMessages((current) =>\n      current.map((m) => (m.id === replyId ? { ...m, text: REPLY.slice(0, index) } : m)),\n    );\n    if (index >= REPLY.length) {\n      clearInterval(timer.current);\n      setStreaming(null);\n    }\n  }, 40);\n};\n\n<div className=\"flex w-full max-w-xl flex-col gap-3\">\n  <MessageList className=\"h-80\" streamingId={streaming ?? undefined}>\n    {messages.map((m) => (\n      <ChatMessage\n        key={m.id}\n        role={m.role}\n        author={m.role === \"assistant\" ? \"Support bot\" : \"Sara\"}\n        thinking={m.id === streaming && m.text === \"\"}\n        streaming={m.id === streaming && m.text !== \"\"}\n        copyable={m.role === \"assistant\" && m.id !== streaming}\n      >\n        {m.text}\n      </ChatMessage>\n    ))}\n  </MessageList>\n  <form onSubmit={send} className=\"flex gap-2\">\n    <Input\n      value={draft}\n      onChange={(e) => setDraft(e.target.value)}\n      placeholder=\"Ask about billing, seats or invoices\"\n      label=\"Message\"\n      labelClassName=\"sr-only\"\n      wrapperClassName=\"flex-1 space-y-0\"\n    />\n    <Button type=\"submit\" disabled={!draft.trim() || Boolean(streaming)}>Send</Button>\n  </form>\n</div>",
+      "example": "const REPLY = \"Your Pro plan renews on December 3. You can switch to annual billing from Settings, Billing to save 20%.\";\n\nconst [messages, setMessages] = useState([\n  { id: \"m1\", role: \"assistant\", text: \"Hi Sara, how can I help with your workspace today?\" },\n]);\nconst [draft, setDraft] = useState(\"When does my plan renew?\");\nconst [streaming, setStreaming] = useState(null);\nconst timer = useRef(null);\n\nuseEffect(() => () => clearInterval(timer.current), []);\n\nconst send = (event) => {\n  event.preventDefault();\n  if (!draft.trim() || streaming) return;\n  const replyId = `r${Date.now()}`;\n  setMessages((current) => [\n    ...current,\n    { id: `u${Date.now()}`, role: \"user\", text: draft.trim() },\n    { id: replyId, role: \"assistant\", text: \"\" },\n  ]);\n  setDraft(\"\");\n  setStreaming(replyId);\n  let index = 0;\n  timer.current = setInterval(() => {\n    index += 4;\n    setMessages((current) =>\n      current.map((m) => (m.id === replyId ? { ...m, text: REPLY.slice(0, index) } : m)),\n    );\n    if (index >= REPLY.length) {\n      clearInterval(timer.current);\n      setStreaming(null);\n    }\n  }, 40);\n};\n\n<div className=\"flex w-full max-w-xl flex-col gap-3\">\n  <MessageList className=\"h-80\" streamingId={streaming ?? undefined}>\n    {messages.map((m) => (\n      <ChatMessage\n        key={m.id}\n        role={m.role}\n        author={m.role === \"assistant\" ? \"Support bot\" : \"Sara\"}\n        thinking={m.id === streaming && m.text === \"\"}\n        streaming={m.id === streaming && m.text !== \"\"}\n        copyable={m.role === \"assistant\" && m.id !== streaming}\n      >\n        {m.text}\n      </ChatMessage>\n    ))}\n  </MessageList>\n  <form onSubmit={send} className=\"flex gap-2\">\n    <Input\n      value={draft}\n      onChange={(e) => setDraft(e.target.value)}\n      placeholder=\"Ask about billing, seats or invoices\"\n      label=\"Message\"\n      labelClassName=\"sr-only\"\n      wrapperClassName=\"flex-1 space-y-0\"\n    />\n    <Button type=\"submit\" disabled={!draft.trim() || Boolean(streaming)}>Send</Button>\n  </form>\n</div>",
       "partOf": "ChatMessage",
       "use": "ChatMessage.List",
       "search": {
@@ -17261,14 +17504,14 @@
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "Close the modal (via `onClose`) once `onClick`/`action` finish."
+          "description": "Close the modal (via `onClose`) once `onClick`/`action` finish. It stays open when one of them fails."
         },
         {
           "name": "action",
           "type": "() => void | Promise<void>",
           "required": false,
           "default": null,
-          "description": "Optional async handler; the button shows a loading/disabled state while it runs."
+          "description": "Optional async handler; the button shows a loading/disabled state while it runs. Handle its errors inside: one that escapes is only logged to the console."
         }
       ],
       "extends": [
@@ -18499,14 +18742,14 @@
           "type": "number",
           "required": false,
           "default": null,
-          "description": "Minimum allowed value; clamped on blur and disables the decrement button at the limit."
+          "description": "Minimum allowed value; clamped on blur or Enter and disables the decrement button at the limit."
         },
         {
           "name": "max",
           "type": "number",
           "required": false,
           "default": null,
-          "description": "Maximum allowed value; clamped on blur and disables the increment button at the limit."
+          "description": "Maximum allowed value; clamped on blur or Enter and disables the increment button at the limit."
         },
         {
           "name": "step",
@@ -19259,6 +19502,13 @@
           "description": "Accessible label for the group (aria-label); not rendered visibly."
         },
         {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Submits the code under this name with the surrounding form."
+        },
+        {
           "name": "id",
           "type": "string",
           "required": false,
@@ -19326,9 +19576,9 @@
           "error",
           "focus",
           "label",
+          "name",
           "box",
-          "class",
-          "name"
+          "class"
         ],
         "related": [],
         "guidance": {
@@ -19409,7 +19659,7 @@
           "type": "React.ReactNode",
           "required": true,
           "default": null,
-          "description": "Element that toggles the popover."
+          "description": "Element that toggles the popover: a `Button`, or plain text or an icon, which then becomes a button."
         },
         {
           "name": "children",
@@ -19423,7 +19673,7 @@
           "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
           "required": false,
           "default": "\"bottom\"",
-          "description": "Side of the trigger the panel opens on."
+          "description": "Side of the trigger the panel opens on; flips when there is no room."
         },
         {
           "name": "align",
@@ -19473,6 +19723,13 @@
           "required": false,
           "default": "false",
           "description": "Disables the trigger and prevents opening."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name of the panel. Defaults to the trigger's text."
         },
         {
           "name": "className",
@@ -19585,6 +19842,8 @@
           "change",
           "close",
           "disabled",
+          "aria",
+          "label",
           "class",
           "name",
           "style",
@@ -19696,7 +19955,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows a compact \"Save ...\" badge when `compareAt` is higher than `value`."
+          "description": "Shows a compact \"Save ...\" badge when `compareAt` is higher than `value` and the saving doesn't round to zero."
         },
         {
           "name": "savingsFormat",
@@ -20056,7 +20315,7 @@
           "type": "number",
           "required": false,
           "default": "100",
-          "description": "The value that represents 100%."
+          "description": "The value that represents 100%. Zero or less shows an empty bar."
         },
         {
           "name": "variant",
@@ -20234,11 +20493,18 @@
       "description": "The RadioGroup component is a fully accessible and highly customizable selection control built with TypeScript and Tailwind CSS. It allows users to select a single option from a list with full keyboard navigation, rich content support, and complete styling flexibility.",
       "props": [
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the group."
+        },
+        {
           "name": "name",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Shared `name` for the native radio inputs; auto-generated when omitted."
+          "description": "Submits the selected value with the surrounding form under this name."
         },
         {
           "name": "options",
@@ -20253,6 +20519,13 @@
           "required": false,
           "default": null,
           "description": "Currently selected option value (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Initially selected option value when `selectedValue` is not passed."
         },
         {
           "name": "onChange",
@@ -20464,9 +20737,12 @@
           "complete",
           "styling",
           "flexibility",
+          "aria",
+          "label",
           "name",
           "selected",
           "value",
+          "default",
           "disabled",
           "read",
           "only",
@@ -20475,7 +20751,6 @@
           "item",
           "class",
           "style",
-          "label",
           "description",
           "icon",
           "wrapper",
@@ -20585,7 +20860,7 @@
           "type": "(value: [number, number]) => void",
           "required": false,
           "default": null,
-          "description": "Fired once when the user releases a handle (pointer up or key up)."
+          "description": "Fired once when the user releases a handle (pointer up or key up) after changing the pair."
         },
         {
           "name": "min",
@@ -20887,6 +21162,13 @@
           "description": "Renders a non-interactive display that supports fractional values."
         },
         {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Submits the rating with the surrounding form under this name; empty while there is none."
+        },
+        {
           "name": "disabled",
           "type": "boolean",
           "required": false,
@@ -20992,6 +21274,7 @@
           "default",
           "value",
           "max",
+          "name",
           "disabled",
           "allow",
           "clear",
@@ -20999,7 +21282,6 @@
           "show",
           "color",
           "class",
-          "name",
           "empty",
           "wrapper"
         ],
@@ -21258,21 +21540,21 @@
           "name": "minSize",
           "type": "number",
           "required": false,
-          "default": null,
+          "default": "0",
           "description": "Minimum size as a percentage."
         },
         {
           "name": "maxSize",
           "type": "number",
           "required": false,
-          "default": null,
+          "default": "100",
           "description": "Maximum size as a percentage."
         },
         {
           "name": "collapsible",
           "type": "boolean",
           "required": false,
-          "default": null,
+          "default": "false",
           "description": "Lets the panel snap to zero when dragged below half of `minSize`."
         },
         {
@@ -21851,11 +22133,18 @@
           "description": "Label text rendered above the select."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the field when there is no visible `label`; ignored when `label` is set."
+        },
+        {
           "name": "name",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Name passed through to `onValueChange`, useful when handling multiple selects with one handler."
+          "description": "Form field name: the value is submitted under it (one entry per value with `multiple`), and it is passed to `onValueChange`."
         },
         {
           "name": "value",
@@ -21911,7 +22200,7 @@
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "Marks the field as required and shows a `*` next to the label."
+          "description": "Marks the field as required: shows a `*` next to the label and blocks submitting the form while empty."
         },
         {
           "name": "disabled",
@@ -22298,6 +22587,7 @@
             "groupBy",
             "placeholder",
             "label",
+            "aria-label",
             "helperText",
             "error",
             "success",
@@ -22378,6 +22668,7 @@
           "extensive",
           "customization",
           "label",
+          "aria",
           "name",
           "show",
           "description",
@@ -22518,7 +22809,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Id of the control, linked to the label with `htmlFor`. When omitted, the control is wrapped in a group labelled by the row."
+          "description": "Id of the control, linked to the label with `htmlFor`. Not needed for a Switch or Checkbox. When omitted for anything else, the control is wrapped in a group labelled by the row."
         },
         {
           "name": "icon",
@@ -22539,7 +22830,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Dims the row and blocks interaction with the control."
+          "description": "Dims the row and disables the controls in it."
         },
         {
           "name": "divider",
@@ -22755,10 +23046,10 @@
         },
         {
           "name": "onSelect",
-          "type": "(id: string) => void",
+          "type": "(id: string, event: React.MouseEvent) => void",
           "required": false,
           "default": null,
-          "description": "Called with the id of a selected item."
+          "description": "Called with the id of a selected item, and the click, whose `preventDefault()` stops a link from loading its page."
         },
         {
           "name": "collapsible",
@@ -23048,7 +23339,7 @@
           "type": "number | string",
           "required": false,
           "default": null,
-          "description": "Explicit height (number = px, or any CSS value string)."
+          "description": "Explicit height (number = px, or any CSS value string); of each line when `lines` > 1."
         },
         {
           "name": "lines",
@@ -23191,7 +23482,7 @@
           "type": "string",
           "required": false,
           "default": "\"main-content\"",
-          "description": "Id of the element that receives focus when the link is activated."
+          "description": "Id of the element that receives focus when the link is activated; an `href` takes precedence."
         },
         {
           "name": "children",
@@ -23400,7 +23691,7 @@
           "type": "(value: number) => React.ReactNode",
           "required": false,
           "default": null,
-          "description": "Format the displayed value (e.g. v => `${v}%`)."
+          "description": "Format the displayed value (e.g. v => `${v}%`); text is also what screen readers announce."
         },
         {
           "name": "marks",
@@ -23469,7 +23760,7 @@
           "type": "(value: [number, number]) => void",
           "required": false,
           "default": null,
-          "description": "(range=true mode) Fired once when the user releases a handle (pointer up or key up)."
+          "description": "(range=true mode) Fired once when the user releases a handle (pointer up or key up) after changing the pair."
         },
         {
           "name": "minDistance",
@@ -23538,7 +23829,7 @@
       "extends": [
         "Omit<\n    React.InputHTMLAttributes<HTMLInputElement>,\n    \"value\" | \"defaultValue\" | \"onChange\" | \"size\" | \"type\"\n  >"
       ],
-      "example": "const [value, setValue] = useState(40);\n\n<Slider\n  label=\"Volume\"\n  value={value}\n  onChange={setValue}\n  showValue\n  formatValue={(v) => \\`\\${v}%\\",
+      "example": "const [value, setValue] = useState(40);\n\n<Slider\n  label=\"Volume\"\n  value={value}\n  onChange={setValue}\n  showValue\n  formatValue={(v) => `${v}%`}\n/>",
       "modes": [
         {
           "prop": "range",
@@ -24023,7 +24314,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "(overlay=true mode) Covers the whole viewport instead of just this region."
+          "description": "(overlay=true mode) Covers the whole viewport instead of just this region; `blockInteraction` then applies to the whole page."
         },
         {
           "name": "blockInteraction",
@@ -24253,7 +24544,7 @@
           "type": "React.ReactNode",
           "required": false,
           "default": null,
-          "description": "e.g. \"+12.5%\" — rendered next to the trend arrow."
+          "description": "e.g. \"+12.5%\" — rendered next to the trend arrow, or on its own in a neutral badge without `trend`."
         },
         {
           "name": "description",
@@ -24690,7 +24981,7 @@
           "type": "number",
           "required": false,
           "default": "56",
-          "description": "Horizontal travel in pixels required to reveal the rail."
+          "description": "Horizontal travel in pixels required to reveal the rail; at most the width of its actions."
         },
         {
           "name": "open",
@@ -24906,8 +25197,15 @@
           "name": "selectedValues",
           "type": "string[]",
           "required": false,
-          "default": "[]",
+          "default": null,
           "description": "Values of the currently-checked switches in `\"group\"` mode."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Values that start checked in `\"group\"` mode when `selectedValues` is not passed."
         },
         {
           "name": "onChange",
@@ -24924,11 +25222,39 @@
           "description": "Text shown next to the switch in `\"single\"` mode."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name. In `\"single\"` mode it names the switch when there is no visible `label`; in `\"group\"` mode it names the group."
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Id of the element that names the switch in `\"single\"` mode, when that is not its own `label`."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Id applied to the input in `\"single\"` mode."
+        },
+        {
           "name": "checked",
           "type": "boolean",
           "required": false,
-          "default": "false",
+          "default": null,
           "description": "Checked state of the switch in `\"single\"` mode."
+        },
+        {
+          "name": "defaultChecked",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Initial state in `\"single\"` mode when `checked` is not passed."
         },
         {
           "name": "onCheckedChange",
@@ -24963,7 +25289,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Error message shown below the switch(es); also sets `aria-invalid`."
+          "description": "Error message shown below the switch(es); also sets `aria-invalid` on the input(s)."
         },
         {
           "name": "className",
@@ -25109,7 +25435,11 @@
           "options",
           "selected",
           "values",
+          "default",
+          "value",
           "label",
+          "aria",
+          "labelledby",
           "checked",
           "change",
           "disabled",
@@ -25211,7 +25541,7 @@
           "type": "number",
           "required": false,
           "default": null,
-          "description": "Explicit tab index; omit to let it resolve automatically from DOM position among sibling tabs."
+          "description": "Explicit tab index; omit to use its position in the list."
         },
         {
           "name": "icon",
@@ -25239,7 +25569,7 @@
           "type": "CSSProperties",
           "required": false,
           "default": null,
-          "description": "Accepted by the type, but not currently applied by the component."
+          "description": "Inline styles for the tab button."
         },
         {
           "name": "className",
@@ -25253,14 +25583,14 @@
           "type": "CSSProperties",
           "required": false,
           "default": null,
-          "description": "Accepted by the type, but not currently applied by the component."
+          "description": "Inline styles added while this tab is active."
         },
         {
           "name": "inactiveStyle",
           "type": "CSSProperties",
           "required": false,
           "default": null,
-          "description": "Accepted by the type, but not currently applied by the component."
+          "description": "Inline styles added while this tab is not active."
         },
         {
           "name": "iconClassName",
@@ -25404,7 +25734,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": "THead/TBody sections (and any other content) rendered inside the table. Each direct child is cloned with striped/hoverable/bordered/dense."
+          "description": "THead/TBody sections (and any other content) rendered inside the table."
         },
         {
           "name": "className",
@@ -25487,7 +25817,7 @@
           "type": "(row: T, index: number) => string",
           "required": false,
           "default": null,
-          "description": "(columns=(with data) mode) Returns a stable id for a row; defaults to its `id` field or its index."
+          "description": "(columns=(with data) mode) Returns a stable id for a row; defaults to its `id` field, or its position in `data`. Set it when rows have no `id` and `data` is paged or filtered outside the table, because positions repeat there."
         },
         {
           "name": "sortable",
@@ -25585,7 +25915,7 @@
           "type": "(row: T, index: number) => void",
           "required": false,
           "default": null,
-          "description": "(columns=(with data) mode) Fired when a body row is activated by click, Enter, or Space."
+          "description": "(columns=(with data) mode) Fired when a body row is clicked, or activated from the keyboard through the visually hidden button in its first cell. Clicks on controls inside cells don't count."
         },
         {
           "name": "size",
@@ -25909,7 +26239,7 @@
           "type": "(id: string) => void",
           "required": false,
           "default": null,
-          "description": "Called when the scroll-tracked active heading changes."
+          "description": "Called when the active heading changes, by scrolling or by a click."
         },
         {
           "name": "offsetTop",
@@ -26153,7 +26483,7 @@
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": "Accepted for a custom drawer chevron icon, but not yet rendered by TabList (the built-in chevron is always used)."
+          "description": "Icon at the end of the drawer trigger, instead of the chevron."
         },
         {
           "name": "style",
@@ -26686,43 +27016,43 @@
           "name": "primaryColor",
           "type": "string",
           "required": false,
-          "default": "\"var(--primary)\"",
-          "description": "Exposed via context for custom tab extensions; not applied directly by `Tab`/`TabList` styling."
+          "default": null,
+          "description": ""
         },
         {
           "name": "activeColor",
           "type": "string",
           "required": false,
-          "default": "\"var(--foreground)\"",
-          "description": "Exposed via context for custom tab extensions; not applied directly by `Tab`/`TabList` styling."
+          "default": null,
+          "description": ""
         },
         {
           "name": "textColor",
           "type": "string",
           "required": false,
-          "default": "\"\"",
-          "description": "Exposed via context for custom tab extensions; not applied directly by `Tab`/`TabList` styling."
+          "default": null,
+          "description": ""
         },
         {
           "name": "hoverColor",
           "type": "string",
           "required": false,
-          "default": "\"var(--primary)\"",
-          "description": "Exposed via context for custom tab extensions; not applied directly by `Tab`/`TabList` styling."
+          "default": null,
+          "description": ""
         },
         {
           "name": "borderColor",
           "type": "string",
           "required": false,
-          "default": "\"var(--border)\"",
-          "description": "Exposed via context for custom tab extensions; not applied directly by `Tab`/`TabList` styling."
+          "default": null,
+          "description": ""
         },
         {
           "name": "disabledColor",
           "type": "string",
           "required": false,
-          "default": "\"var(--muted-foreground)\"",
-          "description": "Exposed via context for custom tab extensions; not applied directly by `Tab`/`TabList` styling."
+          "default": null,
+          "description": ""
         },
         {
           "name": "backgroundColor",
@@ -26742,8 +27072,8 @@
           "name": "tabCount",
           "type": "number",
           "required": false,
-          "default": "0",
-          "description": "Overrides the auto-detected number of rendered tabs (used for keyboard wraparound); 0 or omitted auto-detects."
+          "default": null,
+          "description": ""
         },
         {
           "name": "style",
@@ -26930,6 +27260,13 @@
           "description": "Label rendered above the field."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the field when there is no visible `label`; ignored when `label` is set."
+        },
+        {
           "name": "placeholder",
           "type": "string",
           "required": false,
@@ -26948,7 +27285,7 @@
           "type": "(tag: string) => boolean",
           "required": false,
           "default": null,
-          "description": "Return false to reject a tag before it is added."
+          "description": "Return false to reject a tag before it is added; its text stays in the input."
         },
         {
           "name": "addOnBlur",
@@ -26984,6 +27321,13 @@
           "required": false,
           "default": "false",
           "description": "Disables the field and prevents adding or removing tags."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Submits the tags with the surrounding form, one entry per tag under this name."
         },
         {
           "name": "id",
@@ -27089,6 +27433,7 @@
           "default",
           "value",
           "label",
+          "aria",
           "placeholder",
           "validate",
           "add",
@@ -27096,9 +27441,9 @@
           "helper",
           "text",
           "disabled",
+          "name",
           "wrapper",
           "class",
-          "name",
           "chip",
           "remove",
           "count"
@@ -27180,7 +27525,7 @@
         {
           "name": "children",
           "type": "ReactNode",
-          "required": true,
+          "required": false,
           "default": null,
           "description": "Rows (or other content) rendered inside this section."
         },
@@ -27203,21 +27548,21 @@
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "Forwarded striped state, used by TBody to pass alternating backgrounds down to its TRow children."
+          "description": "Alternating row backgrounds. TBody defaults to the Table's value; not read by THead."
         },
         {
           "name": "hoverable",
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "Forwarded hoverable state, used by TBody to pass hover styling down to its TRow children."
+          "description": "Row hover styling. TBody defaults to the Table's value; not read by THead."
         },
         {
           "name": "bordered",
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "Forwarded bordered state, used by THead/TBody to pass border styling down to their TRow children."
+          "description": "Row borders. Defaults to the Table's value."
         },
         {
           "name": "dense",
@@ -27227,7 +27572,9 @@
           "description": "Accepted for API symmetry with Table/TH/TD; not read by THead or TBody themselves."
         }
       ],
-      "extends": [],
+      "extends": [
+        "React.HTMLAttributes<HTMLTableSectionElement>"
+      ],
       "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}",
       "partOf": "Table",
       "use": "Table.Body",
@@ -27366,7 +27713,7 @@
         {
           "name": "children",
           "type": "ReactNode",
-          "required": true,
+          "required": false,
           "default": null,
           "description": "Cell content."
         },
@@ -27396,10 +27743,12 @@
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "Uses smaller cell padding for a compact layout. Must be set per cell — it is not cascaded automatically from Table's own dense prop."
+          "description": "Uses smaller cell padding for a compact layout. Must be set per cell: it is not cascaded automatically from Table's own dense prop."
         }
       ],
-      "extends": [],
+      "extends": [
+        "React.ThHTMLAttributes<HTMLTableCellElement>"
+      ],
       "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}",
       "partOf": "Table",
       "use": "Table.Td",
@@ -27586,8 +27935,8 @@
           "name": "color",
           "type": "\"default\" | \"muted\" | \"primary\" | string",
           "required": false,
-          "default": "\"default\"",
-          "description": "Named theme color, or any custom Tailwind/CSS class string."
+          "default": null,
+          "description": "Named theme color, or any custom Tailwind/CSS class string. Defaults to \"primary\" for links and \"default\" for the rest."
         },
         {
           "name": "className",
@@ -27766,14 +28115,14 @@
           "type": "number",
           "required": false,
           "default": "3",
-          "description": "Minimum number of rows to render when `autoResize` is enabled."
+          "description": "Minimum number of rows to render when `autoResize` is enabled; `rows` wins over it."
         },
         {
           "name": "maxRows",
           "type": "number",
           "required": false,
           "default": "6",
-          "description": "Maximum number of rows before the textarea becomes scrollable."
+          "description": "Maximum number of rows before the textarea becomes scrollable; never less than `rows`."
         },
         {
           "name": "submitOnEnter",
@@ -28010,7 +28359,7 @@
         {
           "name": "children",
           "type": "ReactNode",
-          "required": true,
+          "required": false,
           "default": null,
           "description": "Cell content."
         },
@@ -28040,10 +28389,12 @@
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "Uses smaller cell padding for a compact layout. Must be set per cell — it is not cascaded automatically from Table's own dense prop."
+          "description": "Uses smaller cell padding for a compact layout. Must be set per cell: it is not cascaded automatically from Table's own dense prop."
         }
       ],
-      "extends": [],
+      "extends": [
+        "React.ThHTMLAttributes<HTMLTableCellElement>"
+      ],
       "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}",
       "partOf": "Table",
       "use": "Table.Th",
@@ -28180,7 +28531,7 @@
         {
           "name": "children",
           "type": "ReactNode",
-          "required": true,
+          "required": false,
           "default": null,
           "description": "Rows (or other content) rendered inside this section."
         },
@@ -28203,21 +28554,21 @@
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "Forwarded striped state, used by TBody to pass alternating backgrounds down to its TRow children."
+          "description": "Alternating row backgrounds. TBody defaults to the Table's value; not read by THead."
         },
         {
           "name": "hoverable",
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "Forwarded hoverable state, used by TBody to pass hover styling down to its TRow children."
+          "description": "Row hover styling. TBody defaults to the Table's value; not read by THead."
         },
         {
           "name": "bordered",
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "Forwarded bordered state, used by THead/TBody to pass border styling down to their TRow children."
+          "description": "Row borders. Defaults to the Table's value."
         },
         {
           "name": "dense",
@@ -28227,7 +28578,9 @@
           "description": "Accepted for API symmetry with Table/TH/TD; not read by THead or TBody themselves."
         }
       ],
-      "extends": [],
+      "extends": [
+        "React.HTMLAttributes<HTMLTableSectionElement>"
+      ],
       "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}",
       "partOf": "Table",
       "use": "Table.Head",
@@ -28388,8 +28741,8 @@
           "name": "storageKey",
           "type": "string",
           "required": false,
-          "default": "DEFAULT_STORAGE_KEY",
-          "description": "Storage key used to persist the mode."
+          "default": null,
+          "description": "Storage key used to persist the mode, `\"neuctra-theme\"` by default. With `applyTo=\"wrapper\"` nothing is saved unless you set this or `storage`; a controlled provider never saves."
         },
         {
           "name": "storage",
@@ -28410,7 +28763,7 @@
           "type": "\"class\" | \"data-theme\" | \"both\"",
           "required": false,
           "default": "\"class\"",
-          "description": "How the dark theme is marked on the target: a `dark` class, a `data-theme` attribute, or both."
+          "description": "How the theme is marked on the target: a `dark` class, a `data-theme` attribute, or both."
         },
         {
           "name": "disableTransitionOnChange",
@@ -28855,6 +29208,13 @@
           "description": "Icon style: \"plain\" (icon only), \"soft\" (tinted box) or \"solid\" (filled box in the theme colour)."
         },
         {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "default": "4",
+          "description": "Heading level of the titles, to fit the page's outline."
+        },
+        {
           "name": "itemClassName",
           "type": "string",
           "required": false,
@@ -28940,6 +29300,8 @@
           "items",
           "icon",
           "variant",
+          "heading",
+          "level",
           "item",
           "class",
           "name",
@@ -29056,7 +29418,7 @@
           "type": "number",
           "required": false,
           "default": "30",
-          "description": "Minutes between each selectable option in the list."
+          "description": "Minutes between each selectable option in the list, counted from the earliest time."
         },
         {
           "name": "minHour",
@@ -29105,7 +29467,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": "Accessible name for the trigger when there is no visible `label`."
+          "description": "Accessible name for the trigger when there is no visible `label`; the shown time is read after it."
         },
         {
           "name": "error",
@@ -29126,7 +29488,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Marks the field as required: shows a `*` next to the label and sets aria-required."
+          "description": "Marks the field as required: shows a `*` next to the label and blocks submitting the form while empty."
         },
         {
           "name": "name",
@@ -29332,7 +29694,7 @@
         }
       ],
       "extends": [],
-      "example": "const [time, setTime] = useState(null);\n\n<TimePicker\n  label=\"Meeting time\"\n  value={time}\n  onChange={setTime}\n  clearable\n  helperText={\n    time\n      ? \\`Starts at \\${time.toLocaleTimeString([], { hour: \"numeric\", minute: \"2-digit\" })}\\`\n      : \"No time selected\"\n  }\n/>",
+      "example": "const [time, setTime] = useState(null);\n\n<TimePicker\n  label=\"Meeting time\"\n  value={time}\n  onChange={setTime}\n  clearable\n  helperText={\n    time\n      ? `Starts at ${time.toLocaleTimeString([], { hour: \"numeric\", minute: \"2-digit\" })}`\n      : \"No time selected\"\n  }\n/>",
       "modes": [
         {
           "prop": "range",
@@ -29621,7 +29983,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Marks the field as required and shows a `*` next to the label."
+          "description": "Marks both fields as required: shows a `*` next to the label and blocks submitting the form while one is empty."
         },
         {
           "name": "disabled",
@@ -30481,7 +30843,7 @@
           "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
           "required": false,
           "default": "\"top\"",
-          "description": "Side of the trigger the bubble appears on."
+          "description": "Side of the trigger the bubble appears on; flips when there is no room."
         },
         {
           "name": "delay",
@@ -30902,22 +31264,71 @@
       "description": "The Table component provides a fully responsive and highly customizable data table system. Optimized for dark mode, with inline styles, className overrides, and flexible structure using head, body, rows, and cells.",
       "props": [
         {
-          "name": "onClick",
-          "type": "() => void",
+          "name": "children",
+          "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": "Click handler for the row; also adds cursor-pointer styling when set."
+          "description": "Cells rendered inside the row."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Classes for the row."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "default": null,
+          "description": "Inline styles for the row."
+        },
+        {
+          "name": "striped",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Alternating background for this row; defaults to the section's value."
+        },
+        {
+          "name": "hoverable",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Hover styling for this row; defaults to the section's value."
+        },
+        {
+          "name": "bordered",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Bottom border for this row; defaults to the section's value."
+        },
+        {
+          "name": "dense",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Accepted for API symmetry with Table/TH/TD; not read by TRow."
+        },
+        {
+          "name": "onClick",
+          "type": "React.MouseEventHandler<HTMLTableRowElement>",
+          "required": false,
+          "default": null,
+          "description": "Click handler for the row; it also makes the row focusable, with Enter and Space as a click."
         },
         {
           "name": "index",
           "type": "number",
           "required": false,
-          "default": "0",
-          "description": "Row index, used to determine which rows get the striped background (even indexes). Set automatically by TBody."
+          "default": null,
+          "description": "Row index that decides which rows get the striped background (even indexes). Defaults to the row's position in its section."
         }
       ],
       "extends": [
-        "TableSectionProps"
+        "React.HTMLAttributes<HTMLTableRowElement>"
       ],
       "example": "import { Table, THead, TBody, TRow, TH, TD } from '@neuctra/ui';\n\nfunction BasicExample() {\n  return (\n    <Table striped bordered>\n      <THead>\n        <TRow>\n          <TH>Name</TH>\n          <TH>Email</TH>\n        </TRow>\n      </THead>\n      <TBody>\n        <TRow>\n          <TD>John Doe</TD>\n          <TD>john@example.com</TD>\n        </TRow>\n        <TRow>\n          <TD>Jane Smith</TD>\n          <TD>jane@example.com</TD>\n        </TRow>\n      </TBody>\n    </Table>\n  );\n}",
       "partOf": "Table",
@@ -30958,6 +31369,10 @@
           "head",
           "body",
           "cells",
+          "striped",
+          "hoverable",
+          "bordered",
+          "dense",
           "index"
         ],
         "related": [
@@ -31449,7 +31864,7 @@
           "type": "() => void",
           "required": false,
           "default": null,
-          "description": "Fired once each time the user scrolls within `endReachedThreshold` of the bottom, e.g. to load the next page."
+          "description": "Fired once each time the user scrolls within `endReachedThreshold` of the bottom, e.g. to load the next page, and again when new items leave the view near the end. Scrolling away and back retries a failed load."
         },
         {
           "name": "endReachedThreshold",
@@ -31495,7 +31910,7 @@
         }
       ],
       "extends": [],
-      "example": "const people = Array.from({ length: 10000 }, (_, i) => ({\n  id: i + 1,\n  name: [\"Maya Chen\", \"Diego Ramos\", \"Priya Natarajan\", \"Tom Becker\", \"Ama Owusu\"][i % 5],\n  email: \\`user\\${i + 1}@acme.io\\`,\n}));\n\n<VirtualList\n  ariaLabel=\"Contacts\"\n  items={people}\n  height={320}\n  estimateSize={56}\n  getKey={(person) => person.id}\n  renderItem={({ item, style }) => (\n    <div style={style} className=\"flex items-center gap-3 border-b border-border px-4\">\n      <Avatar size=\"sm\" alt={item.name} />\n      <div className=\"min-w-0\">\n        <p className=\"truncate text-sm font-medium text-foreground\">{item.name}</p>\n        <p className=\"truncate text-xs text-muted-foreground\">{item.email}</p>\n      </div>\n    </div>\n  )}\n/>",
+      "example": "const people = Array.from({ length: 10000 }, (_, i) => ({\n  id: i + 1,\n  name: [\"Maya Chen\", \"Diego Ramos\", \"Priya Natarajan\", \"Tom Becker\", \"Ama Owusu\"][i % 5],\n  email: `user${i + 1}@acme.io`,\n}));\n\n<VirtualList\n  ariaLabel=\"Contacts\"\n  items={people}\n  height={320}\n  estimateSize={56}\n  getKey={(person) => person.id}\n  renderItem={({ item, style }) => (\n    <div style={style} className=\"flex items-center gap-3 border-b border-border px-4\">\n      <Avatar size=\"sm\" alt={item.name} />\n      <div className=\"min-w-0\">\n        <p className=\"truncate text-sm font-medium text-foreground\">{item.name}</p>\n        <p className=\"truncate text-xs text-muted-foreground\">{item.email}</p>\n      </div>\n    </div>\n  )}\n/>",
       "search": {
         "family": "list",
         "aliases": [
@@ -31841,6 +32256,20 @@
           "description": "Fired when the final step is completed successfully. May return a promise; the finish button shows a spinner until it settles."
         },
         {
+          "name": "onError",
+          "type": "(error: unknown) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when `validate` or `onFinish` throws or rejects; the user stays on the step. Without it the error goes to the console."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "default": "3",
+          "description": "Heading level of the step title, to fit the page's outline."
+        },
+        {
           "name": "orientation",
           "type": "\"horizontal\" | \"vertical\"",
           "required": false,
@@ -32070,6 +32499,9 @@
           "default",
           "change",
           "finish",
+          "error",
+          "heading",
+          "level",
           "orientation",
           "next",
           "label",

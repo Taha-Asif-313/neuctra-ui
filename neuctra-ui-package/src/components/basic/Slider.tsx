@@ -1,7 +1,9 @@
 "use client";
 
-import React, { forwardRef, useId, useState } from "react";
+import React, { forwardRef, useId, useRef } from "react";
 import { cn } from "../../lib/cn";
+import { useControllableState } from "../../lib/useControllableState";
+import { useFormReset } from "../../lib/useFormReset";
 import { RangeSlider, type RangeSliderProps } from "./RangeSlider";
 
 export interface SliderProps
@@ -25,7 +27,7 @@ export interface SliderProps
   label?: string;
   /** Show the current value at the right edge of the label row. */
   showValue?: boolean;
-  /** Format the displayed value (e.g. v => `${v}%`). */
+  /** Format the displayed value (e.g. v => `${v}%`); text is also what screen readers announce. */
   formatValue?: (value: number) => React.ReactNode;
   /** Tick labels rendered under the track. */
   marks?: { value: number; label?: React.ReactNode }[];
@@ -67,6 +69,7 @@ const SliderBase = forwardRef<HTMLInputElement, SliderProps>(
       size = "md",
       disabled,
       id,
+      style,
       className,
       wrapperClassName,
       labelRowClassName,
@@ -81,18 +84,20 @@ const SliderBase = forwardRef<HTMLInputElement, SliderProps>(
     const generatedId = useId();
     const sliderId = id ?? generatedId;
 
-    const [internal, setInternal] = useState(defaultValue ?? min);
-    const current = value !== undefined ? value : internal;
+    const [current, setCurrent] = useControllableState<number>({
+      value,
+      defaultValue: defaultValue ?? min,
+      onChange,
+    });
+    const rootRef = useRef<HTMLDivElement>(null);
+    useFormReset(rootRef, () => {
+      if (value === undefined) setCurrent(defaultValue ?? min);
+    });
+    const shown = formatValue ? formatValue(current) : current;
     const percent = max === min ? 0 : ((current - min) / (max - min)) * 100;
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const next = Number(e.target.value);
-      if (value === undefined) setInternal(next);
-      onChange?.(next);
-    };
-
     return (
-      <div className={cn("w-full", wrapperClassName)}>
+      <div ref={rootRef} className={cn("w-full", wrapperClassName)}>
         {(label || showValue) && (
           <div
             className={cn(
@@ -118,7 +123,7 @@ const SliderBase = forwardRef<HTMLInputElement, SliderProps>(
                   valueClassName,
                 )}
               >
-                {formatValue ? formatValue(current) : current}
+                {shown}
               </span>
             )}
           </div>
@@ -132,12 +137,18 @@ const SliderBase = forwardRef<HTMLInputElement, SliderProps>(
           max={max}
           step={step}
           value={current}
-          onChange={handleChange}
+          aria-valuetext={
+            formatValue && (typeof shown === "string" || typeof shown === "number")
+              ? String(shown)
+              : undefined
+          }
+          onChange={(e) => setCurrent(Number(e.target.value))}
           disabled={disabled}
           // The filled part of the track is painted with a two-stop gradient;
           // native range tracks can't otherwise show progress cross-browser.
           style={{
             background: `linear-gradient(to right, var(--primary) ${percent}%, var(--muted) ${percent}%)`,
+            ...style,
           }}
           className={cn(
             "w-full cursor-pointer appearance-none rounded-full outline-none transition-opacity",

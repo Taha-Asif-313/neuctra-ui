@@ -157,7 +157,7 @@ component's markup resolves to whichever value is currently active.
   --primary: #f25c0a;          --primary-foreground: #ffffff;
   --background: #ffffff;       --foreground: #09090b;
   --secondary: #3f3f46;
-  --muted: #f4f4f5;            --muted-foreground: #71717a;
+  --muted: #f4f4f5;            --muted-foreground: #696971;
   --accent: #e4e4e7;           --accent-foreground: #09090b;
   --border: #e4e4e7;           --input: #f4f4f5;         --ring: #a1a1aa;
   --destructive: #d40000;      --destructive-foreground: #fafafa;
@@ -184,7 +184,7 @@ component's markup resolves to whichever value is currently active.
 }
 
 /* Map the variables into Tailwind utilities: bg-primary, text-foreground, ... */
-@theme {
+@theme inline {
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-background: var(--background);
@@ -269,6 +269,28 @@ function Header() {
 `toggleTheme` you give it. The actual mechanism is the one line that toggles the `dark`
 class on `document.documentElement`; everything else in the library reacts to that
 automatically because of the CSS above.
+
+`ThemeProvider` does the same and also remembers the choice. To keep dark-mode visitors
+from seeing a light flash, run `getThemeScript()` before the first paint. In a Next.js
+root layout import it from `@neuctra/ui/theme-script`, the entry that server files can call:
+
+```tsx
+import { getThemeScript } from "@neuctra/ui/theme-script";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: getThemeScript() }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+In a Vite app, paste the script's text into `index.html`: browsers don't run scripts that
+React adds on the client.
 
 ---
 

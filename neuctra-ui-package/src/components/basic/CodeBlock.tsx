@@ -1,9 +1,10 @@
 "use client";
 
-import React, { forwardRef, useId, useRef } from "react";
+import React, { forwardRef, useId, useMemo, useRef } from "react";
 import { cn } from "../../lib/cn";
 import { useControllableState } from "../../lib/useControllableState";
 import { CopyButton } from "./CopyButton";
+import { toneText } from "../../lib/tone";
 
 /** A labelled code sample shown as a tab in a {@link CodeBlock}. */
 export interface CodeBlockTab {
@@ -18,9 +19,9 @@ export interface CodeBlockTab {
 export interface CodeBlockProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Source code displayed in the block (used when no `tabs` are given). */
   code: string;
-  /** Language label shown in the header. */
+  /** Language label shown in the header; it also picks the colouring. "text" and "markdown" stay plain. */
   language?: string;
-  /** Filename shown in the header instead of the language. */
+  /** Filename shown in the header instead of the language, or before the tabs. */
   filename?: string;
   /** Shows a line number beside each line. */
   showLineNumbers?: boolean;
@@ -57,43 +58,66 @@ const sizeConfig = {
   md: "text-sm leading-relaxed",
 } as const;
 
-const TOKEN_PATTERN =
-  /(\/\/[^\n]*|\/\*.*?\*\/|#[^\n]*$|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|var|function|return|import|export|default|from|class|extends|new|if|else|for|while|switch|case|async|await|try|catch|throw|typeof|instanceof|interface|type|as|null|undefined|true|false)\b|\b\d+(?:\.\d+)?\b)/g;
+const PLAIN_LANGS = new Set(["", "text", "txt", "plaintext", "plain", "markdown", "md"]);
+const MARKUP_LANGS = new Set(["html", "xml", "svg"]);
 
-const KEYWORDS = new Set([
-  "const", "let", "var", "function", "return", "import", "export", "default",
-  "from", "class", "extends", "new", "if", "else", "for", "while", "switch",
-  "case", "async", "await", "try", "catch", "throw", "typeof", "instanceof",
-  "interface", "type", "as", "null", "undefined", "true", "false",
-]);
+/*
+ * Comments and strings per language, tried before keywords and numbers. The
+ * first group is a comment. Quotes stop at the line end, so a stray one can't
+ * colour the rest of the code.
+ */
+const BLOCK = String.raw`\/\*[\s\S]*?(?:\*\/|$)`;
+const COMMENTS: Record<string, string> = {
+  // A "#" inside a word, as in a URL, is not a comment.
+  hash: String.raw`(#[^\n]*)|[^\s"'\x60#]#+|"""[\s\S]*?"""|'''[\s\S]*?'''`,
+  css: `(${BLOCK})`,
+  sql: String.raw`(--[^\n]*|${BLOCK})`,
+  // "://" is a URL.
+  slash: String.raw`(\/\/[^\n]*|${BLOCK})|:\/\/`,
+};
+const LANG_COMMENTS: Record<string, string> = {
+  css: "css", sql: "sql",
+  bash: "hash", sh: "hash", shell: "hash", zsh: "hash", python: "hash", py: "hash",
+  yaml: "hash", yml: "hash", toml: "hash", ruby: "hash", rb: "hash", dockerfile: "hash",
+};
+const STRINGS = String.raw`"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\x60(?:\\[\s\S]|[^\x60\\])*\x60`;
+const WORDS =
+  "\\b(?:const|let|var|function|return|import|export|default|from|class|extends|new|if|else|for|while|switch|case|async|await|try|catch|throw|typeof|instanceof|interface|type|as|null|undefined|true|false)\\b";
+const NUMBERS = String.raw`\b\d+(?:\.\d+)?\b`;
 
-const HASH_COMMENT_LANGS = new Set(["bash", "sh", "shell", "zsh", "python", "py", "yaml", "yml", "toml"]);
-
-/** Lightweight, dependency-free token colouring using semantic theme tokens. */
-function tokenize(line: string, language: string): React.ReactNode[] {
-  const hashComments = HASH_COMMENT_LANGS.has(language.toLowerCase());
-  return line.split(TOKEN_PATTERN).map((part, index) => {
-    if (!part) return null;
-    let className: string | undefined;
-    if (part.startsWith("//") || part.startsWith("/*") || (hashComments && part.startsWith("#"))) {
-      className = "italic text-muted-foreground";
-    } else if (part.startsWith("#")) {
-      className = undefined;
-    } else if (/^["'`]/.test(part)) {
-      className = "text-success";
-    } else if (KEYWORDS.has(part)) {
-      className = "text-primary";
-    } else if (/^\d/.test(part)) {
-      className = "text-info";
-    }
-    return className ? (
-      <span key={index} className={className}>
-        {part}
-      </span>
-    ) : (
-      <React.Fragment key={index}>{part}</React.Fragment>
-    );
-  });
+/** Lightweight, dependency-free token colouring using semantic theme tokens, one entry per line. */
+function tokenize(code: string, language: string): React.ReactNode[][] {
+  const lang = language.toLowerCase();
+  const lines: React.ReactNode[][] = [[]];
+  const push = (text: string, className?: string) =>
+    text.split("\n").forEach((part, i) => {
+      if (i) lines.push([]);
+      const line = lines[lines.length - 1];
+      if (part) line.push(className ? <span key={line.length} className={className}>{part}</span> : part);
+    });
+  if (PLAIN_LANGS.has(lang)) {
+    push(code);
+    return lines;
+  }
+  const pattern = new RegExp(
+    MARKUP_LANGS.has(lang)
+      ? String.raw`(<!--[\s\S]*?(?:-->|$))|"[^"\n]*"`
+      : [COMMENTS[LANG_COMMENTS[lang] ?? "slash"], STRINGS, WORDS, NUMBERS].join("|"),
+    "g",
+  );
+  let end = 0;
+  for (const match of code.matchAll(pattern)) {
+    const [text, comment] = match;
+    push(code.slice(end, match.index));
+    end = match.index + text.length;
+    if (comment) push(text, "italic text-muted-foreground");
+    else if (/^["'`]/.test(text)) push(text, toneText.success);
+    else if (/^\d/.test(text)) push(text, toneText.info);
+    else if (/^[a-z]+$/.test(text)) push(text, toneText.primary);
+    else push(text);
+  }
+  push(code.slice(end));
+  return lines;
 }
 
 export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
@@ -135,7 +159,10 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
     const active = tabs?.[tabIndex];
     const currentCode = active?.code ?? code ?? "";
     const currentLanguage = active?.language ?? language;
-    const lines = currentCode.replace(/\n$/, "").split("\n");
+    const lines = useMemo(
+      () => tokenize(currentCode.replace(/\n$/, ""), currentLanguage),
+      [currentCode, currentLanguage],
+    );
     const highlighted = new Set(highlightLines ?? []);
     const gutterWidth = `${String(lines.length).length + 1}ch`;
     const showHeader = Boolean(filename || currentLanguage || hasTabs || copyable);
@@ -172,10 +199,13 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
               headerClassName,
             )}
           >
+            {hasTabs && filename && (
+              <span className="truncate text-xs font-medium text-muted-foreground">{filename}</span>
+            )}
             <div
               role={hasTabs ? "tablist" : undefined}
               aria-label={hasTabs ? "Code variants" : undefined}
-              className="flex min-w-0 items-center gap-1 overflow-x-auto"
+              className="mr-auto flex min-w-0 items-center gap-1 overflow-x-auto"
             >
               {hasTabs ? (
                 tabs!.map((tab, index) => {
@@ -216,7 +246,6 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
               <CopyButton
                 value={currentCode}
                 size="sm"
-                aria-label="Copy code"
                 className="shrink-0"
               />
             )}
@@ -232,12 +261,12 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
           className={cn(
             "overflow-auto py-4 font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             sizeConfig[size] ?? sizeConfig.sm,
-            wrap ? "whitespace-pre-wrap break-words" : "whitespace-pre",
+            wrap ? "whitespace-pre-wrap [overflow-wrap:anywhere]" : "whitespace-pre",
             preClassName,
           )}
           style={maxHeight !== undefined ? { maxHeight } : undefined}
         >
-          <code className="block min-w-fit">
+          <code className={cn("block", !wrap && "min-w-fit")}>
             {lines.map((line, index) => (
               <span
                 key={index}
@@ -259,7 +288,11 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
                     {index + 1}
                   </span>
                 )}
-                <span className="min-w-0 flex-1">{tokenize(line, currentLanguage)}</span>
+                <span className="min-w-0 flex-1">
+                  {line}
+                  {/* Keeps blank lines in a hand-made selection; it draws no extra line. */}
+                  {"\n"}
+                </span>
               </span>
             ))}
           </code>

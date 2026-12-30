@@ -15,8 +15,10 @@ export interface LiveAnnouncerProps {
   relevant?: "additions" | "removals" | "text" | "all" | "additions text";
   /** Delay in ms before new content is written into the region (lets screen readers register an empty region first). */
   delay?: number;
-  /** Clears the region this many ms after announcing, so the same message can be announced again later. */
+  /** Clears the region this many ms after announcing, so it isn't found later while reading the page. */
   clearAfter?: number;
+  /** Change this to announce the same message again, e.g. a counter of the saves. */
+  announceKey?: string | number;
   /** Renders the region visibly instead of screen-reader only (e.g. for a visible status line). */
   visible?: boolean;
   /** Additional classes merged onto the region. */
@@ -24,6 +26,21 @@ export interface LiveAnnouncerProps {
   /** Inline styles for the live region. */
   style?: React.CSSProperties;
 }
+
+/**
+ * What a message consists of. JSX is a new object on every render, so comparing
+ * the nodes themselves would announce unchanged content again.
+ */
+const signatureOf = (node: React.ReactNode): unknown => {
+  try {
+    return JSON.stringify(node, (key, value) =>
+      // React's own bookkeeping ("_owner") is circular.
+      key.startsWith("_") ? undefined : typeof value === "function" ? value.name : value,
+    );
+  } catch {
+    return node;
+  }
+};
 
 /**
  * A live region that reliably announces changing content to screen readers.
@@ -41,6 +58,7 @@ export const LiveAnnouncer = forwardRef<HTMLDivElement, LiveAnnouncerProps>(
       relevant,
       delay = 100,
       clearAfter,
+      announceKey,
       visible = false,
       className,
       style,
@@ -49,10 +67,10 @@ export const LiveAnnouncer = forwardRef<HTMLDivElement, LiveAnnouncerProps>(
   ) {
     const [message, setMessage] = useState<React.ReactNode>(null);
 
-    // Primitive messages are compared by value so re-renders with the same
-    // string don't restart the timers; element children compare by identity.
-    const signature =
-      typeof children === "string" || typeof children === "number" ? String(children) : children;
+    const signature = signatureOf(children);
+
+    // Only a change in the region is announced, so empty it first.
+    useEffect(() => setMessage(null), [announceKey]);
 
     useEffect(() => {
       const show = setTimeout(() => setMessage(children), delay);
@@ -65,7 +83,7 @@ export const LiveAnnouncer = forwardRef<HTMLDivElement, LiveAnnouncerProps>(
         if (clear) clearTimeout(clear);
       };
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [signature, delay, clearAfter]);
+    }, [signature, announceKey, delay, clearAfter]);
 
     return (
       <div

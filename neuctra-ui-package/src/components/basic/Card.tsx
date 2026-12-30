@@ -28,6 +28,8 @@ export interface CardHeaderProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /** Heading text/node shown next to the optional icon. */
   title?: React.ReactNode;
+  /** Heading level of the title, to fit the page's outline. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   /** Supporting text/node rendered under the title, in muted styling. */
   description?: React.ReactNode;
   /** Leading icon rendered before the title, tinted with the primary color. */
@@ -104,6 +106,7 @@ export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(
   function CardHeader(
     {
       title,
+      headingLevel = 3,
       description,
       icon,
       iconVariant,
@@ -119,6 +122,7 @@ export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(
     ref,
   ) {
     const padding = React.useContext(paddingContext);
+    const Heading = `h${headingLevel}` as "h3";
 
     return (
       <div
@@ -154,14 +158,14 @@ export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(
           )}
           <div className="min-w-0">
             {title && (
-              <h3
+              <Heading
                 className={cn(
                   "text-sm font-semibold leading-6 text-foreground",
                   titleClassName,
                 )}
               >
                 {title}
-              </h3>
+              </Heading>
             )}
             {description && (
               <p
@@ -223,5 +227,5 @@ export const CardFooter = forwardRef<HTMLDivElement, CardSectionProps>(
 
 CardFooter.displayName = "CardFooter";
 
-/** Card with its parts: <Card.Header>, <Card.Body>, <Card.Footer>. The named exports (CardHeader, CardBody, CardFooter) still work. */
+/** Card with its parts: <Card.Header>, <Card.Body>, <Card.Footer>. In a Next.js server component use the named exports instead (CardHeader, CardBody, CardFooter): parts can't be read through a client reference there. */
 export const Card = Object.assign(CardRoot, { Header: CardHeader, Body: CardBody, Footer: CardFooter });

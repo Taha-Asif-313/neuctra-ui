@@ -4,6 +4,7 @@ import React, {
   ReactNode,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import {
@@ -15,6 +16,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { toneText } from "../../lib/tone";
 
 export type AlertType = "success" | "error" | "warning" | "info" | "loading";
 export type ToastVariant = "soft" | "light" | "dark";
@@ -37,7 +39,7 @@ export interface Toast {
   type?: AlertType;
   /** Surface emphasis: neutral card, tinted, or solid status background. */
   variant?: ToastVariant;
-  /** Auto-dismiss delay in ms; `0` (or omitted for `loading`) persists until dismissed. */
+  /** Auto-dismiss delay in ms, 4000 by default, paused while hovered or focused; `0` (or omitted for `loading`) persists until dismissed. */
   duration?: number;
   /** Overrides the default type icon (success/error/etc). Pass any node, or `null` to render no icon at all. */
   icon?: ReactNode;
@@ -66,9 +68,11 @@ export interface ToastContextProps {
   dismiss: (id?: string) => void;
 }
 
+type ToastInput = Omit<Toast, "id"> & Partial<Pick<Toast, "id">>;
+
 export type ToastFunction = {
   /** Returns the toast's id, so it can be updated (pass the same `id` back in) or dismissed later. */
-  (input: Omit<Toast, "id"> | string): string;
+  (input: ToastInput | string): string;
   /** Shows a success-styled toast with `message` as the title. */
   success: (message: string, options?: Partial<Toast>) => string;
   /** Shows an error-styled toast with `message` as the title. */
@@ -82,6 +86,7 @@ export type ToastFunction = {
   /**
    * Shows a loading toast, then morphs it in place into a success or error
    * toast once `promise` settles — the react-hot-toast async pattern.
+   * `options.duration` counts from then on.
    */
   promise: <T>(
     promise: Promise<T>,
@@ -111,7 +116,12 @@ type Listener = (toasts: Toast[]) => void;
 class ToastStore {
   private toasts: Toast[] = [];
   private listeners = new Set<Listener>();
-  private timers = new Map<string, ReturnType<typeof setTimeout>>();
+  // `handle` is unset while the pointer or focus is on the toast.
+  private timers = new Map<
+    string,
+    { handle?: ReturnType<typeof setTimeout>; left: number; startedAt: number }
+  >();
+  private held = new Set<string>();
   private counter = 0;
   private maxToasts = 5;
 
@@ -132,26 +142,44 @@ class ToastStore {
   }
 
   private clearTimer(id: string) {
-    const handle = this.timers.get(id);
-    if (handle) {
-      clearTimeout(handle);
-      this.timers.delete(id);
-    }
+    clearTimeout(this.timers.get(id)?.handle);
+    this.timers.delete(id);
   }
+
+  private startTimer(id: string, left: number) {
+    this.timers.set(id, {
+      left,
+      startedAt: Date.now(),
+      handle: this.held.has(id) ? undefined : setTimeout(() => this.dismiss(id), left),
+    });
+  }
+
+  /** Stops the countdown of a toast while somebody is reading or using it. */
+  hold = (id: string, held: boolean) => {
+    if (held === this.held.has(id)) return;
+    const timer = this.timers.get(id);
+    if (held) this.held.add(id);
+    else this.held.delete(id);
+    if (!timer) return;
+    clearTimeout(timer.handle);
+    this.startTimer(id, held ? timer.left - (Date.now() - timer.startedAt) : timer.left);
+  };
 
   dismiss = (id?: string) => {
     if (id) {
       this.clearTimer(id);
+      this.held.delete(id);
       this.toasts = this.toasts.filter((t) => t.id !== id);
     } else {
-      this.timers.forEach((handle) => clearTimeout(handle));
+      this.timers.forEach(({ handle }) => clearTimeout(handle));
       this.timers.clear();
+      this.held.clear();
       this.toasts = [];
     }
     this.emit();
   };
 
-  create(options: Omit<Toast, "id"> & { id?: string }) {
+  create(options: ToastInput) {
     // A supplied id lets a caller update a toast in place (e.g. loading -> success),
     // matching the same toast's position in the stack instead of appending a new one.
     const id = options.id ?? `toast-${++this.counter}`;
@@ -162,7 +190,7 @@ class ToastStore {
       id,
       type: options.type ?? "info",
       variant: options.variant ?? "light",
-      duration: options.duration ?? 4000,
+      duration: options.duration ?? (options.type === "loading" ? 0 : 4000),
     };
 
     const existingIndex = this.toasts.findIndex((t) => t.id === id);
@@ -178,7 +206,7 @@ class ToastStore {
     }
 
     if (toastData.duration && toastData.duration > 0) {
-      this.timers.set(id, setTimeout(() => this.dismiss(id), toastData.duration));
+      this.startTimer(id, toastData.duration);
     }
 
     this.emit();
@@ -188,7 +216,7 @@ class ToastStore {
 
 const store = new ToastStore();
 
-const base = ((input: Omit<Toast, "id"> | string) => {
+const base = ((input: ToastInput | string) => {
   if (typeof input === "string") {
     return store.create({ description: input });
   }
@@ -208,7 +236,7 @@ base.info = (message, options) =>
   store.create({ title: message, type: "info", ...options });
 
 base.loading = (message, options) =>
-  store.create({ title: message, type: "loading", duration: 0, ...options });
+  store.create({ title: message, type: "loading", ...options });
 
 base.dismiss = (id) => store.dismiss(id);
 
@@ -216,24 +244,27 @@ base.promise = (promise, messages, options) => {
   const id = store.create({
     title: messages.loading,
     type: "loading",
-    duration: 0,
     ...options,
+    duration: 0,
   });
 
-  return promise.then(
+  const result = promise.then(
     (data) => {
       const resolved =
         typeof messages.success === "function" ? messages.success(data) : messages.success;
-      store.create({ id, title: resolved, type: "success", duration: 4000, ...options });
+      store.create({ id, title: resolved, type: "success", ...options });
       return data;
     },
     (error) => {
       const resolved =
         typeof messages.error === "function" ? messages.error(error) : messages.error;
-      store.create({ id, title: resolved, type: "error", duration: 4000, ...options });
+      store.create({ id, title: resolved, type: "error", ...options });
       throw error;
     },
   );
+  // The toast reports the failure, so callers don't have to catch it as well.
+  result.catch(() => {});
+  return result;
 };
 
 /** Standalone toast trigger — import and call from anywhere, no hook or provider lookup required. */
@@ -260,13 +291,17 @@ export interface ToastProviderProps {
   position?: ToastPosition;
 }
 
+// w-max: `left-1/2` leaves only half of the screen to size itself in.
+const CENTER = "sm:right-auto sm:left-1/2 sm:w-max sm:-translate-x-1/2 items-center";
+
+// Phones: the full width (`inset-x-4` below).
 const POSITION_CLASSES: Record<ToastPosition, string> = {
-  "top-left": "top-4 left-4 sm:top-6 sm:left-6 items-start",
-  "top-center": "top-4 left-1/2 -translate-x-1/2 sm:top-6 items-center",
-  "top-right": "top-4 right-4 sm:top-6 sm:right-6 items-end",
-  "bottom-left": "bottom-4 left-4 sm:bottom-6 sm:left-6 items-start",
-  "bottom-center": "bottom-4 left-1/2 -translate-x-1/2 sm:bottom-6 items-center",
-  "bottom-right": "bottom-4 right-4 sm:bottom-6 sm:right-6 items-end",
+  "top-left": "top-4 sm:top-6 sm:right-auto sm:left-6 items-start",
+  "top-center": `top-4 sm:top-6 ${CENTER}`,
+  "top-right": "top-4 sm:top-6 sm:left-auto sm:right-6 items-end",
+  "bottom-left": "bottom-4 sm:bottom-6 sm:right-auto sm:left-6 items-start",
+  "bottom-center": `bottom-4 sm:bottom-6 ${CENTER}`,
+  "bottom-right": "bottom-4 sm:bottom-6 sm:left-auto sm:right-6 items-end",
 };
 
 /**
@@ -295,12 +330,13 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({
       <div
         // The container is the live region, established up-front — role="alert"
         // on a node inserted at the same moment is frequently missed by
-        // screen readers.
+        // screen readers. The toasts themselves have no live role, as nested live
+        // regions are read twice. Errors interrupt; everything else waits for a pause.
         role="region"
         aria-label="Notifications"
-        aria-live="polite"
+        aria-live={toasts.some((t) => t.type === "error") ? "assertive" : "polite"}
         className={cn(
-          "fixed z-60 flex flex-col gap-2",
+          "pointer-events-none fixed inset-x-4 z-60 flex max-w-[calc(100vw-2rem)] flex-col gap-2",
           POSITION_CLASSES[position],
           containerClassName,
         )}
@@ -335,10 +371,10 @@ const variantStyles = {
   },
 
   soft: {
-    success: { bg: "bg-success/10", border: "border-success/30", text: "text-success", icon: "text-success" },
-    error: { bg: "bg-destructive/10", border: "border-destructive/30", text: "text-destructive", icon: "text-destructive" },
-    warning: { bg: "bg-warning/10", border: "border-warning/30", text: "text-warning", icon: "text-warning" },
-    info: { bg: "bg-info/10", border: "border-info/30", text: "text-info", icon: "text-info" },
+    success: { bg: "bg-success/10", border: "border-success/30", text: toneText.success, icon: "text-success" },
+    error: { bg: "bg-destructive/10", border: "border-destructive/30", text: toneText.destructive, icon: "text-destructive" },
+    warning: { bg: "bg-warning/10", border: "border-warning/30", text: toneText.warning, icon: "text-warning" },
+    info: { bg: "bg-info/10", border: "border-info/30", text: toneText.info, icon: "text-info" },
     loading: { bg: "bg-muted", border: "border-border", text: "text-foreground", icon: "text-muted-foreground" },
   },
 
@@ -384,10 +420,16 @@ const ToastItem: React.FC<{ toast: Toast; onClose: () => void }> = ({
 
   const DefaultIcon = IconMap[type] ?? Info;
 
+  const using = useRef({ pointer: false, focus: false });
+  const hold = (change: Partial<typeof using.current>) => {
+    const { pointer, focus } = Object.assign(using.current, change);
+    store.hold(t.id, pointer || focus);
+  };
+
   return (
     <div
       className={cn(
-        "group relative flex w-full sm:min-w-[200px] sm:max-w-sm md:max-w-md lg:max-w-lg items-start gap-2 rounded-xl",
+        "group pointer-events-auto relative flex w-full sm:min-w-[200px] sm:max-w-sm md:max-w-md lg:max-w-lg items-start gap-2 rounded-xl",
         "border p-4 pr-10",
         config.border,
         config.bg,
@@ -403,8 +445,10 @@ const ToastItem: React.FC<{ toast: Toast; onClose: () => void }> = ({
         className,
       )}
       style={style}
-      // Errors interrupt; everything else waits for a pause.
-      role={type === "error" ? "alert" : "status"}
+      onMouseEnter={() => hold({ pointer: true })}
+      onMouseLeave={() => hold({ pointer: false })}
+      onFocus={() => hold({ focus: true })}
+      onBlur={() => hold({ focus: false })}
     >
       {icon !== undefined ? (
         icon !== null && (
@@ -422,7 +466,7 @@ const ToastItem: React.FC<{ toast: Toast; onClose: () => void }> = ({
         />
       )}
 
-      <div className={cn("flex-1", contentClassName)}>
+      <div className={cn("min-w-0 flex-1 break-words", contentClassName)}>
         {title && (
           <div className={cn("text-sm font-medium", config.text, titleClassName)}>
             {title}
@@ -432,7 +476,9 @@ const ToastItem: React.FC<{ toast: Toast; onClose: () => void }> = ({
         {description && (
           <div
             className={cn(
-              "text-sm text-muted-foreground",
+              "text-sm",
+              // Muted grey is unreadable on a solid status colour, and too light on a tint.
+              variant === "dark" ? config.text : variant === "soft" ? "text-secondary" : "text-muted-foreground",
               descriptionClassName,
             )}
           >

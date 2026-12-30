@@ -41,12 +41,14 @@ export interface ScrollAreaProps
 }
 
 const sizeConfig = {
-  sm: "[&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar]:w-1.5",
+  sm: "[&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar]:w-1.5 supports-[not_selector(::-webkit-scrollbar)]:[scrollbar-width:thin]",
   md: "[&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar]:w-2.5",
 } as const;
 
+// The standard scrollbar properties switch the ::-webkit-scrollbar rules off, so
+// they are only for browsers without those (Firefox).
 const SCROLLBAR_STYLES =
-  "[scrollbar-width:thin] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-corner]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-thumb:hover]:bg-muted-foreground/50";
+  "supports-[not_selector(::-webkit-scrollbar)]:[scrollbar-color:var(--border)_transparent] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-corner]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-thumb:hover]:bg-muted-foreground/50";
 
 const OVERFLOW = {
   both: "overflow-auto",
@@ -87,7 +89,8 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
         ref={ref}
         style={style}
         className={cn(
-          "relative overflow-hidden",
+          // A flex column, so a max height set by class shrinks the viewport too.
+          "relative flex flex-col overflow-hidden",
           bordered && "rounded-xl border border-border bg-card text-card-foreground",
           className,
         )}
@@ -106,7 +109,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
             ...viewportStyle,
           }}
           className={cn(
-            "relative h-full w-full overscroll-contain",
+            "relative h-full min-h-0 w-full overscroll-contain",
             OVERFLOW[scrollbars] ?? OVERFLOW.both,
             scrollable && SCROLLBAR_STYLES,
             scrollable && (sizeConfig[size] ?? sizeConfig.md),

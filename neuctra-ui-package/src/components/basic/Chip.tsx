@@ -3,6 +3,7 @@
 import React, { forwardRef } from "react";
 import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { toneText } from "../../lib/tone";
 
 /** @deprecated Use <Badge removable ...> (BadgeRemovableProps) instead. Kept for 1.x, removed in 2.0. */
 export interface ChipProps
@@ -42,8 +43,8 @@ const SIZES = {
 const COLORS = {
   primary: {
     solid: "bg-primary text-primary-foreground",
-    soft: "bg-primary/10 text-primary",
-    outline: "border border-primary text-primary",
+    soft: `bg-primary/10 ${toneText.primary}`,
+    outline: `border border-primary ${toneText.primary}`,
   },
   neutral: {
     solid: "bg-foreground text-background",
@@ -52,13 +53,13 @@ const COLORS = {
   },
   destructive: {
     solid: "bg-destructive text-destructive-foreground",
-    soft: "bg-destructive/10 text-destructive",
-    outline: "border border-destructive text-destructive",
+    soft: `bg-destructive/10 ${toneText.destructive}`,
+    outline: `border border-destructive ${toneText.destructive}`,
   },
   success: {
     solid: "bg-success text-success-foreground",
-    soft: "bg-success/10 text-success",
-    outline: "border border-success text-success",
+    soft: `bg-success/10 ${toneText.success}`,
+    outline: `border border-success ${toneText.success}`,
   },
 } as const;
 
@@ -115,7 +116,11 @@ export const Chip = forwardRef<HTMLSpanElement, ChipProps>(function Chip(
           type="button"
           aria-label={typeof label === "string" ? `Remove ${label}` : "Remove"}
           disabled={disabled}
-          onClick={onRemove}
+          onClick={(e) => {
+            // Removing the chip is not a click on the chip.
+            e.stopPropagation();
+            onRemove();
+          }}
           className={cn(
             "shrink-0 -mr-0.5 rounded-full opacity-70 transition-opacity",
             "hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",

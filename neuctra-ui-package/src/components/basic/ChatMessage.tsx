@@ -81,8 +81,27 @@ const ChatMessageRoot = forwardRef<HTMLDivElement, ChatMessageProps>(
     const showCopy = copyable && copyValue !== null && copyValue !== "";
 
     const copyButton = showCopy ? (
-      <CopyButton value={copyValue!} size="sm" aria-label="Copy message" />
+      <CopyButton value={copyValue!} size="sm" />
     ) : null;
+
+    const hasContent =
+      streaming || React.Children.toArray(children).some((child) => child !== "");
+    const time = timestamp && <time dateTime={dateTime}>{timestamp}</time>;
+    const thinkingLine = thinking && (
+      <div role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-1.5 animate-pulse rounded-full bg-muted-foreground motion-reduce:animate-none"
+        />
+        Thinking...
+      </div>
+    );
+    const caret = streaming && (
+      <span
+        aria-hidden="true"
+        className="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-current align-text-bottom motion-reduce:animate-none"
+      />
+    );
 
     if (isSystem) {
       return (
@@ -91,19 +110,25 @@ const ChatMessageRoot = forwardRef<HTMLDivElement, ChatMessageProps>(
           role="article"
           data-role={role}
           aria-label={`${name} message`}
+          aria-busy={streaming || thinking || undefined}
           style={style}
           className={cn("flex w-full flex-col items-center gap-1.5 text-center", className)}
         >
-          <div
-            className={cn(
-              "max-w-full rounded-lg bg-muted px-3 py-1.5 text-xs text-muted-foreground",
-              bubbleClassName,
-            )}
-          >
-            {children}
-          </div>
-          {(copyButton || actions) && (
+          {thinkingLine}
+          {hasContent && (
+            <div
+              className={cn(
+                "max-w-full rounded-lg bg-muted px-3 py-1.5 text-xs text-muted-foreground",
+                bubbleClassName,
+              )}
+            >
+              {children}
+              {caret}
+            </div>
+          )}
+          {(time || copyButton || actions) && (
             <div className={cn("flex items-center gap-2 text-xs text-muted-foreground", headerClassName)}>
+              {time}
               {copyButton}
               {actions}
             </div>
@@ -164,7 +189,7 @@ const ChatMessageRoot = forwardRef<HTMLDivElement, ChatMessageProps>(
             )}
           >
             <span className="font-medium text-foreground">{name}</span>
-            {timestamp && <time dateTime={dateTime}>{timestamp}</time>}
+            {time}
             {(copyButton || actions) && (
               <span className={cn("flex items-center gap-1", isUser ? "mr-auto" : "ml-auto")}>
                 {copyButton}
@@ -173,17 +198,9 @@ const ChatMessageRoot = forwardRef<HTMLDivElement, ChatMessageProps>(
             )}
           </div>
 
-          {thinking && (
-            <div role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 animate-pulse rounded-full bg-muted-foreground motion-reduce:animate-none"
-              />
-              Thinking...
-            </div>
-          )}
+          {thinkingLine}
 
-          {(children !== null && children !== undefined && children !== "") || streaming ? (
+          {hasContent && (
             <div
               className={cn(
                 "min-w-0 whitespace-pre-wrap break-words rounded-xl px-4 py-2.5 text-sm leading-relaxed",
@@ -194,14 +211,9 @@ const ChatMessageRoot = forwardRef<HTMLDivElement, ChatMessageProps>(
               )}
             >
               {children}
-              {streaming && (
-                <span
-                  aria-hidden="true"
-                  className="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-current align-text-bottom motion-reduce:animate-none"
-                />
-              )}
+              {caret}
             </div>
-          ) : null}
+          )}
         </div>
       </div>
     );

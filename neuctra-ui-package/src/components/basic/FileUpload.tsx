@@ -1,8 +1,9 @@
 "use client";
 
-import React, { forwardRef, useId, useRef, useState } from "react";
+import React, { forwardRef, useEffect, useId, useRef, useState } from "react";
 import { UploadCloud, File as FileIcon, X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useFormReset } from "../../lib/useFormReset";
 import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 
 export interface FileUploadProps {
@@ -26,6 +27,8 @@ export interface FileUploadProps {
   disabled?: boolean;
   /** Hide the built-in selected-files list. */
   hideFileList?: boolean;
+  /** Submits the files with the surrounding form under this name. */
+  name?: string;
   /** Id applied to the hidden file input. */
   id?: string;
   /** Additional classes for the outermost wrapper. */
@@ -63,6 +66,25 @@ const formatBytes = (bytes: number) => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
+/** Same rules as the native `accept`, which browsers don't apply to dropped files. */
+const isAccepted = (file: File, accept: string) => {
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  return accept
+    .toLowerCase()
+    .split(",")
+    .map((rule) => rule.trim())
+    .some((rule) =>
+      rule.startsWith(".")
+        ? name.endsWith(rule)
+        : rule === "*" || rule === "*/*"
+          ? true
+          : rule.endsWith("/*")
+            ? type.startsWith(rule.slice(0, -1))
+            : rule !== "" && type === rule,
+    );
+};
+
 export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
   function FileUpload(
     {
@@ -76,6 +98,7 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
       description,
       disabled = false,
       hideFileList = false,
+      name,
       id,
       className,
 
@@ -101,12 +124,45 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
     const [dragging, setDragging] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
 
+    // The input people pick with is emptied every time, so that the same file can
+    // be picked again. A second one carries the list into the form.
+    const formInputRef = useRef<HTMLInputElement | null>(null);
+    useEffect(() => {
+      if (!formInputRef.current) return;
+      const transfer = new DataTransfer();
+      files.forEach((file) => transfer.items.add(file));
+      formInputRef.current.files = transfer.files;
+    }, [files, name]);
+
+    useFormReset(inputRef, () => {
+      setMessage(null);
+      setFiles([]);
+      onFilesChange?.([]);
+    });
+
     const addFiles = (incoming: FileList | File[]) => {
       if (disabled) return;
       setMessage(null);
 
       let next = multiple ? [...files] : [];
       for (const file of Array.from(incoming)) {
+        // Skip a file that is already in the list.
+        if (
+          next.some(
+            (f) =>
+              f.name === file.name &&
+              f.size === file.size &&
+              f.lastModified === file.lastModified,
+          )
+        ) {
+          continue;
+        }
+        if (accept && !isAccepted(file, accept)) {
+          const msg = `"${file.name}" is not an accepted file type`;
+          setMessage(msg);
+          onError?.(msg, file);
+          continue;
+        }
         if (maxSizeMB && file.size > maxSizeMB * 1024 * 1024) {
           const msg = `"${file.name}" exceeds the ${maxSizeMB} MB limit`;
           setMessage(msg);
@@ -117,22 +173,21 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
           const msg = `Maximum of ${maxFiles} files`;
           setMessage(msg);
           onError?.(msg, file);
-          break;
-        }
-        // Skip duplicates by name + size.
-        if (next.some((f) => f.name === file.name && f.size === file.size)) {
           continue;
         }
         next.push(file);
         if (!multiple) break;
       }
 
+      // A rejected file must not clear the one already chosen.
+      if (!multiple && next.length === 0) return;
       setFiles(next);
       onFilesChange?.(next);
     };
 
     const removeFile = (index: number) => {
       const next = files.filter((_, i) => i !== index);
+      setMessage(null);
       setFiles(next);
       onFilesChange?.(next);
     };
@@ -161,6 +216,9 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
             dropzoneClassName,
           )}
         >
+          {name && (
+            <input ref={formInputRef} type="file" name={name} multiple={multiple} disabled={disabled} hidden />
+          )}
           <input
             ref={(el) => {
               inputRef.current = el;
@@ -215,7 +273,8 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
           <ul className={cn("mt-3 space-y-2", listClassName)}>
             {files.map((file, i) => (
               <li
-                key={`${file.name}-${file.size}-${i}`}
+                // By position: the focused remove button then becomes the next file's.
+                key={i}
                 className={cn(
                   "flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2",
                   fileItemClassName,
@@ -236,9 +295,17 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
                 <button
                   type="button"
                   aria-label={`Remove ${file.name}`}
-                  onClick={() => removeFile(i)}
+                  disabled={disabled}
+                  onClick={(e) => {
+                    // Removing the last one with the keyboard would drop focus to <body>.
+                    if (e.detail === 0 && i === files.length - 1) {
+                      const previous = e.currentTarget.parentElement?.previousElementSibling;
+                      (previous?.querySelector("button") ?? inputRef.current)?.focus();
+                    }
+                    removeFile(i);
+                  }}
                   className={cn(
-                    "shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
                     removeButtonClassName,
                   )}
                 >

@@ -198,26 +198,30 @@ export const AttachmentCard = forwardRef<HTMLDivElement, AttachmentCardProps>(
                 {size && <span className="whitespace-nowrap">{size}</span>}
               </p>
             </div>
-          ) : (
-            <p
-              aria-live="polite"
-              className={cn(
-                "mt-0.5 flex min-w-0 items-start gap-1 text-xs",
-                isError ? "text-destructive" : "text-muted-foreground",
-                metaClassName,
-              )}
-            >
-              {isError ? (
-                <AlertCircle aria-hidden="true" className="mt-px h-3 w-3 shrink-0" />
-              ) : (
-                <CheckCircle2 aria-hidden="true" className="mt-px h-3 w-3 shrink-0 text-success" />
-              )}
-              {/* Error copy wraps (up to two lines) instead of being cut off on narrow cards. */}
-              <span className={cn("min-w-0", isError ? "line-clamp-2 break-words" : "truncate")}>
-                {isError ? errorMessage : (size ?? "Ready")}
-              </span>
-            </p>
-          )}
+          ) : null}
+
+          {/* Mounted in every state: a live region added together with its text is often not read out. */}
+          <div aria-live="polite">
+            {status !== "uploading" && (
+              <p
+                className={cn(
+                  "mt-0.5 flex min-w-0 items-start gap-1 text-xs",
+                  isError ? "text-destructive" : "text-muted-foreground",
+                  metaClassName,
+                )}
+              >
+                {isError ? (
+                  <AlertCircle aria-hidden="true" className="mt-px h-3 w-3 shrink-0" />
+                ) : (
+                  <CheckCircle2 aria-hidden="true" className="mt-px h-3 w-3 shrink-0 text-success" />
+                )}
+                {/* Error copy wraps (up to two lines) instead of being cut off on narrow cards. */}
+                <span className={cn("min-w-0", isError ? "line-clamp-2 break-words" : "truncate")}>
+                  {isError ? errorMessage : (size ?? "Ready")}
+                </span>
+              </p>
+            )}
+          </div>
         </div>
 
         {((isError && onRetry) || onRemove) && (

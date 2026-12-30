@@ -59,6 +59,8 @@ const PORTABLE_IMPORTS = [
   [/@\/components\/(?:home|landing|patterns)\/([A-Za-z]+)/g, "./$1"],
   ["@/lib/use-theme-color", "./useThemeColor"],
   ["@/lib/use-lite-effects", "./useLiteEffects"],
+  // Site images the handed-out copy does not come with.
+  [/(["'])\/assets\//g, "$1https://ui.neuctra.com/assets/"],
 ];
 // The site's own sections still use a few soft effects; the handed-out copies do not.
 const NO_SOFT_EFFECTS = [

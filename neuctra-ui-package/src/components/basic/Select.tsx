@@ -9,12 +9,19 @@ import React, {
   useCallback,
   useMemo,
   useId,
-  useLayoutEffect,
 } from "react";
-import { createPortal } from "react-dom";
-import clsx from "clsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Check } from "lucide-react";
+import { cn } from "../../lib/cn";
+import { FormValue } from "../../lib/FormValue";
+import { isComposing } from "../../lib/isComposing";
+import { Portal } from "../../lib/Portal";
+import { controlBorder, toneText } from "../../lib/tone";
+import { useAnchoredPanel } from "../../lib/useAnchoredPanel";
+import { useControllableState } from "../../lib/useControllableState";
+import { useFormReset } from "../../lib/useFormReset";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
+import { useOutsidePress } from "../../lib/useOutsidePress";
 import { Combobox, type ComboboxProps } from "./Combobox";
 
 export interface SelectOption {
@@ -30,7 +37,7 @@ export interface SelectProps {
   label?: string;
   /** Accessible name for the field when there is no visible `label`; ignored when `label` is set. */
   "aria-label"?: string;
-  /** Name passed through to `onValueChange`, useful when handling multiple selects with one handler. */
+  /** Form field name: the value is submitted under it (one entry per value with `multiple`), and it is passed to `onValueChange`. */
   name?: string;
   /** Controlled value: a string in single-select mode, a string array when `multiple` is set. */
   value?: string | string[];
@@ -46,7 +53,7 @@ export interface SelectProps {
   options?: SelectOption[];
   /** Text shown in the trigger when nothing is selected. */
   placeholder?: string;
-  /** Marks the field as required and shows a `*` next to the label. */
+  /** Marks the field as required: shows a `*` next to the label and blocks submitting the form while empty. */
   required?: boolean;
   /** Disables the trigger and prevents opening the dropdown. */
   disabled?: boolean;
@@ -195,20 +202,23 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
   const containerRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => containerRef.current!);
   const generatedHelperTextId = useId();
-  const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
-  const [position, setPosition] = useState<"top" | "bottom">("bottom");
 
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [internalValue, setInternalValue] = useState<
+  const [currentValue, setCurrentValue] = useControllableState<
     string | string[] | undefined
-  >(defaultValue);
+  >({
+    value,
+    defaultValue,
+    onChange: (next) => onValueChange?.(next!, name),
+  });
   const [focusedIndex, setFocusedIndex] = useState(-1);
 
-  const isControlled = value !== undefined;
-  const currentValue = isControlled ? value : internalValue;
-
   const triggerRef = useRef<HTMLButtonElement>(null);
+  useFormReset(triggerRef, () => {
+    if (value === undefined) setCurrentValue(defaultValue);
+  });
+  const panelRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -266,15 +276,11 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
   // depend on it — including the one that calls trigger.focus().
   const selectedValues: string[] = useMemo(
     () =>
-      multiple
-        ? Array.isArray(currentValue)
-          ? currentValue
-          : currentValue
-            ? [currentValue]
-            : []
-        : currentValue
-          ? [currentValue as string]
-          : [],
+      Array.isArray(currentValue)
+        ? currentValue
+        : currentValue == null || (multiple && currentValue === "")
+          ? []
+          : [currentValue],
     [multiple, currentValue],
   );
 
@@ -286,58 +292,17 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
     [options, search],
   );
 
-  useLayoutEffect(() => {
-    if (!open || !triggerRef.current || !listRef.current) return;
+  const coords = useAnchoredPanel(open, triggerRef, panelRef);
 
-    const updatePosition = () => {
-      const rect = triggerRef.current!.getBoundingClientRect();
-      const menuHeight = listRef.current!.offsetHeight || 240;
-
-      const spaceBottom = window.innerHeight - rect.bottom;
-      const spaceTop = rect.top;
-
-      const shouldOpenTop =
-        spaceBottom < menuHeight + 10 && spaceTop > menuHeight;
-
-      const top = shouldOpenTop ? rect.top - menuHeight - 8 : rect.bottom + 8;
-
-      const left = rect.left;
-
-      const width = rect.width;
-
-      setPosition(shouldOpenTop ? "top" : "bottom");
-
-      setCoords({
-        top,
-        left,
-        width,
-      });
-    };
-
-    updatePosition();
-
-    window.addEventListener("scroll", updatePosition, true);
-    window.addEventListener("resize", updatePosition);
-
-    return () => {
-      window.removeEventListener("scroll", updatePosition, true);
-      window.removeEventListener("resize", updatePosition);
-    };
-  }, [open]);
-
-  // Close on outside click
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
-      ) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+  const close = useCallback((restoreFocus: boolean) => {
+    setOpen(false);
+    setSearch("");
+    setFocusedIndex(-1);
+    if (restoreFocus) triggerRef.current?.focus();
   }, []);
+
+  useEscapeLayer(open, () => close(true));
+  const onMouseDownCapture = useOutsidePress(open, () => close(false));
 
   useEffect(() => {
     if (!open) return;
@@ -347,14 +312,6 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
     );
 
     setFocusedIndex(selectedIndex >= 0 ? selectedIndex : 0);
-
-    requestAnimationFrame(() => {
-      const el = listRef.current?.children?.[
-        selectedIndex >= 0 ? selectedIndex : 0
-      ] as HTMLElement;
-
-      el?.scrollIntoView({ block: "nearest" });
-    });
   }, [open]);
 
   useEffect(() => {
@@ -371,6 +328,12 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
     });
   }, [filteredOptions, open]);
 
+  // Keep the highlighted option in view while moving with the keyboard.
+  useEffect(() => {
+    if (!open || focusedIndex < 0) return;
+    listRef.current?.children[focusedIndex]?.scrollIntoView({ block: "nearest" });
+  }, [open, focusedIndex]);
+
   // NOTE: a third effect used to live here that called triggerRef.focus() with
   // `selectedValues` in its deps. Because that array was rebuilt every render,
   // the effect re-ran on every render while open and continuously yanked focus
@@ -385,10 +348,10 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
   }, [open, searchable]);
 
   const handleSelect = useCallback(
-    (opt: SelectOption, e?: React.MouseEvent) => {
+    (opt: SelectOption, e: React.MouseEvent) => {
       if (disabled) return;
 
-      opt.onClick?.(opt, e!);
+      opt.onClick?.(opt, e);
 
       let newValue: string | string[];
 
@@ -399,19 +362,18 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
           : [...selectedValues, opt.value];
       } else {
         newValue = opt.value;
-        setOpen(false);
-        setFocusedIndex(-1);
+        close(true);
       }
 
-      if (!isControlled) setInternalValue(newValue);
-      onValueChange?.(newValue, name);
+      setCurrentValue(newValue);
     },
-    [disabled, selectedValues, multiple, isControlled, name, onValueChange],
+    [disabled, selectedValues, multiple, setCurrentValue, close],
   );
 
   const handleKeyDown = useCallback(
     // Shared by the trigger button and the search input.
     (e: React.KeyboardEvent<HTMLButtonElement | HTMLInputElement>) => {
+      if (isComposing(e)) return;
       if (!open) {
         if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
           e.preventDefault();
@@ -426,34 +388,22 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
       // The menu is portaled to the end of <body>, so Tab from the search box
       // must continue from the trigger to keep the page's tab order.
       if (e.key === "Tab") {
-        triggerRef.current?.focus();
-        setOpen(false);
-        setFocusedIndex(-1);
+        close(true);
         return;
       }
+
+      // In the search box Space is a character, not "pick this option".
+      if (e.key === " " && e.target !== triggerRef.current) return;
 
       // Handle navigation when dropdown is open
-      if (filteredOptions.length === 0) {
-        if (e.key === "Escape") {
-          e.preventDefault();
-          setOpen(false);
-          setFocusedIndex(-1);
-        }
-        return;
-      }
+      if (filteredOptions.length === 0) return;
 
       switch (e.key) {
-        case "Escape":
-          e.preventDefault();
-          setOpen(false);
-          setFocusedIndex(-1);
-          break;
         case "Enter":
         case " ":
           e.preventDefault();
-          if (focusedIndex >= 0 && focusedIndex < filteredOptions.length) {
-            handleSelect(filteredOptions[focusedIndex]);
-          }
+          // A real click, so `option.onClick` gets the mouse event it expects.
+          (listRef.current?.children[focusedIndex] as HTMLElement | undefined)?.click();
           break;
         case "ArrowDown":
           e.preventDefault();
@@ -485,7 +435,7 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
           break;
       }
     },
-    [open, disabled, focusedIndex, filteredOptions, handleSelect],
+    [open, disabled, focusedIndex, filteredOptions, close],
   );
 
   const selectedLabels = useMemo(
@@ -505,6 +455,9 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
   const triggerId = `${generatedHelperTextId}-trigger`;
   const labelId = `${generatedHelperTextId}-label`;
   const menuId = `${generatedHelperTextId}-menu`;
+  const optionId = (index: number) => `${menuId}-option-${index}`;
+  const activeOptionId =
+    open && focusedIndex >= 0 ? optionId(focusedIndex) : undefined;
 
   const dropdownListStyle = useMemo(() => {
     if (typeof maxDropdownHeight === "number") {
@@ -513,15 +466,14 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
     return { maxHeight: maxDropdownHeight };
   }, [maxDropdownHeight]);
 
-  // Portaled to <body>: inside an ancestor with a transform/filter,
-  // `position: fixed` is no longer viewport-relative (see Dropdown.tsx).
   const menu = (
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={panelRef}
           initial={{
             opacity: 0,
-            y: position === "bottom" ? -6 : 6,
+            y: coords?.side === "top" ? 6 : -6,
             scale: 0.98,
           }}
           animate={{
@@ -531,30 +483,26 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
           }}
           exit={{
             opacity: 0,
-            y: position === "bottom" ? -6 : 6,
+            y: coords?.side === "top" ? 6 : -6,
             scale: 0.98,
           }}
           transition={{ duration: 0.12 }}
-          className={clsx(
-            dropdownClassName,
-            "fixed z-[9999] rounded-lg p-[5px] overflow-hidden",
+          className={cn(
+            "fixed z-[9999] flex flex-col rounded-lg p-[5px] overflow-hidden",
             "bg-background border border-border",
+            !coords && "invisible",
+            dropdownClassName,
           )}
           style={{
-            top: coords.top,
-            left: coords.left,
-            width: coords.width,
+            top: coords?.top ?? 0,
+            left: coords?.left ?? 0,
+            width: coords?.anchorWidth,
+            maxHeight: coords?.maxHeight,
             ...dropdownStyle,
           }}
-          // Keeps outside-click listeners on document (this Select's own, or
-          // a surrounding Popover's) from treating the portaled menu as outside.
-          onMouseDown={(e) => e.stopPropagation()}
-          id={menuId}
-          role="listbox"
-          aria-label="Options"
         >
           {searchable && (
-            <div className={clsx("p-2 border-b border-border", searchWrapperClassName)}>
+            <div className={cn("p-2 border-b border-border", searchWrapperClassName)}>
               <input
                 ref={searchRef}
                 type="text"
@@ -566,9 +514,11 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
                 onKeyDown={handleKeyDown}
                 placeholder={searchPlaceholder || "Search..."}
                 aria-label={searchPlaceholder || "Search options"}
-                className={clsx(
+                aria-controls={menuId}
+                aria-activedescendant={activeOptionId}
+                className={cn(
                   "w-full rounded-md outline-none",
-                  "bg-background border border-border text-foreground",
+                  `bg-background border ${controlBorder} text-foreground`,
                   "focus-visible:ring-2 focus-visible:ring-ring",
                   sizeConfig[size].search,
                   searchClassName,
@@ -580,7 +530,12 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
 
           <ul
             ref={listRef}
-            className="overflow-y-auto"
+            id={menuId}
+            role="listbox"
+            aria-multiselectable={multiple || undefined}
+            aria-labelledby={label ? labelId : undefined}
+            aria-label={label ? undefined : (ariaLabel ?? "Options")}
+            className="min-h-0 overflow-y-auto"
             style={dropdownListStyle}
           >
             {filteredOptions.length === 0 ? (
@@ -588,7 +543,7 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
                 role="option"
                 aria-disabled
                 aria-selected={false}
-                className={clsx(
+                className={cn(
                   "text-muted-foreground text-center",
                   sizeConfig[size].empty,
                   emptyClassName,
@@ -603,14 +558,18 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
                 return (
                   <li
                     key={opt.value}
+                    id={optionId(index)}
                     onClick={(e) => handleSelect(opt, e)}
+                    onMouseMove={() => setFocusedIndex(index)}
                     role="option"
                     aria-selected={active}
-                    className={clsx(
-                      itemClassName,
-                      "flex items-center justify-between rounded-md cursor-pointer transition-all relative hover:bg-accent",
+                    className={cn(
+                      "flex items-center justify-between rounded-md cursor-pointer transition-all relative",
                       sizeConfig[size].item,
-                      active && "bg-accent",
+                      itemClassName,
+                      index === focusedIndex
+                        ? "bg-accent text-accent-foreground"
+                        : active && "bg-accent/50",
                     )}
                     style={{
                       ...itemStyle,
@@ -620,7 +579,7 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
                       <div className="flex items-center gap-2">
                         {opt.icon && (
                           <span
-                            className={clsx(
+                            className={cn(
                               sizeConfig[size].icon,
                               itemIconClassName,
                             )}
@@ -630,15 +589,18 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
                           </span>
                         )}
 
-                        <span className={clsx("font-medium", itemLabelClassName)}>
+                        <span className={cn("font-medium", itemLabelClassName)}>
                           {opt.label}
                         </span>
                       </div>
 
                       {showDescription && opt.description && (
                         <span
-                          className={clsx(
-                            "text-xs text-muted-foreground mt-0.5",
+                          className={cn(
+                            "text-xs mt-0.5",
+                            index === focusedIndex
+                              ? "text-accent-foreground/80"
+                              : "text-muted-foreground",
                             itemDescriptionClassName,
                           )}
                         >
@@ -650,10 +612,10 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
                     {showCheckIcon && active && (
                       <div>
                         <Check
-                          className={clsx(
+                          className={cn(
                             sizeConfig[size].checkIcon,
+                            toneText.primary,
                             checkIconClassName,
-                            "text-primary",
                           )}
                           style={{
                             ...checkIconStyle,
@@ -674,7 +636,8 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
   return (
     <div
       ref={containerRef}
-      className={clsx("relative w-full space-y-1.5", className, containerClassName)}
+      onMouseDownCapture={onMouseDownCapture}
+      className={cn("relative w-full space-y-1.5", className, containerClassName)}
       style={style}
     >
       {label && (
@@ -682,7 +645,7 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
           <label
             id={labelId}
             htmlFor={triggerId}
-            className={clsx(
+            className={cn(
               "flex items-center gap-1.5 font-medium leading-none text-foreground",
               sizeConfig[size].labelText,
               labelClassName,
@@ -690,11 +653,11 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
           >
             {LabelIcon && (
               <LabelIcon
-                className={clsx(sizeConfig[size].icon, "shrink-0", labelIconClassName)}
+                className={cn(sizeConfig[size].icon, "shrink-0", labelIconClassName)}
               />
             )}
             {label}
-            {required && <span className="text-destructive">*</span>}
+            {required && <span className={toneText.destructive}>*</span>}
           </label>
         </div>
       )}
@@ -702,7 +665,7 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
       <div className="relative">
         {PrefixIcon && (
           <div
-            className={clsx(
+            className={cn(
               "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
               sizeConfig[size].prefixInset,
               iconClassName,
@@ -717,21 +680,27 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
           ref={triggerRef}
           id={triggerId}
           disabled={disabled}
-          onClick={() => !disabled && setOpen((p) => !p)}
+          onClick={(e) => {
+            // Safari does not focus a clicked button; the arrow keys need it.
+            e.currentTarget.focus();
+            if (open) close(false);
+            else setOpen(true);
+          }}
           onKeyDown={handleKeyDown}
           role="combobox"
           aria-expanded={open}
           aria-haspopup="listbox"
           aria-controls={open ? menuId : undefined}
+          aria-activedescendant={activeOptionId}
           aria-required={required}
           aria-invalid={hasError}
           aria-describedby={helperTextId}
           aria-labelledby={label ? labelId : undefined}
           aria-label={label ? undefined : ariaLabel}
-          className={clsx(
+          className={cn(
             "w-full flex items-center justify-between gap-1.5",
             "rounded-lg transition-all outline-none",
-            "border border-border bg-input/30 text-foreground",
+            `border ${controlBorder} bg-input/30 text-foreground`,
             "hover:bg-accent/10",
             // A ring color with no ring width renders nothing — set both.
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-ring",
@@ -749,7 +718,7 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
           }}
         >
           <span
-            className={clsx(
+            className={cn(
               "truncate flex-1 text-left",
               hasValue ? "text-foreground" : "text-muted-foreground",
               valueClassName,
@@ -763,7 +732,7 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
           </span>
 
           <DropdownIcon
-            className={clsx(
+            className={cn(
               "transition-transform text-muted-foreground",
               open && "rotate-180",
               sizeConfig[size].icon,
@@ -772,18 +741,25 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>((props, ref) => {
           />
         </button>
 
-        {typeof document !== "undefined" && createPortal(menu, document.body)}
+        <FormValue
+          name={name}
+          value={currentValue ?? (multiple ? [] : "")}
+          required={required}
+          disabled={disabled}
+          onFocus={() => triggerRef.current?.focus()}
+        />
+        <Portal>{menu}</Portal>
       </div>
 
       {(helperText || error) && (
         <p
           id={helperTextId}
-          className={clsx(
+          className={cn(
             "text-xs",
             hasError
-              ? "text-destructive"
+              ? toneText.destructive
               : success
-                ? "text-primary"
+                ? toneText.success
                 : "text-muted-foreground",
             helperClassName,
           )}

@@ -4,19 +4,24 @@ import React, {
   forwardRef,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { cn } from "../../lib/cn";
+import { Portal } from "../../lib/Portal";
+import { useAnchoredPanel } from "../../lib/useAnchoredPanel";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
+import { usePanelTab } from "../../lib/usePanelTab";
+import { getTabbable } from "../../lib/tabbable";
+import { useTrigger } from "../../lib/useTrigger";
 import { HoverCard, type HoverCardProps } from "./HoverCard";
 
 export interface PopoverProps {
-  /** Element that toggles the popover. */
+  /** Element that toggles the popover: a `Button`, or plain text or an icon, which then becomes a button. */
   trigger: React.ReactNode;
   /** Panel content shown while open. */
   children: React.ReactNode;
-  /** Side of the trigger the panel opens on. */
+  /** Side of the trigger the panel opens on; flips when there is no room. */
   position?: "top" | "bottom" | "left" | "right";
   /** Alignment of the panel along that side. */
   align?: "start" | "center" | "end";
@@ -32,6 +37,8 @@ export interface PopoverProps {
   closeOnEscape?: boolean;
   /** Disables the trigger and prevents opening. */
   disabled?: boolean;
+  /** Accessible name of the panel. Defaults to the trigger's text. */
+  ariaLabel?: string;
   /** Styles the root wrapper around trigger + panel. */
   className?: string;
   /** The wrapper around `trigger` that handles open/close interactions. */
@@ -51,11 +58,6 @@ export type PopoverHoverProps = Omit<
 > &
   Pick<HoverCardProps, "openDelay" | "closeDelay"> & { openOn: "hover" };
 
-// Gap between the trigger and the panel, and the minimum distance the panel
-// is kept from the viewport edge (see the positioning effect below).
-const GAP = 8;
-const VIEWPORT_MARGIN = 8;
-
 const PopoverBase = forwardRef<HTMLDivElement, PopoverProps>(
   function Popover(
     {
@@ -69,6 +71,7 @@ const PopoverBase = forwardRef<HTMLDivElement, PopoverProps>(
       closeOnClickOutside = true,
       closeOnEscape = true,
       disabled = false,
+      ariaLabel,
       className,
       triggerClassName,
       contentClassName,
@@ -81,9 +84,6 @@ const PopoverBase = forwardRef<HTMLDivElement, PopoverProps>(
     const triggerRef = useRef<HTMLDivElement | null>(null);
     const panelRef = useRef<HTMLDivElement | null>(null);
     const [internalOpen, setInternalOpen] = useState(defaultOpen);
-    const [coords, setCoords] = useState<{ top: number; left: number } | null>(
-      null,
-    );
 
     const isControlled = controlledOpen !== undefined;
     const open = isControlled ? controlledOpen : internalOpen;
@@ -98,102 +98,59 @@ const PopoverBase = forwardRef<HTMLDivElement, PopoverProps>(
       onOpenChange?.(next);
     };
 
+    useEscapeLayer(open, closeOnEscape ? () => setOpenRef.current(false) : null);
+
+    // The last press that started inside. React sends presses from portaled
+    // children (a Dropdown menu, an AlertDialog) through here too, even though
+    // they sit outside `rootRef` in the DOM.
+    const insidePress = useRef<Event | null>(null);
+
     useEffect(() => {
-      if (!open) return;
-
+      if (!open || !closeOnClickOutside) return;
       const onMouseDown = (e: MouseEvent) => {
-        if (!closeOnClickOutside) return;
-        if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-          setOpenRef.current(false);
-        }
+        if (insidePress.current !== e) setOpenRef.current(false);
       };
-      const onKeyDown = (e: KeyboardEvent) => {
-        if (closeOnEscape && e.key === "Escape") setOpenRef.current(false);
-      };
-
       document.addEventListener("mousedown", onMouseDown);
-      document.addEventListener("keydown", onKeyDown);
-      return () => {
-        document.removeEventListener("mousedown", onMouseDown);
-        document.removeEventListener("keydown", onKeyDown);
-      };
-    }, [open, closeOnClickOutside, closeOnEscape]);
+      return () => document.removeEventListener("mousedown", onMouseDown);
+    }, [open, closeOnClickOutside]);
 
-    // Position the panel with measured, viewport-clamped fixed coordinates
-    // instead of a CSS-only absolute offset (see Tooltip.tsx for the same
-    // technique). A trigger near the edge of a narrow/max-width container
-    // would otherwise let the panel extend past the viewport edge; nothing
-    // clips that overflow, so it grew the page's scrollWidth and produced a
-    // spurious horizontal scrollbar. Clamping here makes that structurally
-    // impossible.
-    useLayoutEffect(() => {
-      if (!open) {
-        setCoords(null);
-        return;
-      }
-      const trigger = triggerRef.current;
+    const coords = useAnchoredPanel(open, triggerRef, panelRef, {
+      side: position,
+      align,
+    });
+    usePanelTab(open, triggerRef, panelRef);
+    const triggerProps = useTrigger(triggerRef, {
+      popup: "dialog",
+      open,
+      panelId,
+      disabled,
+      onToggle: () => setOpenRef.current(!open),
+    });
+
+    // Focus goes into the panel on open and back to the trigger on close, except
+    // when the page starts with it open or somebody is typing in a field.
+    const openFromStart = useRef(open);
+    if (!open) openFromStart.current = false;
+    const positioned = coords !== null;
+    useEffect(() => {
+      if (!positioned) return;
+      const root = triggerRef.current;
       const panel = panelRef.current;
-      if (!trigger || !panel) return;
-
-      const triggerRect = trigger.getBoundingClientRect();
-      const panelRect = panel.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-
-      let top = 0;
-      let left = 0;
-
-      switch (position) {
-        case "top":
-          top = triggerRect.top - panelRect.height - GAP;
-          left =
-            align === "start"
-              ? triggerRect.left
-              : align === "end"
-                ? triggerRect.right - panelRect.width
-                : triggerRect.left + triggerRect.width / 2 - panelRect.width / 2;
-          break;
-        case "left":
-          left = triggerRect.left - panelRect.width - GAP;
-          top =
-            align === "start"
-              ? triggerRect.top
-              : align === "end"
-                ? triggerRect.bottom - panelRect.height
-                : triggerRect.top + triggerRect.height / 2 - panelRect.height / 2;
-          break;
-        case "right":
-          left = triggerRect.right + GAP;
-          top =
-            align === "start"
-              ? triggerRect.top
-              : align === "end"
-                ? triggerRect.bottom - panelRect.height
-                : triggerRect.top + triggerRect.height / 2 - panelRect.height / 2;
-          break;
-        case "bottom":
-        default:
-          top = triggerRect.bottom + GAP;
-          left =
-            align === "start"
-              ? triggerRect.left
-              : align === "end"
-                ? triggerRect.right - panelRect.width
-                : triggerRect.left + triggerRect.width / 2 - panelRect.width / 2;
-          break;
+      const now = document.activeElement;
+      if (
+        !openFromStart.current &&
+        !panel?.contains(now) &&
+        !now?.matches("input,textarea,select,[contenteditable]")
+      ) {
+        panel?.focus({ preventScroll: true });
       }
-
-      left = Math.min(
-        Math.max(left, VIEWPORT_MARGIN),
-        vw - panelRect.width - VIEWPORT_MARGIN,
-      );
-      top = Math.min(
-        Math.max(top, VIEWPORT_MARGIN),
-        vh - panelRect.height - VIEWPORT_MARGIN,
-      );
-
-      setCoords({ top, left });
-    }, [open, position, align, children]);
+      return () => {
+        const last = document.activeElement;
+        if (last && last !== document.body && !panel?.contains(last)) return;
+        const trigger = root && (root.matches("[tabindex]") ? root : getTabbable(root)[0]);
+        trigger?.focus({ preventScroll: true });
+      };
+    }, [positioned]);
 
     return (
       <div
@@ -202,23 +159,15 @@ const PopoverBase = forwardRef<HTMLDivElement, PopoverProps>(
           if (typeof ref === "function") ref(el);
           else if (ref) ref.current = el;
         }}
+        onMouseDownCapture={(e) => {
+          insidePress.current = e.nativeEvent;
+        }}
         className={cn("relative inline-flex", className)}
       >
         <div
           ref={triggerRef}
-          role="button"
-          tabIndex={disabled ? -1 : 0}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls={open ? panelId : undefined}
-          onClick={() => !disabled && setOpenRef.current(!open)}
-          onKeyDown={(e) => {
-            if (disabled) return;
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              setOpenRef.current(!open);
-            }
-          }}
+          id={`${panelId}-trigger`}
+          {...triggerProps}
           className={cn(
             "inline-flex rounded-lg",
             disabled && "cursor-not-allowed opacity-50",
@@ -229,21 +178,35 @@ const PopoverBase = forwardRef<HTMLDivElement, PopoverProps>(
         </div>
 
         {open && (
-          <div
-            ref={panelRef}
-            id={panelId}
-            role="dialog"
-            className={cn(
-              "fixed z-50 min-w-48 rounded-xl border border-border bg-popover p-4",
-              "text-sm text-popover-foreground shadow-xl",
-              "animate-in fade-in",
-              !coords && "invisible",
-              contentClassName,
-            )}
-            style={{ ...(coords ? { top: coords.top, left: coords.left } : {}), ...contentStyle }}
-          >
-            {children}
-          </div>
+          <Portal>
+            <div
+              ref={panelRef}
+              id={panelId}
+              role="dialog"
+              aria-label={ariaLabel}
+              aria-labelledby={ariaLabel ? undefined : `${panelId}-trigger`}
+              tabIndex={-1}
+              className={cn(
+                // w-max: otherwise the width depends on `left`, which depends on the width.
+                "fixed z-50 w-max min-w-48 max-w-[min(36rem,calc(100vw-1rem))] overflow-y-auto",
+                "rounded-xl border border-border bg-popover p-4 outline-none",
+                "text-sm text-popover-foreground shadow-xl",
+                "animate-in fade-in",
+                !coords && "invisible",
+                // Dropdown menus are at 9999.
+                triggerRef.current?.closest('[role="menu"]') && "z-[9999]",
+                contentClassName,
+              )}
+              style={{
+                top: coords?.top,
+                left: coords?.left,
+                maxHeight: coords?.maxHeight,
+                ...contentStyle,
+              }}
+            >
+              {children}
+            </div>
+          </Portal>
         )}
       </div>
     );

@@ -58,8 +58,6 @@ export const Divider = forwardRef<HTMLDivElement, DividerProps>(
       return (
         <div
           ref={ref}
-          role="separator"
-          aria-orientation="horizontal"
           className={cn(
             "flex items-center gap-3 text-xs text-muted-foreground",
             H_SPACING[spacing],
@@ -68,7 +66,9 @@ export const Divider = forwardRef<HTMLDivElement, DividerProps>(
           {...rest}
         >
           <span
-            aria-hidden="true"
+            // Not on the wrapper: a separator's content is not read out.
+            role="separator"
+            aria-orientation="horizontal"
             className={cn(
               "h-px flex-1 bg-border",
               dashed && "bg-transparent border-t border-dashed border-border",

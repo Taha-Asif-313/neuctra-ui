@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useId, memo, ReactNode, CSSProperties } from "react";
-import clsx from "clsx";
+import React, { useEffect, useState, useId, memo, ReactNode, CSSProperties } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "../../lib/cn";
 
 /* ---------------- Types ---------------- */
 export interface AccordionItem {
+  /** Stable id. Set it when items can be added, removed or reordered, so the open state stays with its item. */
+  id?: string;
   /** Header content for the item, shown next to the expand/collapse icon. */
   title: string | ReactNode;
   /** Body content revealed when the item is open. */
@@ -19,7 +20,7 @@ export interface AccordionProps {
 
   /** When true, multiple items can stay open at once; when false (default), opening an item closes any other open item. */
   allowMultiple?: boolean;
-  /** Indexes of items that start open. */
+  /** Indexes of items that start open; without `allowMultiple` only the first one counts. */
   defaultOpen?: number[];
 
   /* Root */
@@ -71,11 +72,11 @@ export interface AccordionProps {
   hoverStyle?: CSSProperties;
 
   /* Defaults (fallback design system) */
-  /** Declared for future theming but not currently applied anywhere in the render. */
+  /** Border color (any CSS color) of each item; no border by default. */
   borderColor?: string;
-  /** Declared for future theming but not currently applied anywhere in the render. */
+  /** Corner radius of each item: pixels, or any CSS length. */
   radius?: string | number;
-  /** Declared for future theming but not currently applied anywhere in the render. */
+  /** CSS `box-shadow` of each item. */
   shadow?: string;
 
   /* Motion */
@@ -97,6 +98,9 @@ export interface AccordionProps {
     toggle: () => void;
   }) => ReactNode;
 }
+
+// React 18 only knows `inert` as a plain attribute.
+const INERT = (parseInt(React.version) >= 19 ? true : "") as true;
 
 /* ---------------- Component ---------------- */
 export const Accordion: React.FC<AccordionProps> = memo(
@@ -129,9 +133,9 @@ export const Accordion: React.FC<AccordionProps> = memo(
     hoverClassName,
     hoverStyle,
 
-    borderColor = "var(--border)",
-    radius = "0.5rem",
-    shadow = "none",
+    borderColor,
+    radius,
+    shadow,
 
     duration = 300,
 
@@ -140,37 +144,47 @@ export const Accordion: React.FC<AccordionProps> = memo(
 
     renderItem,
   }) => {
-    const [openIndexes, setOpenIndexes] = useState<number[]>(defaultOpen);
+    const keyOf = (index: number) => items[index]?.id ?? index;
+    const [openKeys, setOpenKeys] = useState<(string | number)[]>(() =>
+      (allowMultiple ? defaultOpen : defaultOpen.slice(0, 1)).map(keyOf),
+    );
+    // Panels done opening: these stop clipping, so menus inside can stick out.
+    const [settledKeys, setSettledKeys] = useState(openKeys);
     const accordionId = useId();
 
-    const toggle = (i: number) => {
-      setOpenIndexes((prev) =>
-        allowMultiple
-          ? prev.includes(i)
-            ? prev.filter((x) => x !== i)
-            : [...prev, i]
-          : prev.includes(i)
-            ? []
-            : [i],
+    useEffect(() => {
+      const timer = setTimeout(() => setSettledKeys(openKeys), duration);
+      return () => clearTimeout(timer);
+    }, [openKeys, duration]);
+
+    const toggle = (key: string | number) => {
+      setOpenKeys((prev) =>
+        prev.includes(key)
+          ? prev.filter((k) => k !== key)
+          : allowMultiple
+            ? [...prev, key]
+            : [key],
       );
     };
 
     return (
       <div
-        className={clsx(className, "w-full space-y-2 text-foreground")}
+        className={cn("w-full space-y-2 text-foreground", className)}
         style={style}
       >
         {items.map((item, index) => {
-          const open = openIndexes.includes(index);
+          const key = keyOf(index);
+          const open = openKeys.includes(key);
+          const clip = !(open && settledKeys.includes(key)) && "overflow-hidden";
 
           if (renderItem) {
             return (
-              <React.Fragment key={index}>
+              <React.Fragment key={key}>
                 {renderItem({
                   item,
                   index,
                   open,
-                  toggle: () => toggle(index),
+                  toggle: () => toggle(key),
                 })}
               </React.Fragment>
             );
@@ -178,13 +192,17 @@ export const Accordion: React.FC<AccordionProps> = memo(
 
           return (
             <div
-              key={index}
-              className={clsx(
-                itemClassName,
-                "overflow-hidden transition-all bg-accent text-foreground",
+              key={key}
+              className={cn(
+                "transition-all bg-accent text-foreground",
                 "rounded-md",
+                clip,
+                itemClassName,
               )}
               style={{
+                border: borderColor && `1px solid ${borderColor}`,
+                borderRadius: radius,
+                boxShadow: shadow,
                 ...itemStyle,
               }}
             >
@@ -194,10 +212,10 @@ export const Accordion: React.FC<AccordionProps> = memo(
                 id={`${accordionId}-trigger-${index}`}
                 aria-expanded={open}
                 aria-controls={`${accordionId}-panel-${index}`}
-                onClick={() => toggle(index)}
+                onClick={() => toggle(key)}
                 className={cn(
                   "w-full flex items-center justify-between",
-                  "px-4 py-3.5 text-left transition-colors",
+                  "rounded-t-[inherit] px-4 py-3.5 text-left transition-colors",
                   // The item wrapper is already bg-accent, so hover:bg-accent
                   // was a guaranteed no-op — there was no hover feedback at all.
                   "hover:bg-accent-foreground/5",
@@ -244,7 +262,8 @@ export const Accordion: React.FC<AccordionProps> = memo(
                 role="region"
                 aria-labelledby={`${accordionId}-trigger-${index}`}
                 className={cn(
-                  "grid overflow-hidden",
+                  "grid rounded-b-[inherit]",
+                  clip,
                   open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
                   contentWrapperClassName,
                 )}
@@ -254,13 +273,13 @@ export const Accordion: React.FC<AccordionProps> = memo(
                 }}
               >
                 {/* min-h-0 lets the grid row actually collapse to 0fr. */}
-                <div className="min-h-0 overflow-hidden">
+                <div className={cn("min-h-0 min-w-0 rounded-b-[inherit]", clip)}>
                   {/* Content — `inert` while collapsed so its links and buttons
                       don't stay in the tab order behind a 0-height box. */}
                   <div
-                    inert={!open ? true : undefined}
+                    inert={open ? undefined : INERT}
                     className={cn(
-                      "px-4 py-3.5 text-sm border-t border-border text-accent-foreground bg-background",
+                      "rounded-b-[inherit] px-4 py-3.5 text-sm border-t border-border text-accent-foreground bg-background",
                       contentClassName,
                     )}
                     style={contentStyle}

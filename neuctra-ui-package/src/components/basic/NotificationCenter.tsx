@@ -1,9 +1,10 @@
 "use client";
 
-import React, { forwardRef, useEffect, useMemo, useRef } from "react";
+import React, { forwardRef, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
+import { rescueFocus } from "../../lib/useFocusTrap";
 import { useControllableState } from "../../lib/useControllableState";
 import { Popover } from "./Popover";
 import { Avatar } from "./Avatar";
@@ -105,7 +106,6 @@ export const NotificationCenter = forwardRef<HTMLDivElement, NotificationCenterP
     },
     ref,
   ) {
-    const rootRef = useRef<HTMLDivElement | null>(null);
     const listRef = useRef<HTMLDivElement | null>(null);
     const [open, setOpen] = useControllableState<boolean>({
       value: openProp,
@@ -125,23 +125,25 @@ export const NotificationCenter = forwardRef<HTMLDivElement, NotificationCenterP
     }, [items, groups]);
     const ungrouped = items.filter((item) => !item.group);
 
-    // Move focus into the list on open, and back to the trigger when the panel
-    // closes while focus was inside it (Escape, item select).
+    // Straight to the first notification; Popover itself would focus the panel,
+    // and it returns focus to the trigger.
     const wasOpen = useRef(open);
     useEffect(() => {
-      const root = rootRef.current;
       if (open && !wasOpen.current) {
         requestAnimationFrame(() => {
           listRef.current?.querySelector<HTMLElement>("button")?.focus();
         });
-      } else if (!open && wasOpen.current && root) {
-        const active = document.activeElement;
-        if (!active || active === document.body || root.contains(active)) {
-          root.querySelector<HTMLElement>('[aria-haspopup="dialog"]')?.focus();
-        }
       }
       wasOpen.current = open;
     }, [open]);
+
+    // "Mark all read" disappears when it has done its work.
+    const hasUnread = unread > 0;
+    useLayoutEffect(() => {
+      if (!hasUnread) {
+        rescueFocus(listRef.current?.closest<HTMLElement>('[role="dialog"]'));
+      }
+    }, [hasUnread]);
 
     const onListKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
       if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
@@ -232,11 +234,7 @@ export const NotificationCenter = forwardRef<HTMLDivElement, NotificationCenterP
 
     return (
       <div
-        ref={(node) => {
-          rootRef.current = node;
-          if (typeof ref === "function") ref(node);
-          else if (ref) ref.current = node;
-        }}
+        ref={ref}
         className={cn("relative inline-flex", className)}
         style={style}
         {...rest}
@@ -246,12 +244,13 @@ export const NotificationCenter = forwardRef<HTMLDivElement, NotificationCenterP
           align={align}
           open={open}
           onOpenChange={setOpen}
+          ariaLabel={typeof title === "string" ? title : "Notifications"}
           triggerClassName={cn(
             "rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             triggerClassName,
           )}
           contentClassName={cn(
-            "w-80 max-w-[calc(100vw-2rem)] overflow-hidden p-0",
+            "flex w-80 max-w-[calc(100vw-2rem)] flex-col overflow-hidden p-0",
             panelClassName,
           )}
           trigger={
@@ -276,7 +275,7 @@ export const NotificationCenter = forwardRef<HTMLDivElement, NotificationCenterP
             )
           }
         >
-          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3">
             <span className="min-w-0 truncate text-sm font-semibold text-popover-foreground">{title}</span>
             {onMarkAllRead && unread > 0 && (
               <Button
@@ -293,7 +292,7 @@ export const NotificationCenter = forwardRef<HTMLDivElement, NotificationCenterP
           <div
             ref={listRef}
             onKeyDown={onListKeyDown}
-            className="max-h-96 space-y-0.5 overflow-y-auto p-1.5"
+            className="max-h-96 min-h-0 space-y-0.5 overflow-y-auto p-1.5"
           >
             {items.length === 0 ? (
               (emptyState ?? (
@@ -318,7 +317,7 @@ export const NotificationCenter = forwardRef<HTMLDivElement, NotificationCenterP
               </>
             )}
           </div>
-          {footer && <div className="border-t border-border p-1.5">{footer}</div>}
+          {footer && <div className="shrink-0 border-t border-border p-1.5">{footer}</div>}
         </Popover>
       </div>
     );

@@ -4,10 +4,13 @@ import React, {
   forwardRef,
   useState,
   useEffect,
+  useId,
   useRef,
   CSSProperties,
 } from "react";
 import { cn } from "../../lib/cn";
+import { controlBorder, toneText } from "../../lib/tone";
+import { useFormReset } from "../../lib/useFormReset";
 
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   /** Label text rendered above the textarea. */
@@ -26,9 +29,9 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
   // Auto resize
   /** Grows the textarea to fit its content, between `minRows` and `maxRows`. */
   autoResize?: boolean;
-  /** Minimum number of rows to render when `autoResize` is enabled. */
+  /** Minimum number of rows to render when `autoResize` is enabled; `rows` wins over it. */
   minRows?: number;
-  /** Maximum number of rows before the textarea becomes scrollable. */
+  /** Maximum number of rows before the textarea becomes scrollable; never less than `rows`. */
   maxRows?: number;
 
   // Chat-like behavior
@@ -67,10 +70,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   (
     {
       label,
+      id,
       name,
       icon: Icon,
       value,
+      defaultValue,
       onChange,
+      onKeyDown,
       placeholder,
       required,
       disabled,
@@ -82,6 +88,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       autoResize = true,
       minRows = 3,
       maxRows = 6,
+      rows = minRows,
 
       submitOnEnter,
       onSubmit,
@@ -99,11 +106,15 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       helperStyle,
       countStyle,
 
+      "aria-describedby": describedBy,
       ...props
     },
     ref,
   ) => {
     const innerRef = useRef<HTMLTextAreaElement | null>(null);
+    const generatedId = useId();
+    const fieldId = id ?? generatedId;
+    const helperId = `${fieldId}-description`;
 
     // Merge refs
     const setRefs = (el: HTMLTextAreaElement) => {
@@ -120,8 +131,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       el.style.height = "auto";
 
       const lineHeight = 24; // approx
-      const minHeight = minRows * lineHeight;
-      const maxHeight = maxRows * lineHeight;
+      const minHeight = rows * lineHeight;
+      const maxHeight = Math.max(maxRows, rows) * lineHeight;
 
       const newHeight = Math.min(
         Math.max(el.scrollHeight, minHeight),
@@ -134,32 +145,39 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 
     useEffect(() => {
       resizeTextarea();
-    }, [value, autoResize, minRows, maxRows]);
+    }, [value, autoResize, rows, maxRows]);
 
     /** ⌨️ ChatGPT-like enter behavior */
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      onKeyDown?.(e);
+      if (e.defaultPrevented) return;
+      // The Enter that confirms Japanese, Chinese or Korean text is not a submit
+      // (Safari reports it after composing, with key code 229).
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
       if (submitOnEnter && e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         onSubmit?.();
       }
     };
 
-    const currentLength =
-      typeof value === "string"
-        ? value.length
-        : innerRef.current?.value?.length || 0;
+    const [ownLength, setOwnLength] = useState(String(defaultValue ?? "").length);
+    const currentLength = value != null ? String(value).length : ownLength;
+    useFormReset(innerRef, () => {
+      setOwnLength(innerRef.current?.value.length ?? 0);
+      resizeTextarea();
+    });
 
     const showCount = typeof maxLength === "number" && maxLength > 0;
 
     return (
       <div
-        className={`w-full space-y-1.5 ${containerClassName}`}
+        className={cn("w-full space-y-1.5", containerClassName)}
         style={containerStyle}
       >
         {label && (
           <label
-            htmlFor={name}
-            className={`flex items-center gap-2 text-[13px] leading-none font-medium ${labelClassName}`}
+            htmlFor={fieldId}
+            className={cn("flex items-center gap-2 text-[13px] leading-none font-medium", labelClassName)}
             style={labelStyle}
           >
             {Icon && <Icon size={14} className={iconClassName || undefined} />}
@@ -171,10 +189,12 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         <div className="relative group flex-1 min-h-0 min-w-0">
           <textarea
             ref={setRefs}
-            id={name}
+            id={fieldId}
             name={name}
             value={value}
+            defaultValue={defaultValue}
             onChange={(e) => {
+              setOwnLength(e.target.value.length);
               onChange?.(e);
               resizeTextarea();
             }}
@@ -183,7 +203,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             required={required}
             disabled={disabled}
             maxLength={maxLength}
-            rows={minRows}
+            rows={rows}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={[describedBy, helperText && helperId].filter(Boolean).join(" ") || undefined}
             className={cn(
               "w-full px-4 py-3 text-sm rounded-lg",
               !autoResize && "h-full min-h-0 overflow-y-auto",
@@ -194,11 +216,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               "outline-none border",
               "bg-input/30 text-foreground",
               "placeholder:text-muted-foreground",
-              "border-border",
+              controlBorder,
               // A 1px ring in the border color was invisible — use the shared
               // focus treatment so keyboard focus is actually indicated.
               "focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:border-ring",
-              "hover:border-muted-foreground/40",
               "disabled:opacity-50 disabled:cursor-not-allowed",
               error && "border-destructive focus-visible:ring-destructive/50",
               success && "border-success",
@@ -227,13 +248,17 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 
         {helperText && (
           <p
-            className={`text-xs ${
+            id={helperId}
+            role={error ? "alert" : undefined}
+            className={cn(
+              "text-xs",
               error
                 ? "text-destructive"
                 : success
-                  ? "text-primary"
-                  : "text-muted-foreground"
-            } ${helperClassName}`}
+                  ? toneText.success
+                  : "text-muted-foreground",
+              helperClassName,
+            )}
             style={helperStyle}
           >
             {helperText}

@@ -9,6 +9,7 @@ import React, {
   useState,
 } from "react";
 import clsx from "clsx";
+import { cn } from "../../lib/cn";
 import { ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
 import { TreeView, type TreeViewProps } from "./TreeView";
 import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
@@ -21,7 +22,7 @@ export type NestedMode = "always" | "collapse";
 export type BulletVariant = "dot" | "line" | "number" | "none";
 
 export interface ListItemType {
-  /** Stable identifier used for active/expanded state tracking; falls back to a depth/index/text-derived key when omitted. */
+  /** Stable identifier used for active/expanded state tracking; falls back to a key derived from its parents, index and text when omitted. */
   id?: string | number;
   /** Primary row label. */
   text?: ReactNode;
@@ -179,7 +180,7 @@ export interface ListProps {
   activeItemId?: string | number;
   /** Initial active item id for uncontrolled usage. */
   defaultActiveItemId?: string | number;
-  /** Called with the id and item whenever a selectable row is activated. */
+  /** Called with the id and item whenever a row is activated. Setting it makes every row clickable. */
   onActiveChange?: (id: string | number, item: ListItemType) => void;
 
   /** Controlled set of expanded sub-list ids. */
@@ -277,8 +278,12 @@ export interface ListProps {
 export interface ListItemProps {
   /** The item data to render. When omitted, falls back to the individual ListItemType fields passed directly as props. */
   item?: ListItemType;
-  /** Index among its siblings; used for numbered bullets and default id generation. */
+  /** Index among its siblings; used for default id generation. */
   index?: number;
+  /** 1-based number shown by `bulletVariant="number"`; defaults to `index + 1`. */
+  number?: number;
+  /** Resolved id of the parent item; used for default id generation. */
+  parentId?: string | number;
   /** Nesting depth, 0 for top-level items; controls tree indentation. */
   depth?: number;
   /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). */
@@ -309,12 +314,14 @@ export interface ListItemProps {
   bulletVariant?: BulletVariant;
   /** Id of the currently active item, compared against this item's resolved id. */
   activeItemId?: string | number;
-  /** Set of currently expanded item ids. */
+  /** Set of currently expanded item ids. When omitted, the item keeps its own expanded state. */
   expandedIds?: Set<string | number>;
   /** Called to toggle this item's sub-list open/closed. */
   toggleExpanded?: (id: string | number, item: ListItemType) => void;
   /** Called to mark this item as the active/selected one. */
   selectItem?: (id: string | number, item: ListItemType) => void;
+  /** Makes the row clickable even without an href, onClick or children. */
+  selectable?: boolean;
   /** Component used to render href items, e.g. a router's Link. Defaults to a plain "a". */
   linkComponent?: ElementType;
   /** Fully custom renderer replacing this item's default markup. */
@@ -407,10 +414,40 @@ const activeClasses: Record<ListVariant, string> = {
   ghost: "bg-accent text-foreground",
 };
 
-const getItemId = (item: ListItemType, index: number, depth: number) =>
-  item.id ?? `${depth}-${index}-${String(item.text ?? item.label ?? "item")}`;
+const getItemId = (
+  item: ListItemType,
+  index: number,
+  depth: number,
+  parentId?: string | number,
+) =>
+  item.id ??
+  `${parentId === undefined ? "" : `${parentId}/`}${depth}-${index}-${String(item.text ?? item.label ?? "item")}`;
 
-const getChildren = (item: ListItemType) => item.subItems ?? item.items ?? [];
+const getChildren = (item: ListItemType) =>
+  (item.subItems ?? item.items ?? []).filter((child) => !child.hidden);
+
+/** Position of an item among its siblings, separators not counted. */
+const getNumber = (siblings: ListItemType[], index: number) =>
+  siblings.slice(0, index + 1).filter((item) => !item.separator).length;
+
+/** Whether a node renders something; `0` does. */
+const isShown = (node: ReactNode) =>
+  node !== null && node !== undefined && node !== "" && typeof node !== "boolean";
+
+/** Ids of the items that start open. */
+const getInitialExpandedIds = (
+  items: ListItemType[],
+  nestedMode: NestedMode,
+  depth = 0,
+  parentId?: string | number,
+): Array<string | number> =>
+  items.flatMap((item, index) => {
+    const id = getItemId(item, index, depth, parentId);
+    return [
+      ...(item.defaultExpanded ?? nestedMode === "always" ? [id] : []),
+      ...getInitialExpandedIds(getChildren(item), nestedMode, depth + 1, id),
+    ];
+  });
 
 const getLabel = (item: ListItemType) => item.text ?? item.label;
 
@@ -466,6 +503,8 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
 
   const {
     index = 0,
+    number = index + 1,
+    parentId,
     depth = 0,
     isInline = false,
     isOrdered = false,
@@ -483,6 +522,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
     expandedIds,
     toggleExpanded,
     selectItem,
+    selectable = false,
     linkComponent,
     renderItem,
     itemClassName,
@@ -510,28 +550,37 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
     separatorStyle,
   } = props;
 
+  const [selfExpanded, setSelfExpanded] = useState(
+    item.defaultExpanded ?? nestedMode === "always",
+  );
+
   if (item.hidden) return null;
 
-  const id = getItemId(item, index, depth);
+  const id = getItemId(item, index, depth, parentId);
   const children = getChildren(item);
   const hasChildren = children.length > 0;
+  // Inline rows have no sub-list to open, unless renderItem draws one.
+  const expandable = hasChildren && (!isInline || !!renderItem);
   const itemDisabled = listDisabled || !!item.disabled;
   const itemActive = item.active || activeItemId === id;
   const controlledExpanded = item.expanded;
-  const setExpanded = expandedIds?.has(id);
-  const expanded =
-    controlledExpanded ?? setExpanded ?? item.defaultExpanded ?? nestedMode === "always";
   const collapsible = item.collapsible ?? nestedMode === "collapse";
+  const expanded =
+    controlledExpanded ??
+    ((nestedMode === "always" && !collapsible) ||
+      (expandedIds ? expandedIds.has(id) : selfExpanded));
   const label = getLabel(item);
   const LeadingIcon = item.leading ?? item.icon;
   const rowIconVariant = item.iconVariant ?? iconVariant;
+  const SubListTag = isOrdered ? "ol" : "ul";
   const LinkComponent = linkComponent ?? "a";
-  const hasAction = !!item.href || !!item.onClick || hasChildren;
+  const hasAction = !!item.href || !!item.onClick || expandable || selectable;
   const isClickable = interactive && hasAction && !itemDisabled;
   const isExternal = item.target === "_blank";
 
   const toggle = () => {
     if (!hasChildren || itemDisabled) return;
+    if (!expandedIds) setSelfExpanded(!expanded);
     toggleExpanded?.(id, item);
   };
 
@@ -541,7 +590,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
       return;
     }
 
-    if (hasChildren && (!item.href || collapsible)) {
+    if (expandable && (!item.href || collapsible)) {
       toggle();
     }
 
@@ -553,7 +602,8 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
     return (
       <li
         role="separator"
-        className={clsx("my-1 h-px bg-border", separatorClassName)}
+        // Not an item, so an ordered list neither marks nor counts it.
+        className={clsx("my-1 h-px list-none bg-border [counter-increment:list-item_0]", separatorClassName)}
         style={separatorStyle}
       />
     );
@@ -581,7 +631,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
           )}
           style={bulletStyle}
         >
-          {bulletVariant === "number" ? index + 1 : null}
+          {bulletVariant === "number" ? number : null}
         </span>
       )}
 
@@ -618,7 +668,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
           {label}
         </span>
 
-        {item.description && (
+        {isShown(item.description) && (
           <span
             className={clsx(
               "mt-0.5 block truncate text-xs text-foreground/70",
@@ -631,7 +681,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
         )}
       </span>
 
-      {item.badge && (
+      {isShown(item.badge) && (
         <span
           className={clsx(
             "shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-foreground",
@@ -644,7 +694,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
         </span>
       )}
 
-      {item.shortcut && (
+      {isShown(item.shortcut) && (
         <kbd
           className={clsx(
             "shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 text-[11px] text-foreground/60",
@@ -656,7 +706,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
         </kbd>
       )}
 
-      {item.trailing && (
+      {isShown(item.trailing) && (
         <span
           className={clsx("shrink-0 text-foreground/70", trailingClassName)}
           style={trailingStyle}
@@ -672,7 +722,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
         />
       )}
 
-      {hasChildren && collapsible && !item.trailing && (
+      {expandable && collapsible && !isShown(item.trailing) && (
         <span className={clsx("shrink-0 text-foreground/60", chevronClassName)}>
           {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
         </span>
@@ -680,14 +730,15 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
     </>
   );
 
-  const contentClassName = clsx(
-    "group/list-item flex min-w-0 items-center gap-2.5 transition-all",
+  const contentClassName = cn(
+    "group/list-item flex min-w-0 items-center gap-2.5 text-left transition-all",
+    !isInline && "w-full",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
     sizeClasses[size],
     paddingClasses[density][size],
     variantClasses[variant],
-    itemActive && activeClasses[variant],
     item.danger && "text-foreground hover:bg-destructive/10",
+    itemActive && activeClasses[variant],
     itemDisabled && "pointer-events-none opacity-50",
     isClickable && "cursor-pointer",
     !isClickable && "cursor-default",
@@ -699,14 +750,19 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
     title: item.title,
     "aria-label": item.ariaLabel,
     "aria-current": itemActive ? ("page" as const) : undefined,
-    "aria-expanded": hasChildren && collapsible ? expanded : undefined,
+    "aria-expanded": expandable && collapsible ? expanded : undefined,
     className: contentClassName,
     style: { ...itemContentStyle, ...item.contentStyle },
   };
 
   const defaultItem = (
     <>
-      {item.href ? (
+      {item.href && itemDisabled ? (
+        // No href, so the keyboard can't follow it either.
+        <a {...sharedElementProps} role="link" aria-disabled="true">
+          {content}
+        </a>
+      ) : item.href ? (
         <LinkComponent
           {...sharedElementProps}
           href={item.href}
@@ -723,7 +779,6 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
             <button
               {...sharedElementProps}
               type="button"
-              disabled={itemDisabled}
               onClick={handleSelect}
             >
               {content}
@@ -771,11 +826,11 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
         : defaultItem}
 
       {hasChildren && !isInline && expanded && (
-        <ul
-          role="group"
+        <SubListTag
+          role={isOrdered ? undefined : "group"}
           className={clsx(
-            "mt-1 list-none space-y-1 pl-3",
-            showTree && "pl-4",
+            "mt-1 space-y-1",
+            isOrdered ? "list-decimal pl-5" : showTree ? "list-none pl-4" : "list-none pl-3",
             item.subListClassName,
             subListClassName,
           )}
@@ -783,9 +838,11 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
         >
           {children.map((child, childIndex) => (
             <ListItem
-              key={getItemId(child, childIndex, depth + 1)}
+              key={getItemId(child, childIndex, depth + 1, id)}
               item={child}
               index={childIndex}
+              number={getNumber(children, childIndex)}
+              parentId={id}
               depth={depth + 1}
               isOrdered={isOrdered}
               showTree={showTree}
@@ -802,6 +859,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
               expandedIds={expandedIds}
               toggleExpanded={toggleExpanded}
               selectItem={selectItem}
+              selectable={selectable}
               linkComponent={linkComponent}
               renderItem={renderItem}
               itemClassName={itemClassName}
@@ -829,7 +887,7 @@ export const ListItem: React.FC<ListItemProps & Partial<ListItemType>> = (
               separatorStyle={separatorStyle}
             />
           ))}
-        </ul>
+        </SubListTag>
       )}
     </li>
   );
@@ -906,7 +964,10 @@ const ListBase: React.FC<ListProps> = ({
   >(defaultActiveItemId);
   const [internalExpandedIds, setInternalExpandedIds] = useState<
     Array<string | number>
-  >(defaultExpandedIds);
+  >(() => [
+    ...defaultExpandedIds,
+    ...getInitialExpandedIds(items.filter((item) => !item.hidden), nestedMode),
+  ]);
 
   const resolvedActiveId = activeItemId ?? internalActiveId;
   const resolvedExpandedIds = expandedIds ?? internalExpandedIds;
@@ -1019,6 +1080,7 @@ const ListBase: React.FC<ListProps> = ({
               key={getItemId(item, index, 0)}
               item={item}
               index={index}
+              number={getNumber(visibleItems, index)}
               depth={0}
               isInline={isInline}
               isOrdered={isOrdered}
@@ -1036,6 +1098,7 @@ const ListBase: React.FC<ListProps> = ({
               expandedIds={expandedSet}
               toggleExpanded={updateExpanded}
               selectItem={selectItem}
+              selectable={!!onActiveChange}
               linkComponent={linkComponent}
               renderItem={renderItem}
               itemClassName={itemClassName}

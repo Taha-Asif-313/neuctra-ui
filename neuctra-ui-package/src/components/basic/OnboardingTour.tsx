@@ -12,14 +12,16 @@ import React, {
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
 import { useScrollLock } from "../../lib/useScrollLock";
-import { useFocusTrap } from "../../lib/useFocusTrap";
+import { rescueFocus, useFocusTrap } from "../../lib/useFocusTrap";
+import { Portal, PortalHost } from "../../lib/Portal";
 import { useControllableState } from "../../lib/useControllableState";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 
 export interface TourStep {
-  /** CSS selector of the element to highlight. When nothing matches, the card is centered. */
+  /** CSS selector of the element to highlight. When nothing matches or it is hidden, the card is centered. */
   target: string;
   /** Step heading. */
   title: React.ReactNode;
@@ -154,13 +156,14 @@ export const OnboardingTour = forwardRef<HTMLDivElement, OnboardingTourProps>(
     }, [safeIndex, setStepIndex]);
 
     // Ref-routed handlers so the document listener never goes stale.
-    const handlers = useRef({ close, goNext, goBack });
-    handlers.current = { close, goNext, goBack };
+    const handlers = useRef({ goNext, goBack });
+    handlers.current = { goNext, goBack };
+
+    useEscapeLayer(open, closeOnEscape ? close : null);
 
     useEffect(() => {
       if (!open) return;
       const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === "Escape" && closeOnEscape) handlers.current.close();
         // Arrow keys move between steps, unless focus is in a text field.
         const target = event.target as HTMLElement | null;
         if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
@@ -169,19 +172,19 @@ export const OnboardingTour = forwardRef<HTMLDivElement, OnboardingTourProps>(
       };
       document.addEventListener("keydown", onKeyDown);
       return () => document.removeEventListener("keydown", onKeyDown);
-    }, [open, closeOnEscape]);
+    }, [open]);
 
     const measure = useCallback(() => {
       if (!open || !step) {
         setTargetRect(null);
         return;
       }
-      const element = document.querySelector<HTMLElement>(step.target);
-      if (!element) {
+      const rect = document.querySelector(step.target)?.getBoundingClientRect();
+      // A hidden target, such as a menu left out on phones, has an empty box.
+      if (!rect || (!rect.width && !rect.height)) {
         setTargetRect(null);
         return;
       }
-      const rect = element.getBoundingClientRect();
       setTargetRect({ top: rect.top, left: rect.left, width: rect.width, height: rect.height });
     }, [open, step]);
 
@@ -206,6 +209,11 @@ export const OnboardingTour = forwardRef<HTMLDivElement, OnboardingTourProps>(
         window.removeEventListener("scroll", measure, true);
       };
     }, [open, measure]);
+
+    // Back turns disabled on the first step.
+    useLayoutEffect(() => {
+      if (open) rescueFocus(cardRef.current);
+    }, [open, safeIndex]);
 
     // Position the card from its measured size (not a guessed height), flip to
     // the opposite side when the preferred one has no room, and clamp to the
@@ -269,7 +277,7 @@ export const OnboardingTour = forwardRef<HTMLDivElement, OnboardingTourProps>(
     return (
       <AnimatePresence>
         {open && (
-          <React.Fragment key="tour">
+          <Portal key="tour">
             {/* Backdrop: a plain dim layer, or a cut-out window around the target. */}
             <motion.div
               key="tour-overlay"
@@ -330,62 +338,64 @@ export const OnboardingTour = forwardRef<HTMLDivElement, OnboardingTourProps>(
                 className,
               )}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-xs font-medium text-muted-foreground" aria-live="polite">
-                    Step {safeIndex + 1} of {steps.length}
-                  </p>
-                  <h2 id={titleId} className="mt-1 text-sm font-semibold text-popover-foreground">
-                    {step.title}
-                  </h2>
-                </div>
-                <IconButton
-                  variant="ghost"
-                  size="xs"
-                  icon={<X />}
-                  onClick={close}
-                  aria-label={labels?.close ?? "Close tour"}
-                  iconStyle={{ width: 16, height: 16 }}
-                  className="-mr-1 -mt-1 text-muted-foreground hover:text-accent-foreground"
-                />
-              </div>
-              <div id={descriptionId} className="mt-1.5 text-sm leading-relaxed text-secondary">
-                {step.content}
-              </div>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
-                {showProgress && steps.length > 1 ? (
-                  <div aria-hidden="true" className="flex items-center gap-1">
-                    {steps.map((_, index) => (
-                      <span
-                        key={index}
-                        className={cn(
-                          "h-1.5 rounded-full transition-all motion-reduce:transition-none",
-                          index === safeIndex ? "w-4 bg-primary" : "w-1.5 bg-muted",
-                        )}
-                      />
-                    ))}
+              <PortalHost>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-muted-foreground" aria-live="polite">
+                      Step {safeIndex + 1} of {steps.length}
+                    </p>
+                    <h2 id={titleId} className="mt-1 text-sm font-semibold text-popover-foreground">
+                      {step.title}
+                    </h2>
                   </div>
-                ) : (
-                  <span />
-                )}
-                <div className="ml-auto flex items-center gap-2 [&>button]:whitespace-nowrap">
-                  {showSkip && !isLast && (
-                    <Button variant="ghost" size="sm" onClick={close}>
-                      {labels?.skip ?? "Skip"}
-                    </Button>
-                  )}
-                  {showBack && (
-                    <Button variant="outline" size="sm" disabled={safeIndex === 0} onClick={goBack}>
-                      {labels?.back ?? "Back"}
-                    </Button>
-                  )}
-                  <Button size="sm" onClick={goNext}>
-                    {isLast ? (labels?.finish ?? "Finish") : (labels?.next ?? "Next")}
-                  </Button>
+                  <IconButton
+                    variant="ghost"
+                    size="xs"
+                    icon={<X />}
+                    onClick={close}
+                    aria-label={labels?.close ?? "Close tour"}
+                    iconStyle={{ width: 16, height: 16 }}
+                    className="-mr-1 -mt-1 text-muted-foreground hover:text-accent-foreground"
+                  />
                 </div>
-              </div>
+                <div id={descriptionId} className="mt-1.5 text-sm leading-relaxed text-secondary">
+                  {step.content}
+                </div>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
+                  {showProgress && steps.length > 1 ? (
+                    <div aria-hidden="true" className="flex items-center gap-1">
+                      {steps.map((_, index) => (
+                        <span
+                          key={index}
+                          className={cn(
+                            "h-1.5 rounded-full transition-all motion-reduce:transition-none",
+                            index === safeIndex ? "w-4 bg-primary" : "w-1.5 bg-muted",
+                          )}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <span />
+                  )}
+                  <div className="ml-auto flex items-center gap-2 [&>button]:whitespace-nowrap">
+                    {showSkip && !isLast && (
+                      <Button variant="ghost" size="sm" onClick={close}>
+                        {labels?.skip ?? "Skip"}
+                      </Button>
+                    )}
+                    {showBack && (
+                      <Button variant="outline" size="sm" disabled={safeIndex === 0} onClick={goBack}>
+                        {labels?.back ?? "Back"}
+                      </Button>
+                    )}
+                    <Button size="sm" onClick={goNext}>
+                      {isLast ? (labels?.finish ?? "Finish") : (labels?.next ?? "Next")}
+                    </Button>
+                  </div>
+                </div>
+              </PortalHost>
             </motion.div>
-          </React.Fragment>
+          </Portal>
         )}
       </AnimatePresence>
     );

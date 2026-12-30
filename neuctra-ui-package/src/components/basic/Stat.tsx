@@ -4,6 +4,7 @@ import React, { forwardRef } from "react";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
+import { toneText } from "../../lib/tone";
 
 export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Metric name shown above the value. */
@@ -16,7 +17,7 @@ export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
   iconVariant?: IconVariant;
   /** Direction of the change indicator. */
   trend?: "up" | "down" | "neutral";
-  /** e.g. "+12.5%" — rendered next to the trend arrow. */
+  /** e.g. "+12.5%" — rendered next to the trend arrow, or on its own in a neutral badge without `trend`. */
   trendValue?: React.ReactNode;
   /** Small helper line under the value (e.g. "vs last month"). */
   description?: React.ReactNode;
@@ -67,6 +68,7 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(function Stat(
 ) {
   const TrendIcon =
     trend === "up" ? TrendingUp : trend === "down" ? TrendingDown : Minus;
+  const hasTrend = Boolean(trend) || (trendValue != null && trendValue !== "" && trendValue !== false);
 
   return (
     <div
@@ -79,14 +81,14 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(function Stat(
       {...rest}
     >
       <div className={cn("flex items-start justify-between gap-3", headerClassName)}>
-        <p
+        <div
           className={cn(
             "text-xs font-medium tracking-wide text-muted-foreground",
             labelClassName,
           )}
         >
           {label}
-        </p>
+        </div>
         {icon && (
           <span
             aria-hidden="true"
@@ -107,33 +109,40 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(function Stat(
         )}
       </div>
 
-      <p
+      <div
         className={cn(
           "mt-2 truncate text-2xl font-bold tabular-nums text-foreground",
           valueClassName,
         )}
       >
         {value}
-      </p>
+      </div>
 
-      {(trend || description) && (
+      {(hasTrend || description) && (
         <div
           className={cn(
             "mt-2 flex flex-wrap items-center gap-2 text-xs",
             footerClassName,
           )}
         >
-          {trend && (
+          {hasTrend && (
             <span
               className={cn(
                 "inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-medium",
-                trend === "up" && "bg-success/10 text-success",
-                trend === "down" && "bg-destructive/10 text-destructive",
-                trend === "neutral" && "bg-muted text-muted-foreground",
+                trend === "up" && `bg-success/10 ${toneText.success}`,
+                trend === "down" && `bg-destructive/10 ${toneText.destructive}`,
+                (!trend || trend === "neutral") && "bg-muted text-muted-foreground",
                 trendClassName,
               )}
             >
-              <TrendIcon aria-hidden="true" className={cn("h-3 w-3", trendIconClassName)} />
+              {trend && (
+                <>
+                  <TrendIcon aria-hidden="true" className={cn("h-3 w-3", trendIconClassName)} />
+                  <span className="sr-only">
+                    {trend === "up" ? "Increased" : trend === "down" ? "Decreased" : "Unchanged"}
+                  </span>
+                </>
+              )}
               {trendValue}
             </span>
           )}

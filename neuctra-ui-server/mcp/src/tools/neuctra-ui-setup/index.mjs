@@ -51,7 +51,7 @@ ${block("light")}
 ${block("dark")}
 }
 
-@theme {
+@theme inline {
 ${mapping}
 }
 

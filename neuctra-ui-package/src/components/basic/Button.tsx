@@ -4,6 +4,7 @@ import React, { forwardRef } from "react";
 import { cn } from "../../lib/cn";
 import { IconButton, type IconButtonProps } from "./IconButton";
 import { CopyButton, type CopyButtonProps } from "./CopyButton";
+import { toneText } from "../../lib/tone";
 
 /* -------------------------------------------------------------------------- */
 /* 🧩 Types                                                                  */
@@ -18,7 +19,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   /** Icon rendered after the label (hidden while `loading`). */
   iconAfter?: React.ReactNode;
 
-  /** Shows a spinner + `loadingText` in place of the icons/children and disables the button. */
+  /** Shows a spinner + `loadingText` in place of the icons/children and blocks clicks. The button stays focusable, so keyboard users keep their place. */
   loading?: boolean;
   /** Text shown next to the spinner while `loading` is true. */
   loadingText?: string;
@@ -65,6 +66,8 @@ export interface ButtonIconModeProps
   extends Omit<IconButtonProps, "aria-label" | "children"> {
   /** Renders a square icon-only button (the former `IconButton`). Use without children. */
   icon: React.ReactNode;
+  /** Shows a spinner in place of the icon and blocks clicks. */
+  loading?: boolean;
   /** Required: an icon-only button has no visible text. */
   "aria-label": string;
   children?: undefined;
@@ -81,6 +84,12 @@ export interface ButtonCopyModeProps extends Omit<CopyButtonProps, "value"> {
 /* -------------------------------------------------------------------------- */
 /* 🔘 Button                                                                 */
 /* -------------------------------------------------------------------------- */
+
+/** What a disabled button does: nothing, not even for a form or a clickable parent. */
+const blockClick = (event: React.MouseEvent) => {
+  event.preventDefault();
+  event.stopPropagation();
+};
 
 const ButtonBase = forwardRef<HTMLButtonElement, ButtonProps>(
   function ButtonBase(
@@ -108,6 +117,7 @@ const ButtonBase = forwardRef<HTMLButtonElement, ButtonProps>(
       textStyle,
 
       type = "button",
+      onClick,
       ...rest
     },
     ref,
@@ -156,7 +166,7 @@ const ButtonBase = forwardRef<HTMLButtonElement, ButtonProps>(
       success: "bg-success text-success-foreground hover:opacity-90",
       warning: "bg-warning text-warning-foreground hover:opacity-90",
       info: "bg-info text-info-foreground hover:opacity-90",
-      link: "bg-transparent text-primary hover:underline hover:opacity-90",
+      link: `bg-transparent ${toneText.primary} hover:underline hover:opacity-90`,
     };
 
     /* 🔘 Icon sizes */
@@ -172,8 +182,11 @@ const ButtonBase = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         type={type}
-        disabled={isDisabled}
+        disabled={disabled}
+        // Not `disabled` while loading: that would drop keyboard focus to <body>.
+        aria-disabled={loading || undefined}
         aria-busy={loading || undefined}
+        onClick={loading ? blockClick : onClick}
         className={cn(
           "inline-flex items-center justify-center transition-all duration-200",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -293,7 +306,21 @@ export const Button = forwardRef<
     return <CopyButton ref={ref} {...rest} value={copyValue} />;
   }
   if (props.icon != null && props.children == null) {
-    return <IconButton ref={ref} {...(props as ButtonIconModeProps)} />;
+    const { loading, ...rest } = props as ButtonIconModeProps;
+    if (!loading) return <IconButton ref={ref} {...rest} />;
+    return (
+      <IconButton
+        ref={ref}
+        {...rest}
+        aria-disabled
+        aria-busy
+        onClick={blockClick}
+        className={cn("cursor-not-allowed opacity-60", rest.className)}
+        icon={
+          <span className="size-full animate-spin rounded-full border-2 border-current border-t-transparent" />
+        }
+      />
+    );
   }
   // Untyped callers passing icon + children: show the icon before the label.
   const { icon, copyValue: _copyValue, ...rest } = props as ButtonProps & {

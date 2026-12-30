@@ -8,6 +8,7 @@ import { useControllableState } from "../../lib/useControllableState";
 import { IconButton } from "./IconButton";
 import { Badge } from "./Badge";
 import { Tooltip } from "./Tooltip";
+import { toneText } from "../../lib/tone";
 
 export interface SidebarItem {
   /** Stable id reported through `onSelect`. */
@@ -20,10 +21,10 @@ export interface SidebarItem {
   iconVariant?: IconVariant;
   /** Optional trailing badge, e.g. a count. */
   badge?: React.ReactNode;
-  /** When set, the item renders as a link; otherwise as a button. */
+  /** When set, the item renders as a link; otherwise as a button. For client-side routing, call `event.preventDefault()` in `onSelect`. */
   href?: string;
   /** Called when this item is selected, before the root `onSelect`. */
-  onSelect?: (id: string) => void;
+  onSelect?: (id: string, event: React.MouseEvent) => void;
   /** Renders the item as non-interactive. */
   disabled?: boolean;
 }
@@ -41,8 +42,8 @@ export interface SidebarProps
   sections: SidebarSection[];
   /** Id of the currently active item. */
   activeId?: string;
-  /** Called with the id of a selected item. */
-  onSelect?: (id: string) => void;
+  /** Called with the id of a selected item, and the click, whose `preventDefault()` stops a link from loading its page. */
+  onSelect?: (id: string, event: React.MouseEvent) => void;
   /** Shows a collapse toggle in the header. */
   collapsible?: boolean;
   /** Controlled collapsed state. */
@@ -123,6 +124,7 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar(
     <nav
       ref={ref}
       aria-label={ariaLabel}
+      data-collapsed={collapsed || undefined}
       className={cn(
         "flex h-full w-64 shrink-0 flex-col overflow-hidden border-r border-border bg-card text-card-foreground",
         "transition-[width] duration-200 motion-reduce:transition-none",
@@ -200,16 +202,16 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar(
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                   collapsed && "justify-center px-0",
                   active
-                    ? "bg-primary/10 text-primary"
+                    ? `bg-primary/10 ${toneText.primary}`
                     : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
                   item.disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
                   itemClassName,
                   active && activeItemClassName,
                 );
-                const select = () => {
+                const select = (event: React.MouseEvent) => {
                   if (item.disabled) return;
-                  item.onSelect?.(item.id);
-                  onSelect?.(item.id);
+                  item.onSelect?.(item.id, event);
+                  onSelect?.(item.id, event);
                 };
                 const itemIconVariant = item.iconVariant ?? iconVariant;
                 const content = (
@@ -250,8 +252,8 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar(
                           className={cn(
                             "shrink-0 px-1.5 tabular-nums",
                             active
-                              ? "bg-primary/15 text-primary"
-                              : "bg-muted text-muted-foreground",
+                              ? "bg-primary/15 text-foreground"
+                              : "bg-muted text-foreground/70",
                             badgeClassName,
                           )}
                         />
@@ -274,7 +276,7 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar(
                         event.preventDefault();
                         return;
                       }
-                      select();
+                      select(event);
                     }}
                     className={classes}
                   >

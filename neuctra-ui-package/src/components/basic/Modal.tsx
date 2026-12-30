@@ -1,21 +1,24 @@
 "use client";
 
 import React, {
-  useEffect,
   useCallback,
+  useContext,
+  useId,
   useRef,
   type ReactNode,
   CSSProperties,
   useState,
 } from "react";
 import { X } from "lucide-react";
-import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button, type ButtonProps } from "./Button";
 import { cn } from "../../lib/cn";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
 import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 import { useScrollLock } from "../../lib/useScrollLock";
 import { useFocusTrap } from "../../lib/useFocusTrap";
+import { DialogTitleContext } from "../../lib/dialogTitle";
+import { Portal, PortalHost } from "../../lib/Portal";
 import { Drawer, type DrawerProps } from "./Drawer";
 import { ActionSheet, type ActionSheetProps } from "./ActionSheet";
 
@@ -100,23 +103,12 @@ function ModalBase({
   dialogClassName,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   // A "forced choice" modal that blocks the overlay should not be dismissible
   // with Escape either, unless the consumer says otherwise.
   const escapeDisabled = disableEscapeClose ?? disableOverlayClose;
 
-  // Keep onClose in a ref so the listener doesn't resubscribe on every parent
-  // render — consumers almost always pass an inline arrow.
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-
-  useEffect(() => {
-    if (!isOpen || escapeDisabled) return;
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCloseRef.current();
-    };
-    document.addEventListener("keydown", handleEsc);
-    return () => document.removeEventListener("keydown", handleEsc);
-  }, [isOpen, escapeDisabled]);
+  useEscapeLayer(isOpen, escapeDisabled ? null : onClose);
 
   useScrollLock(isOpen);
   useFocusTrap(dialogRef, isOpen);
@@ -133,33 +125,45 @@ function ModalBase({
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div
-          key="modal-overlay"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onMouseDown={(e) => {
-            pressedOnOverlay.current = e.target === e.currentTarget;
-          }}
-          onClick={handleOverlayClick}
-          className={cn(
-            "fixed inset-0 z-50 flex items-center justify-center",
-            "bg-background/80 backdrop-blur-sm p-4",
-            overlayClassName,
-          )}
-          style={{ ...overlayStyle, ...style }}
-        >
-          <div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={ariaLabel}
-            tabIndex={-1}
-            className={cn("contents outline-none", dialogClassName)}
+        // Mounted on open, so the dialog opened last is on top.
+        <Portal key="modal-overlay">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onMouseDown={(e) => {
+              pressedOnOverlay.current =
+                e.target === e.currentTarget || e.target === dialogRef.current;
+            }}
+            onClick={handleOverlayClick}
+            className={cn(
+              "fixed inset-0 z-50 flex items-center justify-center",
+              "bg-background/80 backdrop-blur-sm p-4",
+              overlayClassName,
+            )}
+            style={{ ...overlayStyle, ...style }}
           >
-            {children}
-          </div>
-        </motion.div>
+            {/* Fills the overlay and lays its children out the same way: it needs
+                a box to take focus, but overlayClassName must keep placing the card. */}
+            <div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={ariaLabel}
+              aria-labelledby={ariaLabel ? undefined : titleId}
+              tabIndex={-1}
+              className={cn(
+                "h-full w-full outline-none [display:inherit] [flex-direction:inherit]",
+                "[align-items:inherit] [justify-content:inherit] [justify-items:inherit]",
+                dialogClassName,
+              )}
+            >
+              <DialogTitleContext.Provider value={titleId}>
+                <PortalHost>{children}</PortalHost>
+              </DialogTitleContext.Provider>
+            </div>
+          </motion.div>
+        </Portal>
       )}
     </AnimatePresence>
   );
@@ -225,9 +229,9 @@ export function ModalContent({
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className={clsx(
+          className={cn(
             "absolute top-4 right-4 z-10 p-2 rounded-full transition-colors",
-            "hover:bg-accent/20 focus:outline-none ",
+            "hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             closeButtonClassName,
           )}
           style={closeButtonStyle}
@@ -281,6 +285,7 @@ export function ModalHeader({
   titleClassName,
   closeButtonClassName,
 }: ModalHeaderProps) {
+  const titleId = useContext(DialogTitleContext);
   return (
     <div
       className={cn(
@@ -304,7 +309,7 @@ export function ModalHeader({
             {icon}
           </span>
         )}
-        {title && <h3 className={cn("text-sm", titleClassName)}>{title}</h3>}
+        {title && <h3 id={titleId} className={cn("text-sm", titleClassName)}>{title}</h3>}
       </div>
 
       {onClose && (
@@ -386,9 +391,9 @@ export function ModalFooter({ children, className, style }: ModalFooterProps) {
 export interface ModalButtonProps extends ButtonProps {
   /** Called after `action` resolves, when `closeOnClick` is true. */
   onClose?: () => void;
-  /** Close the modal (via `onClose`) once `onClick`/`action` finish. */
+  /** Close the modal (via `onClose`) once `onClick`/`action` finish. It stays open when one of them fails. */
   closeOnClick?: boolean;
-  /** Optional async handler; the button shows a loading/disabled state while it runs. */
+  /** Optional async handler; the button shows a loading/disabled state while it runs. Handle its errors inside: one that escapes is only logged to the console. */
   action?: () => void | Promise<void>;
 }
 
@@ -403,22 +408,20 @@ export function ModalButton({
   const [pending, setPending] = useState(false);
 
   const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (onClick) onClick(e);
-
-    if (action) {
-      setPending(true);
-      try {
-        await action();
-      } catch (err) {
-        // Surface the failure instead of leaving an unhandled rejection, and
-        // leave the modal open so the user can retry.
-        setPending(false);
-        throw err;
-      }
+    try {
+      // An async onClick returns a promise, whatever its type says.
+      const clicked: unknown = onClick?.(e);
+      if (action || clicked instanceof Promise) setPending(true);
+      await clicked;
+      await action?.();
+      if (closeOnClick) onClose?.();
+    } catch (err) {
+      // Log the failure instead of leaving an unhandled rejection, and leave the
+      // modal open so the user can retry.
+      console.error(err);
+    } finally {
       setPending(false);
     }
-
-    if (closeOnClick && onClose) onClose();
   };
 
   return (

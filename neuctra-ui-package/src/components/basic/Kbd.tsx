@@ -21,7 +21,7 @@ export const Kbd = forwardRef<HTMLElement, KbdProps>(function Kbd(
         // align-middle: an inline-flex box otherwise sits on the text
         // baseline and hangs visibly low next to the surrounding words.
         "inline-flex items-center justify-center align-middle whitespace-nowrap select-none",
-        "rounded-md border border-border bg-muted font-mono font-medium leading-none text-muted-foreground",
+        "rounded-md border border-border bg-muted font-mono font-medium leading-none text-foreground/70",
         // Key-cap depth: a solid bottom shadow instead of border-b-2, which in
         // the same color as the other borders just looked lopsided.
         "shadow-[0_2px_0_0_var(--border)]",

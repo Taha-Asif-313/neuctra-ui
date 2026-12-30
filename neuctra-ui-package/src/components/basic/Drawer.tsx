@@ -4,19 +4,22 @@ import React, {
   CSSProperties,
   ReactNode,
   useCallback,
-  useEffect,
+  useContext,
+  useId,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import clsx from "clsx";
 import { X } from "lucide-react";
 
 import { Button, ButtonProps } from "./Button";
 import { cn } from "../../lib/cn";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
 import { useScrollLock } from "../../lib/useScrollLock";
 import { useFocusTrap } from "../../lib/useFocusTrap";
+import { DialogTitleContext } from "../../lib/dialogTitle";
+import { Portal, PortalHost } from "../../lib/Portal";
 
 /** @deprecated Use <Modal placement="left|right|top|bottom"> instead. Kept for 1.x, removed in 2.0. */
 export interface DrawerProps {
@@ -62,28 +65,12 @@ export function Drawer({
   panelClassName,
 }: DrawerProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const onCloseRef = useRef(onClose);
-
-  onCloseRef.current = onClose;
+  const titleId = useId();
 
   const escapeDisabled =
     disableEscapeClose ?? disableOverlayClose;
 
-  useEffect(() => {
-    if (!isOpen || escapeDisabled) return;
-
-    const handleEsc = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onCloseRef.current();
-      }
-    };
-
-    document.addEventListener("keydown", handleEsc);
-
-    return () => {
-      document.removeEventListener("keydown", handleEsc);
-    };
-  }, [isOpen, escapeDisabled]);
+  useEscapeLayer(isOpen, escapeDisabled ? null : onClose);
 
   useScrollLock(isOpen);
   useFocusTrap(panelRef, isOpen);
@@ -135,61 +122,62 @@ export function Drawer({
   }, [position, size]);
 
   const handleOverlayClick = useCallback(() => {
-    if (!disableOverlayClose) {
-      onCloseRef.current();
-    }
-  }, [disableOverlayClose]);
+    if (!disableOverlayClose) onClose();
+  }, [disableOverlayClose, onClose]);
 
   const content = renderContent
-    ? renderContent(onCloseRef.current)
+    ? renderContent(onClose)
     : children;
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div
-          key="drawer-root"
-          className="fixed inset-0 z-50"
-        >
-          {/* Overlay */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={handleOverlayClick}
-            className={cn(
-              "absolute inset-0 bg-background/80",
-              overlayClassName,
-            )}
-            style={overlayStyle}
-          />
+        // Mounted on open, so the dialog opened last is on top.
+        <Portal key="drawer-root">
+          <div className="fixed inset-0 z-50">
+            {/* Overlay */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={handleOverlayClick}
+              className={cn(
+                "absolute inset-0 bg-background/80",
+                overlayClassName,
+              )}
+              style={overlayStyle}
+            />
 
-          {/* Panel */}
-          <motion.div
-            {...motionProps}
-            ref={panelRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={ariaLabel}
-            tabIndex={-1}
-            transition={{
-              duration: 0.2,
-              ease: "easeOut",
-            }}
-            className={cn(
-              "absolute flex flex-col bg-background border border-border shadow-2xl outline-none",
-              position === "right" && "right-0 top-0",
-              position === "left" && "left-0 top-0",
-              position === "top" && "top-0 left-0 right-0",
-              position === "bottom" && "bottom-0 left-0 right-0",
-              panelClassName,
-            )}
-            style={sizeStyle}
-          >
-            {content}
-          </motion.div>
-        </div>
+            {/* Panel */}
+            <motion.div
+              {...motionProps}
+              ref={panelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={ariaLabel}
+              aria-labelledby={ariaLabel ? undefined : titleId}
+              tabIndex={-1}
+              transition={{
+                duration: 0.2,
+                ease: "easeOut",
+              }}
+              className={cn(
+                "absolute flex flex-col bg-background border border-border shadow-2xl outline-none",
+                position === "right" && "right-0 top-0",
+                position === "left" && "left-0 top-0",
+                position === "top" && "top-0 left-0 right-0",
+                position === "bottom" && "bottom-0 left-0 right-0",
+                panelClassName,
+              )}
+              style={sizeStyle}
+            >
+              <DialogTitleContext.Provider value={titleId}>
+                <PortalHost>{content}</PortalHost>
+              </DialogTitleContext.Provider>
+            </motion.div>
+          </div>
+        </Portal>
       )}
     </AnimatePresence>
   );
@@ -278,6 +266,7 @@ export function DrawerHeader({
   titleClassName,
   closeButtonClassName,
 }: DrawerHeaderProps) {
+  const titleId = useContext(DialogTitleContext);
   return (
     <div
       className={cn(
@@ -296,6 +285,7 @@ export function DrawerHeader({
 
         {title && (
           <h3
+            id={titleId}
             className={cn(
               "text-sm",
               titleClassName,
@@ -447,7 +437,7 @@ export const DrawerButton: React.FC<
     type="button"
     onClick={onClick}
     style={style}
-    className={clsx(
+    className={cn(
       "inline-flex items-center justify-center transition-all",
       className,
     )}

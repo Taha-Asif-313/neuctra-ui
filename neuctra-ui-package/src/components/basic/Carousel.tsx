@@ -6,7 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { cn } from "../../lib/cn";
 
 export interface CarouselProps
@@ -17,7 +17,7 @@ export interface CarouselProps
   defaultIndex?: number;
   /** Fired whenever the active slide changes (arrows, dots, swipe, keys or autoplay). */
   onIndexChange?: (index: number) => void;
-  /** Auto-advance interval in ms; 0 disables. Pauses on hover/focus. */
+  /** Auto-advance interval in ms; 0 disables. Pauses on hover/focus and adds a pause button; starts paused under `prefers-reduced-motion`. */
   autoPlay?: number;
   /** Wrap from the last slide back to the first. */
   loop?: boolean;
@@ -35,7 +35,7 @@ export interface CarouselProps
   slidesClassName?: string;
   /** Styles each individual slide wrapper. */
   slideClassName?: string;
-  /** Styles both the previous and next arrow buttons. */
+  /** Styles the previous and next arrow buttons. */
   arrowClassName?: string;
   /** Styles the previous arrow button. */
   prevArrowClassName?: string;
@@ -70,6 +70,11 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
       arrowIconClassName,
       dotsClassName,
       dotClassName,
+      onMouseEnter,
+      onMouseLeave,
+      onFocus,
+      onBlur,
+      onKeyDown,
       ...rest
     },
     ref,
@@ -77,10 +82,13 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
     const slides = React.Children.toArray(children);
     const count = slides.length;
 
-    const [index, setIndex] = useState(() =>
-      Math.min(Math.max(defaultIndex, 0), Math.max(count - 1, 0)),
-    );
-    const [paused, setPaused] = useState(false);
+    const [rawIndex, setIndex] = useState(() => Math.max(defaultIndex, 0));
+    // Clamped here, so removing slides never leaves the track past the last one.
+    const index = Math.min(rawIndex, Math.max(count - 1, 0));
+    const [hovered, setHovered] = useState(false);
+    const [focusWithin, setFocusWithin] = useState(false);
+    const [stopped, setStopped] = useState(false);
+    const paused = hovered || focusWithin || stopped;
     const touchStartX = useRef<number | null>(null);
 
     const goTo = (next: number) => {
@@ -90,24 +98,24 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
       } else {
         target = Math.min(Math.max(next, 0), count - 1);
       }
+      if (target === index) return;
       setIndex(target);
       onIndexChange?.(target);
     };
+    const goToRef = useRef(goTo);
+    goToRef.current = goTo;
+
+    useEffect(() => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStopped(true);
+    }, []);
 
     // Auto-play with cleanup; paused on hover/focus for readability and a11y.
     useEffect(() => {
       if (!autoPlay || paused || count <= 1) return;
-      const handle = setInterval(() => {
-        setIndex((prev) => {
-          const next = loop ? (prev + 1) % count : Math.min(prev + 1, count - 1);
-          onIndexChange?.(next);
-          return next;
-        });
-      }, autoPlay);
-      return () => clearInterval(handle);
-      // onIndexChange intentionally omitted — consumers pass inline arrows.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [autoPlay, paused, count, loop]);
+      if (!loop && index === count - 1) return;
+      const handle = setTimeout(() => goToRef.current(index + 1), autoPlay);
+      return () => clearTimeout(handle);
+    }, [autoPlay, paused, count, loop, index]);
 
     if (count === 0) return null;
 
@@ -119,26 +127,64 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
       arrowClassName,
     );
 
+    const pauseButton = autoPlay > 0 && count > 1 && (
+      <button
+        type="button"
+        aria-label={stopped ? "Start automatic slides" : "Stop automatic slides"}
+        onClick={() => setStopped(!stopped)}
+        className={cn(
+          "inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          // The icon is swapped under the pointer; Safari would miss it leaving the old one.
+          "[&_svg]:pointer-events-none",
+          !showDots && "absolute right-3 top-3 z-10 border border-border bg-background",
+        )}
+      >
+        {stopped ? (
+          <Play aria-hidden="true" className="h-3.5 w-3.5" />
+        ) : (
+          <Pause aria-hidden="true" className="h-3.5 w-3.5" />
+        )}
+      </button>
+    );
+
     return (
       <div
         ref={ref}
         role="region"
         aria-roledescription="carousel"
         aria-label={label}
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocus={() => setPaused(true)}
-        onBlur={() => setPaused(false)}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowLeft") {
-            e.preventDefault();
-            goTo(index - 1);
-          } else if (e.key === "ArrowRight") {
-            e.preventDefault();
-            goTo(index + 1);
-          }
+        tabIndex={-1}
+        onMouseEnter={(e) => {
+          onMouseEnter?.(e);
+          setHovered(true);
         }}
-        className={cn("relative w-full", className)}
+        onMouseLeave={(e) => {
+          onMouseLeave?.(e);
+          setHovered(false);
+        }}
+        onFocus={(e) => {
+          onFocus?.(e);
+          // A click on slide text focuses the carousel itself; no control is lost then.
+          setFocusWithin(e.target !== e.currentTarget);
+        }}
+        onBlur={(e) => {
+          onBlur?.(e);
+          if (!e.currentTarget.contains(e.relatedTarget)) setFocusWithin(false);
+        }}
+        onKeyDown={(e) => {
+          onKeyDown?.(e);
+          if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          // Fields and players use the arrows themselves.
+          const target = e.target as HTMLElement;
+          if (target.isContentEditable || target.closest("input,textarea,select,audio,video")) return;
+          e.preventDefault();
+          // The slide being left turns inert, which would drop the focus inside it.
+          if (target.closest('[aria-roledescription="slide"]')) e.currentTarget.focus();
+          goTo(index + (e.key === "ArrowLeft" ? -1 : 1));
+        }}
+        className={cn("relative w-full outline-none", className)}
         {...rest}
       >
         {/* Track */}
@@ -210,7 +256,8 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
 
         {/* Dots */}
         {showDots && count > 1 && (
-          <div className={cn("mt-3 flex justify-center gap-1.5", dotsClassName)}>
+          <div className={cn("mt-3 flex flex-wrap items-center justify-center gap-4", dotsClassName)}>
+            {pauseButton}
             {slides.map((_, i) => (
               <button
                 key={i}
@@ -219,17 +266,19 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
                 aria-current={i === index ? "true" : undefined}
                 onClick={() => goTo(i)}
                 className={cn(
-                  "h-2 rounded-full transition-all",
+                  // The pseudo-element makes the target 24px without a bigger dot.
+                  "relative h-2 rounded-full transition-all before:absolute before:-inset-2",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   i === index
                     ? "w-5 bg-primary"
-                    : "w-2 bg-muted-foreground/40 hover:bg-muted-foreground/70",
+                    : "w-2 bg-muted-foreground/80 hover:bg-muted-foreground",
                   dotClassName,
                 )}
               />
             ))}
           </div>
         )}
+        {!showDots && pauseButton}
       </div>
     );
   },

@@ -4,12 +4,15 @@ import React, {
   forwardRef,
   useEffect,
   useId,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { cn } from "../../lib/cn";
+import { FormValue } from "../../lib/FormValue";
 import { useControllableState } from "../../lib/useControllableState";
+import { useFormReset } from "../../lib/useFormReset";
 import { Slider } from "./Slider";
 import { Input } from "./Input";
 import { ToggleGroup } from "./ToggleGroup";
@@ -38,6 +41,8 @@ export interface ColorPickerProps {
   helperText?: string;
   /** Error message rendered below the panel (replaces helperText). */
   error?: string;
+  /** Submits the color with the surrounding form under this name. */
+  name?: string;
   /** Disables every control in the picker. */
   disabled?: boolean;
   /** Shows the R, G and B channel inputs. */
@@ -141,6 +146,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
       label,
       helperText,
       error,
+      name,
       disabled = false,
       showChannels = true,
       className,
@@ -164,12 +170,25 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
       defaultValue,
       onChange,
     });
-    const [format, setFormat] = useState<ColorFormat>(() => {
-      const detected: ColorFormat = colorValue.trim().startsWith("rgb") ? "rgb" : "hex";
+    const detectFormat = (color: string): ColorFormat => {
+      const detected: ColorFormat = color.trim().startsWith("rgb") ? "rgb" : "hex";
       return formats.includes(detected) ? detected : (formats[0] ?? "hex");
-    });
+    };
+    const [format, setFormat] = useState<ColorFormat>(() => detectFormat(colorValue));
     const [draft, setDraft] = useState(colorValue);
     const [invalid, setInvalid] = useState(false);
+    // The channel field that was just emptied, before a new number is typed.
+    const [emptied, setEmptied] = useState<keyof RGBA | null>(null);
+
+    const rootRef = useRef<HTMLDivElement>(null);
+    useImperativeHandle(ref, () => rootRef.current!);
+    useFormReset(rootRef, () => {
+      const restored = value ?? defaultValue;
+      if (value === undefined) setColorValue(restored);
+      setFormat(detectFormat(restored));
+      setDraft(restored);
+      setInvalid(false);
+    });
 
     const parsed = useMemo(
       () => parseColor(colorValue) ?? { r: 0, g: 0, b: 0, a: 1 },
@@ -198,7 +217,10 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     };
 
     const commitText = () => {
-      if (draft === colorValue) return;
+      if (draft === colorValue) {
+        setInvalid(false);
+        return;
+      }
       const next = parseColor(draft);
       if (!next) {
         setInvalid(true);
@@ -252,7 +274,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
 
     return (
       <div
-        ref={ref}
+        ref={rootRef}
         style={style}
         className={cn("w-full max-w-72 space-y-1.5", className)}
       >
@@ -276,15 +298,18 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           className={cn(
             "space-y-3 rounded-xl border border-border bg-card p-3 text-card-foreground",
             hasError && "border-destructive",
-            disabled && "pointer-events-none opacity-50",
+            // Dimmed per control below: most of them already dim themselves.
+            disabled && "pointer-events-none",
             panelClassName,
           )}
         >
+          <FormValue name={name} value={colorValue} disabled={disabled} />
           <div className="flex items-stretch gap-2">
             <div
               className={cn(
                 "relative w-10 shrink-0 overflow-hidden rounded-lg border border-border",
                 "focus-within:ring-2 focus-within:ring-ring",
+                disabled && "opacity-50",
                 previewClassName,
               )}
               style={checkerboard}
@@ -319,14 +344,10 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
                 }
               }}
             >
-              {!label && (
-                <label htmlFor={inputId} className="sr-only">
-                  {ariaLabel ?? "Color value"}
-                </label>
-              )}
               <Input
                 ref={hexInputRef}
                 id={inputId}
+                aria-label={ariaLabel ?? (label ? undefined : "Color value")}
                 value={draft}
                 disabled={disabled}
                 onChange={(event) => setDraft(event.target.value)}
@@ -367,7 +388,10 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
                 <div key={channel} className="min-w-0 space-y-1">
                   <span
                     aria-hidden="true"
-                    className="block text-[11px] font-medium uppercase leading-none text-muted-foreground"
+                    className={cn(
+                      "block text-[11px] font-medium uppercase leading-none text-muted-foreground",
+                      disabled && "opacity-50",
+                    )}
                   >
                     {channel}
                   </span>
@@ -380,11 +404,13 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
                     label={`${{ r: "Red", g: "Green", b: "Blue" }[channel]} channel`}
                     labelClassName="sr-only"
                     wrapperClassName="space-y-0"
-                    value={String(Math.round(parsed[channel]))}
+                    value={emptied === channel ? "" : String(Math.round(parsed[channel]))}
                     onChange={(event) => {
-                      if (event.target.value === "") return;
-                      updateChannel(channel, Number(event.target.value));
+                      const text = event.target.value;
+                      setEmptied(text === "" ? channel : null);
+                      if (text !== "") updateChannel(channel, Number(text));
                     }}
+                    onBlur={() => setEmptied(null)}
                     inputClassName={cn("px-2 tabular-nums", inputClassName)}
                   />
                 </div>
@@ -409,7 +435,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           )}
 
           {swatches.length > 0 && (
-            <div>
+            <div className={disabled ? "opacity-50" : undefined}>
               <p className="mb-2 text-[11px] font-medium uppercase text-muted-foreground">
                 Swatches
               </p>

@@ -7,6 +7,8 @@ import React, {
   useContext,
   useEffect,
   useId,
+  useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -72,7 +74,11 @@ export interface ResizablePanelGroupProps
   style?: React.CSSProperties;
 }
 
+/** What each panel tells its group about itself. */
 interface PanelConfig {
+  id: string;
+  node: HTMLElement;
+  defaultSize?: number;
   minSize: number;
   maxSize: number;
   collapsible: boolean;
@@ -82,7 +88,11 @@ interface ResizableContextValue {
   direction: Direction;
   groupId: string;
   sizes: number[];
-  configs: PanelConfig[];
+  /** Panels in page order. */
+  panels: PanelConfig[];
+  /** Size of a panel without `defaultSize` before the panels have registered (server render). */
+  fallbackSize: number;
+  register: (panel: PanelConfig) => () => void;
   draggingIndex: number;
   startDrag: (handleIndex: number, event: React.PointerEvent) => void;
   resizeBy: (handleIndex: number, delta: number) => void;
@@ -90,33 +100,23 @@ interface ResizableContextValue {
 }
 
 const ResizableContext = createContext<ResizableContextValue | null>(null);
-const PanelIndexContext = createContext<number>(-1);
-const HandleIndexContext = createContext<number>(-1);
 
-const isPanel = (
-  child: React.ReactNode,
-): child is React.ReactElement<ResizablePanelProps> =>
-  React.isValidElement(child) &&
-  (child.type as unknown as { displayName?: string })?.displayName ===
-    "ResizablePanel";
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-const isHandle = (
-  child: React.ReactNode,
-): child is React.ReactElement<ResizableHandleProps> =>
-  React.isValidElement(child) &&
-  (child.type as unknown as { displayName?: string })?.displayName ===
-    "ResizableHandle";
+const isBefore = (a: Node, b: Node) =>
+  Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 /** Panels with a defaultSize keep it; the rest split the remaining space evenly. */
-const initialSizes = (panels: React.ReactElement<ResizablePanelProps>[]) => {
+const initialSizes = (panels: { defaultSize?: number }[]) => {
   const defined = panels
-    .map((p) => p.props.defaultSize)
+    .map((p) => p.defaultSize)
     .filter((v): v is number => typeof v === "number");
   const remaining = Math.max(0, 100 - defined.reduce((a, b) => a + b, 0));
   const undefinedCount = panels.length - defined.length;
   return panels.map((p) =>
-    typeof p.props.defaultSize === "number"
-      ? p.props.defaultSize
+    typeof p.defaultSize === "number"
+      ? p.defaultSize
       : undefinedCount > 0
         ? remaining / undefinedCount
         : 0,
@@ -145,17 +145,33 @@ const ResizablePanelGroupRoot = forwardRef<
   const [stacked, setStacked] = useState(false);
   const direction: Direction =
     directionProp === "horizontal" && stacked ? "vertical" : directionProp;
-  const childArray = React.Children.toArray(children);
-  const panelChildren = childArray.filter(isPanel);
 
-  const [sizes, setSizes] = useState<number[]>(() =>
-    initialSizes(panelChildren),
-  );
+  // Panels register themselves. Looking for them in `children` by component
+  // name fails when the page is a Server Component or a panel is wrapped.
+  const [panels, setPanels] = useState<PanelConfig[]>([]);
+  const register = useCallback((panel: PanelConfig) => {
+    setPanels((current) =>
+      [...current, panel].sort((a, b) => (isBefore(a.node, b.node) ? -1 : 1)),
+    );
+    return () => setPanels((current) => current.filter((p) => p !== panel));
+  }, []);
+
+  // Only for the first paint: children with content or a size are panels.
+  const childSizes = React.Children.toArray(children)
+    .filter(React.isValidElement<ResizablePanelProps>)
+    .map((child) => child.props)
+    .filter((p) => p.children !== undefined || p.defaultSize !== undefined);
+  const fallbackSize =
+    initialSizes(childSizes)[
+      childSizes.findIndex((p) => p.defaultSize === undefined)
+    ] ?? 100;
+
+  const [sizes, setSizes] = useState<number[]>([]);
   const [draggingIndex, setDraggingIndex] = useState(-1);
 
   // Panels added or removed after mount: re-derive sizes for the new count.
-  if (sizes.length !== panelChildren.length) {
-    setSizes(initialSizes(panelChildren));
+  if (sizes.length !== panels.length) {
+    setSizes(initialSizes(panels));
   }
 
   const sizesRef = useRef(sizes);
@@ -163,13 +179,8 @@ const ResizablePanelGroupRoot = forwardRef<
   const onLayoutRef = useRef(onLayout);
   onLayoutRef.current = onLayout;
 
-  const configs: PanelConfig[] = panelChildren.map((child) => ({
-    minSize: child.props.minSize ?? 0,
-    maxSize: child.props.maxSize ?? 100,
-    collapsible: child.props.collapsible ?? false,
-  }));
-  const configsRef = useRef(configs);
-  configsRef.current = configs;
+  const configsRef = useRef(panels);
+  configsRef.current = panels;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const dragCleanupRef = useRef<(() => void) | null>(null);
@@ -240,7 +251,13 @@ const ResizablePanelGroupRoot = forwardRef<
 
   const resizeBy = useCallback(
     (handleIndex: number, delta: number) => {
-      resizeTo(handleIndex, (sizesRef.current[handleIndex] ?? 0) + delta);
+      const left = sizesRef.current[handleIndex] ?? 0;
+      const right = sizesRef.current[handleIndex + 1] ?? 0;
+      // A collapsed panel opens at its minimum: smaller steps would snap back to zero.
+      const opening = configsRef.current[delta > 0 ? handleIndex : handleIndex + 1];
+      const collapsed = (delta > 0 ? left : right) === 0;
+      const amount = collapsed ? Math.max(Math.abs(delta), opening?.minSize ?? 0) : Math.abs(delta);
+      resizeTo(handleIndex, left + Math.sign(delta) * amount);
     },
     [resizeTo],
   );
@@ -326,16 +343,15 @@ const ResizablePanelGroupRoot = forwardRef<
     [ref],
   );
 
-  let panelIndex = -1;
-  let handleIndex = -1;
-
   return (
     <ResizableContext.Provider
       value={{
         direction,
         groupId,
         sizes,
-        configs,
+        panels,
+        fallbackSize,
+        register,
         draggingIndex,
         startDrag,
         resizeBy,
@@ -353,31 +369,7 @@ const ResizablePanelGroupRoot = forwardRef<
         style={style}
         {...rest}
       >
-        {childArray.map((child, index) => {
-          if (isPanel(child)) {
-            panelIndex += 1;
-            return (
-              <PanelIndexContext.Provider
-                key={child.key ?? `panel-${index}`}
-                value={panelIndex}
-              >
-                {child}
-              </PanelIndexContext.Provider>
-            );
-          }
-          if (isHandle(child)) {
-            handleIndex += 1;
-            return (
-              <HandleIndexContext.Provider
-                key={child.key ?? `handle-${index}`}
-                value={handleIndex}
-              >
-                {child}
-              </HandleIndexContext.Provider>
-            );
-          }
-          return child;
-        })}
+        {children}
       </div>
     </ResizableContext.Provider>
   );
@@ -388,9 +380,9 @@ export const ResizablePanel = forwardRef<HTMLDivElement, ResizablePanelProps>(
   function ResizablePanel(
     {
       defaultSize,
-      minSize: _minSize,
-      maxSize: _maxSize,
-      collapsible: _collapsible,
+      minSize = 0,
+      maxSize = 100,
+      collapsible = false,
       children,
       className,
       style,
@@ -400,17 +392,32 @@ export const ResizablePanel = forwardRef<HTMLDivElement, ResizablePanelProps>(
     ref,
   ) {
     const context = useContext(ResizableContext);
-    const index = useContext(PanelIndexContext);
-    const size =
-      context && index >= 0
-        ? (context.sizes[index] ?? defaultSize ?? 100)
-        : (defaultSize ?? 100);
+    const generatedId = useId();
+    const panelId = id ?? generatedId;
+    const nodeRef = useRef<HTMLDivElement>(null);
+    useImperativeHandle(ref, () => nodeRef.current!);
+
+    const register = context?.register;
+    useIsomorphicLayoutEffect(() => {
+      if (!nodeRef.current) return;
+      return register?.({
+        id: panelId,
+        node: nodeRef.current,
+        defaultSize,
+        minSize,
+        maxSize,
+        collapsible,
+      });
+    }, [register, panelId, defaultSize, minSize, maxSize, collapsible]);
+
+    const index = context?.panels.findIndex((p) => p.id === panelId) ?? -1;
+    const size = context?.sizes[index] ?? defaultSize ?? context?.fallbackSize ?? 100;
     const collapsed = size === 0;
 
     return (
       <div
-        ref={ref}
-        id={id ?? (context ? `${context.groupId}-panel-${index}` : undefined)}
+        ref={nodeRef}
+        id={panelId}
         data-collapsed={collapsed || undefined}
         aria-hidden={collapsed || undefined}
         // Collapsed content must not stay reachable by Tab.
@@ -451,16 +458,30 @@ export const ResizableHandle = forwardRef<
   ref,
 ) {
   const context = useContext(ResizableContext);
-  const index = useContext(HandleIndexContext);
+  // A handle resizes the panel right before it and the one right after it.
+  const [node, setNode] = useState<HTMLDivElement | null>(null);
+  const assignRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      setNode(el);
+      if (typeof ref === "function") ref(el);
+      else if (ref) ref.current = el;
+    },
+    [ref],
+  );
+  const index = node
+    ? (context?.panels.filter((p) => isBefore(p.node, node)).length ?? 0) - 1
+    : -1;
   const vertical = context?.direction === "vertical";
   const leftSize = context?.sizes[index] ?? 0;
-  const leftConfig = context?.configs[index];
-  const dragging = context?.draggingIndex === index;
+  const leftConfig = context?.panels[index];
+  const rightSize = context?.sizes[index + 1] ?? 0;
+  const rightConfig = context?.panels[index + 1];
+  const dragging = index >= 0 && context?.draggingIndex === index;
   const Grip = vertical ? GripHorizontal : GripVertical;
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
-    if (event.defaultPrevented || disabled || !context) return;
+    if (event.defaultPrevented || disabled || !context || index < 0) return;
     const amount = event.shiftKey ? step * 4 : step;
     const decrease = vertical ? "ArrowUp" : "ArrowLeft";
     const increase = vertical ? "ArrowDown" : "ArrowRight";
@@ -468,7 +489,10 @@ export const ResizableHandle = forwardRef<
     else if (event.key === increase) context.resizeBy(index, amount);
     else if (event.key === "Home") context.resizeTo(index, 0);
     else if (event.key === "End") context.resizeTo(index, 100);
-    else if (event.key === "Enter" && leftConfig?.collapsible) {
+    else if (event.key === "Enter" && rightConfig?.collapsible && (rightSize === 0 || !leftConfig?.collapsible)) {
+      if (rightSize === 0) context.resizeBy(index, -step);
+      else context.resizeTo(index, 100);
+    } else if (event.key === "Enter" && leftConfig?.collapsible) {
       context.resizeTo(index, leftSize === 0 ? leftConfig.minSize || step : 0);
     } else return;
     event.preventDefault();
@@ -476,12 +500,12 @@ export const ResizableHandle = forwardRef<
 
   return (
     <div
-      ref={ref}
+      ref={assignRef}
       role="separator"
       tabIndex={disabled ? -1 : 0}
       aria-label={ariaLabel ?? "Resize panels"}
       aria-orientation={vertical ? "horizontal" : "vertical"}
-      aria-controls={context ? `${context.groupId}-panel-${index}` : undefined}
+      aria-controls={leftConfig?.id}
       aria-valuenow={Math.round(leftSize)}
       aria-valuemin={Math.round(leftConfig?.collapsible ? 0 : (leftConfig?.minSize ?? 0))}
       aria-valuemax={Math.round(leftConfig?.maxSize ?? 100)}
@@ -490,7 +514,7 @@ export const ResizableHandle = forwardRef<
       data-dragging={dragging || undefined}
       onPointerDown={(event) => {
         onPointerDown?.(event);
-        if (!disabled && !event.defaultPrevented) context?.startDrag(index, event);
+        if (!disabled && !event.defaultPrevented && index >= 0) context?.startDrag(index, event);
       }}
       onKeyDown={handleKeyDown}
       className={cn(

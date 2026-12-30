@@ -31,21 +31,19 @@ const sizeConfig = {
 type HeatmapSize = keyof typeof sizeConfig;
 type HeatmapScale = keyof typeof SCALES;
 
-const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                    */
 /* -------------------------------------------------------------------------- */
 
 /**
- * Parses a date without the UTC shift that `new Date("2024-03-05")` applies to
- * date-only ISO strings (which would land on the previous day west of UTC).
+ * Reads the calendar day written in an ISO string, time or not. Going through
+ * `new Date()` would move it to the previous day west of UTC.
  */
 function toLocalDate(value: string | Date): Date {
   if (value instanceof Date) {
     return new Date(value.getFullYear(), value.getMonth(), value.getDate());
   }
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
   if (match) return new Date(+match[1], +match[2] - 1, +match[3]);
   const parsed = new Date(value);
   return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
@@ -59,8 +57,8 @@ function addDays(date: Date, amount: number) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + amount);
 }
 
-function defaultLabel(day: { date: Date; count: number }) {
-  const formatted = day.date.toLocaleDateString(undefined, {
+function defaultLabel(day: { date: Date; count: number }, locale: string) {
+  const formatted = day.date.toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -87,6 +85,8 @@ export interface HeatmapDayProps {
   size?: HeatmapSize;
   /** Accessible label and tooltip text; defaults to "N contributions on <date>". */
   label?: string;
+  /** BCP 47 locale of the date in the default label. Defaults to "en-US". */
+  locale?: string;
   /** Called when the cell is activated; without it the cell renders as a non-interactive element. */
   onDayClick?: (day: { date: string | Date; count: number }) => void;
   /** Additional classes for the cell. */
@@ -106,6 +106,7 @@ export const HeatmapDay = forwardRef<HTMLElement, HeatmapDayProps>(
       colorClassName,
       size = "md",
       label,
+      locale = "en-US",
       onDayClick,
       className,
       style,
@@ -113,7 +114,7 @@ export const HeatmapDay = forwardRef<HTMLElement, HeatmapDayProps>(
     ref,
   ) {
     const safeLevel = Math.min(4, Math.max(0, Math.round(level)));
-    const text = label ?? defaultLabel({ date: toLocalDate(date), count });
+    const text = label ?? defaultLabel({ date: toLocalDate(date), count }, locale);
     const fill = colorClassName ?? (SCALES[colorScale] ?? SCALES.primary)[safeLevel];
     const fillStyle: React.CSSProperties | undefined = colorClassName
       ? { opacity: LEVEL_OPACITY[safeLevel] }
@@ -163,7 +164,7 @@ HeatmapDay.displayName = "HeatmapDay";
 /* -------------------------------------------------------------------------- */
 
 export interface ActivityHeatmapProps {
-  /** Daily activity records; dates may be ISO strings ("2024-03-05") or Date objects. Missing days count as 0. */
+  /** Daily activity records; dates may be ISO strings (the day written in them is used, also with a time: "2024-03-05T00:00:00Z") or Date objects (local day). Missing days count as 0. */
   data: { date: string | Date; count: number }[];
   /** Number of trailing weeks to display, ending at the latest date; defaults to the full data range. */
   weeks?: number;
@@ -179,6 +180,8 @@ export interface ActivityHeatmapProps {
   showWeekdayLabels?: boolean;
   /** Shows month labels above the grid. */
   showMonthLabels?: boolean;
+  /** BCP 47 locale for the month and weekday labels and the default day label. Defaults to "en-US", so server and browser render the same text. */
+  locale?: string;
   /** Builds the accessible label and tooltip for each day. */
   formatLabel?: (day: { date: Date; count: number }) => string;
   /** Accessible name for the whole heatmap. */
@@ -214,7 +217,8 @@ const ActivityHeatmapRoot = forwardRef<HTMLDivElement, ActivityHeatmapProps>(
       showLegend = true,
       showWeekdayLabels = false,
       showMonthLabels = false,
-      formatLabel = defaultLabel,
+      locale = "en-US",
+      formatLabel,
       ariaLabel = "Activity heatmap",
       onDayClick,
       className,
@@ -287,7 +291,7 @@ const ActivityHeatmapRoot = forwardRef<HTMLDivElement, ActivityHeatmapProps>(
       const month = column[0].date.getMonth();
       const prev = index > 0 ? columns[index - 1][0].date.getMonth() : null;
       if (index !== 0 && month === prev) return null;
-      return column[0].date.toLocaleDateString(undefined, { month: "short" });
+      return column[0].date.toLocaleDateString(locale, { month: "short" });
     });
     const monthLabels = rawLabels.map((label, index) => {
       if (!label) return null;
@@ -321,16 +325,19 @@ const ActivityHeatmapRoot = forwardRef<HTMLDivElement, ActivityHeatmapProps>(
               className={cn("flex shrink-0 flex-col pr-1", sizes.gap)}
             >
               {showMonthLabels && <span className="h-4 shrink-0" />}
-              {WEEKDAY_LABELS.map((day, index) => (
+              {Array.from({ length: 7 }, (_, index) => (
                 <span
-                  key={day}
+                  key={index}
                   className={cn(
                     "flex items-center leading-none text-muted-foreground",
                     sizes.label,
                     labelClassName,
                   )}
                 >
-                  {index % 2 === 1 ? day : ""}
+                  {index % 2 === 1
+                    ? // January 1, 2023 was a Sunday.
+                      new Date(2023, 0, 1 + index).toLocaleDateString(locale, { weekday: "short" })
+                    : ""}
                 </span>
               ))}
             </div>
@@ -358,7 +365,8 @@ const ActivityHeatmapRoot = forwardRef<HTMLDivElement, ActivityHeatmapProps>(
                     level={levelFor(cell.count)}
                     colorScale={colorScale}
                     size={size}
-                    label={formatLabel({ date: cell.date, count: cell.count })}
+                    label={formatLabel?.({ date: cell.date, count: cell.count })}
+                    locale={locale}
                     onDayClick={onDayClick}
                     className={cellClassName}
                   />

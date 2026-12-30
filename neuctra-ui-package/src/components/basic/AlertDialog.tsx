@@ -7,13 +7,14 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { TriangleAlert } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
 import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 import { useScrollLock } from "../../lib/useScrollLock";
 import { useFocusTrap } from "../../lib/useFocusTrap";
+import { Portal, PortalHost } from "../../lib/Portal";
 import { useControllableState } from "../../lib/useControllableState";
 import { Button } from "./Button";
 import { Input } from "./Input";
@@ -107,7 +108,6 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(
     });
     const [typed, setTyped] = useState("");
     const [pending, setPending] = useState(false);
-    const [mounted, setMounted] = useState(false);
 
     const baseId = useId();
     const titleId = `${baseId}-title`;
@@ -119,7 +119,6 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(
     const pressedOnOverlay = useRef(false);
     const reduceMotion = useReducedMotion();
 
-    useEffect(() => setMounted(true), []);
     useScrollLock(open);
     useFocusTrap(dialogRef, open);
 
@@ -137,6 +136,8 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(
         setPending(false);
         return;
       }
+      // An `autoFocus` field in `children` already has it.
+      if (dialogRef.current?.contains(document.activeElement)) return;
       // useFocusTrap focuses the first focusable (the typed-confirmation
       // input, when present). Scheduling after its own rAF keeps Cancel
       // first, as the ARIA pattern recommends for destructive confirmations.
@@ -153,14 +154,7 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(
       el.setAttribute("spellcheck", "false");
     }, [open, requireText]);
 
-    useEffect(() => {
-      if (!open || !closeOnEscape) return;
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === "Escape") dismissRef.current();
-      };
-      document.addEventListener("keydown", onKeyDown);
-      return () => document.removeEventListener("keydown", onKeyDown);
-    }, [open, closeOnEscape]);
+    useEscapeLayer(open, closeOnEscape ? () => dismissRef.current() : null);
 
     const confirmDisabled = Boolean(requireText) && typed !== requireText;
 
@@ -188,166 +182,166 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(
           : null
         : icon;
 
-    if (!mounted) return null;
-
-    return createPortal(
+    return (
       <AnimatePresence>
         {open && (
-          <motion.div
-            key="alert-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.15 }}
-            onMouseDown={(event) => {
-              pressedOnOverlay.current = event.target === event.currentTarget;
-            }}
-            onClick={() => {
-              if (closeOnOverlayClick && pressedOnOverlay.current) dismissRef.current();
-              pressedOnOverlay.current = false;
-            }}
-            className={cn(
-              "fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm",
-              overlayClassName,
-            )}
-          >
+          <Portal key="alert-overlay">
             <motion.div
-              ref={(element) => {
-                dialogRef.current = element;
-                if (typeof ref === "function") ref(element);
-                else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = element;
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.15 }}
+              onMouseDown={(event) => {
+                pressedOnOverlay.current = event.target === event.currentTarget;
               }}
-              role="alertdialog"
-              aria-modal="true"
-              aria-labelledby={titleId}
-              aria-describedby={description ? descriptionId : undefined}
-              tabIndex={-1}
-              initial={
-                reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }
-              }
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={
-                reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }
-              }
-              transition={{ duration: reduceMotion ? 0 : 0.18 }}
+              onClick={() => {
+                if (closeOnOverlayClick && pressedOnOverlay.current) dismissRef.current();
+                pressedOnOverlay.current = false;
+              }}
               className={cn(
-                "w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-border bg-background p-6 text-foreground shadow-2xl outline-none",
-                className,
+                "fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm",
+                overlayClassName,
               )}
-              style={style}
             >
-              <div className="flex items-start gap-4">
-                {resolvedIcon && (
-                  <span
-                    aria-hidden="true"
-                    className={
-                      iconVariant
-                        ? iconBoxClass(iconVariant, {
-                            tone: tone === "destructive" ? "destructive" : "primary",
-                            size: "md",
-                            className: iconClassName,
-                          })
-                        : cn(
-                            "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-                            tone === "destructive"
-                              ? "bg-destructive/10 text-destructive"
-                              : "bg-primary/10 text-primary",
-                            iconClassName,
-                          )
-                    }
-                  >
-                    {resolvedIcon}
-                  </span>
-                )}
-                <div className="min-w-0 flex-1">
-                  <h2
-                    id={titleId}
-                    className={cn("text-base font-semibold text-foreground", titleClassName)}
-                  >
-                    {title}
-                  </h2>
-                  {description && (
-                    <p
-                      id={descriptionId}
-                      className={cn(
-                        "mt-1.5 text-sm leading-relaxed text-secondary",
-                        descriptionClassName,
-                      )}
-                    >
-                      {description}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {children && (
-                <div className="mt-4 text-sm text-secondary">{children}</div>
-              )}
-
-              {requireText && (
-                <div className="mt-4 space-y-1.5">
-                  <label
-                    htmlFor={inputId}
-                    className="block text-xs text-muted-foreground"
-                  >
-                    Type{" "}
-                    <span className="font-semibold text-foreground">
-                      {requireText}
-                    </span>{" "}
-                    to confirm
-                  </label>
-                  {/* Enter bubbles up from the Neuctra Input, which has no
-                      onKeyDown prop of its own. */}
-                  <div
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault();
-                        void handleConfirm();
-                      }
-                    }}
-                  >
-                    <Input
-                      ref={inputRef}
-                      id={inputId}
-                      value={typed}
-                      onChange={(event) => setTyped(event.target.value)}
-                      disabled={pending}
-                      placeholder={requireText}
-                      inputClassName={inputClassName}
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div
+              <motion.div
+                ref={(element) => {
+                  dialogRef.current = element;
+                  if (typeof ref === "function") ref(element);
+                  else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = element;
+                }}
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                aria-describedby={description ? descriptionId : undefined}
+                tabIndex={-1}
+                initial={
+                  reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={
+                  reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }
+                }
+                transition={{ duration: reduceMotion ? 0 : 0.18 }}
                 className={cn(
-                  "mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-                  footerClassName,
+                  "w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-border bg-background p-6 text-foreground shadow-2xl outline-none",
+                  className,
                 )}
+                style={style}
               >
-                <Button
-                  ref={cancelRef}
-                  variant="outline"
-                  disabled={pending}
-                  onClick={() => dismissRef.current()}
-                >
-                  {cancelLabel}
-                </Button>
-                <Button
-                  variant={tone === "destructive" ? "destructive" : "default"}
-                  disabled={confirmDisabled}
-                  loading={pending}
-                  loadingText={confirmLabel}
-                  onClick={() => void handleConfirm()}
-                >
-                  {confirmLabel}
-                </Button>
-              </div>
+                <PortalHost>
+                  <div className="flex items-start gap-4">
+                    {resolvedIcon && (
+                      <span
+                        aria-hidden="true"
+                        className={
+                          iconVariant
+                            ? iconBoxClass(iconVariant, {
+                                tone: tone === "destructive" ? "destructive" : "primary",
+                                size: "md",
+                                className: iconClassName,
+                              })
+                            : cn(
+                                "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+                                tone === "destructive"
+                                  ? "bg-destructive/10 text-destructive"
+                                  : "bg-primary/10 text-primary",
+                                iconClassName,
+                              )
+                        }
+                      >
+                        {resolvedIcon}
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <h2
+                        id={titleId}
+                        className={cn("text-base font-semibold text-foreground", titleClassName)}
+                      >
+                        {title}
+                      </h2>
+                      {description && (
+                        <p
+                          id={descriptionId}
+                          className={cn(
+                            "mt-1.5 text-sm leading-relaxed text-secondary",
+                            descriptionClassName,
+                          )}
+                        >
+                          {description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {children && (
+                    <div className="mt-4 text-sm text-secondary">{children}</div>
+                  )}
+
+                  {requireText && (
+                    <div className="mt-4 space-y-1.5">
+                      <label
+                        htmlFor={inputId}
+                        className="block text-xs text-muted-foreground"
+                      >
+                        Type{" "}
+                        <span className="font-semibold text-foreground">
+                          {requireText}
+                        </span>{" "}
+                        to confirm
+                      </label>
+                      {/* Enter bubbles up from the Neuctra Input, which has no
+                          onKeyDown prop of its own. */}
+                      <div
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault();
+                            void handleConfirm();
+                          }
+                        }}
+                      >
+                        <Input
+                          ref={inputRef}
+                          id={inputId}
+                          value={typed}
+                          onChange={(event) => setTyped(event.target.value)}
+                          disabled={pending}
+                          placeholder={requireText}
+                          inputClassName={inputClassName}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div
+                    className={cn(
+                      "mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+                      footerClassName,
+                    )}
+                  >
+                    <Button
+                      ref={cancelRef}
+                      variant="outline"
+                      disabled={pending}
+                      onClick={() => dismissRef.current()}
+                    >
+                      {cancelLabel}
+                    </Button>
+                    <Button
+                      variant={tone === "destructive" ? "destructive" : "default"}
+                      disabled={confirmDisabled}
+                      loading={pending}
+                      loadingText={confirmLabel}
+                      onClick={() => void handleConfirm()}
+                    >
+                      {confirmLabel}
+                    </Button>
+                  </div>
+                </PortalHost>
+              </motion.div>
             </motion.div>
-          </motion.div>
+          </Portal>
         )}
-      </AnimatePresence>,
-      document.body,
+      </AnimatePresence>
     );
   },
 );

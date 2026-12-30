@@ -7,11 +7,11 @@ import { cn } from "../../lib/cn";
 export interface BreadcrumbItem {
   /** Crumb text or custom node. */
   label: React.ReactNode;
-  /** Renders an `<a>`; omit (with `onClick`) to render a `<button>` instead. */
+  /** Renders an `<a>`. With only `onClick` the crumb is a `<button>`, with neither it is plain text. */
   href?: string;
   /** Optional leading icon. */
   icon?: React.ReactNode;
-  /** SPA navigation hook — called instead of full page loads when provided. */
+  /** SPA navigation hook: called instead of the full page load. Clicks that open a new tab or window skip it and work as usual. */
   onClick?: (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => void;
 }
 
@@ -72,6 +72,15 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
   ) {
     const sizes = SIZES[size] ?? SIZES.md;
 
+    const divider = (
+      <span
+        aria-hidden="true"
+        className={cn("shrink-0 text-muted-foreground/60", separatorClassName)}
+      >
+        {separator ?? <ChevronRight className={sizes.sep} />}
+      </span>
+    );
+
     // Keep the first item and the trailing (maxItems - 1); an ellipsis marks
     // the collapsed middle.
     let visible: (BreadcrumbItem | "ellipsis")[] = items;
@@ -111,7 +120,10 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
                     aria-hidden="true"
                     className={sizes.sep}
                   />
-                  <ChevronRight aria-hidden="true" className={cn(sizes.sep, "opacity-60")} />
+                  <span className="sr-only">
+                    {items.length - visible.length + 1} more
+                  </span>
+                  {divider}
                 </li>
               );
             }
@@ -151,7 +163,12 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
                 ) : item.href ? (
                   <a
                     href={item.href}
-                    onClick={item.onClick}
+                    onClick={(event) => {
+                      if (!item.onClick) return;
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
+                      item.onClick(event);
+                    }}
                     className={cn(
                       "flex min-w-0 items-center gap-1.5 rounded text-muted-foreground transition-colors",
                       "hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -160,6 +177,10 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
                   >
                     {content}
                   </a>
+                ) : !item.onClick ? (
+                  <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
+                    {content}
+                  </span>
                 ) : (
                   <button
                     type="button"
@@ -174,17 +195,7 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
                   </button>
                 )}
 
-                {!isLast && (
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "shrink-0 text-muted-foreground/60",
-                      separatorClassName,
-                    )}
-                  >
-                    {separator ?? <ChevronRight className={sizes.sep} />}
-                  </span>
-                )}
+                {!isLast && divider}
               </li>
             );
           })}

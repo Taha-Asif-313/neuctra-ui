@@ -5,14 +5,22 @@ import React, {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CalendarClock, X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
+import { useAnchoredPanel } from "../../lib/useAnchoredPanel";
 import { useControllableState } from "../../lib/useControllableState";
+import { useFormReset } from "../../lib/useFormReset";
+import { useOutsidePress } from "../../lib/useOutsidePress";
+import { usePanelTab } from "../../lib/usePanelTab";
+import { isoDate, isoTime, validDate } from "../../lib/dates";
+import { FormValue } from "../../lib/FormValue";
+import { Portal, useIsClient } from "../../lib/Portal";
+import { controlBorder, toneText } from "../../lib/tone";
 import { Calendar } from "./Calendar";
 import { Button } from "./Button";
 import { TimePicker } from "./TimePicker";
@@ -27,9 +35,9 @@ export interface DateTimePickerProps {
   onChange?: (value: Date | null) => void;
   /** Minutes between each option in the time list. */
   minuteStep?: number;
-  /** Earliest selectable date. */
+  /** Earliest selectable moment: earlier days, and earlier times on that day, are disabled. */
   minDate?: Date;
-  /** Latest selectable date. */
+  /** Latest selectable moment. With a time of 00:00 the whole day counts. */
   maxDate?: Date;
   /** Return true to disable a specific day. */
   isDateDisabled?: (date: Date) => boolean;
@@ -55,7 +63,9 @@ export interface DateTimePickerProps {
   error?: string | boolean;
   /** Applies success styling to the trigger. */
   success?: boolean;
-  /** Marks the field as required and shows a `*` next to the label. */
+  /** Form field name. When set, the value is submitted as "YYYY-MM-DDTHH:mm". */
+  name?: string;
+  /** Marks the field as required: shows a `*` next to the label and blocks submitting the form while empty. */
   required?: boolean;
   /** Trigger size. Matches Select and Input heights. */
   size?: "xs" | "sm" | "md" | "lg";
@@ -120,68 +130,8 @@ const sizeConfig = {
   },
 } as const;
 
-const GAP = 8;
-const VIEWPORT_MARGIN = 8;
 
 const pad = (value: number) => String(value).padStart(2, "0");
-
-/** Fixed, viewport-clamped positioning that follows scroll and resize. */
-function useAnchoredPanel(
-  open: boolean,
-  anchorRef: React.RefObject<HTMLElement | null>,
-  panelRef: React.RefObject<HTMLElement | null>,
-) {
-  const [coords, setCoords] = useState<{
-    top: number;
-    left: number;
-    side: "top" | "bottom";
-  } | null>(null);
-
-  useLayoutEffect(() => {
-    if (!open) {
-      setCoords(null);
-      return;
-    }
-    const update = () => {
-      const anchor = anchorRef.current;
-      const panel = panelRef.current;
-      if (!anchor || !panel) return;
-      const rect = anchor.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const width = panel.offsetWidth;
-      const height = panel.offsetHeight;
-      const spaceBelow = vh - rect.bottom - GAP - VIEWPORT_MARGIN;
-      const spaceAbove = rect.top - GAP - VIEWPORT_MARGIN;
-      const side = spaceBelow < height && spaceAbove > spaceBelow ? "top" : "bottom";
-      const rawTop = side === "bottom" ? rect.bottom + GAP : rect.top - height - GAP;
-      setCoords({
-        side,
-        top: Math.min(
-          Math.max(rawTop, VIEWPORT_MARGIN),
-          Math.max(VIEWPORT_MARGIN, vh - height - VIEWPORT_MARGIN),
-        ),
-        left: Math.min(
-          Math.max(rect.left, VIEWPORT_MARGIN),
-          Math.max(VIEWPORT_MARGIN, vw - width - VIEWPORT_MARGIN),
-        ),
-      });
-    };
-    update();
-    window.addEventListener("scroll", update, true);
-    window.addEventListener("resize", update);
-    const observer =
-      typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
-    if (observer && panelRef.current) observer.observe(panelRef.current);
-    return () => {
-      window.removeEventListener("scroll", update, true);
-      window.removeEventListener("resize", update);
-      observer?.disconnect();
-    };
-  }, [open, anchorRef, panelRef]);
-
-  return coords;
-}
 
 /** @deprecated Use <DatePicker mode="datetime"> instead. Kept for 1.x, removed in 2.0. */
 export const DateTimePicker = forwardRef<HTMLDivElement, DateTimePickerProps>(
@@ -205,6 +155,7 @@ export const DateTimePicker = forwardRef<HTMLDivElement, DateTimePickerProps>(
       helperText,
       error,
       success = false,
+      name,
       required = false,
       size = "md",
       clearable = false,
@@ -230,41 +181,30 @@ export const DateTimePicker = forwardRef<HTMLDivElement, DateTimePickerProps>(
     const reduceMotion = useReducedMotion();
     const config = sizeConfig[size] ?? sizeConfig.md;
 
-    const [selected, setSelected] = useControllableState<Date | null>({
+    const [current, setSelected] = useControllableState<Date | null>({
       value,
       defaultValue,
       onChange,
     });
+    const selected = validDate(current);
+    const isClient = useIsClient();
     const [open, setOpen] = useState(false);
-    const rootRef = useRef<HTMLDivElement | null>(null);
     const triggerRef = useRef<HTMLButtonElement | null>(null);
+    useFormReset(triggerRef, () => {
+      if (value === undefined) setSelected(defaultValue);
+    });
     const panelRef = useRef<HTMLDivElement | null>(null);
     const coords = useAnchoredPanel(open, triggerRef, panelRef);
 
-    const step = Math.min(60, Math.max(1, Math.round(minuteStep)));
+    const step = Math.max(1, Math.round(minuteStep));
     const closePanel = useCallback((restoreFocus: boolean) => {
       setOpen(false);
       if (restoreFocus) triggerRef.current?.focus();
     }, []);
 
-    useEffect(() => {
-      if (!open) return;
-      const onPointerDown = (event: MouseEvent) => {
-        if (!rootRef.current?.contains(event.target as Node)) closePanel(false);
-      };
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          closePanel(true);
-        }
-      };
-      document.addEventListener("mousedown", onPointerDown);
-      document.addEventListener("keydown", onKeyDown);
-      return () => {
-        document.removeEventListener("mousedown", onPointerDown);
-        document.removeEventListener("keydown", onKeyDown);
-      };
-    }, [open, closePanel]);
+    useEscapeLayer(open, () => closePanel(true));
+    usePanelTab(open, triggerRef, panelRef);
+    const onMouseDownCapture = useOutsidePress(open, () => closePanel(false));
 
     // Move focus into the panel (the selected or first focusable day) on open.
     useEffect(() => {
@@ -280,32 +220,56 @@ export const DateTimePicker = forwardRef<HTMLDivElement, DateTimePickerProps>(
       return () => cancelAnimationFrame(frame);
     }, [open]);
 
+    // `maxDate={new Date(2026, 5, 30)}` means that whole day.
+    const latest =
+      maxDate && isoTime(maxDate) === "00:00"
+        ? new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate(), 23, 59, 59)
+        : maxDate;
+    const inLimits = (date: Date) =>
+      !(minDate && date < minDate) && !(latest && date > latest);
+    const clamped = (date: Date) =>
+      minDate && date < minDate
+        ? new Date(minDate)
+        : latest && date > latest
+          ? new Date(latest)
+          : date;
+
     // Picking a day keeps the current time (or 09:00 for a fresh value).
     const selectDay = (day: Date) => {
       const hours = selected ? selected.getHours() : 9;
       const mins = selected ? selected.getMinutes() : 0;
       setSelected(
-        new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, mins),
+        clamped(new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, mins)),
       );
     };
 
-    const selectTime = (hours: number, mins: number) => {
-      const base = selected ?? new Date();
-      const next = new Date(base);
-      next.setHours(hours, mins, 0, 0);
-      setSelected(next);
+    const atTime = (time: Date) => {
+      const next = selected ? new Date(selected) : new Date();
+      next.setHours(time.getHours(), time.getMinutes(), 0, 0);
+      return next;
     };
 
+    // A time picked first applies to today, so today must be allowed.
+    const today = new Date();
+    const needsDay =
+      !selected &&
+      (Boolean(isDateDisabled?.(new Date(today.getFullYear(), today.getMonth(), today.getDate()))) ||
+        Boolean(minDate && isoDate(today) < isoDate(minDate)) ||
+        Boolean(maxDate && isoDate(today) > isoDate(maxDate)));
+
     const display = selected
-      ? formatValue
-        ? formatValue(selected)
-        : `${selected.toLocaleDateString(locale)}, ${
-            hour12
-              ? `${selected.getHours() % 12 || 12}:${pad(selected.getMinutes())} ${
-                  selected.getHours() >= 12 ? "PM" : "AM"
-                }`
-              : `${pad(selected.getHours())}:${pad(selected.getMinutes())}`
-          }`
+      ? !isClient
+        ? // The server may have another locale and time zone.
+          "\u00a0"
+        : formatValue
+          ? formatValue(selected)
+          : `${selected.toLocaleDateString(locale)}, ${
+              hour12
+                ? `${selected.getHours() % 12 || 12}:${pad(selected.getMinutes())} ${
+                    selected.getHours() >= 12 ? "PM" : "AM"
+                  }`
+                : `${pad(selected.getHours())}:${pad(selected.getMinutes())}`
+            }`
       : placeholder;
 
     const hasError = Boolean(error);
@@ -314,11 +278,8 @@ export const DateTimePicker = forwardRef<HTMLDivElement, DateTimePickerProps>(
 
     return (
       <div
-        ref={(node) => {
-          rootRef.current = node;
-          if (typeof ref === "function") ref(node);
-          else if (ref) ref.current = node;
-        }}
+        ref={ref}
+        onMouseDownCapture={onMouseDownCapture}
         style={style}
         className={cn("w-full space-y-1.5", className)}
       >
@@ -335,7 +296,7 @@ export const DateTimePicker = forwardRef<HTMLDivElement, DateTimePickerProps>(
             )}
           >
             {label}
-            {required && <span className="text-destructive">*</span>}
+            {required && <span className={toneText.destructive}>*</span>}
           </label>
         )}
 
@@ -362,10 +323,14 @@ export const DateTimePicker = forwardRef<HTMLDivElement, DateTimePickerProps>(
             aria-describedby={bottomText ? helperId : undefined}
             aria-invalid={hasError || undefined}
             aria-required={required || undefined}
-            onClick={() => (open ? closePanel(false) : setOpen(true))}
+            onClick={(event) => {
+              // Safari does not focus a clicked button; Tab continues from here.
+              event.currentTarget.focus();
+              setOpen(!open);
+            }}
             className={cn(
               "flex w-full items-center rounded-lg text-left outline-none transition-all",
-              "border border-border bg-input/30 text-foreground hover:bg-accent/10",
+              `border ${controlBorder} bg-input/30 text-foreground hover:bg-accent/10`,
               "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring",
               hasError && "border-destructive focus-visible:ring-destructive/50",
               success && !hasError && "border-success focus-visible:ring-success/50",
@@ -403,78 +368,94 @@ export const DateTimePicker = forwardRef<HTMLDivElement, DateTimePickerProps>(
               <X aria-hidden="true" className={config.icon} />
             </button>
           )}
+          <FormValue
+            name={name}
+            value={isClient && selected ? `${isoDate(selected)}T${isoTime(selected)}` : ""}
+            required={required}
+            disabled={disabled}
+            onFocus={() => triggerRef.current?.focus()}
+          />
         </div>
 
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              ref={panelRef}
-              id={panelId}
-              role="dialog"
-              aria-label={label ? `${label}: choose date and time` : "Choose date and time"}
-              initial={
-                reduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: coords?.side === "top" ? 4 : -4, scale: 0.98 }
-              }
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={
-                reduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: coords?.side === "top" ? 4 : -4, scale: 0.98 }
-              }
-              transition={{ duration: 0.12 }}
-              className={cn(
-                "fixed z-50 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-xl",
-                !coords && "invisible",
-                panelClassName,
-              )}
-              style={{ top: coords?.top ?? 0, left: coords?.left ?? 0, ...panelStyle }}
-            >
-              <Calendar
-                value={selected}
-                onChange={selectDay}
-                minDate={minDate}
-                maxDate={maxDate}
-                isDateDisabled={isDateDisabled}
-                locale={locale}
-                weekStartsOn={weekStartsOn}
-                className="max-w-full"
-              />
-
-              <div className="mt-3 flex items-center gap-3 border-t border-border pt-3">
-                <span
-                  aria-hidden="true"
-                  className="shrink-0 text-xs font-medium text-muted-foreground"
-                >
-                  Time
-                </span>
-                <TimePicker
-                  ariaLabel="Time"
-                  value={selected}
-                  onChange={(next) => {
-                    if (next) selectTime(next.getHours(), next.getMinutes());
-                  }}
-                  step={step}
-                  hour12={hour12}
-                  size="sm"
-                  wrapperClassName="min-w-0 flex-1"
-                  className={timeSelectClassName}
-                />
-              </div>
-
-              <Button
-                type="button"
-                size="sm"
-                fullWidth
-                className="mt-3"
-                onClick={() => closePanel(true)}
+        <Portal>
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                ref={panelRef}
+                id={panelId}
+                role="dialog"
+                aria-label={label ? `${label}: choose date and time` : "Choose date and time"}
+                initial={
+                  reduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: coords?.side === "top" ? 4 : -4, scale: 0.98 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={
+                  reduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: coords?.side === "top" ? 4 : -4, scale: 0.98 }
+                }
+                transition={{ duration: 0.12 }}
+                className={cn(
+                  "fixed z-50 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-xl",
+                  !coords && "invisible",
+                  panelClassName,
+                )}
+                style={{
+                  top: coords?.top ?? 0,
+                  left: coords?.left ?? 0,
+                  maxHeight: coords?.maxHeight,
+                  ...panelStyle,
+                }}
               >
-                {doneLabel}
-              </Button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                <Calendar
+                  value={selected}
+                  onChange={selectDay}
+                  minDate={minDate}
+                  maxDate={maxDate}
+                  isDateDisabled={isDateDisabled}
+                  locale={locale}
+                  weekStartsOn={weekStartsOn}
+                  className="max-w-full"
+                />
+
+                <div className="mt-3 flex items-center gap-3 border-t border-border pt-3">
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 text-xs font-medium text-muted-foreground"
+                  >
+                    Time
+                  </span>
+                  <TimePicker
+                    ariaLabel="Time"
+                    value={selected}
+                    onChange={(next) => {
+                      if (next) setSelected(clamped(atTime(next)));
+                    }}
+                    isTimeDisabled={(time) => !inLimits(atTime(time))}
+                    disabled={needsDay}
+                    step={step}
+                    hour12={hour12}
+                    size="sm"
+                    wrapperClassName="min-w-0 flex-1"
+                    className={timeSelectClassName}
+                  />
+                </div>
+
+                <Button
+                  type="button"
+                  size="sm"
+                  fullWidth
+                  className="mt-3"
+                  onClick={() => closePanel(true)}
+                >
+                  {doneLabel}
+                </Button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </Portal>
 
         {bottomText && (
           <p
@@ -482,9 +463,9 @@ export const DateTimePicker = forwardRef<HTMLDivElement, DateTimePickerProps>(
             className={cn(
               "text-xs",
               hasError
-                ? "text-destructive"
+                ? toneText.destructive
                 : success
-                  ? "text-success"
+                  ? toneText.success
                   : "text-muted-foreground",
               helperClassName,
             )}

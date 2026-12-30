@@ -2,14 +2,22 @@
 
 import React, {
   forwardRef,
-  useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { Calendar as CalendarIcon, X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
+import { useAnchoredPanel } from "../../lib/useAnchoredPanel";
+import { useControllableState } from "../../lib/useControllableState";
+import { useFormReset } from "../../lib/useFormReset";
+import { useOutsidePress } from "../../lib/useOutsidePress";
+import { usePanelTab } from "../../lib/usePanelTab";
+import { isoDate, validDate } from "../../lib/dates";
+import { FormValue } from "../../lib/FormValue";
+import { Portal, useIsClient } from "../../lib/Portal";
+import { controlBorder, toneText } from "../../lib/tone";
 import { Calendar, type CalendarProps } from "./Calendar";
 import { DateRangePicker, type DateRangePickerProps } from "./DateRangePicker";
 import { DateTimePicker, type DateTimePickerProps } from "./DateTimePicker";
@@ -19,7 +27,7 @@ export interface DatePickerProps {
   value?: Date | null;
   /** Initial selected date when uncontrolled. */
   defaultValue?: Date | null;
-  /** Fired with the newly selected date, or null when cleared. */
+  /** Fired with the newly selected date, or null when cleared. A new day keeps the time of the current value. */
   onChange?: (date: Date | null) => void;
   /** Trigger text shown while no date is selected. */
   placeholder?: string;
@@ -33,6 +41,10 @@ export interface DatePickerProps {
   error?: string;
   /** Helper text shown below the trigger when there is no error. */
   helperText?: string;
+  /** Form field name. When set, the date is submitted as "YYYY-MM-DD". */
+  name?: string;
+  /** Marks the field as required: shows a `*` next to the label and blocks submitting the form while empty. */
+  required?: boolean;
   /** Trigger height. */
   size?: "sm" | "md" | "lg";
   /** Disables the trigger and prevents opening the calendar. */
@@ -74,12 +86,6 @@ const SIZES = {
   lg: "h-12 px-4 text-base [&_svg]:h-5 [&_svg]:w-5",
 } as const;
 
-// Gap between the field and the calendar panel, and the minimum distance
-// the panel is kept from the viewport edge (see the positioning effect
-// below — same technique as Tooltip.tsx/Popover.tsx).
-const GAP = 8;
-const VIEWPORT_MARGIN = 8;
-
 const DatePickerBase = forwardRef<HTMLButtonElement, DatePickerProps>(
   function DatePicker(
     {
@@ -92,6 +98,8 @@ const DatePickerBase = forwardRef<HTMLButtonElement, DatePickerProps>(
       "aria-label": ariaLabel,
       error,
       helperText,
+      name,
+      required = false,
       size = "md",
       disabled = false,
       clearable = false,
@@ -112,89 +120,50 @@ const DatePickerBase = forwardRef<HTMLButtonElement, DatePickerProps>(
     const generatedId = useId();
     const fieldId = id ?? generatedId;
     const panelId = `${generatedId}-panel`;
+    const labelId = `${generatedId}-label`;
     const describedBy = helperText || error ? `${fieldId}-description` : undefined;
 
-    const rootRef = useRef<HTMLDivElement | null>(null);
     const fieldRef = useRef<HTMLButtonElement | null>(null);
     const panelRef = useRef<HTMLDivElement | null>(null);
     const [open, setOpen] = useState(false);
-    const [internal, setInternal] = useState<Date | null>(defaultValue);
-    const [coords, setCoords] = useState<{ top: number; left: number } | null>(
-      null,
-    );
-    const selected = value !== undefined ? value : internal;
+    const coords = useAnchoredPanel(open, fieldRef, panelRef);
+    const [current, commit] = useControllableState<Date | null>({
+      value,
+      defaultValue,
+      onChange,
+    });
+    const selected = validDate(current);
+    useFormReset(fieldRef, () => {
+      if (value === undefined) commit(defaultValue);
+    });
+    const isClient = useIsClient();
 
-    const commit = (next: Date | null) => {
-      if (value === undefined) setInternal(next);
-      onChange?.(next);
+    const closeAndFocus = () => {
+      setOpen(false);
+      fieldRef.current?.focus();
     };
 
-    // Outside-click + Escape, attached only while open.
-    useEffect(() => {
-      if (!open) return;
-      const onMouseDown = (e: MouseEvent) => {
-        if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-          setOpen(false);
-        }
-      };
-      const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setOpen(false);
-      };
-      document.addEventListener("mousedown", onMouseDown);
-      document.addEventListener("keydown", onKeyDown);
-      return () => {
-        document.removeEventListener("mousedown", onMouseDown);
-        document.removeEventListener("keydown", onKeyDown);
-      };
-    }, [open]);
+    useEscapeLayer(open, closeAndFocus);
+    usePanelTab(open, fieldRef, panelRef);
+    const onMouseDownCapture = useOutsidePress(open, () => setOpen(false));
 
-    // Position the calendar panel with measured, viewport-clamped fixed
-    // coordinates instead of a CSS-only absolute offset (see Tooltip.tsx /
-    // Popover.tsx for the same technique). A field near the edge of a
-    // narrow/max-width container would otherwise let the calendar's real
-    // 7-column grid extend past the viewport edge; nothing clips that
-    // overflow, so it grew the page's scrollWidth and produced a spurious
-    // horizontal scrollbar (or clipped the calendar off-screen). Clamping
-    // here makes that structurally impossible.
-    useLayoutEffect(() => {
-      if (!open) {
-        setCoords(null);
-        return;
-      }
-      const field = fieldRef.current;
-      const panel = panelRef.current;
-      if (!field || !panel) return;
-
-      const fieldRect = field.getBoundingClientRect();
-      const panelRect = panel.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-
-      let top = fieldRect.bottom + GAP;
-      let left = fieldRect.left;
-
-      left = Math.min(
-        Math.max(left, VIEWPORT_MARGIN),
-        vw - panelRect.width - VIEWPORT_MARGIN,
-      );
-      top = Math.min(
-        Math.max(top, VIEWPORT_MARGIN),
-        vh - panelRect.height - VIEWPORT_MARGIN,
-      );
-
-      setCoords({ top, left });
-    }, [open]);
-
-    const display = selected
-      ? formatDate
-        ? formatDate(selected)
-        : selected.toLocaleDateString()
-      : null;
+    const display = !selected
+      ? null
+      : !isClient
+        ? // The server may have another locale and time zone.
+          "\u00a0"
+        : formatDate
+          ? formatDate(selected)
+          : selected.toLocaleDateString(calendarProps?.locale);
 
     return (
-      <div ref={rootRef} className={cn("relative w-full", wrapperClassName)}>
+      <div
+        onMouseDownCapture={onMouseDownCapture}
+        className={cn("relative w-full", wrapperClassName)}
+      >
         {label && (
           <label
+            id={labelId}
             htmlFor={fieldId}
             className={cn(
               "mb-1.5 block text-[13px] font-medium leading-none text-foreground",
@@ -202,6 +171,7 @@ const DatePickerBase = forwardRef<HTMLButtonElement, DatePickerProps>(
             )}
           >
             {label}
+            {required && <span className={`ml-1.5 ${toneText.destructive}`}>*</span>}
           </label>
         )}
 
@@ -219,13 +189,18 @@ const DatePickerBase = forwardRef<HTMLButtonElement, DatePickerProps>(
             aria-expanded={open}
             aria-controls={open ? panelId : undefined}
             aria-invalid={error ? true : undefined}
+            aria-labelledby={label ? `${labelId} ${fieldId}` : undefined}
             aria-label={!label && ariaLabel ? `${ariaLabel}: ${display ?? placeholder}` : undefined}
             aria-describedby={describedBy}
-            onClick={() => setOpen((p) => !p)}
+            onClick={(e) => {
+              // Safari does not focus a clicked button; Tab continues from here.
+              e.currentTarget.focus();
+              setOpen((p) => !p);
+            }}
             className={cn(
               "flex w-full items-center gap-2 rounded-lg border bg-transparent text-left transition-colors",
               "dark:bg-input/30",
-              error ? "border-destructive" : "border-input",
+              error ? "border-destructive" : controlBorder,
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:border-ring",
               disabled && "cursor-not-allowed opacity-50",
               SIZES[size] ?? SIZES.md,
@@ -253,7 +228,10 @@ const DatePickerBase = forwardRef<HTMLButtonElement, DatePickerProps>(
             <button
               type="button"
               aria-label="Clear date"
-              onClick={() => commit(null)}
+              onClick={() => {
+                commit(null);
+                fieldRef.current?.focus();
+              }}
               className={cn(
                 "absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 clearButtonClassName,
@@ -262,32 +240,47 @@ const DatePickerBase = forwardRef<HTMLButtonElement, DatePickerProps>(
               <X aria-hidden="true" className={cn("h-3.5 w-3.5", clearIconClassName)} />
             </button>
           )}
+          <FormValue
+            name={name}
+            value={isClient ? isoDate(selected) : ""}
+            required={required}
+            disabled={disabled}
+            onFocus={() => fieldRef.current?.focus()}
+          />
         </div>
 
-        {open && (
-          <div
-            ref={panelRef}
-            id={panelId}
-            role="dialog"
-            aria-label="Choose date"
-            className={cn(
-              "fixed z-50 rounded-xl border border-border bg-popover p-3 shadow-xl",
-              "animate-in fade-in",
-              !coords && "invisible",
-              panelClassName,
-            )}
-            style={coords ? { top: coords.top, left: coords.left } : undefined}
-          >
-            <Calendar
-              {...calendarProps}
-              value={selected}
-              onChange={(date) => {
-                commit(date);
-                setOpen(false);
-              }}
-            />
-          </div>
-        )}
+        <Portal>
+          {open && (
+            <div
+              ref={panelRef}
+              id={panelId}
+              role="dialog"
+              aria-label="Choose date"
+              className={cn(
+                "fixed z-50 overflow-y-auto rounded-xl border border-border bg-popover p-3 shadow-xl",
+                "animate-in fade-in",
+                !coords && "invisible",
+                panelClassName,
+              )}
+              style={
+                coords
+                  ? { top: coords.top, left: coords.left, maxHeight: coords.maxHeight }
+                  : { top: 0, left: 0 }
+              }
+            >
+              <Calendar
+                {...calendarProps}
+                // Reopening shows the chosen date again.
+                defaultMonth={selected ? undefined : calendarProps?.defaultMonth}
+                value={selected}
+                onChange={(date) => {
+                  commit(date);
+                  closeAndFocus();
+                }}
+              />
+            </div>
+          )}
+        </Portal>
 
         {(helperText || error) && (
           <p
@@ -295,7 +288,7 @@ const DatePickerBase = forwardRef<HTMLButtonElement, DatePickerProps>(
             role={error ? "alert" : undefined}
             className={cn(
               "mt-1.5 text-xs font-medium",
-              error ? "text-destructive" : "text-muted-foreground",
+              error ? toneText.destructive : "text-muted-foreground",
               helperClassName,
             )}
           >

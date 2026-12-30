@@ -1,8 +1,11 @@
 "use client";
 
-import React, { forwardRef, useId, useState } from "react";
+import React, { forwardRef, useId, useImperativeHandle, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
 import { useControllableState } from "../../lib/useControllableState";
+import { useFormReset } from "../../lib/useFormReset";
+import { isoTime } from "../../lib/dates";
+import { toneText } from "../../lib/tone";
 import { TimePicker } from "./TimePicker";
 
 /** A time range expressed as 24-hour "HH:mm" strings. */
@@ -37,7 +40,7 @@ export interface TimeRangePickerProps {
   helperText?: string;
   /** Error state. A string is rendered as the message; `true` only toggles error styling. */
   error?: string | boolean;
-  /** Marks the field as required and shows a `*` next to the label. */
+  /** Marks both fields as required: shows a `*` next to the label and blocks submitting the form while one is empty. */
   required?: boolean;
   /** Disables both fields. */
   disabled?: boolean;
@@ -71,14 +74,12 @@ export interface TimeRangePickerProps {
   helperClassName?: string;
 }
 
-const pad = (value: number) => String(value).padStart(2, "0");
 const toMinutes = (time?: string) => {
   if (!time) return null;
   const [hours, minutes] = time.split(":").map(Number);
   if (Number.isNaN(hours) || Number.isNaN(minutes)) return null;
   return hours * 60 + minutes;
 };
-const toTime = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 /** "HH:mm" -> a Date on a fixed reference day (TimePicker only reads h/m). */
 const toDate = (time?: string) => {
   const minutes = toMinutes(time);
@@ -134,6 +135,12 @@ export const TimeRangePicker = forwardRef<
     onChange,
   });
   const [validationError, setValidationError] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current!);
+  useFormReset(rootRef, () => {
+    setValidationError(null);
+    if (value === undefined) setRange(defaultValue ?? {});
+  });
 
   const startMinutes = toMinutes(range.start);
   const endMinutes = toMinutes(range.end);
@@ -161,7 +168,7 @@ export const TimeRangePicker = forwardRef<
           ariaLabel={isStart ? startLabel : endLabel}
           value={toDate(isStart ? range.start : range.end)}
           onChange={(date) =>
-            commit({ ...range, [which]: date ? toTime(date) : undefined })
+            commit({ ...range, [which]: date ? isoTime(date) : undefined })
           }
           placeholder={isStart ? startPlaceholder : endPlaceholder}
           step={step}
@@ -188,7 +195,7 @@ export const TimeRangePicker = forwardRef<
 
   return (
     <div
-      ref={ref}
+      ref={rootRef}
       style={style}
       className={cn("w-full space-y-1.5", className)}
     >
@@ -204,7 +211,7 @@ export const TimeRangePicker = forwardRef<
           )}
         >
           {label}
-          {required && <span className="text-destructive">*</span>}
+          {required && <span className={toneText.destructive}>*</span>}
         </span>
       )}
       <div
@@ -229,7 +236,7 @@ export const TimeRangePicker = forwardRef<
           role={validationError ? "alert" : undefined}
           className={cn(
             "text-xs",
-            hasError ? "text-destructive" : "text-muted-foreground",
+            hasError ? toneText.destructive : "text-muted-foreground",
             helperClassName,
           )}
         >

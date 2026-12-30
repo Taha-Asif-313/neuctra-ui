@@ -90,7 +90,6 @@ export default function HubDiagram({
           className="absolute inset-0 h-full w-full"
         >
           <circle
-            className="nx-orbit"
             cx={CENTER}
             cy={CENTER}
             r="222"

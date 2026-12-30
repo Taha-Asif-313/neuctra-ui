@@ -1,6 +1,6 @@
 "use client";
 
-import React, { forwardRef } from "react";
+import React, { forwardRef, useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
@@ -84,6 +84,7 @@ export const BulkActionBar = forwardRef<HTMLDivElement, BulkActionBarProps>(
       actionClassName,
       clearButtonClassName,
       onKeyDown,
+      onFocus,
       ...rest
     },
     ref,
@@ -92,6 +93,14 @@ export const BulkActionBar = forwardRef<HTMLDivElement, BulkActionBarProps>(
     const s = sizeConfig[size] ?? sizeConfig.md;
     const fixed = position === "fixed";
     const visible = count > 0;
+
+    // The bar goes away with the focused button in it, so hand the focus back
+    // to where it came from (usually a row's checkbox).
+    const focusReturn = useRef<{ bar: HTMLElement; from: HTMLElement } | null>(null);
+    useEffect(() => {
+      const { bar, from } = focusReturn.current ?? {};
+      if (!visible && bar?.contains(document.activeElement)) from?.focus();
+    }, [visible]);
 
     // role="toolbar" implies arrow-key movement between its buttons, plus
     // Escape as a quick way to drop the selection.
@@ -141,6 +150,13 @@ export const BulkActionBar = forwardRef<HTMLDivElement, BulkActionBarProps>(
               role="toolbar"
               aria-label={ariaLabel}
               onKeyDown={handleKeyDown}
+              onFocus={(event) => {
+                onFocus?.(event);
+                const from = event.relatedTarget;
+                if (from instanceof HTMLElement && !event.currentTarget.contains(from)) {
+                  focusReturn.current = { bar: event.currentTarget, from };
+                }
+              }}
               className={cn(
                 "flex max-w-full flex-wrap items-center rounded-xl border border-border",
                 s.root,

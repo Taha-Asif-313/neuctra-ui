@@ -4,6 +4,7 @@ import React, { forwardRef } from "react";
 import { Check } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { iconBoxClass, type IconTone, type IconVariant } from "../../lib/iconBox";
+import { toneText } from "../../lib/tone";
 
 export interface TimelineItem {
   /** Entry heading. */
@@ -26,6 +27,8 @@ export interface TimelineProps
   size?: "sm" | "md";
   /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). */
   iconVariant?: IconVariant;
+  /** Heading level of the titles, to fit the page's outline. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 
   /** Each `<li>` row. */
   itemClassName?: string;
@@ -43,9 +46,12 @@ export interface TimelineProps
   descriptionClassName?: string;
 }
 
+// The dot is decoration: say its meaning in words too.
+const STATUS_TEXT = { done: " (completed)", active: " (in progress)", pending: "" } as const;
+
 const DOT = {
   done: "bg-primary text-primary-foreground border-primary",
-  active: "bg-primary/15 text-primary border-primary",
+  active: `bg-primary/15 ${toneText.primary} border-primary`,
   pending: "bg-muted text-muted-foreground border-border",
 } as const;
 
@@ -61,6 +67,7 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
       items,
       size = "md",
       iconVariant,
+      headingLevel = 4,
       className,
       itemClassName,
       connectorClassName,
@@ -74,6 +81,7 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
     ref,
   ) {
     const compact = size === "sm";
+    const Heading = `h${headingLevel}` as "h4";
 
     return (
       <ol ref={ref} className={cn("relative", className)} {...rest}>
@@ -144,7 +152,7 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
               {/* Content */}
               <div className={cn("min-w-0 flex-1 pt-1", contentClassName)}>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                  <h4
+                  <Heading
                     className={cn(
                       "font-medium",
                       compact ? "text-sm" : "text-sm",
@@ -155,7 +163,10 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
                     )}
                   >
                     {item.title}
-                  </h4>
+                    {STATUS_TEXT[status] && (
+                      <span className="sr-only">{STATUS_TEXT[status]}</span>
+                    )}
+                  </Heading>
                   {item.time && (
                     <span
                       className={cn(

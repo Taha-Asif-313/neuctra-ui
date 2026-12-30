@@ -12,6 +12,9 @@ import React, {
 import { ChevronRight } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { toneText } from "../../lib/tone";
+import { placeSubmenu } from "../../lib/submenu";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
 import { useControllableState } from "../../lib/useControllableState";
 import { Kbd } from "./Kbd";
 import { Divider } from "./Divider";
@@ -130,7 +133,7 @@ export const MenubarMenu = forwardRef<HTMLDivElement, MenubarMenuProps>(
     const [subOpen, setSubOpen] = useState<number | null>(null);
     const [subActive, setSubActive] = useState(-1);
     const [alignEnd, setAlignEnd] = useState(false);
-    const [subLeft, setSubLeft] = useState(false);
+    const [subPlacement, setSubPlacement] = useState({ left: 0, top: 0 });
 
     const triggerRef = useRef<HTMLButtonElement | null>(null);
     const panelRef = useRef<HTMLDivElement | null>(null);
@@ -168,13 +171,7 @@ export const MenubarMenu = forwardRef<HTMLDivElement, MenubarMenuProps>(
       if (subOpen === null) return;
       const row = itemRefs.current[subOpen];
       const sub = submenuRef.current;
-      if (!row || !sub) return;
-      const rowRect = row.getBoundingClientRect();
-      const subRect = sub.getBoundingClientRect();
-      setSubLeft(
-        rowRect.right + subRect.width + VIEWPORT_MARGIN > window.innerWidth &&
-          rowRect.left - subRect.width - VIEWPORT_MARGIN > 0,
-      );
+      if (row && sub) setSubPlacement(placeSubmenu(row, sub));
     }, [subOpen]);
 
     // Roving DOM focus inside the open panel.
@@ -311,7 +308,7 @@ export const MenubarMenu = forwardRef<HTMLDivElement, MenubarMenuProps>(
                 "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                 highlighted &&
                   (item.danger ? "bg-destructive/10" : "bg-accent text-accent-foreground"),
-                item.danger && "text-destructive",
+                item.danger && toneText.destructive,
                 item.disabled && "cursor-not-allowed opacity-50",
                 itemClassName,
               )}
@@ -348,11 +345,11 @@ export const MenubarMenu = forwardRef<HTMLDivElement, MenubarMenuProps>(
                 role="menu"
                 aria-label={item.label}
                 className={cn(
-                  "absolute -top-1 z-10 w-max max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-xl",
+                  "absolute z-10 w-max max-w-[calc(100vw-1rem)] rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-xl",
                   config.panel,
-                  subLeft ? "right-full mr-2" : "left-full ml-2",
                   menuClassName,
                 )}
+                style={subPlacement}
               >
                 {item.submenu?.map((child, childIndex) =>
                   renderItem(child, childIndex, true),
@@ -497,8 +494,12 @@ const MenubarRoot = forwardRef<HTMLDivElement, MenubarProps>(function Menubar(
     triggers[clamped]?.focus();
   };
 
-  const activeRef = useRef(active);
-  activeRef.current = active;
+  useEscapeLayer(Boolean(active), () => {
+    const index = menus.findIndex((menu) => menu.id === active);
+    const hadFocus = rootRef.current?.contains(document.activeElement);
+    setActive(null);
+    if (hadFocus && index >= 0) focusTrigger(index);
+  });
 
   useEffect(() => {
     if (!active) return;
@@ -508,25 +509,11 @@ const MenubarRoot = forwardRef<HTMLDivElement, MenubarProps>(function Menubar(
         setActive(null);
       }
     };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        const index = menus.findIndex((menu) => menu.id === activeRef.current);
-        const hadFocus = rootRef.current?.contains(document.activeElement);
-        setActive(null);
-        if (hadFocus && index >= 0) focusTrigger(index);
-      }
-    };
-
     document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
     };
-    // focusTrigger only reads refs, so it's safe to leave out.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, setActive, menus]);
+  }, [active, setActive]);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const horizontal = orientation === "horizontal";

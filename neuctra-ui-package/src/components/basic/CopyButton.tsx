@@ -9,7 +9,7 @@ export interface CopyButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value"> {
   /** Text placed on the clipboard. */
   value: string;
-  /** Optional visible label next to the icon. */
+  /** Optional visible label next to the icon; `children` work too. */
   label?: React.ReactNode;
   /** How long the "copied" state shows, in ms. */
   feedbackDuration?: number;
@@ -51,10 +51,12 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
       iconClassName,
       labelClassName,
       onClick,
+      children,
       ...rest
     },
     ref,
   ) {
+    const text = label ?? children;
     const [copied, setCopied] = useState(false);
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -72,14 +74,17 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
           await navigator.clipboard.writeText(value);
         } else {
           // Fallback for non-secure contexts.
+          const focused = document.activeElement as HTMLElement | null;
           const textarea = document.createElement("textarea");
           textarea.value = value;
           textarea.style.position = "fixed";
           textarea.style.opacity = "0";
           document.body.appendChild(textarea);
           textarea.select();
-          document.execCommand("copy");
+          const done = document.execCommand("copy");
           document.body.removeChild(textarea);
+          focused?.focus({ preventScroll: true });
+          if (!done) return;
         }
         setCopied(true);
         onCopied?.(value);
@@ -94,7 +99,7 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
       <button
         ref={ref}
         type="button"
-        aria-label={copied ? "Copied" : "Copy to clipboard"}
+        aria-label={text ? undefined : copied ? "Copied" : "Copy to clipboard"}
         aria-live="polite"
         onClick={copy}
         className={cn(
@@ -103,7 +108,7 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           "disabled:pointer-events-none disabled:opacity-50",
           SIZES[size] ?? SIZES.md,
-          !label && (ICON_ONLY[size] ?? ICON_ONLY.md),
+          !text && (ICON_ONLY[size] ?? ICON_ONLY.md),
           className,
         )}
         {...rest}
@@ -113,8 +118,8 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
         ) : (
           <Copy aria-hidden="true" className={cn(iconClassName)} />
         )}
-        {label && (
-          <span className={cn(labelClassName)}>{copied ? "Copied" : label}</span>
+        {text && (
+          <span className={cn(labelClassName)}>{copied ? "Copied" : text}</span>
         )}
       </button>
     );

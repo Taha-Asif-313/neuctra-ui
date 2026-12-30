@@ -8,7 +8,8 @@ import { useCallback, useRef, useState } from "react";
  * Pass `value` to control the component from outside. When `value` is omitted,
  * the component owns its state starting from `defaultValue`, while still firing
  * `onChange` for every update. The setter is stable and always reports the next
- * value through `onChange`.
+ * value through `onChange`. Setting a controlled `value` back to `undefined`
+ * returns to `defaultValue`, not to a choice made earlier.
  */
 export function useControllableState<T>({
   value,
@@ -24,6 +25,11 @@ export function useControllableState<T>({
 }): [T, (next: T | ((current: T) => T)) => void] {
   const [internal, setInternal] = useState<T>(defaultValue);
   const isControlled = value !== undefined;
+  const [wasControlled, setWasControlled] = useState(isControlled);
+  if (wasControlled !== isControlled) {
+    setWasControlled(isControlled);
+    if (!isControlled) setInternal(() => defaultValue);
+  }
   const current = isControlled ? (value as T) : internal;
 
   const currentRef = useRef(current);

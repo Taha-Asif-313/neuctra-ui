@@ -7,7 +7,7 @@ export interface AvatarGroupProps
   extends React.HTMLAttributes<HTMLDivElement> {
   /** Avatar elements (or any circular content). */
   children: React.ReactNode;
-  /** Show at most this many; the rest collapse into a "+N" counter. */
+  /** Show at most this many; the rest collapse into a "+N" counter. 0 shows only the counter. */
   max?: number;
   /** Size of the "+N" overflow counter only — it does not resize the avatar children, so match it to their size yourself. */
   size?: "sm" | "md" | "lg";
@@ -40,7 +40,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(
     ref,
   ) {
     const items = React.Children.toArray(children);
-    const visible = max && max > 0 ? items.slice(0, max) : items;
+    const visible = max == null ? items : items.slice(0, Math.max(0, max));
     const overflow = items.length - visible.length;
 
     return (

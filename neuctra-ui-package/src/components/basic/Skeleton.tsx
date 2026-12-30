@@ -8,7 +8,7 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: "text" | "circular" | "rectangular";
   /** Explicit width (number = px, or any CSS value string). */
   width?: number | string;
-  /** Explicit height (number = px, or any CSS value string). */
+  /** Explicit height (number = px, or any CSS value string); of each line when `lines` > 1. */
   height?: number | string;
   /** For variant="text": number of stacked lines (last one is shorter). */
   lines?: number;
@@ -57,6 +57,7 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
                 i === lines - 1 ? "w-3/5" : "w-full",
                 lineClassName,
               )}
+              style={{ height }}
             />
           ))}
         </div>
@@ -69,17 +70,12 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
         aria-hidden="true"
         className={cn(
           base,
-          variant === "circular" && "rounded-full",
-          variant === "rectangular" && "rounded-lg",
-          variant === "text" && "h-4 rounded",
+          variant === "circular" && "h-10 w-10 rounded-full",
+          variant === "rectangular" && "h-24 w-full rounded-lg",
+          variant === "text" && "h-4 w-full rounded",
           className,
         )}
-        style={{
-          width: width ?? (variant === "circular" ? 40 : "100%"),
-          height:
-            height ?? (variant === "circular" ? 40 : variant === "rectangular" ? 96 : undefined),
-          ...style,
-        }}
+        style={{ width, height, ...style }}
         {...rest}
       />
     );

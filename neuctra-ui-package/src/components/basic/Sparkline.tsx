@@ -74,8 +74,8 @@ export const Sparkline = forwardRef<SVGSVGElement, SparklineProps>(
     const pointRadius = strokeWidth + 1;
     const padding = showLastPoint ? pointRadius + 1 : strokeWidth / 2 + 1;
     const values = (data ?? []).filter((value) => Number.isFinite(value));
-    const min = minProp ?? (values.length ? Math.min(...values) : 0);
-    const max = maxProp ?? (values.length ? Math.max(...values) : 1);
+    const min = minProp ?? (values.length ? values.reduce((a, b) => Math.min(a, b)) : 0);
+    const max = maxProp ?? (values.length ? values.reduce((a, b) => Math.max(a, b)) : 1);
     const range = max - min;
     const usableWidth = Math.max(width - padding * 2, 1);
     const usableHeight = Math.max(height - padding * 2, 1);
@@ -140,6 +140,22 @@ export const Sparkline = forwardRef<SVGSVGElement, SparklineProps>(
             vectorEffect="non-scaling-stroke"
             className={lineClassName}
           />
+        )}
+        {/* A stretched circle turns oval; a round line cap keeps its shape. */}
+        {showLastPoint && lastPoint && responsive && (
+          <>
+            {[pointRadius * 2 + 1.5, pointRadius * 2 - 1.5].map((size, i) => (
+              <path
+                key={size}
+                d={`M${lastPoint[0]},${lastPoint[1]}h0.01`}
+                stroke="currentColor"
+                strokeWidth={size}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                className={i === 0 ? "stroke-background" : pointClassName}
+              />
+            ))}
+          </>
         )}
         {showLastPoint && lastPoint && !responsive && (
           <circle

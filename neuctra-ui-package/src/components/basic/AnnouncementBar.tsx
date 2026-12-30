@@ -1,10 +1,18 @@
 "use client";
 
-import React, { forwardRef, useEffect, useState } from "react";
+import React, { forwardRef, useEffect, useLayoutEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useIsClient } from "../../lib/Portal";
 import { IconButton } from "./IconButton";
+
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** Hides the server-rendered bar in front of this script before the first paint, if it was dismissed earlier. */
+const hideScript = (key: string) =>
+  `try{if(localStorage.getItem(${JSON.stringify(key).replace(/</g, "\\u003c")})==="dismissed")document.currentScript.previousElementSibling.style.display="none"}catch(e){}`;
 
 /** @deprecated Use <Callout banner> instead. Kept for 1.x, removed in 2.0. */
 export interface AnnouncementBarProps
@@ -104,19 +112,23 @@ export const AnnouncementBar = forwardRef<HTMLDivElement, AnnouncementBarProps>(
     ref,
   ) {
     const [dismissed, setDismissed] = useState(false);
+    const [dismissedEarlier, setDismissedEarlier] = useState(false);
+    const isClient = useIsClient();
     const reduceMotion = useReducedMotion();
     const ToneIcon = TONE_ICONS[tone] ?? TONE_ICONS.info;
     const sizes = sizeConfig[size] ?? sizeConfig.md;
     const visible = open ?? !dismissed;
 
-    // Read the persisted dismissal after mount (storage is client-only).
-    useEffect(() => {
-      if (!storageKey || typeof window === "undefined") return;
+    // Read the persisted dismissal before the paint (storage is client-only).
+    useIsomorphicLayoutEffect(() => {
+      let saved = false;
       try {
-        setDismissed(window.localStorage.getItem(storageKey) === "dismissed");
+        saved = Boolean(storageKey) && window.localStorage.getItem(storageKey!) === "dismissed";
       } catch {
         // Storage is optional; a failed read just means the bar is shown.
       }
+      setDismissedEarlier(saved);
+      setDismissed(false);
     }, [storageKey]);
 
     const handleDismiss = () => {
@@ -131,80 +143,90 @@ export const AnnouncementBar = forwardRef<HTMLDivElement, AnnouncementBarProps>(
       onDismiss?.();
     };
 
-    return (
-      <AnimatePresence initial={false}>
-        {visible && (
-          <motion.div
-            ref={ref}
-            role="region"
-            aria-label={ariaLabel}
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, height: "auto" }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeOut" }}
-            className={cn(
-              "w-full overflow-hidden",
-              (TONE_CLASSES[variant] ?? TONE_CLASSES.solid)[tone],
-              className,
-            )}
-            style={style}
-            {...(rest as unknown as React.ComponentProps<typeof motion.div>)}
-          >
-            {/* Mobile: icon beside left-aligned copy, action under it. sm and up: one centered line. */}
-            <div className={cn("flex w-full items-start gap-3 sm:items-center", sizes.root)}>
-              {/* Mirrors the dismiss button so the message stays optically centered. */}
-              {dismissible && <span aria-hidden="true" className={cn("hidden shrink-0 sm:block", sizes.close)} />}
+    // Without the closing animation: the visitor should not see it at all.
+    if (open === undefined && dismissedEarlier) return null;
 
-              <div className="flex min-w-0 flex-1 items-start gap-2 font-medium sm:items-center sm:justify-center">
-                {icon !== null && (
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "inline-flex shrink-0",
-                      sizes.icon,
-                      variant === "soft" && SOFT_ICON[tone],
-                      iconClassName,
-                    )}
-                  >
-                    {icon ?? <ToneIcon />}
-                  </span>
-                )}
-                <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 text-left sm:justify-center sm:text-center">
-                  <span className={cn("min-w-0", contentClassName)}>{children}</span>
-                  {action && (
+    return (
+      <>
+        <AnimatePresence initial={false}>
+          {visible && (
+            <motion.div
+              ref={ref}
+              role="region"
+              aria-label={ariaLabel}
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              // Same for everyone, as it is in the server HTML.
+              animate={{ opacity: 1, height: "auto" }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeOut" }}
+              className={cn(
+                "w-full overflow-hidden",
+                (TONE_CLASSES[variant] ?? TONE_CLASSES.solid)[tone],
+                className,
+              )}
+              style={style}
+              suppressHydrationWarning
+              {...(rest as unknown as React.ComponentProps<typeof motion.div>)}
+            >
+              {/* Mobile: icon beside left-aligned copy, action under it. sm and up: one centered line. */}
+              <div className={cn("flex w-full items-start gap-3 sm:items-center", sizes.root)}>
+                {/* Mirrors the dismiss button so the message stays optically centered. */}
+                {dismissible && <span aria-hidden="true" className={cn("hidden shrink-0 sm:block", sizes.close)} />}
+
+                <div className="flex min-w-0 flex-1 items-start gap-2 font-medium sm:items-center sm:justify-center">
+                  {icon !== null && (
                     <span
+                      aria-hidden="true"
                       className={cn(
-                        "shrink-0 whitespace-nowrap [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-4 [&_a]:rounded-sm",
-                        "[&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring",
-                        actionClassName,
+                        "inline-flex shrink-0",
+                        sizes.icon,
+                        variant === "soft" && SOFT_ICON[tone],
+                        iconClassName,
                       )}
                     >
-                      {action}
+                      {icon ?? <ToneIcon />}
                     </span>
                   )}
+                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 text-left sm:justify-center sm:text-center">
+                    <span className={cn("min-w-0", contentClassName)}>{children}</span>
+                    {action && (
+                      <span
+                        className={cn(
+                          "shrink-0 whitespace-nowrap [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-4 [&_a]:rounded-sm",
+                          "[&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring",
+                          actionClassName,
+                        )}
+                      >
+                        {action}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              {dismissible && (
-                <IconButton
-                  variant="ghost"
-                  size="xs"
-                  icon={<X />}
-                  onClick={handleDismiss}
-                  aria-label="Dismiss announcement"
-                  // Inherits the bar's text color so it reads on solid and soft tones alike.
-                  className={cn(
-                    "-my-1 bg-transparent text-current opacity-80 hover:bg-current/10 hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-offset-0 sm:my-0",
-                    sizes.close,
-                    dismissButtonClassName,
-                  )}
-                  iconStyle={{ width: 16, height: 16 }}
-                />
-              )}
-            </div>
-          </motion.div>
+                {dismissible && (
+                  <IconButton
+                    variant="ghost"
+                    size="xs"
+                    icon={<X />}
+                    onClick={handleDismiss}
+                    aria-label="Dismiss announcement"
+                    // Inherits the bar's text color so it reads on solid and soft tones alike.
+                    className={cn(
+                      "-my-1 bg-transparent text-current opacity-80 hover:bg-current/10 hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-offset-0 sm:my-0",
+                      sizes.close,
+                      dismissButtonClassName,
+                    )}
+                    iconStyle={{ width: 16, height: 16 }}
+                  />
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {!isClient && storageKey && open === undefined && (
+          <script dangerouslySetInnerHTML={{ __html: hideScript(storageKey) }} />
         )}
-      </AnimatePresence>
+      </>
     );
   },
 );

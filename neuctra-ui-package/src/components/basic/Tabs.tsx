@@ -6,11 +6,17 @@ import React, {
   useContext,
   useState,
   useEffect,
+  useId,
+  useLayoutEffect,
+  useCallback,
   useRef,
-  KeyboardEvent,
 } from "react";
-import clsx from "clsx";
 import { cn } from "../../lib/cn";
+import { Portal } from "../../lib/Portal";
+import { toneText } from "../../lib/tone";
+import { useAnchoredPanel } from "../../lib/useAnchoredPanel";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
+import { usePanelTab } from "../../lib/usePanelTab";
 
 /* ------------------------------------------------------------------ */
 /*  Responsive hook                                                     */
@@ -44,21 +50,27 @@ type Variant = "solid" | "outline" | "underline" | "pill";
  */
 type MobileVariant = "drawer" | "scroll" | "stack" | "collapse";
 
+/** What each mounted tab tells its Tabs about itself. */
+interface TabEntry {
+  node: HTMLElement;
+  index?: number;
+  disabled: boolean;
+}
+
 interface TabsContextValue {
+  baseId: string;
   active: number;
   setActive: (i: number) => void;
   variant: Variant;
   position: Position;
-  primaryColor: string;
-  activeColor: string;
-  textColor: string;
-  hoverColor: string;
-  borderColor: string;
-  disabledColor: string;
   radius: number;
-  transitionDuration: number;
   fullWidth: boolean;
-  tabCount: number;
+  /** Mounted tabs in page order. */
+  tabs: TabEntry[];
+  register: (tab: TabEntry) => () => void;
+  /** Index of the panel on the page, so a tab never points to a missing one. */
+  shownPanel: number | null;
+  setShownPanel: (i: number | null) => void;
   isMobile: boolean;
   mobileVariant: MobileVariant;
   drawerOpen: boolean;
@@ -66,6 +78,12 @@ interface TabsContextValue {
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
+
+/** Position of a tab among the children of its list: right in server HTML, before the tabs have registered. */
+const AutoIndexContext = createContext(0);
+
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 function useTabsContext() {
   const ctx = useContext(TabsContext);
@@ -103,24 +121,24 @@ export interface TabsProps {
   mobileVariant?: MobileVariant;
 
   // Colors
-  /** Exposed via context for custom tab extensions; not applied directly by `Tab`/`TabList` styling. */
+  /** @deprecated Has no effect. Style `Tab` with `className`, or change the theme tokens. */
   primaryColor?: string;
-  /** Exposed via context for custom tab extensions; not applied directly by `Tab`/`TabList` styling. */
+  /** @deprecated Has no effect. Style `Tab` with `className`, or change the theme tokens. */
   activeColor?: string;
-  /** Exposed via context for custom tab extensions; not applied directly by `Tab`/`TabList` styling. */
+  /** @deprecated Has no effect. Style `Tab` with `className`, or change the theme tokens. */
   textColor?: string;
-  /** Exposed via context for custom tab extensions; not applied directly by `Tab`/`TabList` styling. */
+  /** @deprecated Has no effect. Style `Tab` with `className`, or change the theme tokens. */
   hoverColor?: string;
-  /** Exposed via context for custom tab extensions; not applied directly by `Tab`/`TabList` styling. */
+  /** @deprecated Has no effect. Style `Tab` with `className`, or change the theme tokens. */
   borderColor?: string;
-  /** Exposed via context for custom tab extensions; not applied directly by `Tab`/`TabList` styling. */
+  /** @deprecated Has no effect. Style `Tab` with `className`, or change the theme tokens. */
   disabledColor?: string;
   /** Root container background color; falls back to `var(--background)`. */
   backgroundColor?: string;
 
   /** Fired with the new index whenever the active tab changes. */
   onTabChange?: (index: number) => void;
-  /** Overrides the auto-detected number of rendered tabs (used for keyboard wraparound); 0 or omitted auto-detects. */
+  /** @deprecated Has no effect: tabs are counted automatically. */
   tabCount?: number;
   /** Inline styles for the root container. */
   style?: CSSProperties;
@@ -143,33 +161,25 @@ const TabsRoot: React.FC<TabsProps> = ({
 
   backgroundColor,
 
-  primaryColor = "var(--primary)",
-  activeColor = "var(--foreground)",
-  textColor = "",
-  hoverColor = "var(--primary)",
-  borderColor = "var(--border)",
-  disabledColor = "var(--muted-foreground)",
-
   onTabChange,
-  tabCount = 0,
   style,
   className,
 }) => {
   const [active, setActive] = useState(defaultActive);
-  const [resolvedCount, setResolvedCount] = useState(tabCount);
+  const [tabs, setTabs] = useState<TabEntry[]>([]);
+  const [shownPanel, setShownPanel] = useState<number | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const baseId = useId();
   const isMobile = useBreakpoint(mobileBreakpoint);
 
-  useEffect(() => {
-    if (!tabCount && containerRef.current) {
-      setResolvedCount(
-        containerRef.current.querySelectorAll("[data-tab-button]").length,
-      );
-    }
-    // Previously had NO dependency array while calling setState, so it re-ran
-    // and re-queried the DOM after every render of the whole subtree.
-  }, [tabCount, children]);
+  const register = useCallback((tab: TabEntry) => {
+    setTabs((current) =>
+      [...current, tab].sort((a, b) =>
+        a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+      ),
+    );
+    return () => setTabs((current) => current.filter((t) => t !== tab));
+  }, []);
 
   useEffect(() => {
     if (!isMobile) setDrawerOpen(false);
@@ -192,20 +202,17 @@ const TabsRoot: React.FC<TabsProps> = ({
   return (
     <TabsContext.Provider
       value={{
+        baseId,
         active,
         setActive: handleSetActive,
         variant,
         position: effectivePosition,
-        primaryColor,
-        activeColor,
-        textColor,
-        hoverColor,
-        borderColor,
-        disabledColor,
         radius,
-        transitionDuration,
         fullWidth,
-        tabCount: resolvedCount,
+        tabs,
+        register,
+        shownPanel,
+        setShownPanel,
         isMobile,
         mobileVariant,
         drawerOpen,
@@ -213,8 +220,7 @@ const TabsRoot: React.FC<TabsProps> = ({
       }}
     >
       <div
-        ref={containerRef}
-        className={clsx(
+        className={cn(
           "modern-tabs",
           "text-foreground",
           isVertical ? "flex flex-row" : "flex flex-col",
@@ -224,6 +230,7 @@ const TabsRoot: React.FC<TabsProps> = ({
           className,
         )}
         style={{
+          "--tabs-duration": `${transitionDuration}ms`,
           // This was `background: "bg-background"` — a Tailwind class name in a
           // CSS property, which the browser silently drops, so the root had no
           // background at all. The `backgroundColor` prop belongs here.
@@ -231,7 +238,7 @@ const TabsRoot: React.FC<TabsProps> = ({
           borderRadius: radius,
           overflow: "hidden",
           ...style,
-        }}
+        } as CSSProperties}
       >
         <style>{`
           @keyframes tab-fade-in {
@@ -243,10 +250,10 @@ const TabsRoot: React.FC<TabsProps> = ({
             to   { opacity: 1; transform: translateY(0); }
           }
           .tab-panel-active {
-            animation: tab-fade-in ${transitionDuration}ms ease;
+            animation: tab-fade-in var(--tabs-duration, 200ms) ease;
           }
           .tab-drawer-menu {
-            animation: tab-drawer-open ${transitionDuration}ms ease;
+            animation: tab-drawer-open var(--tabs-duration, 200ms) ease;
           }
           .tab-scroll-strip {
             overflow-x: auto;
@@ -267,6 +274,28 @@ const TabsRoot: React.FC<TabsProps> = ({
   );
 };
 
+/** Gives every tab among `children` its position, and reports each one to `onTab`. */
+const numberTabs = (
+  children: ReactNode,
+  onTab?: (index: number, props: TabProps) => void,
+  counter = { next: 0 },
+): ReactNode =>
+  React.Children.map(children, (child) => {
+    if (!React.isValidElement<TabProps>(child)) return child;
+    // Look inside plain wrappers. The type of a tab itself can't be read when
+    // the page is a Server Component.
+    if (typeof child.type === "string" || child.type === React.Fragment) {
+      return child.props.children
+        ? React.cloneElement(child, undefined, numberTabs(child.props.children, onTab, counter))
+        : child;
+    }
+    const index = counter.next++;
+    onTab?.(child.props.index ?? index, child.props);
+    return (
+      <AutoIndexContext.Provider value={index}>{child}</AutoIndexContext.Provider>
+    );
+  });
+
 /* ------------------------------------------------------------------ */
 /*  <TabList>                                                           */
 /* ------------------------------------------------------------------ */
@@ -278,7 +307,7 @@ export interface TabListProps {
   gap?: number;
   /** Label shown in drawer trigger when no tab is active (fallback) */
   drawerLabel?: ReactNode;
-  /** Accepted for a custom drawer chevron icon, but not yet rendered by TabList (the built-in chevron is always used). */
+  /** Icon at the end of the drawer trigger, instead of the chevron. */
   drawerIcon?: ReactNode;
   /** Inline styles for the tab list container. */
   style?: CSSProperties;
@@ -315,12 +344,14 @@ export const TabList: React.FC<TabListProps> = ({
   children,
   gap = 8,
   drawerLabel = "Select tab",
+  drawerIcon,
   style,
   className,
   triggerClassName,
   menuClassName,
 }) => {
   const {
+    baseId,
     position,
     isMobile,
     mobileVariant,
@@ -332,17 +363,42 @@ export const TabList: React.FC<TabListProps> = ({
 
   const isVertical = position === "left" || position === "right";
 
+  let activeLabel = drawerLabel;
+  const tabs = numberTabs(children, (index, tab) => {
+    if (index === active) activeLabel = tab.children ?? drawerLabel;
+  });
+
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuOpen = drawerOpen && isMobile && mobileVariant === "drawer";
+  const coords = useAnchoredPanel(menuOpen, triggerRef, menuRef, { gap: 4 });
+  usePanelTab(menuOpen, triggerRef, menuRef);
+  useEscapeLayer(menuOpen, () => setDrawerOpen(false));
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const trigger = triggerRef.current;
+    const menu = menuRef.current;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!trigger?.contains(target) && !menu?.contains(target)) setDrawerOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      // The focused tab goes away with the menu.
+      if (!document.activeElement || document.activeElement === document.body) {
+        trigger?.focus({ preventScroll: true });
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [menuOpen]);
+
   /* ---- MOBILE: Drawer ---- */
   if (isMobile && mobileVariant === "drawer") {
-    const tabArray = React.Children.toArray(children);
-    const activeTabEl = tabArray[active] as
-      | React.ReactElement<TabProps>
-      | undefined;
-    const activeLabel = activeTabEl?.props?.children ?? drawerLabel;
-
     return (
       <div
-        className={clsx(
+        className={cn(
           "relative w-full bg-background text-foreground",
           className,
         )}
@@ -350,6 +406,11 @@ export const TabList: React.FC<TabListProps> = ({
       >
         {/* Trigger */}
         <button
+          ref={triggerRef}
+          type="button"
+          id={`${baseId}-trigger`}
+          aria-expanded={drawerOpen}
+          aria-controls={drawerOpen ? `${baseId}-menu` : undefined}
           onClick={() => setDrawerOpen(!drawerOpen)}
           className={cn(
             "flex items-center justify-between w-full font-medium border border-border bg-background text-foreground hover:bg-accent transition-colors",
@@ -363,26 +424,36 @@ export const TabList: React.FC<TabListProps> = ({
           }}
         >
           <span>{activeLabel}</span>
-          <ChevronIcon open={drawerOpen} />
+          {drawerIcon ?? <ChevronIcon open={drawerOpen} />}
         </button>
 
-        {/* Dropdown */}
+        {/* Dropdown: portaled, as the rounded root clips what sticks out. */}
         {drawerOpen && (
-          <div
-            className={cn(
-              "tab-drawer-menu absolute left-0 right-0 z-50 flex flex-col bg-background text-foreground border border-border",
-              menuClassName,
-            )}
-            style={{
-              top: "calc(100% + 4px)",
-              borderRadius: radius,
-              boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
-              gap: 4,
-              padding: 6,
-            }}
-          >
-            {children}
-          </div>
+          <Portal>
+            <div
+              ref={menuRef}
+              id={`${baseId}-menu`}
+              role="tablist"
+              aria-labelledby={`${baseId}-trigger`}
+              aria-orientation="vertical"
+              className={cn(
+                "tab-drawer-menu fixed z-50 flex flex-col overflow-y-auto bg-background text-foreground border border-border",
+                menuClassName,
+              )}
+              style={{
+                top: coords?.top ?? 0,
+                left: coords?.left ?? 0,
+                width: coords?.anchorWidth,
+                maxHeight: coords?.maxHeight,
+                borderRadius: radius,
+                boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                gap: 4,
+                padding: 6,
+              }}
+            >
+              {tabs}
+            </div>
+          </Portal>
         )}
       </div>
     );
@@ -393,13 +464,13 @@ export const TabList: React.FC<TabListProps> = ({
     return (
       <div
         role="tablist"
-        className={clsx(
+        className={cn(
           "tab-scroll-strip flex flex-row w-full bg-background text-foreground",
           className,
         )}
         style={{ gap, padding: 8, ...style }}
       >
-        {children}
+        {tabs}
       </div>
     );
   }
@@ -409,13 +480,14 @@ export const TabList: React.FC<TabListProps> = ({
     return (
       <div
         role="tablist"
-        className={clsx(
+        aria-orientation="vertical"
+        className={cn(
           "flex flex-col w-full bg-background text-foreground",
           className,
         )}
         style={{ gap, padding: 8, ...style }}
       >
-        {children}
+        {tabs}
       </div>
     );
   }
@@ -425,7 +497,7 @@ export const TabList: React.FC<TabListProps> = ({
     return (
       <div
         role="tablist"
-        className={clsx(
+        className={cn(
           "flex flex-row flex-wrap w-full bg-background text-foreground",
           className,
         )}
@@ -435,7 +507,7 @@ export const TabList: React.FC<TabListProps> = ({
           ...style,
         }}
       >
-        {children}
+        {tabs}
       </div>
     );
   }
@@ -444,15 +516,15 @@ export const TabList: React.FC<TabListProps> = ({
   return (
     <div
       role="tablist"
-      className={clsx(
+      aria-orientation={isVertical ? "vertical" : undefined}
+      className={cn(
         "flex text-foreground",
-        isVertical ? "flex-col" : "flex-row",
-        isVertical ? "min-w-40" : "w-full",
+        isVertical ? "min-w-40 flex-col" : "w-full flex-row overflow-x-auto",
         className,
       )}
       style={{ gap, padding: 8, ...style }}
     >
-      {children}
+      {tabs}
     </div>
   );
 };
@@ -464,7 +536,7 @@ export const TabList: React.FC<TabListProps> = ({
 export interface TabProps {
   /** Tab label content. */
   children: ReactNode;
-  /** Explicit tab index; omit to let it resolve automatically from DOM position among sibling tabs. */
+  /** Explicit tab index; omit to use its position in the list. */
   index?: number;
   /** Optional leading icon. */
   icon?: ReactNode;
@@ -472,13 +544,13 @@ export interface TabProps {
   disabled?: boolean;
   /** Accessible label for the tab button. */
   ariaLabel?: string;
-  /** Accepted by the type, but not currently applied by the component. */
+  /** Inline styles for the tab button. */
   style?: CSSProperties;
   /** Styles the tab button. */
   className?: string;
-  /** Accepted by the type, but not currently applied by the component. */
+  /** Inline styles added while this tab is active. */
   activeStyle?: CSSProperties;
-  /** Accepted by the type, but not currently applied by the component. */
+  /** Inline styles added while this tab is not active. */
   inactiveStyle?: CSSProperties;
   /** Wraps the `icon` node. */
   iconClassName?: string;
@@ -490,40 +562,66 @@ export const Tab: React.FC<TabProps> = ({
   icon,
   disabled = false,
   ariaLabel,
+  style,
   className,
+  activeStyle,
+  inactiveStyle,
   iconClassName,
 }) => {
-  const { active, setActive, variant, tabCount, isMobile, mobileVariant } =
-    useTabsContext();
-
-  const selfIndexRef = useRef<number | undefined>(index);
+  const {
+    baseId,
+    active,
+    setActive,
+    variant,
+    position,
+    fullWidth,
+    tabs,
+    register,
+    shownPanel,
+    isMobile,
+    mobileVariant,
+  } = useTabsContext();
+  const autoIndex = useContext(AutoIndexContext);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const resolvedIndex = (): number => {
-    if (selfIndexRef.current !== undefined) return selfIndexRef.current;
-    if (!buttonRef.current) return 0;
+  useIsomorphicLayoutEffect(
+    () => register({ node: buttonRef.current!, index, disabled }),
+    [register, index, disabled],
+  );
 
-    const list = buttonRef.current
-      .closest("[role=tablist], .tab-drawer-menu")
-      ?.querySelectorAll("[data-tab-button]");
+  const place = tabs.findIndex((tab) => tab.node === buttonRef.current);
+  const ownIndex = index ?? (place < 0 ? autoIndex : place);
+  const isActive = ownIndex === active;
 
-    if (!list) return 0;
-    return Array.from(list).indexOf(buttonRef.current);
-  };
+  // The mobile drawer is a menu that closes on select: arrows only move focus.
+  const inDrawer = isMobile && mobileVariant === "drawer";
 
-  const isActive = resolvedIndex() === active;
+  // Tab stops at the active tab, or at the first usable one when there is none.
+  const enabled = tabs.filter((tab) => !tab.disabled);
+  const isTabStop =
+    isActive ||
+    (enabled[0]?.node === buttonRef.current &&
+      Boolean(buttonRef.current) &&
+      !enabled.some((tab) => (tab.index ?? tabs.indexOf(tab)) === active));
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    const count = tabCount || 1;
-    const idx = resolvedIndex();
-
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      e.preventDefault();
-      setActive((idx + 1) % count);
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      e.preventDefault();
-      setActive((idx - 1 + count) % count);
-    }
+    const step =
+      e.key === "ArrowRight" || e.key === "ArrowDown"
+        ? 1
+        : e.key === "ArrowLeft" || e.key === "ArrowUp"
+          ? -1
+          : 0;
+    if (!step) return;
+    e.preventDefault();
+    const tabs = Array.from(
+      e.currentTarget
+        .closest("[role=tablist]")
+        ?.querySelectorAll<HTMLButtonElement>("[data-tab-button]:not(:disabled)") ?? [],
+    );
+    const next =
+      tabs[(tabs.indexOf(e.currentTarget) + step + tabs.length) % tabs.length];
+    next?.focus();
+    if (!inDrawer) next?.click();
   };
 
   const forceFullWidth =
@@ -540,41 +638,46 @@ export const Tab: React.FC<TabProps> = ({
     variant === "outline"
       ? "border border-border bg-transparent"
       : variant === "underline"
-        ? "!border-b-2 border-transparent rounded-none"
+        ? "border-b-2 border-transparent rounded-none"
         : variant === "pill"
-          ? "!rounded-full"
+          ? "rounded-full"
           : "border-none";
 
   const activeVariant =
     variant === "solid" || variant === "pill"
       ? "bg-primary text-primary-foreground"
       : variant === "outline"
-        ? "border-primary text-primary !bg-primary/5"
+        ? `border-primary bg-primary/5 ${toneText.primary}`
         : variant === "underline"
-          ? "!border-primary !text-primary"
+          ? `border-primary ${toneText.primary}`
           : "";
 
   const hoverVariant =
     variant === "underline"
-      ? "hover:text-foreground"
-      : "hover:bg-accent hover:text-foreground";
+      ? !isActive && "hover:text-foreground"
+      : (!isActive || variant !== "outline") && "hover:bg-accent hover:text-foreground";
 
   return (
     <button
       ref={buttonRef}
+      type="button"
       data-tab-button
       role="tab"
+      id={`${baseId}-tab-${ownIndex}`}
+      aria-controls={isActive && shownPanel === ownIndex ? `${baseId}-panel-${ownIndex}` : undefined}
+      tabIndex={isTabStop || inDrawer ? 0 : -1}
       aria-selected={isActive}
       aria-label={ariaLabel}
       disabled={disabled}
-      onClick={() => !disabled && setActive(resolvedIndex())}
+      onClick={() => !disabled && setActive(ownIndex)}
       onKeyDown={handleKeyDown}
-      className={clsx(
+      className={cn(
         "flex items-center rounded-lg justify-center gap-2 font-medium select-none transition-all",
         "text-muted-foreground text-sm whitespace-nowrap",
         !disabled && "cursor-pointer",
         disabled && "opacity-60 cursor-not-allowed",
         forceFullWidth && "w-full",
+        fullWidth && !forceFullWidth && (position === "top" || position === "bottom") && "flex-1",
 
         baseVariant,
         !disabled && hoverVariant,
@@ -585,6 +688,8 @@ export const Tab: React.FC<TabProps> = ({
       )}
       style={{
         padding: "10px 16px", // kept minimal inline (safe, not theme-related)
+        ...style,
+        ...(isActive ? activeStyle : inactiveStyle),
       }}
     >
       {icon && <span className={cn("shrink-0", iconClassName)}>{icon}</span>}
@@ -613,7 +718,7 @@ export const TabPanels: React.FC<TabPanelsProps> = ({
 }) => {
   return (
     <div
-      className={clsx("flex-1 min-w-0 text-foreground", className)}
+      className={cn("flex-1 min-w-0 text-foreground", className)}
       style={{
         ...style,
       }}
@@ -647,16 +752,27 @@ export const TabPanel: React.FC<TabPanelProps> = ({
   style,
   className,
 }) => {
-  const { active } = useTabsContext();
+  const { active, baseId, setShownPanel, isMobile, mobileVariant } = useTabsContext();
   const isActive = index === active;
+
+  useIsomorphicLayoutEffect(() => {
+    if (!isActive) return;
+    setShownPanel(index);
+    return () => setShownPanel(null);
+  }, [isActive, index, setShownPanel]);
 
   if (!keepMounted && !isActive) return null;
 
   return (
     <div
       role="tabpanel"
+      id={`${baseId}-panel-${index}`}
+      // The drawer's tabs are only on the page while it is open.
+      aria-labelledby={
+        isMobile && mobileVariant === "drawer" ? `${baseId}-trigger` : `${baseId}-tab-${index}`
+      }
       hidden={!isActive}
-      className={clsx(
+      className={cn(
         isActive && "tab-panel-active",
         "text-foreground",
         className,
@@ -668,5 +784,5 @@ export const TabPanel: React.FC<TabPanelProps> = ({
   );
 };
 
-/** Tabs with its parts: <Tabs.List>, <Tabs.Tab>, <Tabs.Panels>, <Tabs.Panel>. The named exports (TabList, Tab, TabPanels, TabPanel) still work. */
+/** Tabs with its parts: <Tabs.List>, <Tabs.Tab>, <Tabs.Panels>, <Tabs.Panel>. In a Next.js server component use the named exports instead (TabList, Tab, TabPanels, TabPanel): parts can't be read through a client reference there. */
 export const Tabs = Object.assign(TabsRoot, { List: TabList, Tab: Tab, Panels: TabPanels, Panel: TabPanel });

@@ -8,10 +8,13 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { toneText } from "../../lib/tone";
+import { Portal } from "../../lib/Portal";
+import { placeSubmenu } from "../../lib/submenu";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
 import { Kbd } from "./Kbd";
 import { Divider } from "./Divider";
 
@@ -37,7 +40,7 @@ export interface ContextMenuItem {
 /** @deprecated Use <Dropdown openOn="contextmenu"> instead. Kept for 1.x, removed in 2.0. */
 export interface ContextMenuProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-  /** Area that opens the menu on right-click (or the keyboard context-menu key). */
+  /** Area that opens the menu on right-click, long-press or the keyboard context-menu key. */
   children: React.ReactNode;
   /** Menu rows; use `{ separator: true }` for a divider. */
   items: ContextMenuItem[];
@@ -67,6 +70,9 @@ const sizeConfig = {
 } as const;
 
 const VIEWPORT_MARGIN = 8;
+// How long a touch must stay (nearly) still to open the menu.
+const LONG_PRESS_MS = 500;
+const LONG_PRESS_SLOP = 10;
 
 const actionable = (list: ContextMenuItem[]) =>
   list
@@ -102,6 +108,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
       className,
       style,
       onContextMenu,
+      onPointerDown,
       ...rest
     },
     ref,
@@ -114,10 +121,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
     const [activeIndex, setActiveIndex] = useState(-1);
     const [subOpen, setSubOpen] = useState<number | null>(null);
     const [subActive, setSubActive] = useState(-1);
-    const [subPlacement, setSubPlacement] = useState<{
-      side: "right" | "left";
-      offsetY: number;
-    }>({ side: "right", offsetY: 0 });
+    const [subPlacement, setSubPlacement] = useState({ left: 0, top: 0 });
 
     const menuRef = useRef<HTMLDivElement | null>(null);
     const submenuRef = useRef<HTMLDivElement | null>(null);
@@ -149,6 +153,8 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
       }
     }, []);
 
+    useEscapeLayer(open, close);
+
     useEffect(() => {
       if (!open) return;
       const onMouseDown = (event: MouseEvent) => {
@@ -156,18 +162,13 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
           close(false);
         }
       };
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === "Escape") close();
-      };
       const onDismiss = () => close(false);
       document.addEventListener("mousedown", onMouseDown);
-      document.addEventListener("keydown", onKeyDown);
       window.addEventListener("resize", onDismiss);
       window.addEventListener("scroll", onDismiss, true);
       window.addEventListener("blur", onDismiss);
       return () => {
         document.removeEventListener("mousedown", onMouseDown);
-        document.removeEventListener("keydown", onKeyDown);
         window.removeEventListener("resize", onDismiss);
         window.removeEventListener("scroll", onDismiss, true);
         window.removeEventListener("blur", onDismiss);
@@ -180,35 +181,26 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
         setPosition(null);
         return;
       }
-      const rect = menuRef.current.getBoundingClientRect();
+      // offset* ignore the entry animation's scale.
+      const { offsetWidth: width, offsetHeight: height } = menuRef.current;
       setPosition({
         top: Math.max(
           VIEWPORT_MARGIN,
-          Math.min(coords.y, window.innerHeight - rect.height - VIEWPORT_MARGIN),
+          Math.min(coords.y, window.innerHeight - height - VIEWPORT_MARGIN),
         ),
         left: Math.max(
           VIEWPORT_MARGIN,
-          Math.min(coords.x, window.innerWidth - rect.width - VIEWPORT_MARGIN),
+          Math.min(coords.x, window.innerWidth - width - VIEWPORT_MARGIN),
         ),
       });
     }, [open, coords]);
 
-    // Flip the submenu to the left / shift it up when it would overflow.
+    // Keep the submenu on screen.
     useLayoutEffect(() => {
       if (subOpen === null) return;
       const sub = submenuRef.current;
       const row = itemRefs.current[subOpen];
-      if (!sub || !row) return;
-      const rowRect = row.getBoundingClientRect();
-      const subRect = sub.getBoundingClientRect();
-      const side =
-        rowRect.right + subRect.width + VIEWPORT_MARGIN > window.innerWidth &&
-        rowRect.left - subRect.width - VIEWPORT_MARGIN > 0
-          ? "left"
-          : "right";
-      const overflowY =
-        rowRect.top + subRect.height + VIEWPORT_MARGIN - window.innerHeight;
-      setSubPlacement({ side, offsetY: overflowY > 0 ? -overflowY : 0 });
+      if (sub && row) setSubPlacement(placeSubmenu(row, sub));
     }, [subOpen]);
 
     // Move DOM focus with the active row (roving focus).
@@ -222,6 +214,71 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
         menuRef.current?.focus();
       }
     }, [open, position, activeIndex, subOpen, subActive]);
+
+    const openAt = (x: number, y: number, active = -1) => {
+      if (!open) {
+        returnFocusRef.current = document.activeElement as HTMLElement | null;
+        onOpenChangeRef.current?.(true);
+      }
+      setCoords({ x, y });
+      setPosition(null);
+      setActiveIndex(active);
+      setSubOpen(null);
+      setSubActive(-1);
+      setOpenState(true);
+    };
+
+    // Safari on iOS sends no `contextmenu` for a long press.
+    const press = useRef<AbortController | null>(null);
+    useEffect(() => () => press.current?.abort(), []);
+
+    const startLongPress = (event: React.PointerEvent<HTMLDivElement>) => {
+      const target = event.target as HTMLElement;
+      if (
+        disabled ||
+        event.defaultPrevented ||
+        event.pointerType === "mouse" ||
+        !event.isPrimary ||
+        // Text fields keep their own long press, and an inner ContextMenu wins.
+        target.closest("input,textarea,select,[contenteditable]") ||
+        target.closest("[data-context-menu]") !== event.currentTarget
+      ) {
+        return;
+      }
+      const { clientX: x, clientY: y } = event;
+      const controller = new AbortController();
+      const { signal } = controller;
+      press.current?.abort();
+      press.current = controller;
+
+      let opened = false;
+      const timer = setTimeout(() => {
+        opened = true;
+        openAt(x, y);
+      }, LONG_PRESS_MS);
+      signal.addEventListener("abort", () => clearTimeout(timer));
+
+      const release = () => !opened && controller.abort();
+      window.addEventListener("pointerup", release, { signal });
+      window.addEventListener("pointercancel", release, { signal });
+      window.addEventListener(
+        "pointermove",
+        (move) => {
+          if (Math.hypot(move.clientX - x, move.clientY - y) > LONG_PRESS_SLOP) release();
+        },
+        { signal },
+      );
+      // Lifting the finger must not click what is under it, by now a menu row.
+      const swallow = (end: Event) => {
+        if (!opened) return;
+        if (end.cancelable) end.preventDefault();
+        end.stopPropagation();
+      };
+      window.addEventListener("touchend", swallow, { signal, capture: true, passive: false });
+      window.addEventListener("click", swallow, { signal, capture: true });
+      // The next touch is a new one.
+      window.addEventListener("pointerdown", () => controller.abort(), { signal, capture: true });
+    };
 
     const activate = (item: ContextMenuItem) => {
       if (item.separator || item.disabled) return;
@@ -347,7 +404,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
             config.item,
             "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             highlighted && (item.danger ? "bg-destructive/10" : "bg-accent text-accent-foreground"),
-            item.danger && "text-destructive",
+            item.danger && toneText.destructive,
             item.disabled && "cursor-not-allowed opacity-50",
             itemClassName,
           )}
@@ -396,12 +453,25 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
     return (
       <div
         ref={ref}
-        className={cn("inline-block", className)}
+        data-context-menu=""
+        className={cn(
+          "inline-block",
+          // Our long press replaces text selection and the iOS link preview.
+          !disabled &&
+            "[-webkit-touch-callout:none] pointer-coarse:select-none pointer-coarse:[&_:is(input,textarea,[contenteditable])]:select-text",
+          className,
+        )}
         style={style}
+        onPointerDown={(event) => {
+          onPointerDown?.(event);
+          startLongPress(event);
+        }}
         onContextMenu={(event) => {
           onContextMenu?.(event);
           if (event.defaultPrevented || disabled) return;
           event.preventDefault();
+          // Android sends this for a long press as well.
+          press.current?.abort();
 
           // The keyboard context-menu key / Shift+F10 fire this event with
           // (0, 0) coordinates: anchor to the focused element instead and
@@ -415,91 +485,78 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
             y = rect.bottom;
           }
 
-          returnFocusRef.current = document.activeElement as HTMLElement | null;
-          setCoords({ x, y });
-          setPosition(null);
-          setActiveIndex(fromKeyboard ? actionable(items)[0] ?? -1 : -1);
-          setSubOpen(null);
-          setSubActive(-1);
-          if (!open) onOpenChangeRef.current?.(true);
-          setOpenState(true);
+          openAt(x, y, fromKeyboard ? actionable(items)[0] : undefined);
         }}
         {...rest}
       >
         {children}
-        {typeof document !== "undefined" &&
-          createPortal(
-            <AnimatePresence>
-              {open && (
-                <motion.div
-                  key="context-menu"
-                  ref={menuRef}
-                  role="menu"
-                  aria-label={ariaLabel}
-                  aria-orientation="vertical"
-                  tabIndex={-1}
-                  onKeyDown={handleMenuKeyDown}
-                  onContextMenu={(event) => event.preventDefault()}
-                  initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-                  transition={{ duration: reduceMotion ? 0 : 0.12, ease: "easeOut" }}
-                  style={{
-                    top: position?.top ?? coords.y,
-                    left: position?.left ?? coords.x,
-                    visibility: position ? "visible" : "hidden",
-                    transformOrigin: "top left",
-                    ...menuStyle,
-                  }}
-                  className={cn(
-                    "fixed z-50 max-w-[calc(100vw-1rem)]",
-                    panelBase,
-                    menuClassName,
-                  )}
-                >
-                  {items.map((item, index) => {
-                    if (item.separator) return renderSeparator(index);
-                    const hasSubmenu = Boolean(item.submenu?.length);
-                    return (
-                      <div key={`item-${index}`} className="relative">
-                        {renderButton(item, index, false)}
-                        {hasSubmenu && subOpen === index && (
-                          <div
-                            ref={submenuRef}
-                            role="menu"
-                            aria-label={
-                              typeof item.label === "string" ? item.label : undefined
-                            }
-                            className={cn(
-                              "absolute z-10",
-                              subPlacement.side === "right"
-                                ? "left-full ml-2"
-                                : "right-full mr-2",
-                              panelBase,
-                              menuClassName,
-                              submenuClassName,
-                            )}
-                            style={{ top: subPlacement.offsetY - 4 }}
-                          >
-                            {item.submenu?.map((child, childIndex) =>
-                              child.separator ? (
-                                renderSeparator(childIndex)
-                              ) : (
-                                <React.Fragment key={`sub-${childIndex}`}>
-                                  {renderButton(child, childIndex, true)}
-                                </React.Fragment>
-                              ),
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </motion.div>
-              )}
-            </AnimatePresence>,
-            document.body,
+        <AnimatePresence>
+          {open && (
+            <Portal key="context-menu">
+              <motion.div
+                ref={menuRef}
+                role="menu"
+                aria-label={ariaLabel}
+                aria-orientation="vertical"
+                tabIndex={-1}
+                onKeyDown={handleMenuKeyDown}
+                onContextMenu={(event) => event.preventDefault()}
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                transition={{ duration: reduceMotion ? 0 : 0.12, ease: "easeOut" }}
+                style={{
+                  top: position?.top ?? coords.y,
+                  left: position?.left ?? coords.x,
+                  visibility: position ? "visible" : "hidden",
+                  transformOrigin: "top left",
+                  ...menuStyle,
+                }}
+                className={cn(
+                  "fixed z-50 max-w-[calc(100vw-1rem)]",
+                  panelBase,
+                  menuClassName,
+                )}
+              >
+                {items.map((item, index) => {
+                  if (item.separator) return renderSeparator(index);
+                  const hasSubmenu = Boolean(item.submenu?.length);
+                  return (
+                    <div key={`item-${index}`} className="relative">
+                      {renderButton(item, index, false)}
+                      {hasSubmenu && subOpen === index && (
+                        <div
+                          ref={submenuRef}
+                          role="menu"
+                          aria-label={
+                            typeof item.label === "string" ? item.label : undefined
+                          }
+                          className={cn(
+                            "absolute z-10 w-max max-w-[calc(100vw-1rem)]",
+                            panelBase,
+                            menuClassName,
+                            submenuClassName,
+                          )}
+                          style={subPlacement}
+                        >
+                          {item.submenu?.map((child, childIndex) =>
+                            child.separator ? (
+                              renderSeparator(childIndex)
+                            ) : (
+                              <React.Fragment key={`sub-${childIndex}`}>
+                                {renderButton(child, childIndex, true)}
+                              </React.Fragment>
+                            ),
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </motion.div>
+            </Portal>
           )}
+        </AnimatePresence>
       </div>
     );
   },

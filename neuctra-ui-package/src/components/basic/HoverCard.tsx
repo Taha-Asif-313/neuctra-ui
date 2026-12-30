@@ -4,11 +4,16 @@ import React, {
   forwardRef,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { cn } from "../../lib/cn";
+import { Portal } from "../../lib/Portal";
+import { useAnchoredPanel } from "../../lib/useAnchoredPanel";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
+import { usePanelTab } from "../../lib/usePanelTab";
+import { getTabbable } from "../../lib/tabbable";
+import { useTrigger } from "../../lib/useTrigger";
 import { useControllableState } from "../../lib/useControllableState";
 
 /** @deprecated Use <Popover openOn="hover"> instead. Kept for 1.x, removed in 2.0. */
@@ -24,7 +29,7 @@ export interface HoverCardProps
   openDelay?: number;
   /** Delay before closing, in milliseconds. */
   closeDelay?: number;
-  /** Preferred side of the trigger; top/bottom flip automatically when there is no room. */
+  /** Preferred side of the trigger; flips automatically when there is no room. */
   side?: "top" | "bottom" | "left" | "right";
   /** Alignment of the panel along that side. */
   align?: "start" | "center" | "end";
@@ -36,6 +41,8 @@ export interface HoverCardProps
   onOpenChange?: (open: boolean) => void;
   /** Prevents the card from opening. */
   disabled?: boolean;
+  /** Accessible name of the panel. Defaults to the trigger's text. */
+  ariaLabel?: string;
   /** Styles the wrapper around the trigger. */
   triggerClassName?: string;
   /** Styles the floating panel. */
@@ -43,9 +50,6 @@ export interface HoverCardProps
   /** Inline styles for the floating panel, merged with its computed position. */
   contentStyle?: React.CSSProperties;
 }
-
-const GAP = 8;
-const VIEWPORT_MARGIN = 8;
 
 /** @deprecated Use <Popover openOn="hover"> instead. Kept for 1.x, removed in 2.0. */
 export const HoverCard = forwardRef<HTMLDivElement, HoverCardProps>(
@@ -62,6 +66,7 @@ export const HoverCard = forwardRef<HTMLDivElement, HoverCardProps>(
       defaultOpen = false,
       onOpenChange,
       disabled = false,
+      ariaLabel,
       triggerClassName,
       contentClassName,
       contentStyle,
@@ -77,12 +82,17 @@ export const HoverCard = forwardRef<HTMLDivElement, HoverCardProps>(
     ref,
   ) {
     const panelId = useId();
-    const [isOpen, setOpen] = useControllableState<boolean>({
+    const [isOpen, setOpenState] = useControllableState<boolean>({
       value: open,
       defaultValue: defaultOpen,
       onChange: onOpenChange,
     });
-    const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
+    // Timers outlive a render, and must only report real changes.
+    const isOpenRef = useRef(isOpen);
+    isOpenRef.current = isOpen;
+    const setOpen = (next: boolean) => {
+      if (next !== isOpenRef.current) setOpenState(next);
+    };
     const rootRef = useRef<HTMLDivElement | null>(null);
     const triggerRef = useRef<HTMLDivElement | null>(null);
     const panelRef = useRef<HTMLDivElement | null>(null);
@@ -98,19 +108,14 @@ export const HoverCard = forwardRef<HTMLDivElement, HoverCardProps>(
 
     useEffect(() => clearTimers, []);
 
-    // When the trigger is already focusable (a Button, link, input...), the
-    // wrapper must not add a second tab stop and a nested role="button".
-    const [nativeTrigger, setNativeTrigger] = useState(false);
-    useLayoutEffect(() => {
-      const el = triggerRef.current;
-      setNativeTrigger(
-        Boolean(
-          el?.querySelector(
-            'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])',
-          ),
-        ),
-      );
-    }, [trigger]);
+    const triggerProps = useTrigger(triggerRef, {
+      popup: "dialog",
+      open: isOpen,
+      panelId,
+      disabled,
+    });
+    const coords = useAnchoredPanel(isOpen, triggerRef, panelRef, { side, align });
+    usePanelTab(isOpen, triggerRef, panelRef);
 
     const scheduleOpen = () => {
       if (disabled) return;
@@ -123,90 +128,17 @@ export const HoverCard = forwardRef<HTMLDivElement, HoverCardProps>(
     };
 
     // Escape works wherever focus is (hover-only users never focus the card).
-    useEffect(() => {
-      if (!isOpen) return;
-      const onDocKeyDown = (event: KeyboardEvent) => {
-        if (event.key === "Escape") {
-          clearTimers();
-          setOpen(false);
-        }
-      };
-      document.addEventListener("keydown", onDocKeyDown);
-      return () => document.removeEventListener("keydown", onDocKeyDown);
-    }, [isOpen, setOpen]);
-
-    useLayoutEffect(() => {
-      if (!isOpen) {
-        setCoords(null);
-        return;
+    const returningFocus = useRef(false);
+    useEscapeLayer(isOpen, () => {
+      clearTimers();
+      const trigger = triggerRef.current;
+      if (trigger && panelRef.current?.contains(document.activeElement)) {
+        returningFocus.current = true;
+        (trigger.matches("[tabindex]") ? trigger : getTabbable(trigger)[0])?.focus();
+        returningFocus.current = false;
       }
-      const update = () => {
-        const triggerEl = triggerRef.current;
-        const panelEl = panelRef.current;
-        if (!triggerEl || !panelEl) return;
-        const t = triggerEl.getBoundingClientRect();
-        const p = panelEl.getBoundingClientRect();
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-
-        // Flip vertically when the preferred side has no room but the other does.
-        let resolved = side;
-        if (side === "bottom" && t.bottom + GAP + p.height > vh - VIEWPORT_MARGIN && t.top - GAP - p.height >= VIEWPORT_MARGIN) {
-          resolved = "top";
-        } else if (side === "top" && t.top - GAP - p.height < VIEWPORT_MARGIN && t.bottom + GAP + p.height <= vh - VIEWPORT_MARGIN) {
-          resolved = "bottom";
-        }
-
-        const alignX =
-          align === "start"
-            ? t.left
-            : align === "end"
-              ? t.right - p.width
-              : t.left + t.width / 2 - p.width / 2;
-        const alignY =
-          align === "start"
-            ? t.top
-            : align === "end"
-              ? t.bottom - p.height
-              : t.top + t.height / 2 - p.height / 2;
-
-        let top = 0;
-        let left = 0;
-        switch (resolved) {
-          case "top":
-            top = t.top - p.height - GAP;
-            left = alignX;
-            break;
-          case "left":
-            left = t.left - p.width - GAP;
-            top = alignY;
-            break;
-          case "right":
-            left = t.right + GAP;
-            top = alignY;
-            break;
-          case "bottom":
-          default:
-            top = t.bottom + GAP;
-            left = alignX;
-            break;
-        }
-
-        setCoords({
-          top: Math.min(Math.max(top, VIEWPORT_MARGIN), vh - p.height - VIEWPORT_MARGIN),
-          left: Math.min(Math.max(left, VIEWPORT_MARGIN), vw - p.width - VIEWPORT_MARGIN),
-        });
-      };
-
-      update();
-      // Track the trigger while the page (or any scroll container) scrolls.
-      window.addEventListener("resize", update);
-      window.addEventListener("scroll", update, true);
-      return () => {
-        window.removeEventListener("resize", update);
-        window.removeEventListener("scroll", update, true);
-      };
-    }, [isOpen, side, align, content, children]);
+      setOpen(false);
+    });
 
     return (
       <div
@@ -223,42 +155,36 @@ export const HoverCard = forwardRef<HTMLDivElement, HoverCardProps>(
         }}
         onMouseLeave={(event) => {
           onMouseLeave?.(event);
+          // Somebody typing in the card only moved the mouse out of the way.
+          const focused = document.activeElement;
+          const panel = panelRef.current;
+          if (focused !== panel && panel?.contains(focused)) return;
           scheduleClose();
         }}
         onFocusCapture={(event) => {
           onFocusCapture?.(event);
-          if (disabled) return;
+          if (disabled || returningFocus.current) return;
           clearTimers();
           setOpen(true);
         }}
         onBlurCapture={(event) => {
           onBlurCapture?.(event);
           if (
-            rootRef.current &&
             event.relatedTarget instanceof Node &&
-            rootRef.current.contains(event.relatedTarget)
+            (rootRef.current?.contains(event.relatedTarget) ||
+              panelRef.current?.contains(event.relatedTarget))
           ) {
             return;
           }
           scheduleClose();
         }}
-        onKeyDown={(event) => {
-          onKeyDown?.(event);
-          if (event.key === "Escape") {
-            clearTimers();
-            setOpen(false);
-          }
-        }}
+        onKeyDown={onKeyDown}
         {...rest}
       >
         <div
           ref={triggerRef}
-          role={nativeTrigger ? undefined : "button"}
-          tabIndex={nativeTrigger ? undefined : disabled ? -1 : 0}
-          aria-haspopup={nativeTrigger ? undefined : "dialog"}
-          aria-expanded={nativeTrigger ? undefined : isOpen}
-          aria-controls={!nativeTrigger && isOpen ? panelId : undefined}
-          aria-disabled={!nativeTrigger && disabled ? true : undefined}
+          id={`${panelId}-trigger`}
+          {...triggerProps}
           className={cn(
             "inline-flex rounded-lg",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -269,24 +195,34 @@ export const HoverCard = forwardRef<HTMLDivElement, HoverCardProps>(
           {trigger}
         </div>
         {isOpen && (
-          <div
-            ref={panelRef}
-            id={panelId}
-            role="dialog"
-            className={cn(
-              "fixed z-50 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover p-4",
-              "text-sm text-popover-foreground shadow-xl",
-              "animate-in fade-in motion-reduce:animate-none",
-              !coords && "invisible",
-              contentClassName,
-            )}
-            style={{
-              ...(coords ? { top: coords.top, left: coords.left } : {}),
-              ...contentStyle,
-            }}
-          >
-            {content ?? children}
-          </div>
+          <Portal>
+            <div
+              ref={panelRef}
+              id={panelId}
+              role="dialog"
+              aria-label={ariaLabel}
+              aria-labelledby={ariaLabel ? undefined : `${panelId}-trigger`}
+              // Clicking its text then keeps focus in the card, and the card open.
+              tabIndex={-1}
+              className={cn(
+                "fixed z-50 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-border bg-popover p-4",
+                "text-sm text-popover-foreground shadow-xl outline-none",
+                "animate-in fade-in motion-reduce:animate-none",
+                !coords && "invisible",
+                // Dropdown menus are at 9999.
+                triggerRef.current?.closest('[role="menu"]') && "z-[9999]",
+                contentClassName,
+              )}
+              style={{
+                top: coords?.top,
+                left: coords?.left,
+                maxHeight: coords?.maxHeight,
+                ...contentStyle,
+              }}
+            >
+              {content ?? children}
+            </div>
+          </Portal>
         )}
       </div>
     );

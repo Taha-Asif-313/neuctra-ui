@@ -1,8 +1,10 @@
 "use client";
 
-import React, { forwardRef, useId, useState } from "react";
+import React, { forwardRef, useId, useImperativeHandle, useRef, useState } from "react";
 import { Star } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { FormValue } from "../../lib/FormValue";
+import { useFormReset } from "../../lib/useFormReset";
 
 export interface RatingProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
@@ -18,6 +20,8 @@ export interface RatingProps
   size?: "sm" | "md" | "lg";
   /** Renders a non-interactive display that supports fractional values. */
   readOnly?: boolean;
+  /** Submits the rating with the surrounding form under this name; empty while there is none. */
+  name?: string;
   /** Dims the control and blocks selection. */
   disabled?: boolean;
   /** Clicking the current value again resets the rating to 0. */
@@ -48,6 +52,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
     max = 5,
     size = "md",
     readOnly = false,
+    name,
     disabled = false,
     allowClear = true,
     label = "Rating",
@@ -72,22 +77,41 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
 
   const select = (next: number) => {
     if (readOnly || disabled) return;
-    const resolved = allowClear && next === current ? 0 : next;
-    if (value === undefined) setInternal(resolved);
-    onChange?.(resolved);
+    if (value === undefined) setInternal(next);
+    onChange?.(next);
   };
+
+  /** Resets the rating when `star` is the current one. */
+  const clear = (star: number) => {
+    if (!allowClear || current !== star) return false;
+    select(0);
+    setHovered(null);
+    return true;
+  };
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current!, [readOnly]);
+  useFormReset(rootRef, () => {
+    if (value !== undefined) return;
+    setInternal(defaultValue);
+    onChange?.(defaultValue);
+  });
+  const formValue = (
+    <FormValue name={name} value={current ? String(current) : ""} disabled={disabled} />
+  );
 
   /* Read-only display supports fractional values via a clipped overlay. */
   if (readOnly) {
     const percent = Math.min(Math.max(current / max, 0), 1) * 100;
     return (
       <div
-        ref={ref}
+        ref={rootRef}
         role="img"
         aria-label={`${label}: ${current} out of ${max}`}
         className={cn("inline-flex items-center gap-2", className)}
         {...rest}
       >
+        {formValue}
         <span className="relative inline-flex" aria-hidden="true">
           <span className={cn("flex gap-0.5 text-muted-foreground/40", emptyStarClassName)}>
             {Array.from({ length: max }, (_, i) => (
@@ -119,7 +143,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
 
   return (
     <div
-      ref={ref}
+      ref={rootRef}
       role="radiogroup"
       aria-label={label}
       onMouseLeave={() => setHovered(null)}
@@ -130,6 +154,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
       )}
       {...rest}
     >
+      {formValue}
       <span className="flex gap-0.5">
         {Array.from({ length: max }, (_, i) => {
           const starValue = i + 1;
@@ -143,9 +168,17 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
               <input
                 type="radio"
                 name={groupName}
+                // In no form: the group needs a name for the arrow keys, but it is
+                // generated, and would be submitted.
+                form=""
                 value={starValue}
                 checked={current === starValue}
                 onChange={() => select(starValue)}
+                // A checked radio fires no change event, nor (in Chrome) a click for Space.
+                onClick={() => clear(starValue)}
+                onKeyUp={(e) => {
+                  if (e.key === " " && clear(starValue)) e.preventDefault();
+                }}
                 disabled={disabled}
                 className="sr-only peer"
                 aria-label={`${starValue} of ${max}`}

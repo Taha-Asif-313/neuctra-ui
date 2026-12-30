@@ -3,7 +3,7 @@
   "version": "1.1.9",
   "type": "module",
   "description": "A modern, responsive, customizable React UI component library powered by Tailwind CSS and Vite.",
-  "author": "Your Name <tahaasifaqwe@gmail.com>",
+  "author": "Taha Asif <tahaasifaqwe@gmail.com>",
   "license": "MIT",
   "homepage": "https://github.com/Taha-Asif-313/neuctra-ui#readme",
   "repository": {
@@ -39,6 +39,11 @@
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs"
     },
+    "./theme-script": {
+      "types": "./dist/types/theme-script.d.ts",
+      "import": "./dist/theme-script.es.js",
+      "require": "./dist/theme-script.cjs"
+    },
     "./style.css": "./dist/style.css",
     "./registry/components.json": "./registry/components.json",
     "./package.json": "./package.json"
@@ -52,6 +57,7 @@
     "clean": "rm -rf dist",
     "dev": "vite",
     "typecheck": "tsc --noEmit",
+    "test": "node tests/run.mjs",
     "registry:generate": "node scripts/generate-registry.mjs",
     "prepublishOnly": "npm run clean && npm run typecheck && npm run registry:generate && npm run build"
   },
@@ -69,6 +75,7 @@
     "@vitejs/plugin-react": "^4.7.0",
     "framer-motion": "^12.38.0",
     "minimatch": "^10.0.3",
+    "playwright-core": "^1.66.1",
     "postcss": "^8.5.6",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",

@@ -3,6 +3,7 @@
 import React, { forwardRef, useEffect, useRef } from "react";
 import { Check } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { toneText } from "../../lib/tone";
 
 export interface StepperStep {
   /** Step title. */
@@ -111,7 +112,7 @@ export const Stepper = forwardRef<HTMLDivElement, StepperProps>(
             "flex shrink-0 items-center justify-center rounded-full border-2 font-semibold transition-colors",
             sizes.dot,
             done && "border-primary bg-primary text-primary-foreground",
-            active && "border-primary bg-primary/10 text-primary",
+            active && `border-primary bg-primary/10 ${toneText.primary}`,
             !done && !active && "border-border bg-transparent text-muted-foreground",
             dotClassName,
           )}
@@ -140,14 +141,14 @@ export const Stepper = forwardRef<HTMLDivElement, StepperProps>(
 
     if (vertical) {
       return (
-        <div ref={ref} className={cn("flex flex-col", className)} {...rest}>
+        <div ref={ref} role="list" className={cn("flex flex-col", className)} {...rest}>
           {steps.map((step, i) => {
             const done = i < activeStep;
             const active = i === activeStep;
             const isLast = i === steps.length - 1;
 
             return (
-              <div key={i} className={cn("flex gap-3", itemClassName)}>
+              <div key={i} role="listitem" className={cn("flex gap-3", itemClassName)}>
                 <div className="flex flex-col items-center">
                   {renderDot(i, step)}
                   {!isLast && (
@@ -178,6 +179,7 @@ export const Stepper = forwardRef<HTMLDivElement, StepperProps>(
                     )}
                   >
                     {step.label}
+                    {done && <span className="sr-only"> (completed)</span>}
                   </p>
                   {step.description && (
                     <p
@@ -209,7 +211,7 @@ export const Stepper = forwardRef<HTMLDivElement, StepperProps>(
           }
           .stepper-scroll-strip::-webkit-scrollbar { display: none; }
         `}</style>
-        <div ref={stripRef} className="stepper-scroll-strip relative flex w-full items-start">
+        <div ref={stripRef} role="list" className="stepper-scroll-strip relative flex w-full items-start">
           {steps.map((step, i) => {
             const done = i < activeStep;
             const active = i === activeStep;
@@ -219,6 +221,7 @@ export const Stepper = forwardRef<HTMLDivElement, StepperProps>(
               <React.Fragment key={i}>
                 <div
                   ref={active ? activeItemRef : undefined}
+                  role="listitem"
                   className={cn(
                     "flex shrink-0 flex-col items-center gap-2 text-center",
                     labelVisibility === "all"
@@ -247,6 +250,7 @@ export const Stepper = forwardRef<HTMLDivElement, StepperProps>(
                       )}
                     >
                       {step.label}
+                      {done && <span className="sr-only"> (completed)</span>}
                     </p>
                     {step.description && (
                       <p

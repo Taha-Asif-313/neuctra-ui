@@ -6,11 +6,15 @@ import React, {
   useEffect,
   useId,
   forwardRef,
-  useLayoutEffect,
 } from "react";
-import { createPortal } from "react-dom";
-import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
+import { cn } from "../../lib/cn";
+import { toneText } from "../../lib/tone";
+import { Portal, useIsClient } from "../../lib/Portal";
+import { useAnchoredPanel } from "../../lib/useAnchoredPanel";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
+import { getTabbable } from "../../lib/tabbable";
+import { useTrigger } from "../../lib/useTrigger";
 import { ContextMenu, type ContextMenuProps } from "./ContextMenu";
 
 /* -------------------------------------------------------------------------- */
@@ -23,9 +27,9 @@ export interface DropdownItem {
   /** Optional leading icon. */
   icon?: React.ReactNode;
 
-  /** Action fired when the item is selected; use this for navigation too (items render as buttons). */
+  /** Action fired when the item is selected. */
   onClick?: () => void;
-  /** Accepted by the type, but the current renderer always uses a `<button>` — use `onClick` for navigation. */
+  /** Renders the item as a link to this address; `onClick` still runs. */
   href?: string;
 
   /** Styles the item as a destructive action. */
@@ -36,7 +40,7 @@ export interface DropdownItem {
   /** Renders a divider line instead of a clickable item. */
   separator?: boolean;
 
-  /** Styles this individual item's button. */
+  /** Styles this individual item. */
   className?: string;
   /** Inline styles for this individual item's button. */
   style?: React.CSSProperties;
@@ -127,16 +131,15 @@ const DropdownBase = forwardRef<HTMLDivElement, DropdownProps>(
     ref,
   ) {
     const [internalOpen, setInternalOpen] = useState(false);
-    const [coords, setCoords] = useState({ top: 0, left: 0 });
-
-    const [position, setPosition] = useState<"top" | "bottom">("bottom");
-
     const isControlled = controlledOpen !== undefined;
 
     const open = isControlled ? controlledOpen : internalOpen;
 
     const dropdownRef = useRef<HTMLDivElement | null>(null);
+    const triggerRef = useRef<HTMLDivElement | null>(null);
     const menuRef = useRef<HTMLDivElement | null>(null);
+    // The last press inside the menu, or in a panel opened from it (see Popover).
+    const insidePress = useRef<Event | null>(null);
     const menuId = useId();
 
     // Kept in a ref so the listener below can stay subscribed without going
@@ -164,71 +167,103 @@ const DropdownBase = forwardRef<HTMLDivElement, DropdownProps>(
       if (!open) return;
 
       const handleOutside = (e: MouseEvent) => {
-        const target = e.target as Node;
         if (
-          dropdownRef.current &&
-          !dropdownRef.current.contains(target) &&
-          !menuRef.current?.contains(target)
+          insidePress.current !== e &&
+          !dropdownRef.current?.contains(e.target as Node)
         ) {
           setOpenRef.current(false);
         }
       };
 
-      const handleEscape = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setOpenRef.current(false);
-      };
-
       document.addEventListener("mousedown", handleOutside);
-      document.addEventListener("keydown", handleEscape);
 
       return () => {
         document.removeEventListener("mousedown", handleOutside);
-        document.removeEventListener("keydown", handleEscape);
       };
     }, [open]);
+
+    useEscapeLayer(open, () => setOpen(false));
+
+    /* ---------------------------------------------------------------------- */
+    /* ⌨️ Keyboard                                                            */
+    /* ---------------------------------------------------------------------- */
+
+    // Portal renders nothing until hydration is done.
+    const shown = useIsClient() && open;
+
+    // The menu is portaled to the end of <body>, so Tab can't reach it from the
+    // trigger: focus moves in on open and goes back when the menu closes.
+    const returnFocus = useRef<HTMLElement | null | undefined>(null);
+
+    useEffect(() => {
+      if (!shown) return;
+      const focused = document.activeElement as HTMLElement | null;
+      returnFocus.current = dropdownRef.current?.contains(focused)
+        ? focused
+        : dropdownRef.current && getTabbable(dropdownRef.current)[0];
+      menuItems()[0]?.focus({ preventScroll: true });
+      return () => {
+        if (menuRef.current?.contains(document.activeElement)) {
+          returnFocus.current?.focus({ preventScroll: true });
+        }
+      };
+    }, [shown]);
+
+    const menuItems = () =>
+      Array.from(
+        menuRef.current?.querySelectorAll<HTMLElement>(
+          '[role="menuitem"]:not(:disabled,[aria-disabled="true"])',
+        ) ?? [],
+      );
+
+    const handleMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.key === "Tab") {
+        // Not prevented: the browser moves on from the trigger.
+        returnFocus.current?.focus();
+        setOpen(false);
+        return;
+      }
+      // Keys used in the menu must not also reach whatever wraps the Dropdown.
+      e.stopPropagation();
+      if (e.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      const focused = document.activeElement as HTMLElement;
+      if (e.key === " " && focused.matches("a")) {
+        // Space presses a menu item, but scrolls the page on a link.
+        e.preventDefault();
+        focused.click();
+        return;
+      }
+      const list = menuItems();
+      const current = list.indexOf(focused);
+      const next = {
+        ArrowDown: (current + 1) % list.length,
+        ArrowUp: (current <= 0 ? list.length : current) - 1,
+        Home: 0,
+        End: list.length - 1,
+      }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      list[next]?.focus();
+    };
 
     /* ---------------------------------------------------------------------- */
     /* 📍 Smart Positioning                                                   */
     /* ---------------------------------------------------------------------- */
 
-    useLayoutEffect(() => {
-      if (!open || !dropdownRef.current || !menuRef.current) return;
+    const coords = useAnchoredPanel(open, dropdownRef, menuRef, {
+      align: align === "right" ? "end" : "start",
+    });
+    const slide = coords?.side === "top" ? -8 : 8;
 
-      const updatePosition = () => {
-        const triggerRect = dropdownRef.current!.getBoundingClientRect();
-        const menuHeight = menuRef.current!.offsetHeight;
-
-        const spaceBottom = window.innerHeight - triggerRect.bottom;
-        const spaceTop = triggerRect.top;
-
-        const shouldOpenTop =
-          spaceBottom < menuHeight + 10 && spaceTop > menuHeight;
-
-        const top = shouldOpenTop
-          ? triggerRect.top - menuHeight - 8
-          : triggerRect.bottom + 8;
-
-        let left =
-          align === "right" ? triggerRect.right - width : triggerRect.left;
-
-        // prevent overflow horizontally
-        const maxLeft = window.innerWidth - width - 8;
-        left = Math.max(8, Math.min(left, maxLeft));
-
-        setPosition(shouldOpenTop ? "top" : "bottom");
-        setCoords({ top, left });
-      };
-
-      updatePosition();
-
-      window.addEventListener("scroll", updatePosition, true);
-      window.addEventListener("resize", updatePosition);
-
-      return () => {
-        window.removeEventListener("scroll", updatePosition, true);
-        window.removeEventListener("resize", updatePosition);
-      };
-    }, [open, align, width]);
+    const triggerProps = useTrigger(triggerRef, {
+      popup: "menu",
+      open,
+      panelId: menuId,
+      onToggle: () => setOpen(!open),
+    });
 
     /* ---------------------------------------------------------------------- */
     /* 🔗 Merge Refs                                                          */
@@ -244,54 +279,44 @@ const DropdownBase = forwardRef<HTMLDivElement, DropdownProps>(
       }
     };
 
-    // Rendered via a portal to document.body (below), not as a child here:
-    // `position: fixed` is only viewport-relative when no ancestor has a
-    // transform/filter/perspective. A hover-lift card (`hover:-translate-y-*`
-    // and similar) around the trigger would otherwise make that card the
-    // menu's containing block instead of the viewport, misplacing it while
-    // hovered — which looks like "the dropdown doesn't open."
+    // In a portal, not as a child here: a hover-lift card (`hover:-translate-y-*`
+    // and similar) around the trigger would otherwise become the containing block
+    // of the fixed menu and misplace it.
     const menu = (
       <AnimatePresence>
         {open && (
+          <Portal key="menu">
             <motion.div
               ref={menuRef}
-              initial={{
-                opacity: 0,
-                y: position === "bottom" ? 8 : -8,
-                scale: 0.96,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-                scale: 1,
-              }}
-              exit={{
-                opacity: 0,
-                y: position === "bottom" ? 8 : -8,
-                scale: 0.96,
-              }}
+              initial={{ opacity: 0, y: slide, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: slide, scale: 0.96 }}
               transition={{
                 duration: 0.16,
                 ease: "easeOut",
               }}
-              onClick={(e) => e.stopPropagation()}
-              className={clsx(
-                "fixed z-[9999] overflow-hidden rounded-2xl border border-border",
+              onMouseDownCapture={(e) => {
+                insidePress.current = e.nativeEvent;
+              }}
+              onKeyDown={handleMenuKeyDown}
+              className={cn(
+                "fixed z-[9999] overflow-x-hidden overflow-y-auto rounded-2xl border border-border",
                 "bg-background shadow-2xl backdrop-blur-xl",
                 "min-w-[180px]",
                 menuClassName,
               )}
               style={{
                 width,
-                top: coords.top,
-                left: coords.left,
+                top: coords?.top ?? 0,
+                left: coords?.left ?? 0,
+                maxHeight: coords?.maxHeight,
                 ...menuStyle,
               }}
             >
               <div
                 id={menuId}
                 role="menu"
-                className={clsx("text-sm text-foreground", menuListClassName)}
+                className={cn("text-sm text-foreground", menuListClassName)}
               >
                 {items.map((item, i) => {
                   if (item.separator) {
@@ -299,56 +324,75 @@ const DropdownBase = forwardRef<HTMLDivElement, DropdownProps>(
                       <div
                         key={`separator-${i}`}
                         role="separator"
-                        className={clsx("my-1 h-px bg-border", separatorClassName)}
+                        className={cn("my-1 h-px bg-border", separatorClassName)}
                       />
                     );
                   }
 
-                  return (
-                    <button
-                      // Prefer a stable identity over the array index so
-                      // reordering or filtering `items` doesn't reuse the wrong
-                      // DOM node (and its hover/disabled state).
-                      key={typeof item.label === "string" ? item.label : i}
-                      type="button"
-                      role="menuitem"
-                      disabled={item.disabled}
-                      onClick={() => {
-                        if (item.disabled) return;
+                  const itemProps = {
+                    role: "menuitem",
+                    tabIndex: -1,
+                    onClick: () => {
+                      if (item.disabled) return;
 
-                        item.onClick?.();
+                      item.onClick?.();
 
-                        if (closeOnClick) {
-                          setOpen(false);
-                        }
-                      }}
-                      className={clsx(
-                        "flex w-full items-center gap-3 px-4 py-2.5 text-left",
-                        "transition-all duration-150",
-                        "hover:bg-accent",
-                        // focus:outline-none with no replacement left keyboard
-                        // users with no visible focus at all.
-                        "focus:outline-none focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                        item.danger &&
-                          "text-destructive hover:bg-destructive/10",
-                        item.disabled && "opacity-50",
-                        itemClassName,
-                        item.className,
-                      )}
-                      style={item.style}
-                    >
+                      if (closeOnClick) {
+                        setOpen(false);
+                      }
+                    },
+                    className: cn(
+                      "flex w-full items-center gap-3 px-4 py-2.5 text-left",
+                      "transition-all duration-150",
+                      "hover:bg-accent",
+                      // focus:outline-none with no replacement left keyboard
+                      // users with no visible focus at all.
+                      "focus:outline-none focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                      item.danger &&
+                        `${toneText.destructive} hover:bg-destructive/10`,
+                      item.disabled && "opacity-50",
+                      itemClassName,
+                      item.className,
+                    ),
+                    style: item.style,
+                  };
+                  const content = (
+                    <>
                       {item.icon && (
-                        <span className={clsx("shrink-0 text-current", itemIconClassName)}>
+                        <span className={cn("shrink-0 text-current", itemIconClassName)}>
                           {item.icon}
                         </span>
                       )}
 
-                      <span className={clsx("truncate", itemLabelClassName)}>{item.label}</span>
+                      <span className={cn("truncate", itemLabelClassName)}>{item.label}</span>
+                    </>
+                  );
+                  // Prefer a stable identity over the array index so reordering
+                  // or filtering `items` doesn't reuse the wrong DOM node (and its
+                  // hover/disabled state). Equal labels are numbered.
+                  const key =
+                    typeof item.label === "string"
+                      ? `${item.label}-${items.slice(0, i).filter((other) => other.label === item.label).length}`
+                      : i;
+
+                  return item.href !== undefined ? (
+                    <a
+                      key={key}
+                      {...itemProps}
+                      href={item.disabled ? undefined : item.href}
+                      aria-disabled={item.disabled || undefined}
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <button key={key} {...itemProps} type="button" disabled={item.disabled}>
+                      {content}
                     </button>
                   );
                 })}
               </div>
             </motion.div>
+          </Portal>
         )}
       </AnimatePresence>
     );
@@ -357,7 +401,7 @@ const DropdownBase = forwardRef<HTMLDivElement, DropdownProps>(
       <>
         <div
           ref={setRefs}
-          className={clsx("inline-flex", className)}
+          className={cn("inline-flex", className)}
           style={style}
         >
           {/* -------------------------------------------------------------- */}
@@ -365,35 +409,19 @@ const DropdownBase = forwardRef<HTMLDivElement, DropdownProps>(
           {/* -------------------------------------------------------------- */}
 
           <div
-            className={clsx("flex", triggerClassName)}
-            // A plain <div> is not focusable and has no Enter/Space activation,
-            // so give it button semantics and the popup wiring screen readers
-            // need. (A real <button> would nest illegally if `trigger` is one.)
-            role="button"
-            tabIndex={0}
-            aria-haspopup="menu"
-            aria-expanded={open}
-            aria-controls={open ? menuId : undefined}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                e.stopPropagation();
-                setOpen(!open);
-              }
-            }}
+            ref={triggerRef}
+            className={cn("flex", triggerClassName)}
+            {...triggerProps}
             onClick={(e) => {
               e.stopPropagation();
-              setOpen(!open);
+              triggerProps.onClick?.();
             }}
           >
             {trigger}
           </div>
         </div>
 
-        {/* -------------------------------------------------------------- */}
-        {/* 📦 Menu — portaled to <body>, see comment above `menu`          */}
-        {/* -------------------------------------------------------------- */}
-        {typeof document !== "undefined" && createPortal(menu, document.body)}
+        {menu}
       </>
     );
   },

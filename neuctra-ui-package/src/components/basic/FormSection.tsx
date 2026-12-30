@@ -6,7 +6,7 @@ import { cn } from "../../lib/cn";
 
 export interface FormSectionProps
   extends Omit<React.FieldsetHTMLAttributes<HTMLFieldSetElement>, "title"> {
-  /** Section title rendered as the fieldset legend. */
+  /** Section title; names the fieldset. */
   title: React.ReactNode;
   /** Optional supporting text shown beneath the title. Linked to the fieldset with `aria-describedby`. */
   description?: React.ReactNode;
@@ -24,7 +24,7 @@ export interface FormSectionProps
   className?: string;
   /** Inline styles for the fieldset root. */
   style?: React.CSSProperties;
-  /** Additional classes for the legend (header row). */
+  /** Additional classes for the header row. */
   headerClassName?: string;
   /** Additional classes for the title text. */
   titleClassName?: string;
@@ -63,13 +63,16 @@ export const FormSection = forwardRef<HTMLFieldSetElement, FormSectionProps>(
     },
     ref,
   ) {
-    const descriptionId = useId();
+    const id = useId();
+    const titleId = `${id}-title`;
+    const descriptionId = `${id}-description`;
     const s = sizeConfig[size] ?? sizeConfig.md;
 
     return (
       <fieldset
         ref={ref}
         disabled={disabled}
+        aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         className={cn(
           "m-0 min-w-0 text-foreground",
@@ -82,20 +85,20 @@ export const FormSection = forwardRef<HTMLFieldSetElement, FormSectionProps>(
         style={style}
         {...rest}
       >
-        {/* A floated, full-width legend renders in normal flow instead of
-            notching the fieldset's top border, so the card keeps a clean
-            rounded edge in every browser. */}
-        <legend
+        {/* Not a <legend>: everything in it becomes part of the group's name, and
+            browsers keep the controls in it enabled when the fieldset is disabled. */}
+        <div
           className={cn(
             // flex-wrap: when the text column would drop under 14rem (phones),
             // the actions move below the description instead of squeezing it.
-            "float-left flex w-full flex-wrap items-start justify-between gap-x-4 gap-y-3 p-0",
+            "flex w-full flex-wrap items-start justify-between gap-x-4 gap-y-3",
             s.header,
             headerClassName,
           )}
         >
           <span className="min-w-0 flex-1 basis-56 space-y-1">
             <span
+              id={titleId}
               className={cn(
                 "block font-semibold text-foreground",
                 s.title,
@@ -122,8 +125,8 @@ export const FormSection = forwardRef<HTMLFieldSetElement, FormSectionProps>(
               {actions}
             </span>
           )}
-        </legend>
-        <div className={cn("clear-both", s.gap, contentClassName)}>{children}</div>
+        </div>
+        <div className={cn(s.gap, contentClassName)}>{children}</div>
       </fieldset>
     );
   },

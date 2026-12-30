@@ -3,7 +3,9 @@
 import React, { forwardRef, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { fromControl } from "../../lib/fromControl";
 import { useControllableState } from "../../lib/useControllableState";
+import { toneText } from "../../lib/tone";
 
 /** A single node in a TreeView hierarchy. */
 export interface TreeNode {
@@ -122,6 +124,7 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(
       iconClassName,
       labelClassName,
       chevronClassName,
+      onKeyDown,
       ...rest
     },
     ref,
@@ -187,6 +190,8 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(
     };
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+      onKeyDown?.(event);
+      if (event.defaultPrevented || fromControl(event)) return;
       const currentId =
         (event.target as HTMLElement).closest<HTMLElement>("[data-tree-id]")
           ?.dataset.treeId ?? focusedId;
@@ -264,10 +269,9 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(
               state.buffer = "";
               state.timer = 0;
             }, 500);
-            const ordered = [
-              ...visible.slice(index + 1),
-              ...visible.slice(0, index + 1),
-            ];
+            // More letters narrow the search, so the current row may still match.
+            const from = state.buffer.length > 1 ? index : index + 1;
+            const ordered = [...visible.slice(from), ...visible.slice(0, from)];
             const match = ordered.find(
               (row) =>
                 enabled(row) &&
@@ -337,7 +341,7 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                 sizes.row,
                 isSelected
-                  ? "bg-primary/10 font-medium text-primary"
+                  ? `bg-primary/10 font-medium ${toneText.primary}`
                   : "text-foreground hover:bg-accent hover:text-accent-foreground",
                 node.disabled &&
                   "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-foreground",

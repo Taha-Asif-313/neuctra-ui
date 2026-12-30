@@ -3,6 +3,9 @@
 import React, { forwardRef, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { FormValue } from "../../lib/FormValue";
+import { controlBorder, toneText } from "../../lib/tone";
+import { useFormReset } from "../../lib/useFormReset";
 
 export interface TagInputProps {
   /** Controlled tag list. */
@@ -19,7 +22,7 @@ export interface TagInputProps {
   placeholder?: string;
   /** Maximum number of tags; further entries are ignored. */
   maxTags?: number;
-  /** Return false to reject a tag before it is added. */
+  /** Return false to reject a tag before it is added; its text stays in the input. */
   validate?: (tag: string) => boolean;
   /** Also commit the pending text when the field loses focus. */
   addOnBlur?: boolean;
@@ -31,6 +34,8 @@ export interface TagInputProps {
   size?: "sm" | "md" | "lg";
   /** Disables the field and prevents adding or removing tags. */
   disabled?: boolean;
+  /** Submits the tags with the surrounding form, one entry per tag under this name. */
+  name?: string;
   /** Id applied to the inline text input. */
   id?: string;
   /** Additional classes for the field's bordered container. */
@@ -73,6 +78,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
       helperText,
       size = "md",
       disabled = false,
+      name,
       id,
       className,
       wrapperClassName,
@@ -103,16 +109,25 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     };
 
     const addTag = (text: string) => {
-      const tag = text.trim();
-      if (!tag || disabled || atLimit) return;
-      if (tags.includes(tag)) {
-        setDraft("");
-        return;
+      if (disabled) return;
+      const next = [...tags];
+      // Pasted text can hold several. What can't be added stays in the input.
+      const left: string[] = [];
+      for (const tag of text.split(",").map((part) => part.trim())) {
+        if (!tag || next.includes(tag)) continue;
+        const fits = maxTags === undefined || next.length < maxTags;
+        if (fits && (!validate || validate(tag))) next.push(tag);
+        else left.push(tag);
       }
-      if (validate && !validate(tag)) return;
-      commit([...tags, tag]);
-      setDraft("");
+      if (next.length > tags.length) commit(next);
+      setDraft(left.join(", "));
     };
+
+    const rootRef = useRef<HTMLDivElement>(null);
+    useFormReset(rootRef, () => {
+      setDraft("");
+      if (value === undefined) commit(defaultValue);
+    });
 
     const removeTag = (index: number) => {
       if (disabled) return;
@@ -120,6 +135,9 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      // The Enter that confirms Japanese, Chinese or Korean text adds no tag
+      // (Safari reports it after composing, with key code 229).
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
       if (e.key === "Enter" || e.key === ",") {
         e.preventDefault();
         addTag(draft);
@@ -129,7 +147,8 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     };
 
     return (
-      <div className={cn("w-full", wrapperClassName)}>
+      <div ref={rootRef} className={cn("w-full", wrapperClassName)}>
+        <FormValue name={name} value={tags} disabled={disabled} />
         {label && (
           <label
             htmlFor={fieldId}
@@ -147,7 +166,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
           className={cn(
             "flex w-full cursor-text flex-wrap items-center rounded-lg border bg-transparent transition-colors",
             "dark:bg-input/30",
-            error ? "border-destructive" : "border-input",
+            error ? "border-destructive" : controlBorder,
             "focus-within:ring-2 focus-within:ring-ring/40 focus-within:border-ring",
             disabled && "cursor-not-allowed opacity-50",
             sizes.root,
@@ -156,9 +175,10 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
         >
           {tags.map((tag, i) => (
             <span
-              key={`${tag}-${i}`}
+              // By position: the focused remove button then becomes the next tag's.
+              key={i}
               className={cn(
-                "inline-flex items-center gap-1 rounded-full bg-primary/10 font-medium text-primary",
+                `inline-flex items-center gap-1 rounded-full bg-primary/10 font-medium ${toneText.primary}`,
                 sizes.chip,
                 chipClassName,
               )}
@@ -170,6 +190,11 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
                 disabled={disabled}
                 onClick={(e) => {
                   e.stopPropagation();
+                  // Removing the last one with the keyboard would drop focus to <body>.
+                  if (e.detail === 0 && i === tags.length - 1) {
+                    const previous = e.currentTarget.parentElement?.previousElementSibling;
+                    (previous?.querySelector("button") ?? inputRef.current)?.focus();
+                  }
                   removeTag(i);
                 }}
                 className={cn(
@@ -195,7 +220,9 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
             onKeyDown={handleKeyDown}
             onBlur={() => addOnBlur && addTag(draft)}
             placeholder={atLimit ? "" : placeholder}
-            disabled={disabled || atLimit}
+            disabled={disabled}
+            // Not `disabled` at the limit: that would drop focus, and Backspace.
+            readOnly={atLimit && draft === ""}
             aria-label={label ? undefined : ariaLabel}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}

@@ -2,6 +2,7 @@
 
 import React, { forwardRef, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
 import { useControllableState } from "../../lib/useControllableState";
 import { Button, type ButtonProps } from "./Button";
 
@@ -31,7 +32,7 @@ export interface SwipeActionsProps {
   left?: SwipeAction[];
   /** Actions revealed when swiping left. */
   right?: SwipeAction[];
-  /** Horizontal travel in pixels required to reveal the rail. */
+  /** Horizontal travel in pixels required to reveal the rail; at most the width of its actions. */
   threshold?: number;
   /** Controlled open side; `null` keeps the row closed. */
   open?: SwipeActionsSide | null;
@@ -106,20 +107,29 @@ export const SwipeActions = forwardRef<HTMLDivElement, SwipeActionsProps>(
       active: boolean;
     } | null>(null);
 
-    // Measure rails after layout (and when actions change) instead of reading
-    // offsetWidth during render, which returned 0 on the first open.
+    // Measure rails after layout instead of reading offsetWidth during render,
+    // which returned 0 on the first open. The observer covers rows that were
+    // hidden at first and labels that change.
     useIsomorphicLayoutEffect(() => {
-      setRailWidths({
-        left: leftRef.current?.offsetWidth ?? 0,
-        right: rightRef.current?.offsetWidth ?? 0,
-      });
-    }, [left.length, right.length]);
+      const measure = () =>
+        setRailWidths({
+          left: leftRef.current?.offsetWidth ?? 0,
+          right: rightRef.current?.offsetWidth ?? 0,
+        });
+      measure();
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(measure);
+      for (const rail of [leftRef.current, rightRef.current]) if (rail) observer.observe(rail);
+      return () => observer.disconnect();
+    }, [disabled, left.length > 0, right.length > 0]);
 
     const restingOffset =
       openSide === "left" ? railWidths.left : openSide === "right" ? -railWidths.right : 0;
     const offset = dragOffset ?? restingOffset;
 
-    // Close on outside pointer down or Escape while open.
+    useEscapeLayer(Boolean(openSide), () => setOpenSide(null));
+
+    // Close on outside pointer down while open.
     useEffect(() => {
       if (!openSide) return;
       const onPointerDown = (event: PointerEvent) => {
@@ -127,20 +137,17 @@ export const SwipeActions = forwardRef<HTMLDivElement, SwipeActionsProps>(
           setOpenSide(null);
         }
       };
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === "Escape") setOpenSide(null);
-      };
       document.addEventListener("pointerdown", onPointerDown);
-      document.addEventListener("keydown", onKeyDown);
       return () => {
         document.removeEventListener("pointerdown", onPointerDown);
-        document.removeEventListener("keydown", onKeyDown);
       };
     }, [openSide, setOpenSide]);
 
     const canSwipe = !disabled && (left.length > 0 || right.length > 0);
 
     const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+      // Touch swipes end without a click, so a leftover flag would eat this tap.
+      suppressClick.current = false;
       if (!canSwipe || (event.pointerType === "mouse" && event.button !== 0)) return;
       drag.current = {
         startX: event.clientX,
@@ -172,6 +179,17 @@ export const SwipeActions = forwardRef<HTMLDivElement, SwipeActionsProps>(
       setDragOffset(Math.max(-railWidths.right, Math.min(railWidths.left, next)));
     };
 
+    // Without this Chrome takes a quick swipe for a fling and swallows the next
+    // tap. React's own touchmove handlers are passive, so it can't be a prop.
+    useEffect(() => {
+      const root = rootRef.current;
+      const onTouchMove = (event: TouchEvent) => {
+        if (drag.current?.active && event.cancelable) event.preventDefault();
+      };
+      root?.addEventListener("touchmove", onTouchMove, { passive: false });
+      return () => root?.removeEventListener("touchmove", onTouchMove);
+    }, []);
+
     const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
       const state = drag.current;
       if (!state || state.pointerId !== event.pointerId) return;
@@ -183,8 +201,8 @@ export const SwipeActions = forwardRef<HTMLDivElement, SwipeActionsProps>(
         Math.min(railWidths.left, state.base + (event.clientX - state.startX)),
       );
       setDragOffset(null);
-      if (final >= threshold && left.length) setOpenSide("left");
-      else if (final <= -threshold && right.length) setOpenSide("right");
+      if (final > 0 && final >= Math.min(threshold, railWidths.left)) setOpenSide("left");
+      else if (final < 0 && -final >= Math.min(threshold, railWidths.right)) setOpenSide("right");
       else setOpenSide(null);
     };
 

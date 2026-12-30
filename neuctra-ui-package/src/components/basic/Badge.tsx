@@ -1,14 +1,15 @@
 "use client";
 
-import React, { memo, CSSProperties } from "react";
+import React, { forwardRef, memo, CSSProperties } from "react";
 import { cn } from "../../lib/cn";
 import { Chip, type ChipProps } from "./Chip";
+import { toneText } from "../../lib/tone";
 
 /* -------------------------------------------------------------------------- */
 /*                                🧩 Types                                    */
 /* -------------------------------------------------------------------------- */
 
-export interface BadgeProps {
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** Label text rendered inside the badge. */
   text?: string;
 
@@ -28,7 +29,7 @@ export interface BadgeProps {
 
   /** Shows a small dot in the top-right corner; hidden whenever count is set. */
   notificationDot?: boolean;
-  /** Declared for a custom dot color, but not wired into the render — the dot always uses the destructive color. Use dotStyle or dotClassName instead. */
+  /** Notification dot color (any CSS color); the destructive color by default. */
   dotColor?: string;
   /** Displays a numeric or custom count badge in the top-right corner; suppresses notificationDot when set. */
   count?: number | string;
@@ -56,8 +57,8 @@ export interface BadgeProps {
   /** Inline styles for the text label. */
   textStyle?: CSSProperties;
 
-  /** Click handler; when provided, the badge becomes a keyboard-focusable button. */
-  onClick?: () => void;
+  /** Click handler; when provided, the badge becomes a keyboard-focusable button. Give an icon-only one an `aria-label`. */
+  onClick?: React.MouseEventHandler<HTMLSpanElement>;
 }
 
 /** Badge in removable mode: takes Chip's props (`label`, `onRemove`, `color`, `variant`...). */
@@ -72,8 +73,8 @@ export interface BadgeRemovableProps extends ChipProps {
 /*                                🏷 Badge                                    */
 /* -------------------------------------------------------------------------- */
 
-const BadgeBase: React.FC<BadgeProps> = memo(
-  ({
+const BadgeBase = memo(
+  forwardRef<HTMLSpanElement, BadgeProps>(function BadgeBase({
     text,
     icon,
     iconPosition = "left",
@@ -82,6 +83,7 @@ const BadgeBase: React.FC<BadgeProps> = memo(
     rounded = true,
 
     notificationDot = false,
+    dotColor,
     count,
     pulse = false,
 
@@ -97,7 +99,9 @@ const BadgeBase: React.FC<BadgeProps> = memo(
     textStyle,
 
     onClick,
-  }) => {
+    onKeyDown,
+    ...rest
+  }, ref) {
     const sizes = {
       sm: "px-2.5 py-0.5 text-[11px] gap-1",
       md: "px-3 py-1 text-xs gap-1.5",
@@ -116,28 +120,27 @@ const BadgeBase: React.FC<BadgeProps> = memo(
       // text-primary-foreground, not text-white — a light --primary (the
       // README's own example is a bright green) fails contrast against white.
       solid: "bg-primary text-primary-foreground",
-      outline: "border border-primary text-primary bg-transparent",
-      soft: "bg-primary/10 text-primary",
+      outline: `border border-primary ${toneText.primary} bg-transparent`,
+      soft: `bg-primary/10 ${toneText.primary}`,
     } as const;
 
     const isInteractive = Boolean(onClick);
 
     return (
       <span
-        onClick={onClick}
+        ref={ref}
         // A clickable badge has to be reachable and operable by keyboard.
         role={isInteractive ? "button" : undefined}
         tabIndex={isInteractive ? 0 : undefined}
-        onKeyDown={
-          isInteractive
-            ? (e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onClick?.();
-                }
-              }
-            : undefined
-        }
+        {...rest}
+        onClick={onClick}
+        onKeyDown={(e) => {
+          onKeyDown?.(e);
+          if (isInteractive && !e.defaultPrevented && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            e.currentTarget.click();
+          }
+        }}
         style={style}
         className={cn(
           "relative inline-flex items-center justify-center font-medium",
@@ -165,14 +168,14 @@ const BadgeBase: React.FC<BadgeProps> = memo(
         {notificationDot && count === undefined && (
           <span
             aria-hidden="true"
-            style={dotStyle}
+            style={{ backgroundColor: dotColor, ...dotStyle }}
             className={cn(
               "absolute -top-1 -right-1 w-2 h-2 rounded-full bg-destructive",
               // animate-ping scales the dot to 2x and fades it out, so on its
               // own the dot vanishes. Render the ping as a sibling ring and
               // keep a solid dot underneath.
               pulse &&
-                "before:absolute before:inset-0 before:rounded-full before:bg-destructive before:animate-ping motion-reduce:before:animate-none",
+                "before:absolute before:inset-0 before:rounded-full before:bg-inherit before:animate-ping motion-reduce:before:animate-none",
               dotClassName,
             )}
           />
@@ -232,19 +235,34 @@ const BadgeBase: React.FC<BadgeProps> = memo(
         )}
       </span>
     );
-  },
+  }),
 );
 
 BadgeBase.displayName = "BadgeBase";
 
-export const Badge: React.FC<
+// Grows the remove button's click area to 24px without making it look bigger.
+const REMOVE_AREA = {
+  sm: "relative after:absolute after:-inset-1.5",
+  md: "relative after:absolute after:-inset-[5px]",
+  lg: "relative after:absolute after:-inset-1",
+} as const;
+
+export const Badge = forwardRef<
+  HTMLSpanElement,
   (BadgeProps & { removable?: undefined }) | BadgeRemovableProps
-> = (props) => {
+>(function Badge(props, ref) {
   if (props.removable) {
     const { removable: _removable, ...chipProps } = props;
-    return <Chip {...chipProps} />;
+    return (
+      <Chip
+        ref={ref}
+        {...chipProps}
+        removeButtonClassName={cn(REMOVE_AREA[props.size ?? "md"], props.removeButtonClassName)}
+      />
+    );
   }
-  return <BadgeBase {...props} />;
-};
+  const { removable: _removable, ...base } = props;
+  return <BadgeBase ref={ref} {...base} />;
+});
 
 Badge.displayName = "Badge";

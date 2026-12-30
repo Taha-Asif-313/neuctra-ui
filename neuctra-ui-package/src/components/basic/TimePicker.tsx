@@ -5,7 +5,6 @@ import React, {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -14,6 +13,15 @@ import { Clock, X } from "lucide-react";
 import { cn } from "../../lib/cn";
 // Render-time cycle (TimeRangePicker imports TimePicker); fine in the single bundle.
 import { TimeRangePicker, type TimeRangePickerProps } from "./TimeRangePicker";
+import { controlBorder, toneText } from "../../lib/tone";
+import { isoTime, validDate } from "../../lib/dates";
+import { FormValue } from "../../lib/FormValue";
+import { Portal, useIsClient } from "../../lib/Portal";
+import { useAnchoredPanel } from "../../lib/useAnchoredPanel";
+import { useControllableState } from "../../lib/useControllableState";
+import { useFormReset } from "../../lib/useFormReset";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
+import { useOutsidePress } from "../../lib/useOutsidePress";
 
 export interface TimePickerProps {
   /** Controlled selected time; pass null to represent no selection. */
@@ -34,7 +42,7 @@ export interface TimePickerProps {
    * "09:30") display when no `formatTime` is given. Leave unset to follow the
    * user's locale. */
   hour12?: boolean;
-  /** Minutes between each selectable option in the list. */
+  /** Minutes between each selectable option in the list, counted from the earliest time. */
   step?: number;
   /** Earliest selectable hour, 0-23. */
   minHour?: number;
@@ -50,14 +58,14 @@ export interface TimePickerProps {
   isTimeDisabled?: (time: Date) => boolean;
   /** Label rendered above the trigger. */
   label?: string;
-  /** Accessible name for the trigger when there is no visible `label`. */
+  /** Accessible name for the trigger when there is no visible `label`; the shown time is read after it. */
   ariaLabel?: string;
   /** Error state. A string paints the border and replaces helperText below
    * the trigger; `true` only applies the error styling. */
   error?: string | boolean;
   /** Helper text shown below the trigger when there is no error message. */
   helperText?: string;
-  /** Marks the field as required: shows a `*` next to the label and sets aria-required. */
+  /** Marks the field as required: shows a `*` next to the label and blocks submitting the form while empty. */
   required?: boolean;
   /** Form field name. When set, a hidden input submits the time as "HH:mm". */
   name?: string;
@@ -132,13 +140,7 @@ const sizeConfig = {
   },
 } as const;
 
-// Gap between the field and the panel, and the minimum distance the panel
-// is kept from the viewport edge.
-const GAP = 8;
-const VIEWPORT_MARGIN = 8;
 const MIN_PANEL_WIDTH = 160;
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 const toMinutes = (time?: string) => {
   if (!time) return null;
@@ -156,7 +158,7 @@ const makeFormatter = (hour12?: boolean) => (date: Date) =>
           minute: "2-digit",
           hour12: true,
         })
-      : `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      : isoTime(date);
 
 // A fixed reference day, not "today": only the hour/minute of each option
 // is ever read, so anchoring to a real day would just risk DST edge cases
@@ -170,18 +172,13 @@ function buildTimeOptions(
 ) {
   const options: Date[] = [];
   const increment = Math.max(1, Math.round(step));
-  for (let h = Math.max(0, minHour); h <= Math.min(23, maxHour); h++) {
-    for (let m = 0; m < 60; m += increment) {
-      const total = h * 60 + m;
-      if (minTime !== null && total < minTime) continue;
-      if (maxTime !== null && total > maxTime) continue;
-      options.push(new Date(2000, 0, 1, h, m, 0, 0));
-    }
+  const first = Math.max(0, minHour * 60, minTime ?? 0);
+  const last = Math.min(24 * 60 - 1, maxHour * 60 + 59, maxTime ?? Infinity);
+  for (let total = first; total <= last; total += increment) {
+    options.push(new Date(2000, 0, 1, 0, total));
   }
   return options;
 }
-
-type Coords = { top: number; left: number; width: number };
 
 const TimePickerBase = forwardRef<HTMLButtonElement, TimePickerProps>(
   function TimePicker(
@@ -234,13 +231,20 @@ const TimePickerBase = forwardRef<HTMLButtonElement, TimePickerProps>(
     const bottomText = errorMessage ?? helperText;
     const describedBy = bottomText ? `${fieldId}-description` : undefined;
 
-    const rootRef = useRef<HTMLDivElement | null>(null);
     const fieldRef = useRef<HTMLButtonElement | null>(null);
     const panelRef = useRef<HTMLDivElement | null>(null);
     const [open, setOpen] = useState(false);
-    const [internal, setInternal] = useState<Date | null>(defaultValue);
-    const [coords, setCoords] = useState<Coords | null>(null);
-    const selected = value !== undefined ? value : internal;
+    const [current, commit] = useControllableState<Date | null>({
+      value,
+      defaultValue,
+      onChange,
+    });
+    const selected = validDate(current);
+    useFormReset(fieldRef, () => {
+      if (value === undefined) commit(defaultValue);
+    });
+    const isClient = useIsClient();
+    const coords = useAnchoredPanel(open, fieldRef, panelRef);
 
     const minTimeMinutes = toMinutes(minTime);
     const maxTimeMinutes = toMinutes(maxTime);
@@ -250,11 +254,6 @@ const TimePickerBase = forwardRef<HTMLButtonElement, TimePickerProps>(
       [minHour, maxHour, step, minTimeMinutes, maxTimeMinutes],
     );
 
-    const commit = (next: Date | null) => {
-      if (value === undefined) setInternal(next);
-      onChange?.(next);
-    };
-
     const close = useCallback((restoreFocus: boolean) => {
       setOpen(false);
       if (restoreFocus) fieldRef.current?.focus();
@@ -263,80 +262,17 @@ const TimePickerBase = forwardRef<HTMLButtonElement, TimePickerProps>(
     const selectOption = (option: Date) => {
       const base = selected ? new Date(selected) : new Date();
       base.setHours(option.getHours(), option.getMinutes(), 0, 0);
+      // Clocks skip this time today (start of daylight saving): use tomorrow.
+      if (!selected && isoTime(base) !== isoTime(option)) {
+        base.setDate(base.getDate() + 1);
+        base.setHours(option.getHours(), option.getMinutes(), 0, 0);
+      }
       commit(base);
       close(true);
     };
 
-    // Outside-click + Escape, attached only while open. Escape listens in the
-    // capture phase and stops propagation, so a TimePicker nested inside
-    // another overlay (a DateTimePicker panel, a Modal) closes only itself.
-    // Outside clicks are tested against this component's own DOM, which
-    // includes the panel, so clicks inside the list never reach an outer
-    // overlay as "outside" either.
-    useEffect(() => {
-      if (!open) return;
-      const onMouseDown = (e: MouseEvent) => {
-        if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-          close(false);
-        }
-      };
-      const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key !== "Escape") return;
-        e.preventDefault();
-        e.stopPropagation();
-        close(true);
-      };
-      document.addEventListener("mousedown", onMouseDown);
-      document.addEventListener("keydown", onKeyDown, true);
-      return () => {
-        document.removeEventListener("mousedown", onMouseDown);
-        document.removeEventListener("keydown", onKeyDown, true);
-      };
-    }, [open, close]);
-
-    // Measured, viewport-clamped fixed coordinates that follow scroll and
-    // resize, flipping above the field when there is no room below.
-    useLayoutEffect(() => {
-      if (!open) {
-        setCoords(null);
-        return;
-      }
-      const update = () => {
-        const field = fieldRef.current;
-        const panel = panelRef.current;
-        if (!field || !panel) return;
-        const rect = field.getBoundingClientRect();
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        const width = Math.min(
-          Math.max(rect.width, MIN_PANEL_WIDTH),
-          vw - VIEWPORT_MARGIN * 2,
-        );
-        const height = panel.offsetHeight;
-        const spaceBelow = vh - rect.bottom - GAP - VIEWPORT_MARGIN;
-        const spaceAbove = rect.top - GAP - VIEWPORT_MARGIN;
-        const above = spaceBelow < height && spaceAbove > spaceBelow;
-        const rawTop = above ? rect.top - height - GAP : rect.bottom + GAP;
-        setCoords({
-          width,
-          top: Math.min(
-            Math.max(rawTop, VIEWPORT_MARGIN),
-            Math.max(VIEWPORT_MARGIN, vh - height - VIEWPORT_MARGIN),
-          ),
-          left: Math.min(
-            Math.max(rect.left, VIEWPORT_MARGIN),
-            Math.max(VIEWPORT_MARGIN, vw - width - VIEWPORT_MARGIN),
-          ),
-        });
-      };
-      update();
-      window.addEventListener("scroll", update, true);
-      window.addEventListener("resize", update);
-      return () => {
-        window.removeEventListener("scroll", update, true);
-        window.removeEventListener("resize", update);
-      };
-    }, [open]);
+    useEscapeLayer(open, () => close(true));
+    const onMouseDownCapture = useOutsidePress(open, () => close(false));
 
     const enabledOptions = () =>
       Array.from(
@@ -373,7 +309,8 @@ const TimePickerBase = forwardRef<HTMLButtonElement, TimePickerProps>(
       else if (e.key === "Home") next = 0;
       else if (e.key === "End") next = items.length - 1;
       else if (e.key === "Tab") {
-        close(false);
+        // The list is at the end of the page: let Tab continue from the field.
+        close(true);
         return;
       }
       if (next === null) return;
@@ -382,14 +319,12 @@ const TimePickerBase = forwardRef<HTMLButtonElement, TimePickerProps>(
       items[next].scrollIntoView({ block: "nearest" });
     };
 
-    const display = selected ? format(selected) : null;
-    const hiddenValue = selected
-      ? `${pad(selected.getHours())}:${pad(selected.getMinutes())}`
-      : "";
+    // The server may have another locale and time zone.
+    const display = selected ? (isClient ? format(selected) : "\u00a0") : null;
 
     return (
       <div
-        ref={rootRef}
+        onMouseDownCapture={onMouseDownCapture}
         className={cn("relative w-full space-y-1.5", wrapperClassName)}
       >
         {label && (
@@ -405,7 +340,7 @@ const TimePickerBase = forwardRef<HTMLButtonElement, TimePickerProps>(
             )}
           >
             {label}
-            {required && <span className="text-destructive">*</span>}
+            {required && <span className={toneText.destructive}>*</span>}
           </label>
         )}
 
@@ -422,7 +357,8 @@ const TimePickerBase = forwardRef<HTMLButtonElement, TimePickerProps>(
             aria-haspopup="listbox"
             aria-expanded={open}
             aria-controls={open ? panelId : undefined}
-            aria-label={label ? undefined : ariaLabel}
+            aria-labelledby={label ? `${labelId} ${fieldId}` : undefined}
+            aria-label={!label && ariaLabel ? `${ariaLabel}: ${display ?? placeholder}` : undefined}
             aria-invalid={hasError || undefined}
             aria-required={required || undefined}
             aria-describedby={describedBy}
@@ -435,7 +371,7 @@ const TimePickerBase = forwardRef<HTMLButtonElement, TimePickerProps>(
             }}
             className={cn(
               "flex w-full items-center gap-2 rounded-lg text-left outline-none transition-all",
-              "border border-border bg-input/30 text-foreground hover:bg-accent/10",
+              `border ${controlBorder} bg-input/30 text-foreground hover:bg-accent/10`,
               "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring",
               hasError && "border-destructive focus-visible:ring-destructive/50",
               disabled && "cursor-not-allowed opacity-50",
@@ -478,67 +414,79 @@ const TimePickerBase = forwardRef<HTMLButtonElement, TimePickerProps>(
             </button>
           )}
 
-          {name && <input type="hidden" name={name} value={hiddenValue} />}
-
-          {open && (
-          <div
-            ref={panelRef}
-            id={panelId}
-            role="listbox"
-            aria-label={label ? `${label}: choose time` : (ariaLabel ?? "Choose time")}
-            onKeyDown={onListKeyDown}
-            className={cn(
-              "fixed z-50 max-h-60 overflow-y-auto overscroll-contain rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl",
-              "animate-in fade-in",
-              !coords && "invisible",
-              panelClassName,
-            )}
-            style={
-              coords
-                ? { top: coords.top, left: coords.left, width: coords.width }
-                : { top: 0, left: 0, width: MIN_PANEL_WIDTH }
-            }
-          >
-            {options.length === 0 && (
-              <p className={cn("text-center text-muted-foreground", config.option)}>
-                No times available
-              </p>
-            )}
-            {options.map((option) => {
-              const active =
-                selected != null &&
-                selected.getHours() === option.getHours() &&
-                selected.getMinutes() === option.getMinutes();
-              const optionDisabled = isTimeDisabled?.(option) ?? false;
-
-              return (
-                <button
-                  key={option.getTime()}
-                  type="button"
-                  role="option"
-                  tabIndex={-1}
-                  aria-selected={active}
-                  aria-disabled={optionDisabled || undefined}
-                  disabled={optionDisabled}
-                  onClick={() => selectOption(option)}
-                  className={cn(
-                    "block w-full rounded-lg text-left tabular-nums transition-colors",
-                    "hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                    "disabled:pointer-events-none disabled:opacity-40",
-                    config.option,
-                    active
-                      ? cn("bg-primary/10 font-medium text-primary", activeOptionClassName)
-                      : "text-foreground",
-                    optionClassName,
-                  )}
-                >
-                  {format(option)}
-                </button>
-              );
-            })}
-          </div>
-        )}
+          <FormValue
+            name={name}
+            value={isClient ? isoTime(selected) : ""}
+            required={required}
+            disabled={disabled}
+            onFocus={() => fieldRef.current?.focus()}
+          />
         </div>
+
+        <Portal>
+          {open && (
+            <div
+              ref={panelRef}
+              className={cn(
+                "fixed z-50 flex max-h-[min(15rem,calc(100vh-1rem))] flex-col overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl",
+                "animate-in fade-in",
+                !coords && "invisible",
+                panelClassName,
+              )}
+              style={{
+                top: coords?.top ?? 0,
+                left: coords?.left ?? 0,
+                width: Math.max(coords?.anchorWidth ?? 0, MIN_PANEL_WIDTH),
+              }}
+            >
+              <div
+                id={panelId}
+                role="listbox"
+                aria-label={label ? `${label}: choose time` : (ariaLabel ?? "Choose time")}
+                onKeyDown={onListKeyDown}
+                className="min-h-0 overflow-y-auto overscroll-contain"
+              >
+                {options.length === 0 && (
+                  <p className={cn("text-center text-muted-foreground", config.option)}>
+                    No times available
+                  </p>
+                )}
+                {options.map((option) => {
+                  const active =
+                    selected != null &&
+                    selected.getHours() === option.getHours() &&
+                    selected.getMinutes() === option.getMinutes();
+                  const optionDisabled = isTimeDisabled?.(option) ?? false;
+
+                  return (
+                    <button
+                      key={option.getTime()}
+                      type="button"
+                      role="option"
+                      tabIndex={-1}
+                      aria-selected={active}
+                      aria-disabled={optionDisabled || undefined}
+                      disabled={optionDisabled}
+                      onClick={() => selectOption(option)}
+                      className={cn(
+                        "block w-full rounded-lg text-left tabular-nums transition-colors",
+                        "hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                        "disabled:pointer-events-none disabled:opacity-40",
+                        config.option,
+                        active
+                          ? cn(`bg-primary/10 font-medium ${toneText.primary}`, activeOptionClassName)
+                          : "text-foreground",
+                        optionClassName,
+                      )}
+                    >
+                      {format(option)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </Portal>
 
         {bottomText && (
           <p
@@ -546,7 +494,7 @@ const TimePickerBase = forwardRef<HTMLButtonElement, TimePickerProps>(
             role={errorMessage ? "alert" : undefined}
             className={cn(
               "text-xs font-medium",
-              hasError ? "text-destructive" : "text-muted-foreground",
+              hasError ? toneText.destructive : "text-muted-foreground",
               helperClassName,
             )}
           >

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import clsx from "clsx";
+import { cn } from "../../lib/cn";
 
 type ContainerSize = "sm" | "md" | "lg" | "xl" | "2xl" | "full";
 
@@ -60,12 +60,12 @@ export const Container = React.forwardRef<HTMLDivElement, ContainerProps>(
     },
     ref,
   ) => {
-    const classes = clsx(
-      className,
+    const classes = cn(
       "w-full box-border",
       sizeMap[size],
       paddingMap[padding],
       center && "mx-auto",
+      className,
     );
 
     return (

@@ -1,7 +1,10 @@
 "use client";
 
-import React, { forwardRef, useId, useRef, useState } from "react";
+import React, { forwardRef, useId, useImperativeHandle, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
+import { FormValue } from "../../lib/FormValue";
+import { controlBorder } from "../../lib/tone";
+import { useFormReset } from "../../lib/useFormReset";
 
 export interface PinInputProps {
   /** Number of character boxes. */
@@ -28,6 +31,8 @@ export interface PinInputProps {
   autoFocus?: boolean;
   /** Accessible label for the group (aria-label); not rendered visibly. */
   label?: string;
+  /** Submits the code under this name with the surrounding form. */
+  name?: string;
   /** Id applied to the first box; also used to derive the group's DOM id. */
   id?: string;
   /** Additional classes for the group wrapper. */
@@ -59,6 +64,7 @@ export const PinInput = forwardRef<HTMLDivElement, PinInputProps>(
       error = false,
       autoFocus = false,
       label = "PIN input",
+      name,
       id,
       className,
       boxClassName,
@@ -68,24 +74,32 @@ export const PinInput = forwardRef<HTMLDivElement, PinInputProps>(
     const generatedId = useId();
     const groupId = id ?? generatedId;
     const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
-    const [internal, setInternal] = useState(defaultValue.slice(0, length));
+    // One entry per box, so an emptied box stays empty in its own place. The
+    // string consumers get has no gaps.
+    const [cells, setCells] = useState(() => defaultValue.split(""));
+    const source =
+      value !== undefined && value !== cells.join("") ? value.split("") : cells;
+    const chars = Array.from({ length }, (_, i) => source[i] ?? "");
 
-    const current = (value !== undefined ? value : internal).slice(0, length);
-    const chars = Array.from({ length }, (_, i) => current[i] ?? "");
+    const rootRef = useRef<HTMLDivElement>(null);
+    useImperativeHandle(ref, () => rootRef.current!);
+    useFormReset(rootRef, () => {
+      if (value !== undefined) return;
+      setCells(defaultValue.split(""));
+      onChange?.(defaultValue);
+    });
 
     const allowed = type === "numeric" ? /^[0-9]$/ : /^[a-zA-Z0-9]$/;
 
-    const commit = (next: string) => {
-      if (value === undefined) setInternal(next);
-      onChange?.(next);
-      if (next.length === length) onComplete?.(next);
+    const commit = (next: string[]) => {
+      setCells(next);
+      const text = next.join("");
+      onChange?.(text);
+      if (text.length === length) onComplete?.(text);
     };
 
-    const setChar = (index: number, char: string) => {
-      const next = chars.slice();
-      next[index] = char;
-      commit(next.join("").slice(0, length));
-    };
+    const setChar = (index: number, char: string) =>
+      commit(chars.map((c, i) => (i === index ? char : c)));
 
     const focusBox = (index: number) => {
       inputsRef.current[Math.min(Math.max(index, 0), length - 1)]?.focus();
@@ -95,15 +109,20 @@ export const PinInput = forwardRef<HTMLDivElement, PinInputProps>(
       index: number,
       e: React.ChangeEvent<HTMLInputElement>,
     ) => {
-      // Take the last typed character so overwriting a filled box works.
-      const char = e.target.value.slice(-1);
-      if (char === "") {
+      const text = e.target.value;
+      if (text === "") {
         setChar(index, "");
         return;
       }
-      if (!allowed.test(char)) return;
-      setChar(index, char);
-      focusBox(index + 1);
+      // Two characters in a filled box is one key typed next to the old one;
+      // anything longer is autofill, a password manager or a keyboard clipboard.
+      const typed = (text.length === 2 ? text.replace(chars[index], "") : text)
+        .split("")
+        .filter((c) => allowed.test(c));
+      if (!typed.length) return;
+      const start = typed.length >= length ? 0 : index;
+      commit(chars.map((c, i) => typed[i - start] ?? c));
+      focusBox(start + typed.length);
     };
 
     const handleKeyDown = (
@@ -113,7 +132,7 @@ export const PinInput = forwardRef<HTMLDivElement, PinInputProps>(
       if (e.key === "Backspace") {
         if (chars[index]) {
           setChar(index, "");
-        } else {
+        } else if (index > 0) {
           focusBox(index - 1);
           setChar(index - 1, "");
         }
@@ -133,16 +152,15 @@ export const PinInput = forwardRef<HTMLDivElement, PinInputProps>(
         .getData("text")
         .split("")
         .filter((c) => allowed.test(c))
-        .slice(0, length)
-        .join("");
-      if (!text) return;
+        .slice(0, length);
+      if (!text.length) return;
       commit(text);
       focusBox(text.length - 1);
     };
 
     return (
       <div
-        ref={ref}
+        ref={rootRef}
         role="group"
         aria-label={label}
         className={cn("inline-flex items-center gap-2", className)}
@@ -158,6 +176,7 @@ export const PinInput = forwardRef<HTMLDivElement, PinInputProps>(
             inputMode={type === "numeric" ? "numeric" : "text"}
             autoComplete={i === 0 ? "one-time-code" : "off"}
             aria-label={`Character ${i + 1} of ${length}`}
+            aria-invalid={error || undefined}
             value={char}
             onChange={(e) => handleChange(i, e)}
             onKeyDown={(e) => handleKeyDown(i, e)}
@@ -169,13 +188,14 @@ export const PinInput = forwardRef<HTMLDivElement, PinInputProps>(
               "border bg-transparent text-center font-semibold text-foreground outline-none transition-colors",
               "dark:bg-input/30 caret-primary",
               SIZES[size] ?? SIZES.md,
-              error ? "border-destructive" : "border-input",
+              error ? "border-destructive" : controlBorder,
               "focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:border-ring",
               disabled && "cursor-not-allowed opacity-50",
               boxClassName,
             )}
           />
         ))}
+        <FormValue name={name} value={chars.join("")} disabled={disabled} />
       </div>
     );
   },

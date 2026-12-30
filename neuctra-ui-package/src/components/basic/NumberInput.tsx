@@ -1,8 +1,10 @@
 "use client";
 
-import React, { forwardRef, useId, useState } from "react";
+import React, { forwardRef, useId, useRef, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { controlBorder } from "../../lib/tone";
+import { useFormReset } from "../../lib/useFormReset";
 
 export interface NumberInputProps
   extends Omit<
@@ -15,9 +17,9 @@ export interface NumberInputProps
   defaultValue?: number;
   /** Fired with the parsed number, or null when the field is empty. */
   onChange?: (value: number | null) => void;
-  /** Minimum allowed value; clamped on blur and disables the decrement button at the limit. */
+  /** Minimum allowed value; clamped on blur or Enter and disables the decrement button at the limit. */
   min?: number;
-  /** Maximum allowed value; clamped on blur and disables the increment button at the limit. */
+  /** Maximum allowed value; clamped on blur or Enter and disables the increment button at the limit. */
   max?: number;
   /** Amount added or subtracted per stepper click or Arrow key press. */
   step?: number;
@@ -55,6 +57,16 @@ const clamp = (n: number, min?: number, max?: number) => {
   return n;
 };
 
+/** How many decimals a number is written with: 0.25 -> 2, 1e-7 -> 7. */
+const decimals = (n: number) => {
+  const [, fraction = "", exponent = "0"] = /(?:\.(\d+))?(?:e(.+))?$/.exec(String(n))!;
+  return Math.min(Math.max(fraction.length - Number(exponent), 0), 100);
+};
+
+/** The number behind the typed text; unfinished text ("", "-", ".") is null. */
+const parse = (text: string) =>
+  text === "" || Number.isNaN(Number(text)) ? null : Number(text);
+
 export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
   function NumberInput(
     {
@@ -69,6 +81,9 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       helperText,
       size = "md",
       disabled,
+      readOnly,
+      onBlur,
+      onKeyDown,
       id,
       className,
       wrapperClassName,
@@ -91,30 +106,52 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const [raw, setRaw] = useState(
       defaultValue !== undefined ? String(defaultValue) : "",
     );
-    const isControlled = value !== undefined;
-    const displayed = isControlled ? (value === null ? "" : String(value)) : raw;
-    const parsed = displayed === "" ? null : Number(displayed);
+    // Controlled: what was typed stays on screen while it means the same number
+    // as `value` ("1." while value is 1), otherwise `value` wins.
+    const displayed =
+      value !== undefined && parse(raw) !== value ? String(value ?? "") : raw;
+    const parsed = parse(displayed);
 
     const commit = (next: number | null) => {
-      if (!isControlled) setRaw(next === null ? "" : String(next));
+      setRaw(next === null ? "" : String(next));
       onChange?.(next);
     };
 
+    const rootRef = useRef<HTMLDivElement>(null);
+    useFormReset(rootRef, () => {
+      if (value === undefined) commit(defaultValue ?? null);
+    });
+
     const nudge = (direction: 1 | -1) => {
-      const base = parsed !== null && !Number.isNaN(parsed) ? parsed : min ?? 0;
-      commit(clamp(base + direction * step, min, max));
+      if (readOnly) return;
+      const base = parsed ?? 0;
+      // 0.1 + 0.2 is 0.30000000000000004: keep the decimals the two were written with.
+      const next = (base + direction * step).toFixed(Math.max(decimals(base), decimals(step)));
+      commit(clamp(Number(next), min, max));
     };
 
     const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+      // Many phone keypads have a decimal comma. Written back here, before React
+      // looks at the field, because it would move the caret to the end. A pasted
+      // "1,000" is left alone, and so refused: it could mean 1 or 1000.
+      if (e.target.value.includes(",") && !/,\d{3}$/.test(e.target.value)) {
+        const caret = e.target.selectionStart;
+        e.target.value = e.target.value.replace(",", ".");
+        e.target.setSelectionRange(caret, caret);
+      }
       const text = e.target.value;
       if (!/^-?\d*\.?\d*$/.test(text)) return;
-      if (!isControlled) setRaw(text);
-      const n = text === "" || text === "-" ? null : Number(text);
-      onChange?.(n !== null && Number.isNaN(n) ? null : n);
+      setRaw(text);
+      onChange?.(parse(text));
     };
 
-    const handleBlur = () => {
-      if (parsed === null || Number.isNaN(parsed)) return;
+    /** Turns what was typed into a valid value, before it is left or submitted. */
+    const settle = () => {
+      if (readOnly) return;
+      if (parsed === null) {
+        setRaw("");
+        return;
+      }
       const clamped = clamp(parsed, min, max);
       if (clamped !== parsed) commit(clamped);
     };
@@ -125,7 +162,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
     return (
-      <div className={cn("w-full", wrapperClassName)}>
+      <div ref={rootRef} className={cn("w-full", wrapperClassName)}>
         {label && (
           <label
             htmlFor={fieldId}
@@ -142,7 +179,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           className={cn(
             "flex w-full items-stretch overflow-hidden rounded-lg border bg-transparent transition-colors",
             "dark:bg-input/30",
-            error ? "border-destructive" : "border-input",
+            error ? "border-destructive" : controlBorder,
             "focus-within:ring-2 focus-within:ring-ring/40 focus-within:border-ring",
             disabled && "opacity-50",
             inputWrapperClassName,
@@ -152,7 +189,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             type="button"
             tabIndex={-1}
             aria-label="Decrease value"
-            disabled={disabled || (parsed !== null && min !== undefined && parsed <= min)}
+            disabled={disabled || readOnly || (parsed !== null && min !== undefined && parsed <= min)}
             onClick={() => nudge(-1)}
             className={cn(stepperButton, sizes.button, "border-r border-input", decrementButtonClassName)}
           >
@@ -172,9 +209,15 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             aria-describedby={describedBy}
             value={displayed}
             onChange={handleInput}
-            onBlur={handleBlur}
+            onBlur={(e) => {
+              settle();
+              onBlur?.(e);
+            }}
             onKeyDown={(e) => {
-              if (e.key === "ArrowUp") {
+              onKeyDown?.(e);
+              if (e.defaultPrevented) return;
+              if (e.key === "Enter") settle();
+              else if (e.key === "ArrowUp") {
                 e.preventDefault();
                 nudge(1);
               } else if (e.key === "ArrowDown") {
@@ -183,6 +226,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
               }
             }}
             disabled={disabled}
+            readOnly={readOnly}
             className={cn(
               "w-full min-w-0 flex-1 bg-transparent text-center text-foreground outline-none",
               "placeholder:text-muted-foreground disabled:cursor-not-allowed",
@@ -196,7 +240,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             type="button"
             tabIndex={-1}
             aria-label="Increase value"
-            disabled={disabled || (parsed !== null && max !== undefined && parsed >= max)}
+            disabled={disabled || readOnly || (parsed !== null && max !== undefined && parsed >= max)}
             onClick={() => nudge(1)}
             className={cn(stepperButton, sizes.button, "border-l border-input", incrementButtonClassName)}
           >

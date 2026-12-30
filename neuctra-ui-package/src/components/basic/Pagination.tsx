@@ -97,7 +97,8 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
     const go = (next: number) => {
       if (disabled) return;
       const target = Math.min(Math.max(next, 1), totalPages);
-      if (target !== clampedPage) onPageChange?.(target);
+      // Compared with the raw `page`, so an out-of-range one can be left.
+      if (target !== page) onPageChange?.(target);
     };
 
     const baseButton = cn(

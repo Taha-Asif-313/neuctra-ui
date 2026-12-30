@@ -2,6 +2,7 @@
 
 import React, { forwardRef, useState } from "react";
 import { cn } from "../../lib/cn";
+import { toneText } from "../../lib/tone";
 
 export interface ToggleGroupOption {
   /** Unique value identifying this option. */
@@ -93,6 +94,7 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
         className={cn(
           "inline-flex items-stretch overflow-hidden rounded-lg border border-border bg-transparent",
           fullWidth && "flex w-full",
+          // Also dims the border; the items then don't dim themselves on top.
           disabled && "opacity-50",
           className,
         )}
@@ -113,12 +115,13 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
               className={cn(
                 "inline-flex items-center justify-center gap-2 font-medium transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                "disabled:pointer-events-none disabled:opacity-50",
+                "disabled:pointer-events-none",
+                !disabled && "disabled:opacity-50",
                 SIZES[size] ?? SIZES.md,
                 fullWidth && "flex-1",
                 i > 0 && "border-l border-border",
                 selected
-                  ? "bg-primary/10 text-primary"
+                  ? `bg-primary/10 ${toneText.primary}`
                   : "bg-transparent text-muted-foreground hover:bg-accent/60 hover:text-foreground",
                 itemClassName,
               )}

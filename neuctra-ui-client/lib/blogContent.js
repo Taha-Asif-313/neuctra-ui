@@ -108,7 +108,7 @@ export const blogContent = {
   --primary: #f25c0a;
 }
 
-@theme {
+@theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);

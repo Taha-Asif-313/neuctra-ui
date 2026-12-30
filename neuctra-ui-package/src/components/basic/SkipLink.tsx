@@ -5,7 +5,7 @@ import { cn } from "../../lib/cn";
 
 export interface SkipLinkProps
   extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
-  /** Id of the element that receives focus when the link is activated. */
+  /** Id of the element that receives focus when the link is activated; an `href` takes precedence. */
   targetId?: string;
   /** Link text; defaults to "Skip to content". */
   children?: React.ReactNode;
@@ -40,7 +40,8 @@ export const SkipLink = forwardRef<HTMLAnchorElement, SkipLinkProps>(
     const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
       onClick?.(event);
       if (event.defaultPrevented) return;
-      const target = document.getElementById(targetId);
+      const id = !href ? targetId : href.startsWith("#") ? href.slice(1) : "";
+      const target = document.getElementById(id);
       if (!target) return;
       event.preventDefault();
       // Non-interactive targets (e.g. <main>) ignore focus() without a tabindex.
@@ -52,7 +53,7 @@ export const SkipLink = forwardRef<HTMLAnchorElement, SkipLinkProps>(
       }
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: "start" });
-      window.history?.replaceState?.(null, "", `#${targetId}`);
+      window.history?.replaceState?.(window.history.state, "", `#${id}`);
     };
 
     return (

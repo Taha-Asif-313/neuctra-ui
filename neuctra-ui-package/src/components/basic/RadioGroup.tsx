@@ -1,9 +1,12 @@
 "use client";
 
-import React, { useState, useId, useRef } from "react";
-import clsx from "clsx";
+import React, { useId, useReducer, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "../../lib/cn";
+import { FormValue } from "../../lib/FormValue";
+import { controlBorder } from "../../lib/tone";
+import { useControllableState } from "../../lib/useControllableState";
+import { useFormReset } from "../../lib/useFormReset";
 
 /* -------------------------------------------------------------------------- */
 /* 🧩 Types                                                                  */
@@ -20,12 +23,14 @@ export interface Option {
 export interface RadioGroupProps {
   /** Accessible name for the group. */
   "aria-label"?: string;
-  /** Shared `name` for the native radio inputs; auto-generated when omitted. */
+  /** Submits the selected value with the surrounding form under this name. */
   name?: string;
   /** Mutually-exclusive options to render — selecting one always deselects the rest. */
   options: Option[];
   /** Currently selected option value (controlled). */
   selectedValue?: string;
+  /** Initially selected option value when `selectedValue` is not passed. */
+  defaultValue?: string;
   /** Called with the newly selected option's value. */
   onChange?: (value: string) => void;
 
@@ -105,6 +110,7 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
   name,
   options,
   selectedValue,
+  defaultValue,
   onChange,
 
   disabled = false,
@@ -142,7 +148,17 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
   animationDuration = 0.2,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
+  const [selected, setSelected] = useControllableState<string | undefined>({
+    value: selectedValue,
+    defaultValue,
+    onChange: onChange as (value?: string) => void,
+  });
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  useFormReset(containerRef, () => {
+    if (selectedValue === undefined) setSelected(defaultValue);
+    // The browser reset the native radios, also when the selection stays the same.
+    redraw();
+  });
 
   /* 📏 Size configurations */
   const sizeConfig = {
@@ -199,10 +215,11 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
       role="radiogroup"
       aria-label={ariaLabel}
       aria-required={required}
+      aria-readonly={readOnly || undefined}
       aria-invalid={!!error}
       aria-describedby={errorId}
       className={cn(
-        "outline-none",
+        "relative outline-none",
         orientation === "vertical"
           ? "flex flex-col gap-2"
           : "flex flex-row gap-2 flex-wrap",
@@ -210,14 +227,23 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
       )}
       style={style}
     >
+      {!name && (
+        <FormValue
+          value={selected ?? ""}
+          required={required && !readOnly}
+          disabled={disabled}
+          onFocus={() =>
+            containerRef.current?.querySelector<HTMLInputElement>('[type="radio"]:enabled')?.focus()
+          }
+        />
+      )}
       {options.map((option, i) => {
-        const checked = selectedValue === option.value;
+        const checked = selected === option.value;
         const itemDisabled = disabled || option.disabled;
 
         const handleSelect = () => {
           if (itemDisabled || readOnly) return;
-          onChange?.(option.value);
-          setFocusedIndex(i);
+          setSelected(option.value);
         };
 
         return (
@@ -260,10 +286,10 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
 
               <div className="min-w-0 flex-1">
                 <p
-                  className={clsx(
-                    labelClassName,
+                  className={cn(
                     "font-medium text-foreground truncate",
                     currentSize.text,
+                    labelClassName,
                   )}
                   style={labelStyle}
                 >
@@ -272,10 +298,10 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
 
                 {option.description && (
                   <p
-                    className={clsx(
-                      descriptionClassName,
+                    className={cn(
                       "text-muted-foreground truncate",
                       currentSize.desc,
+                      descriptionClassName,
                     )}
                     style={descriptionStyle}
                   >
@@ -289,12 +315,15 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
             <input
               type="radio"
               name={groupName}
+              // Without a `name` in no form: the generated one is only there for
+              // the arrow keys, and would be submitted.
+              form={name ? undefined : ""}
               value={option.value}
               checked={checked}
               onChange={handleSelect}
               disabled={itemDisabled}
               readOnly={readOnly}
-              required={required && i === 0} // Only first radio needs required
+              required={required && !readOnly && i === 0} // Only first radio needs required
               // `hidden`/`display:none` removed the control from the tab order
               // AND the accessibility tree, and made `required` block form
               // submission ("invalid form control is not focusable").
@@ -305,13 +334,11 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
 
             {/* Radio Indicator */}
             <div
-              className={clsx(
-                indicatorClassName,
+              className={cn(
                 "relative flex items-center justify-center rounded-full border transition-all shrink-0",
                 currentSize.indicator,
-                checked
-                  ? "border-primary bg-primary"
-                  : "border-muted-foreground/40",
+                checked ? "border-primary bg-primary" : controlBorder,
+                indicatorClassName,
               )}
               style={indicatorStyle}
             >
@@ -322,10 +349,10 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
                     animate={{ scale: 1 }}
                     exit={{ scale: 0 }}
                     transition={{ duration: animationDuration }}
-                    className={clsx(
-                      dotClassName,
+                    className={cn(
                       "rounded-full bg-background",
                       currentSize.dot,
+                      dotClassName,
                     )}
                     style={dotStyle}
                   />
@@ -341,10 +368,10 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
         <motion.p
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className={clsx(
-            errorClassName,
+          className={cn(
             "text-destructive mt-1",
             currentSize.desc,
+            errorClassName,
           )}
           style={errorStyle}
           id={errorId}

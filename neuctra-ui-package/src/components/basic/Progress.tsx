@@ -7,7 +7,7 @@ export interface ProgressProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   /** 0–max. Omit (undefined) for an indeterminate bar. */
   value?: number;
-  /** The value that represents 100%. */
+  /** The value that represents 100%. Zero or less shows an empty bar. */
   max?: number;
   /** Renders a horizontal bar or a circular ring. */
   variant?: "linear" | "circular";
@@ -49,15 +49,24 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
     ref,
   ) {
     const indeterminate = value === undefined || value === null;
-    const clamped = indeterminate ? 0 : Math.min(Math.max(value, 0), max);
-    const percent = indeterminate ? 0 : Math.round((clamped / max) * 100);
+    const total = max > 0 ? max : 100;
+    const clamped = indeterminate || !(max > 0) ? 0 : Math.min(Math.max(value, 0), total);
+    const percent = Math.round((clamped / total) * 100);
+
+    // Names and descriptions belong on the progressbar, not on the box around it.
+    const ariaRest: Record<string, unknown> = {};
+    const boxRest: Record<string, unknown> = {};
+    for (const [key, prop] of Object.entries(rest)) {
+      (key.startsWith("aria-") ? ariaRest : boxRest)[key] = prop;
+    }
 
     const ariaProps = {
       role: "progressbar" as const,
       "aria-label": label,
       "aria-valuemin": 0,
-      "aria-valuemax": max,
+      "aria-valuemax": total,
       "aria-valuenow": indeterminate ? undefined : clamped,
+      ...ariaRest,
     };
 
     if (variant === "circular") {
@@ -75,7 +84,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
             "relative inline-flex items-center justify-center",
             className,
           )}
-          {...rest}
+          {...boxRest}
         >
           <svg
             width={box}
@@ -128,7 +137,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       <div
         ref={ref}
         className={cn("flex w-full items-center gap-3", className)}
-        {...rest}
+        {...boxRest}
       >
         <div
           {...ariaProps}
@@ -148,6 +157,10 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
             )}
             style={indeterminate ? undefined : { width: `${percent}%` }}
           />
+          {indeterminate && (
+            // Shipped here, as most setups don't load the package's style.css.
+            <style>{`@keyframes progress-indeterminate{0%{margin-left:-35%}100%{margin-left:100%}}`}</style>
+          )}
         </div>
         {showValue && !indeterminate && (
           <span

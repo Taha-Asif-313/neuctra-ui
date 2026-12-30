@@ -54,7 +54,7 @@ export const buildThemeBlock = (primaryColor) => {
   --secondary: #52525b;
 
   --muted: #f4f4f5;
-  --muted-foreground: #71717a;
+  --muted-foreground: #696971;
 
   --accent: #f4f4f5;
   --accent-foreground: #18181b;
@@ -120,8 +120,9 @@ export const buildThemeBlock = (primaryColor) => {
   --info-foreground: #eff6ff;
 }
 
-/* Tailwind v4: expose the tokens as utilities (bg-primary, text-foreground, ...) */
-@theme {
+/* Tailwind v4: expose the tokens as utilities (bg-primary, text-foreground, ...).
+   "inline" makes them follow a .light or .dark section inside the page. */
+@theme inline {
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
 
@@ -206,7 +207,7 @@ export const updateCssFile = async (cssFile, cwd = process.cwd(), primaryColor =
   if (hadBlock) css = css.slice(0, start) + css.slice(end + THEME_MARKER_END.length);
 
   // 3. Remove a leftover token-mapping @theme block from older CLI versions.
-  css = css.replace(/@theme\s*\{[^{}]*--color-primary:\s*var\(--primary\)[^{}]*\}\s*/g, () => {
+  css = css.replace(/@theme(?:\s+inline)?\s*\{[^{}]*--color-primary:\s*var\(--primary\)[^{}]*\}\s*/g, () => {
     notes.push("Removed a duplicate token @theme block from an older setup");
     return "";
   });

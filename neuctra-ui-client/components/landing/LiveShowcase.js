@@ -26,6 +26,7 @@ import {
   TabPanel,
   TabPanels,
   Tabs,
+  ThemeProvider,
   toast,
   ToastProvider,
   ToggleGroup,
@@ -102,8 +103,9 @@ export default function LiveShowcase() {
 
         <TokenWires pulse={`${brand.value}-${mode}`} color={brand.value} />
 
+        {/* Not just a style on the box: the dialog and tooltip render outside it. */}
+        <ThemeProvider applyTo="wrapper" mode={mode} style={themeScope(tokens)}>
         <div
-          style={themeScope(tokens)}
           className="mt-8 rounded-3xl md:mt-0 border border-border bg-background p-3 text-foreground transition-colors duration-300 sm:p-5"
         >
           <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -127,6 +129,7 @@ export default function LiveShowcase() {
             </DemoCard>
           </div>
         </div>
+        </ThemeProvider>
 
         <p className="mt-4 text-center text-xs text-muted-foreground">
           Figures and names shown here are sample data.

@@ -2,6 +2,7 @@
 
 import React, { forwardRef, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
+import { toneText } from "../../lib/tone";
 
 /** One heading entry in a TableOfContents. */
 export interface TocHeading {
@@ -21,7 +22,7 @@ export interface TableOfContentsProps
   activeId?: string;
   /** Called when an entry is clicked, before scrolling. */
   onHeadingClick?: (id: string) => void;
-  /** Called when the scroll-tracked active heading changes. */
+  /** Called when the active heading changes, by scrolling or by a click. */
   onActiveChange?: (id: string) => void;
   /** Pixel offset kept above the target when scrolling (e.g. a sticky header height). */
   offsetTop?: number;
@@ -57,6 +58,20 @@ const INDENT = ["pl-3", "pl-6", "pl-9", "pl-12"] as const;
 const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** The scroll container around `el`, or the page. */
+const scrollerOf = (el: Element | null | undefined): Element => {
+  for (let node = el?.parentElement; node && node !== document.body; node = node.parentElement) {
+    if (
+      node.scrollHeight > node.clientHeight &&
+      /auto|scroll/.test(getComputedStyle(node).overflowY)
+    )
+      return node;
+  }
+  return document.scrollingElement ?? document.documentElement;
+};
+
+const USER_SCROLL = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
 
 export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(
   function TableOfContents(
@@ -95,6 +110,11 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(
       [headings],
     );
 
+    // The clicked entry stays active until the user scrolls: the last sections
+    // can be too short to ever reach the top.
+    const pinnedRef = useRef<string | null>(null);
+    const updateRef = useRef<(() => void) | null>(null);
+
     const idsKey = headings.map((heading) => heading.id).join("|");
 
     // Scroll spy: the active heading is the last one whose top has passed the
@@ -107,18 +127,23 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(
 
       const update = () => {
         frame = 0;
-        let next = ids[0];
-        const atBottom =
-          window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 2;
-        if (atBottom) {
-          next = ids[ids.length - 1];
-        } else {
-          for (const id of ids) {
-            const el = document.getElementById(id);
-            if (!el) continue;
-            if (el.getBoundingClientRect().top - offsetTop <= 8) next = id;
-            else break;
+        let next = pinnedRef.current ?? ids[0];
+        if (!pinnedRef.current) {
+          const scroller = scrollerOf(
+            ids.map((id) => document.getElementById(id)).find(Boolean),
+          );
+          const isPage = scroller === document.scrollingElement;
+          const line = (isPage ? 0 : scroller.getBoundingClientRect().top) + offsetTop + 8;
+          const room = scroller.scrollHeight - scroller.clientHeight;
+          if (room > 2 && scroller.scrollTop >= room - 2) {
+            next = ids[ids.length - 1];
+          } else {
+            for (const id of ids) {
+              const el = document.getElementById(id);
+              if (!el) continue;
+              if (el.getBoundingClientRect().top <= line) next = id;
+              else break;
+            }
           }
         }
         if (next !== last) {
@@ -131,12 +156,23 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(
         if (!frame) frame = requestAnimationFrame(update);
       };
 
+      const unpin = () => {
+        pinnedRef.current = null;
+      };
+
+      updateRef.current = update;
       update();
-      window.addEventListener("scroll", schedule, { passive: true });
+      // Capture, as scroll events of a container don't bubble.
+      window.addEventListener("scroll", schedule, { passive: true, capture: true });
+      USER_SCROLL.forEach((type) =>
+        window.addEventListener(type, unpin, { passive: true, capture: true }),
+      );
       window.addEventListener("resize", schedule);
       return () => {
         if (frame) cancelAnimationFrame(frame);
-        window.removeEventListener("scroll", schedule);
+        updateRef.current = null;
+        window.removeEventListener("scroll", schedule, true);
+        USER_SCROLL.forEach((type) => window.removeEventListener(type, unpin, true));
         window.removeEventListener("resize", schedule);
       };
     }, [activeId, idsKey, offsetTop]);
@@ -145,14 +181,14 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(
       onHeadingClick?.(id);
       const target = document.getElementById(id);
       if (!target) return;
-      if (activeId === undefined) setSpyId(id);
-      const top =
-        target.getBoundingClientRect().top + window.scrollY - offsetTop;
-      window.scrollTo({
-        top,
+      pinnedRef.current = id;
+      updateRef.current?.();
+      target.style.scrollMarginTop = `${offsetTop}px`;
+      target.scrollIntoView({
+        block: "start",
         behavior: prefersReducedMotion() ? "auto" : "smooth",
       });
-      window.history?.replaceState?.(null, "", `#${id}`);
+      window.history?.replaceState?.(window.history.state, "", `#${id}`);
       // Move focus with the scroll so keyboard and screen reader users land
       // on the section, not back at the top of the nav.
       if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
@@ -207,7 +243,7 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(
                     sizes.link,
                     INDENT[depth],
                     isActive
-                      ? "border-primary font-medium text-primary"
+                      ? `border-primary font-medium ${toneText.primary}`
                       : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
                     linkClassName,
                     isActive && activeLinkClassName,

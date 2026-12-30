@@ -12,6 +12,8 @@ export interface EmptyStateProps
   icon?: React.ReactNode;
   /** Headline (required). */
   title: React.ReactNode;
+  /** Heading level of the title, to fit the page's outline. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   /** Supporting copy shown under the title. */
   description?: React.ReactNode;
   /** Call-to-action slot (usually a <Button />). */
@@ -43,6 +45,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
       icon,
       iconVariant,
       title,
+      headingLevel = 3,
       description,
       action,
       size = "md",
@@ -56,6 +59,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
     ref,
   ) {
     const sizes = SIZES[size] ?? SIZES.md;
+    const Heading = `h${headingLevel}` as "h3";
 
     return (
       <div
@@ -85,9 +89,9 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
           {icon ?? <Inbox />}
         </span>
 
-        <h3 className={cn("font-semibold text-foreground", sizes.title, titleClassName)}>
+        <Heading className={cn("font-semibold text-foreground", sizes.title, titleClassName)}>
           {title}
-        </h3>
+        </Heading>
 
         {description && (
           <p className={cn("mt-1 text-muted-foreground", sizes.desc, descriptionClassName)}>

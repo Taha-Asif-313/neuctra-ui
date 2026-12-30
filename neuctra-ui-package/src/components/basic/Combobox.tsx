@@ -5,7 +5,6 @@ import React, {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -15,7 +14,15 @@ import { Check, ChevronDown, Plus, X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Chip } from "./Chip";
 import { Spinner } from "./Spinner";
+import { FormValue } from "../../lib/FormValue";
+import { isComposing } from "../../lib/isComposing";
+import { Portal } from "../../lib/Portal";
+import { useAnchoredPanel } from "../../lib/useAnchoredPanel";
 import { useControllableState } from "../../lib/useControllableState";
+import { useFormReset } from "../../lib/useFormReset";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
+import { useOutsidePress } from "../../lib/useOutsidePress";
+import { controlBorder, toneText } from "../../lib/tone";
 
 /** A single option in a {@link Combobox}. */
 export interface ComboboxOption {
@@ -43,7 +50,7 @@ export interface ComboboxProps
   defaultValue?: string | string[];
   /** Fired with the next value whenever the selection changes. */
   onChange?: (value: string | string[]) => void;
-  /** Static option list. Use either this or `loadOptions`. */
+  /** Static option list. With `loadOptions` it is not shown; it only supplies the labels of values selected before loading. */
   options?: ComboboxOption[];
   /** Async option loader, called (debounced) whenever the search query changes while open. */
   loadOptions?: (query: string) => Promise<ComboboxOption[]>;
@@ -71,7 +78,7 @@ export interface ComboboxProps
   error?: string | boolean;
   /** Applies success styling to the field. */
   success?: boolean;
-  /** Marks the field as required and shows a `*` next to the label. */
+  /** Marks the field as required: shows a `*` next to the label and blocks submitting the form while empty. */
   required?: boolean;
   /** Disables the field and prevents opening the list. */
   disabled?: boolean;
@@ -147,70 +154,6 @@ const sizeConfig = {
   },
 } as const;
 
-const GAP = 8;
-const VIEWPORT_MARGIN = 8;
-
-type PanelCoords = {
-  top: number;
-  left: number;
-  width: number;
-  side: "top" | "bottom";
-};
-
-/** Fixed, viewport-clamped positioning that follows scroll and resize. */
-function useAnchoredPanel(
-  open: boolean,
-  anchorRef: React.RefObject<HTMLElement | null>,
-  panelRef: React.RefObject<HTMLElement | null>,
-) {
-  const [coords, setCoords] = useState<PanelCoords | null>(null);
-
-  useLayoutEffect(() => {
-    if (!open) {
-      setCoords(null);
-      return;
-    }
-    const update = () => {
-      const anchor = anchorRef.current;
-      const panel = panelRef.current;
-      if (!anchor || !panel) return;
-      const rect = anchor.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const width = Math.min(rect.width, vw - VIEWPORT_MARGIN * 2);
-      const height = panel.offsetHeight;
-      const spaceBelow = vh - rect.bottom - GAP - VIEWPORT_MARGIN;
-      const spaceAbove = rect.top - GAP - VIEWPORT_MARGIN;
-      const side = spaceBelow < height && spaceAbove > spaceBelow ? "top" : "bottom";
-      const rawTop = side === "bottom" ? rect.bottom + GAP : rect.top - height - GAP;
-      const top = Math.min(
-        Math.max(rawTop, VIEWPORT_MARGIN),
-        Math.max(VIEWPORT_MARGIN, vh - height - VIEWPORT_MARGIN),
-      );
-      const left = Math.min(
-        Math.max(rect.left, VIEWPORT_MARGIN),
-        Math.max(VIEWPORT_MARGIN, vw - width - VIEWPORT_MARGIN),
-      );
-      setCoords({ top, left, width, side });
-    };
-
-    update();
-    window.addEventListener("scroll", update, true);
-    window.addEventListener("resize", update);
-    const observer =
-      typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
-    if (observer && panelRef.current) observer.observe(panelRef.current);
-    if (observer && anchorRef.current) observer.observe(anchorRef.current);
-    return () => {
-      window.removeEventListener("scroll", update, true);
-      window.removeEventListener("resize", update);
-      observer?.disconnect();
-    };
-  }, [open, anchorRef, panelRef]);
-
-  return coords;
-}
-
 type Row =
   | { kind: "option"; option: ComboboxOption }
   | { kind: "create"; value: string };
@@ -276,13 +219,18 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
     });
     const [query, setQuery] = useState("");
     const [open, setOpen] = useState(false);
-    const [activeIndex, setActiveIndex] = useState(-1);
-    const [loading, setLoading] = useState(false);
+    const [chosenIndex, setActiveIndex] = useState(-1);
+    const [fetching, setFetching] = useState(false);
+    // The query `loadedOptions` belong to.
+    const [loadedQuery, setLoadedQuery] = useState<string | null>(null);
     const [loadedOptions, setLoadedOptions] = useState<ComboboxOption[]>([]);
 
-    const rootRef = useRef<HTMLDivElement | null>(null);
     const fieldRef = useRef<HTMLDivElement | null>(null);
     const inputRef = useRef<HTMLInputElement | null>(null);
+    useFormReset(inputRef, () => {
+      setQuery("");
+      if (value === undefined) setSelected(defaultValue ?? (multiple ? [] : ""));
+    });
     const panelRef = useRef<HTMLDivElement | null>(null);
     const listRef = useRef<HTMLDivElement | null>(null);
     const coords = useAnchoredPanel(open, fieldRef, panelRef);
@@ -300,17 +248,17 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
     useEffect(() => {
       if (!isAsync || !open) return;
       let cancelled = false;
-      setLoading(true);
+      setFetching(true);
       const timer = window.setTimeout(() => {
         loadOptionsRef.current?.(query)
+          .catch(() => [])
           .then((next) => {
-            if (!cancelled) setLoadedOptions(next);
-          })
-          .catch(() => {
-            if (!cancelled) setLoadedOptions([]);
-          })
-          .finally(() => {
-            if (!cancelled) setLoading(false);
+            if (cancelled) return;
+            // Together: Enter is ignored while loading, so results must never
+            // be on screen before it ends.
+            setLoadedOptions(next);
+            setLoadedQuery(query);
+            setFetching(false);
           });
       }, query ? loadDebounce : 0);
       return () => {
@@ -319,13 +267,24 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
       };
     }, [isAsync, open, query, loadDebounce]);
 
+    // True from the keystroke on, not only once the request starts, so Enter
+    // can't pick from the previous query's results.
+    const loading = isAsync && open && (fetching || loadedQuery !== query);
+
     const source = isAsync ? loadedOptions : options;
+    options.forEach((option) => knownOptions.current.set(option.value, option));
     source.forEach((option) => knownOptions.current.set(option.value, option));
 
+    // "" means nothing is selected, unless there is an option with that value.
+    const hasEmptyOption = knownOptions.current.has("");
     const selectedValues = useMemo(
       () =>
-        Array.isArray(selected) ? selected : selected ? [selected] : [],
-      [selected],
+        Array.isArray(selected)
+          ? selected
+          : selected || (selected === "" && hasEmptyOption && !multiple)
+            ? [selected]
+            : [],
+      [selected, hasEmptyOption, multiple],
     );
     const selectedOptions = selectedValues.map(
       (entry) =>
@@ -345,7 +304,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
     const canCreate =
       creatable &&
       normalizedQuery.length > 0 &&
-      !source.some(
+      ![...source, ...selectedOptions].some(
         (option) =>
           option.label.toLowerCase() === normalizedQuery ||
           option.value.toLowerCase() === normalizedQuery,
@@ -399,22 +358,20 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
       [rows.length, isRowDisabled],
     );
 
-    // Keep the active row valid as results change.
-    useEffect(() => {
-      if (!open) return;
-      setActiveIndex((current) => {
-        if (current >= 0 && current < rows.length && !isRowDisabled(current)) {
-          return current;
-        }
-        const firstSelected = rows.findIndex(
-          (row) =>
-            row.kind === "option" &&
-            selectedValues.includes(row.option.value) &&
-            !row.option.disabled,
-        );
-        return firstSelected >= 0 ? firstSelected : findEnabled(0, 1);
-      });
-    }, [open, rows, isRowDisabled, findEnabled, selectedValues]);
+    // While the chosen row is gone or disabled: the selected one, else the first.
+    const activeIndex = !open
+      ? -1
+      : !isRowDisabled(chosenIndex)
+        ? chosenIndex
+        : [
+            rows.findIndex(
+              (row, index) =>
+                row.kind === "option" &&
+                selectedValues.includes(row.option.value) &&
+                !isRowDisabled(index),
+            ),
+            findEnabled(0, 1),
+          ].find((index) => index >= 0) ?? -1;
 
     useEffect(() => {
       if (!open || activeIndex < 0) return;
@@ -430,21 +387,9 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
       setActiveIndex(-1);
     }, []);
 
-    // Outside click closes without stealing focus.
-    useEffect(() => {
-      if (!open) return;
-      const onPointerDown = (event: MouseEvent) => {
-        const target = event.target as Node;
-        if (
-          !rootRef.current?.contains(target) &&
-          !panelRef.current?.contains(target)
-        ) {
-          close();
-        }
-      };
-      document.addEventListener("mousedown", onPointerDown);
-      return () => document.removeEventListener("mousedown", onPointerDown);
-    }, [open, close]);
+    useEscapeLayer(open, close);
+    // An outside press closes without stealing focus.
+    const onOutsidePress = useOutsidePress(open, close);
 
     const openList = () => {
       if (disabled) return;
@@ -474,7 +419,8 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
 
     const commitRow = (index: number) => {
       const row = rows[index];
-      if (!row || isRowDisabled(index)) return;
+      if (loading || !row || isRowDisabled(index)) return;
+      setActiveIndex(index);
       if (row.kind === "create") commit(row.value, true);
       else commit(row.option.value);
     };
@@ -486,6 +432,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
     };
 
     const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (isComposing(event)) return;
       switch (event.key) {
         case "ArrowDown": {
           event.preventDefault();
@@ -529,12 +476,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
           commitRow(activeIndex);
           break;
         case "Escape":
-          if (open) {
-            event.preventDefault();
-            close();
-          } else if (query) {
-            setQuery("");
-          }
+          if (!open && query) setQuery("");
           break;
         case "Tab":
           if (open) close();
@@ -598,7 +540,12 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
           <span className="min-w-0 flex-1">
             <span className="block truncate font-medium">{option.label}</span>
             {option.description && (
-              <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+              <span
+                className={cn(
+                  "mt-0.5 block truncate text-xs",
+                  isActive ? "text-accent-foreground/80" : "text-muted-foreground",
+                )}
+              >
                 {option.description}
               </span>
             )}
@@ -606,7 +553,8 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
           <Check
             aria-hidden="true"
             className={cn(
-              "mt-0.5 shrink-0 text-primary",
+              "mt-0.5 shrink-0",
+              toneText.primary,
               config.icon,
               isSelected ? "opacity-100" : "opacity-0",
             )}
@@ -617,14 +565,14 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
 
     return (
       <div
-        ref={(element) => {
-          rootRef.current = element;
-          if (typeof ref === "function") ref(element);
-          else if (ref) ref.current = element;
-        }}
+        ref={ref}
         className={cn("relative w-full space-y-1.5", className)}
         style={style}
         {...rest}
+        onMouseDownCapture={(event) => {
+          onOutsidePress(event);
+          rest.onMouseDownCapture?.(event);
+        }}
       >
         {label && (
           <label
@@ -639,7 +587,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
             )}
           >
             {label}
-            {required && <span className="text-destructive">*</span>}
+            {required && <span className={toneText.destructive}>*</span>}
           </label>
         )}
 
@@ -657,8 +605,8 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
             );
           }}
           className={cn(
-            "flex w-full cursor-text flex-wrap items-center gap-1 rounded-lg transition-all",
-            "border border-border bg-input/30 text-foreground hover:bg-accent/10",
+            "relative flex w-full cursor-text flex-wrap items-center gap-1 rounded-lg transition-all",
+            `border ${controlBorder} bg-input/30 text-foreground hover:bg-accent/10`,
             "focus-within:border-ring focus-within:ring-2 focus-within:ring-ring",
             hasError && "border-destructive focus-within:ring-destructive/50",
             success && !hasError && "border-success focus-within:ring-success/50",
@@ -725,7 +673,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
                 colorClassName="text-muted-foreground"
               />
             )}
-            {clearable && selectedValues.length > 0 && !disabled && (
+            {clearable && selectedValues.some(Boolean) && !disabled && (
               <button
                 type="button"
                 aria-label="Clear selection"
@@ -745,124 +693,129 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
               )}
             />
           </span>
+          <FormValue
+            name={name}
+            value={selected ?? ""}
+            required={required}
+            disabled={disabled}
+            onFocus={() => inputRef.current?.focus()}
+          />
         </div>
 
-        {name &&
-          selectedValues.map((entry) => (
-            <input key={entry} type="hidden" name={name} value={entry} />
-          ))}
-
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              ref={panelRef}
-              initial={
-                reduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: coords?.side === "top" ? 4 : -4, scale: 0.98 }
-              }
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={
-                reduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: coords?.side === "top" ? 4 : -4, scale: 0.98 }
-              }
-              transition={{ duration: 0.12 }}
-              className={cn(
-                "fixed z-50 overflow-hidden rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg",
-                !coords && "invisible",
-                dropdownClassName,
-              )}
-              style={{
-                top: coords?.top ?? 0,
-                left: coords?.left ?? 0,
-                width: coords?.width,
-                ...dropdownStyle,
-              }}
-            >
-              <div
-                ref={listRef}
-                id={listboxId}
-                role="listbox"
-                aria-multiselectable={multiple || undefined}
-                aria-labelledby={label ? labelId : undefined}
-                aria-label={label ? undefined : (ariaLabel ?? placeholder)}
-                className="overflow-y-auto overscroll-contain"
-                style={{ maxHeight: listMaxHeight }}
-              >
-                {rows.length === 0 ? (
-                  <p
-                    className={cn(
-                      "flex items-center justify-center gap-2 text-muted-foreground",
-                      config.option,
-                      emptyClassName,
-                    )}
-                  >
-                    {loading && (
-                      <Spinner
-                        size={config.spinner}
-                        label=""
-                        aria-hidden="true"
-                        colorClassName="text-muted-foreground"
-                      />
-                    )}
-                    {loading ? loadingMessage : emptyMessage}
-                  </p>
-                ) : (
-                  <>
-                    {groups.map(([groupName, entries]) =>
-                      entries.length === 0 ? null : groupName ? (
-                        <div key={groupName} role="group" aria-label={groupName}>
-                          <p
-                            aria-hidden="true"
-                            className={cn(
-                              "px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground",
-                              groupLabelClassName,
-                            )}
-                          >
-                            {groupName}
-                          </p>
-                          {entries.map(renderOption)}
-                        </div>
-                      ) : (
-                        <React.Fragment key="__ungrouped">
-                          {entries.map(renderOption)}
-                        </React.Fragment>
-                      ),
-                    )}
-                    {canCreate &&
-                      (() => {
-                        rowIndex += 1;
-                        const index = rowIndex;
-                        return (
-                          <div
-                            id={`${id}-option-${index}`}
-                            data-index={index}
-                            role="option"
-                            aria-selected={false}
-                            onMouseDown={(event) => event.preventDefault()}
-                            onMouseMove={() => setActiveIndex(index)}
-                            onClick={() => commitRow(index)}
-                            className={cn(
-                              "flex w-full cursor-pointer items-center gap-2 rounded-md text-left text-primary transition-colors",
-                              config.option,
-                              activeIndex === index && "bg-accent",
-                              optionClassName,
-                            )}
-                          >
-                            <Plus aria-hidden="true" className={cn("shrink-0", config.icon)} />
-                            <span className="truncate">
-                              Create "{query.trim()}"
-                            </span>
-                          </div>
-                        );
-                      })()}
-                  </>
+        <Portal>
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                ref={panelRef}
+                initial={
+                  reduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: coords?.side === "top" ? 4 : -4, scale: 0.98 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={
+                  reduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: coords?.side === "top" ? 4 : -4, scale: 0.98 }
+                }
+                transition={{ duration: 0.12 }}
+                className={cn(
+                  "fixed z-50 flex flex-col overflow-hidden rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg",
+                  !coords && "invisible",
+                  dropdownClassName,
                 )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                style={{
+                  top: coords?.top ?? 0,
+                  left: coords?.left ?? 0,
+                  width: coords?.anchorWidth,
+                  maxHeight: coords?.maxHeight,
+                  ...dropdownStyle,
+                }}
+              >
+                <div
+                  ref={listRef}
+                  id={listboxId}
+                  role="listbox"
+                  aria-multiselectable={multiple || undefined}
+                  aria-labelledby={label ? labelId : undefined}
+                  aria-label={label ? undefined : (ariaLabel ?? placeholder)}
+                  className="min-h-0 overflow-y-auto overscroll-contain"
+                  style={{ maxHeight: listMaxHeight }}
+                >
+                  {rows.length === 0 ? (
+                    <p
+                      className={cn(
+                        "flex items-center justify-center gap-2 text-muted-foreground",
+                        config.option,
+                        emptyClassName,
+                      )}
+                    >
+                      {loading && (
+                        <Spinner
+                          size={config.spinner}
+                          label=""
+                          aria-hidden="true"
+                          colorClassName="text-muted-foreground"
+                        />
+                      )}
+                      {loading ? loadingMessage : emptyMessage}
+                    </p>
+                  ) : (
+                    <>
+                      {groups.map(([groupName, entries]) =>
+                        entries.length === 0 ? null : groupName ? (
+                          <div key={groupName} role="group" aria-label={groupName}>
+                            <p
+                              aria-hidden="true"
+                              className={cn(
+                                "px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground",
+                                groupLabelClassName,
+                              )}
+                            >
+                              {groupName}
+                            </p>
+                            {entries.map(renderOption)}
+                          </div>
+                        ) : (
+                          <React.Fragment key="__ungrouped">
+                            {entries.map(renderOption)}
+                          </React.Fragment>
+                        ),
+                      )}
+                      {canCreate &&
+                        (() => {
+                          rowIndex += 1;
+                          const index = rowIndex;
+                          return (
+                            <div
+                              id={`${id}-option-${index}`}
+                              data-index={index}
+                              role="option"
+                              aria-selected={false}
+                              onMouseDown={(event) => event.preventDefault()}
+                              onMouseMove={() => setActiveIndex(index)}
+                              onClick={() => commitRow(index)}
+                              className={cn(
+                                `flex w-full cursor-pointer items-center gap-2 rounded-md text-left ${toneText.primary} transition-colors`,
+                                config.option,
+                                activeIndex === index && "bg-accent",
+                                optionClassName,
+                              )}
+                            >
+                              <Plus aria-hidden="true" className={cn("shrink-0", config.icon)} />
+                              <span className="truncate">
+                                Create "{query.trim()}"
+                              </span>
+                            </div>
+                          );
+                        })()}
+                    </>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </Portal>
 
         {bottomText && (
           <p
@@ -870,9 +823,9 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
             className={cn(
               "text-xs",
               hasError
-                ? "text-destructive"
+                ? toneText.destructive
                 : success
-                  ? "text-success"
+                  ? toneText.success
                   : "text-muted-foreground",
               helperClassName,
             )}

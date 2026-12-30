@@ -5,6 +5,7 @@ import React, { forwardRef } from "react";
 import { cn } from "../../lib/cn";
 import { Badge } from "./Badge";
 import { Card, CardBody } from "./Card";
+import { toneText } from "../../lib/tone";
 
 export interface PriceProps {
   /** Numeric amount in the major currency unit, e.g. `19.99`. */
@@ -13,7 +14,7 @@ export interface PriceProps {
   currency?: string;
   /** Original amount; renders a struck-through comparison price when higher than `value`. */
   compareAt?: number;
-  /** Shows a compact "Save ..." badge when `compareAt` is higher than `value`. */
+  /** Shows a compact "Save ..." badge when `compareAt` is higher than `value` and the saving doesn't round to zero. */
   showSavings?: boolean;
   /** Whether the savings badge shows the amount saved or the percentage off. */
   savingsFormat?: "amount" | "percent";
@@ -97,13 +98,17 @@ const PriceBase = forwardRef<HTMLDivElement, PriceProps>(function PriceBase(
   ref,
 ) {
   const sizes = sizeConfig[size] ?? sizeConfig.md;
+  const format = (amount: number) => formatAmount(amount, currency, locale, fractionDigits);
+  // Two prices that print the same are no comparison.
   const original =
-    typeof compareAt === "number" && compareAt > value ? compareAt : null;
+    typeof compareAt === "number" && compareAt > value && format(compareAt) !== format(value)
+      ? compareAt
+      : null;
   const savings = original !== null ? original - value : 0;
+  // Only a free item is 100% off.
+  const percent = original ? Math.min(Math.round((savings / original) * 100), value > 0 ? 99 : 100) : 0;
   const savingsText =
-    savingsFormat === "percent" && original
-      ? `${Math.round((savings / original) * 100)}%`
-      : formatAmount(savings, currency, locale, fractionDigits);
+    savingsFormat === "percent" ? (percent ? `${percent}%` : "") : format(savings) === format(0) ? "" : format(savings);
 
   return (
     <div
@@ -120,7 +125,7 @@ const PriceBase = forwardRef<HTMLDivElement, PriceProps>(function PriceBase(
             amountClassName,
           )}
         >
-          {formatAmount(value, currency, locale, fractionDigits)}
+          {format(value)}
         </span>
         {period && (
           <span className={cn("text-muted-foreground", sizes.period, periodClassName)}>
@@ -138,17 +143,17 @@ const PriceBase = forwardRef<HTMLDivElement, PriceProps>(function PriceBase(
           )}
         >
           <span className="sr-only">Original price:</span>
-          {formatAmount(original, currency, locale, fractionDigits)}
+          {format(original)}
         </s>
       )}
 
-      {original !== null && showSavings && (
+      {savingsText && showSavings && (
         <Badge
           variant="soft"
           size="sm"
           text={`Save ${savingsText}`}
           className={cn(
-            "self-center whitespace-nowrap bg-success/10 px-2 text-xs text-success",
+            `self-center whitespace-nowrap bg-success/10 px-2 text-xs ${toneText.success}`,
             savingsClassName,
           )}
         />

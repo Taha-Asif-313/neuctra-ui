@@ -3,6 +3,10 @@
 import React, { forwardRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { validDate } from "../../lib/dates";
+import { useIsClient } from "../../lib/Portal";
+import { toneText } from "../../lib/tone";
+import { useControllableState } from "../../lib/useControllableState";
 
 export interface CalendarProps
   extends Omit<
@@ -13,7 +17,7 @@ export interface CalendarProps
   value?: Date | null;
   /** Initial selected day when uncontrolled. */
   defaultValue?: Date | null;
-  /** Fired with the clicked day when a non-disabled cell is selected. */
+  /** Fired with the clicked day when a non-disabled cell is selected. It keeps the time of the current value. */
   onChange?: (date: Date) => void;
   /** Month shown first (defaults to the selected day or today). */
   defaultMonth?: Date;
@@ -79,13 +83,30 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
     },
     ref,
   ) {
-    const [internalValue, setInternalValue] = useState<Date | null>(defaultValue);
-    const selected = value !== undefined ? value : internalValue;
+    // Dates look different in the server's locale and time zone, so they are
+    // filled in after hydration.
+    const isClient = useIsClient();
+    const [current, setCurrent] = useControllableState<Date | null>({
+      value,
+      defaultValue,
+      onChange: onChange as (date: Date | null) => void,
+    });
+    const selected = validDate(current);
 
     const [viewMonth, setViewMonth] = useState<Date>(() => {
-      const base = selected ?? defaultMonth ?? new Date();
+      const base = defaultMonth ?? selected ?? new Date();
       return new Date(base.getFullYear(), base.getMonth(), 1);
     });
+
+    // Follow a value that is changed from outside to another month.
+    const selectedMonth = selected
+      ? new Date(selected.getFullYear(), selected.getMonth(), 1)
+      : null;
+    const [shownFor, setShownFor] = useState(selectedMonth);
+    if (shownFor?.getTime() !== selectedMonth?.getTime()) {
+      setShownFor(selectedMonth);
+      if (selectedMonth) setViewMonth(selectedMonth);
+    }
 
     const today = stripTime(new Date());
     const min = minDate ? stripTime(minDate) : null;
@@ -98,8 +119,16 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
     };
 
     const select = (date: Date) => {
-      if (value === undefined) setInternalValue(date);
-      onChange?.(date);
+      const next = new Date(date);
+      if (selected) {
+        next.setHours(
+          selected.getHours(),
+          selected.getMinutes(),
+          selected.getSeconds(),
+          selected.getMilliseconds(),
+        );
+      }
+      setCurrent(next);
       // Selecting an adjacent-month day snaps the view to that month.
       if (date.getMonth() !== viewMonth.getMonth()) {
         setViewMonth(new Date(date.getFullYear(), date.getMonth(), 1));
@@ -160,7 +189,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
             aria-live="polite"
             className={cn("text-sm font-semibold text-foreground", monthLabelClassName)}
           >
-            {monthLabel}
+            {isClient ? monthLabel : "\u00a0"}
           </span>
 
           <button
@@ -187,14 +216,19 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                 weekdayClassName,
               )}
             >
-              {day}
+              {isClient ? day : "\u00a0"}
             </span>
           ))}
         </div>
 
         {/* Day grid */}
         <div className={cn("grid grid-cols-7", daysClassName)}>
-          {cells.map((date) => {
+          {cells.map((date, index) => {
+            if (!isClient) {
+              return (
+                <span key={index} aria-hidden="true" className={cn("m-0.5 h-8", dayClassName)} />
+              );
+            }
             const outside = date.getMonth() !== viewMonth.getMonth();
             const disabled = isDisabled(date);
             const isSelected = isSameDay(date, selected);
@@ -222,8 +256,8 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                     ? "bg-primary font-semibold text-primary-foreground"
                     : cn(
                         "hover:bg-accent",
-                        outside ? "text-muted-foreground/50" : "text-foreground",
-                        isToday && "border border-primary/50 font-semibold text-primary",
+                        outside ? "text-muted-foreground" : "text-foreground",
+                        isToday && `border border-primary/50 font-semibold ${toneText.primary}`,
                       ),
                   dayClassName,
                 )}

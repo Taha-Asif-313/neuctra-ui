@@ -8,10 +8,12 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Search, SearchX } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { isComposing } from "../../lib/isComposing";
+import { Portal, PortalHost } from "../../lib/Portal";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
 import { useScrollLock } from "../../lib/useScrollLock";
 import { useFocusTrap } from "../../lib/useFocusTrap";
 import { useControllableState } from "../../lib/useControllableState";
@@ -132,7 +134,6 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     });
     const [query, setQuery] = useState("");
     const [activeIndex, setActiveIndex] = useState(0);
-    const [mounted, setMounted] = useState(false);
 
     const baseId = useId();
     const listId = `${baseId}-list`;
@@ -141,7 +142,6 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     const pressedOnOverlay = useRef(false);
     const reduceMotion = useReducedMotion();
 
-    useEffect(() => setMounted(true), []);
     useScrollLock(open);
     useFocusTrap(panelRef, open);
 
@@ -150,17 +150,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     const setOpenRef = useRef(setOpen);
     setOpenRef.current = setOpen;
 
-    useEffect(() => {
-      if (!open) return;
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          setOpenRef.current(false);
-        }
-      };
-      document.addEventListener("keydown", onKeyDown);
-      return () => document.removeEventListener("keydown", onKeyDown);
-    }, [open]);
+    useEscapeLayer(open, () => setOpen(false));
 
     // Optional global Cmd/Ctrl + hotkey toggle.
     useEffect(() => {
@@ -177,10 +167,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     }, [hotkey]);
 
     useEffect(() => {
-      if (open) {
-        setQuery("");
-        setActiveIndex(0);
-      }
+      if (open) setQuery("");
     }, [open]);
 
     const normalized = query.trim().toLowerCase();
@@ -209,11 +196,13 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       const rendered = visible.map((group, groupIndex) => ({
         heading: group.heading,
         key: `${groupIndex}-${group.heading}`,
+        headingId: `${baseId}-group-${groupIndex}`,
         items: group.items.map((item) => {
           const entry: IndexedItem = {
             item,
             index: flat.length,
-            domId: `${baseId}-item-${groupIndex}-${item.id}`,
+            // Not `item.id`: a space in an id breaks references to it.
+            domId: `${baseId}-item-${flat.length}`,
           };
           flat.push(entry);
           return entry;
@@ -227,10 +216,10 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       [flatItems],
     );
 
-    // Reset the highlight to the first enabled row whenever the result set changes.
+    // Highlight the first enabled row on opening and whenever the result set changes.
     useEffect(() => {
       setActiveIndex(Math.max(firstEnabled, 0));
-    }, [firstEnabled, normalized]);
+    }, [open, firstEnabled, normalized]);
 
     useEffect(() => {
       if (open) itemRefs.current[activeIndex]?.scrollIntoView?.({ block: "nearest" });
@@ -254,6 +243,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     };
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (isComposing(event)) return;
       const count = flatItems.length;
       if (event.key === "ArrowDown") {
         event.preventDefault();
@@ -276,188 +266,194 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
 
     const activeDescendant = flatItems[activeIndex]?.domId;
 
-    if (!mounted) return null;
-
-    return createPortal(
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key="command-overlay"
-            ref={ref}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.12 }}
-            onMouseDown={(event) => {
-              pressedOnOverlay.current = event.target === event.currentTarget;
-            }}
-            onClick={() => {
-              if (pressedOnOverlay.current) setOpen(false);
-              pressedOnOverlay.current = false;
-            }}
-            className={cn(
-              "fixed inset-0 z-50 flex items-start justify-center bg-background/80 p-4 pt-[10vh] backdrop-blur-sm",
-              className,
-            )}
-            style={style}
-          >
+    return (
+      <Portal>
+        <AnimatePresence>
+          {open && (
             <motion.div
-              ref={panelRef}
-              role="dialog"
-              aria-modal="true"
-              aria-label={ariaLabel}
-              tabIndex={-1}
-              onKeyDown={handleKeyDown}
-              initial={
-                reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }
-              }
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
-              transition={{ duration: reduceMotion ? 0 : 0.16 }}
+              key="command-overlay"
+              ref={ref}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.12 }}
+              onMouseDown={(event) => {
+                pressedOnOverlay.current = event.target === event.currentTarget;
+              }}
+              onClick={() => {
+                if (pressedOnOverlay.current) setOpen(false);
+                pressedOnOverlay.current = false;
+              }}
               className={cn(
-                "flex w-full max-w-xl flex-col overflow-hidden rounded-xl border border-border",
-                "bg-popover text-popover-foreground shadow-2xl outline-none",
-                panelClassName,
+                "fixed inset-0 z-50 flex items-start justify-center bg-background/80 p-4 pt-[10vh] backdrop-blur-sm",
+                className,
               )}
+              style={style}
             >
-              {searchable && (
-                <div
-                  className={cn(
-                    "flex items-center gap-3 border-b border-border px-4",
-                    inputWrapperClassName,
-                  )}
-                >
-                  <Search
-                    aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-muted-foreground"
-                  />
-                  <input
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder={placeholder}
-                    role="combobox"
-                    aria-label={placeholder}
-                    aria-expanded="true"
-                    aria-controls={listId}
-                    aria-autocomplete="list"
-                    aria-activedescendant={activeDescendant}
-                    autoComplete="off"
-                    spellCheck={false}
-                    className={cn(
-                      "h-12 w-full min-w-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground",
-                      inputClassName,
-                    )}
-                  />
-                  <Kbd size="sm" className="hidden sm:inline-flex">
-                    Esc
-                  </Kbd>
-                </div>
-              )}
-
-              <div
-                id={listId}
-                role="listbox"
-                aria-label="Commands"
-                // Without a search input the list itself takes focus and
-                // carries the active option for screen readers.
-                tabIndex={searchable ? undefined : 0}
-                aria-activedescendant={searchable ? undefined : activeDescendant}
+              <motion.div
+                ref={panelRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={ariaLabel}
+                tabIndex={-1}
+                onKeyDown={handleKeyDown}
+                initial={
+                  reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
+                transition={{ duration: reduceMotion ? 0 : 0.16 }}
                 className={cn(
-                  "max-h-[min(24rem,60vh)] overflow-y-auto overscroll-contain p-2",
-                  !searchable &&
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                  listClassName,
+                  "flex w-full max-w-xl flex-col overflow-hidden rounded-xl border border-border",
+                  "bg-popover text-popover-foreground shadow-2xl outline-none",
+                  panelClassName,
                 )}
               >
-                {flatItems.length === 0 ? (
-                  <EmptyState
-                    role="status"
-                    size="sm"
-                    icon={<SearchX />}
-                    title={emptyMessage}
-                    description={
-                      normalized ? `Nothing matches "${query.trim()}".` : undefined
-                    }
-                    className={emptyClassName}
-                  />
-                ) : (
-                  renderedGroups.map((group) => (
+                <PortalHost>
+                  {searchable && (
                     <div
-                      key={group.key}
-                      role="group"
-                      aria-labelledby={`${baseId}-group-${group.key}`}
-                      className="mb-2 last:mb-0"
+                      className={cn(
+                        "flex items-center gap-3 border-b border-border px-4",
+                        inputWrapperClassName,
+                      )}
                     >
-                      <p
-                        id={`${baseId}-group-${group.key}`}
+                      <Search
+                        aria-hidden="true"
+                        className="h-4 w-4 shrink-0 text-muted-foreground"
+                      />
+                      <input
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        placeholder={placeholder}
+                        role="combobox"
+                        aria-label={placeholder}
+                        aria-expanded="true"
+                        aria-controls={listId}
+                        aria-autocomplete="list"
+                        aria-activedescendant={activeDescendant}
+                        autoComplete="off"
+                        spellCheck={false}
                         className={cn(
-                          "px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground",
-                          groupHeadingClassName,
+                          "h-12 w-full min-w-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground",
+                          inputClassName,
                         )}
-                      >
-                        {group.heading}
-                      </p>
-                      {group.items.map(({ item, index, domId }) => {
-                        const active = index === activeIndex;
-                        return (
-                          <button
-                            key={domId}
-                            ref={(element) => {
-                              itemRefs.current[index] = element;
-                            }}
-                            id={domId}
-                            type="button"
-                            role="option"
-                            // Focus stays on the input; the highlighted row is
-                            // conveyed through aria-activedescendant.
-                            tabIndex={-1}
-                            aria-selected={active}
-                            aria-disabled={item.disabled || undefined}
-                            disabled={item.disabled}
-                            onMouseMove={() => {
-                              if (!item.disabled && !active) setActiveIndex(index);
-                            }}
-                            onClick={() => selectItem(item)}
+                      />
+                      <Kbd size="sm" className="hidden sm:inline-flex">
+                        Esc
+                      </Kbd>
+                    </div>
+                  )}
+
+                  <div
+                    id={listId}
+                    role="listbox"
+                    aria-label="Commands"
+                    // Without a search input the list itself takes focus and
+                    // carries the active option for screen readers.
+                    tabIndex={searchable ? undefined : 0}
+                    aria-activedescendant={searchable ? undefined : activeDescendant}
+                    className={cn(
+                      "max-h-[min(24rem,60vh)] overflow-y-auto overscroll-contain p-2",
+                      !searchable &&
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                      listClassName,
+                    )}
+                  >
+                    {flatItems.length === 0 ? (
+                      <EmptyState
+                        role="status"
+                        size="sm"
+                        icon={<SearchX />}
+                        title={emptyMessage}
+                        description={
+                          normalized ? `Nothing matches "${query.trim()}".` : undefined
+                        }
+                        className={emptyClassName}
+                      />
+                    ) : (
+                      renderedGroups.map((group) => (
+                        <div
+                          key={group.key}
+                          role="group"
+                          aria-labelledby={group.headingId}
+                          className="mb-2 last:mb-0"
+                        >
+                          <p
+                            id={group.headingId}
                             className={cn(
-                              "flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-foreground transition-colors",
-                              active && "bg-accent text-accent-foreground",
-                              item.disabled && "cursor-not-allowed opacity-50",
-                              itemClassName,
+                              "px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground",
+                              groupHeadingClassName,
                             )}
                           >
-                            {item.icon && (
-                              <span
-                                aria-hidden="true"
-                                className="inline-flex shrink-0 text-muted-foreground [&_svg]:h-4 [&_svg]:w-4"
+                            {group.heading}
+                          </p>
+                          {group.items.map(({ item, index, domId }) => {
+                            const active = index === activeIndex;
+                            return (
+                              <button
+                                key={item.id}
+                                ref={(element) => {
+                                  itemRefs.current[index] = element;
+                                }}
+                                id={domId}
+                                type="button"
+                                role="option"
+                                // Focus stays on the input; the highlighted row is
+                                // conveyed through aria-activedescendant.
+                                tabIndex={-1}
+                                aria-selected={active}
+                                aria-disabled={item.disabled || undefined}
+                                disabled={item.disabled}
+                                onMouseMove={() => {
+                                  if (!item.disabled && !active) setActiveIndex(index);
+                                }}
+                                onClick={() => selectItem(item)}
+                                className={cn(
+                                  "flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-foreground transition-colors",
+                                  active && "bg-accent text-accent-foreground",
+                                  item.disabled && "cursor-not-allowed opacity-50",
+                                  itemClassName,
+                                )}
                               >
-                                {item.icon}
-                              </span>
-                            )}
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate">{item.label}</span>
-                              {item.description && (
-                                <span className="block truncate text-xs text-muted-foreground">
-                                  {item.description}
+                                {item.icon && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="inline-flex shrink-0 text-muted-foreground [&_svg]:h-4 [&_svg]:w-4"
+                                  >
+                                    {item.icon}
+                                  </span>
+                                )}
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate">{item.label}</span>
+                                  {item.description && (
+                                    <span
+                                      className={cn(
+                                        "block truncate text-xs",
+                                        active ? "text-accent-foreground/80" : "text-muted-foreground",
+                                      )}
+                                    >
+                                      {item.description}
+                                    </span>
+                                  )}
                                 </span>
-                              )}
-                            </span>
-                            {item.shortcut && (
-                              <Kbd size="sm" className="shrink-0">
-                                {item.shortcut}
-                              </Kbd>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ))
-                )}
-              </div>
+                                {item.shortcut && (
+                                  <Kbd size="sm" className="shrink-0">
+                                    {item.shortcut}
+                                  </Kbd>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </PortalHost>
+              </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>,
-      document.body,
+          )}
+        </AnimatePresence>
+      </Portal>
     );
   },
 );

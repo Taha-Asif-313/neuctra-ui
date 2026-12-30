@@ -1,6 +1,6 @@
 "use client";
 
-import React, { forwardRef } from "react";
+import React, { forwardRef, useLayoutEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "../../lib/cn";
 import { Spinner } from "./Spinner";
@@ -20,7 +20,7 @@ export interface LoadingOverlayProps
   spinnerSize?: "sm" | "md" | "lg" | "xl";
   /** Blurs the covered content. */
   blur?: boolean;
-  /** Covers the whole viewport instead of just this region. */
+  /** Covers the whole viewport instead of just this region; `blockInteraction` then applies to the whole page. */
   fullScreen?: boolean;
   /** Makes covered content unreachable by Tab and pointer while active. */
   blockInteraction?: boolean;
@@ -64,18 +64,56 @@ export const LoadingOverlay = forwardRef<HTMLDivElement, LoadingOverlayProps>(
   ) {
     const reduceMotion = useReducedMotion();
     const blocked = active && blockInteraction;
+    const rootRef = useRef<HTMLDivElement | null>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
+    const returnFocus = useRef<HTMLElement | null>(null);
+
+    // Set on the element, since React 18 drops the `inert` prop.
+    useLayoutEffect(() => {
+      if (!blocked || !contentRef.current) return;
+      const covered: Element[] = [contentRef.current];
+      if (fullScreen) {
+        // Everything outside this component, except a toast region.
+        for (let node = rootRef.current as Element; node.parentElement && node !== document.body; node = node.parentElement) {
+          covered.push(
+            ...Array.from(node.parentElement.children).filter(
+              (el) => el !== node && !el.matches("[aria-live]"),
+            ),
+          );
+        }
+      }
+      const added = covered.filter((el) => !el.hasAttribute("inert"));
+      added.forEach((el) => el.setAttribute("inert", ""));
+      const focused = document.activeElement as HTMLElement | null;
+      if (focused?.closest("[inert]")) returnFocus.current = focused;
+
+      return () => {
+        added.forEach((el) => el.removeAttribute("inert"));
+        // A frame later: the control may be enabled again by the same update.
+        requestAnimationFrame(() => {
+          const now = document.activeElement;
+          if (!now || now === document.body) {
+            returnFocus.current?.focus({ preventScroll: true });
+          }
+        });
+      };
+    }, [blocked, fullScreen]);
 
     return (
       <div
-        ref={ref}
-        aria-busy={active}
+        ref={(node) => {
+          rootRef.current = node;
+          if (typeof ref === "function") ref(node);
+          else if (ref) ref.current = node;
+        }}
         className={cn("relative", className)}
         style={style}
         {...rest}
       >
         {/* display: contents keeps the consumer's layout while letting
-            `inert` pull the covered controls out of the tab order. */}
-        <div className="contents" inert={blocked ? true : undefined}>
+            `inert` pull the covered controls out of the tab order. Not the root,
+            because readers may hold back a status inside an aria-busy element. */}
+        <div ref={contentRef} className="contents" aria-busy={active}>
           {children}
         </div>
 
@@ -98,6 +136,7 @@ export const LoadingOverlay = forwardRef<HTMLDivElement, LoadingOverlayProps>(
                 "inset-0 flex items-center justify-center bg-background/75",
                 fullScreen ? "fixed z-50" : "absolute z-10 rounded-[inherit]",
                 blur && "backdrop-blur-sm",
+                !blockInteraction && "pointer-events-none",
                 scrimClassName,
               )}
             >

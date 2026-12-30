@@ -1,9 +1,12 @@
 "use client";
 
-import React, { forwardRef, useId } from "react";
+import React, { cloneElement, forwardRef, isValidElement, useId } from "react";
 
 import { cn } from "../../lib/cn";
 import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
+import { toneText } from "../../lib/tone";
+import { Checkbox } from "./Checkbox";
+import { Switch } from "./Switch";
 
 export interface SettingRowProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
@@ -13,13 +16,13 @@ export interface SettingRowProps
   description?: React.ReactNode;
   /** The interactive control, e.g. a Switch or Select. */
   control: React.ReactNode;
-  /** Id of the control, linked to the label with `htmlFor`. When omitted, the control is wrapped in a group labelled by the row. */
+  /** Id of the control, linked to the label with `htmlFor`. Not needed for a Switch or Checkbox. When omitted for anything else, the control is wrapped in a group labelled by the row. */
   htmlFor?: string;
   /** Optional leading icon shown before the label. */
   icon?: React.ReactNode;
   /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). */
   iconVariant?: IconVariant;
-  /** Dims the row and blocks interaction with the control. */
+  /** Dims the row and disables the controls in it. */
   disabled?: boolean;
   /** Draws a bottom border, removed automatically on the last row. */
   divider?: boolean;
@@ -47,13 +50,22 @@ const sizeConfig = {
   lg: { root: "py-4 gap-6", stackGap: "gap-3 sm:gap-6", stackIndent: "pl-13 sm:pl-0", label: "text-base", desc: "text-sm", icon: "h-10 w-10 [&_svg]:h-5 [&_svg]:w-5", box: "size-10 [&_svg]:size-5" },
 } as const;
 
+/** The control as one switch or checkbox, which the row's label can point at. */
+const asToggle = (control: React.ReactNode) =>
+  isValidElement<{ id?: string; mode?: string; appearance?: string }>(control) &&
+  (control.type === Switch || control.type === Checkbox) &&
+  control.props.mode !== "group" &&
+  control.props.appearance !== "button"
+    ? control
+    : null;
+
 export const SettingRow = forwardRef<HTMLDivElement, SettingRowProps>(
   function SettingRow(
     {
       label,
       description,
       control,
-      htmlFor,
+      htmlFor: htmlForProp,
       icon,
       iconVariant,
       disabled = false,
@@ -73,6 +85,9 @@ export const SettingRow = forwardRef<HTMLDivElement, SettingRowProps>(
     const baseId = useId();
     const labelId = `${baseId}-label`;
     const descriptionId = `${baseId}-description`;
+    const toggle = asToggle(control);
+    const toggleId = toggle?.props.id ?? htmlForProp ?? `${baseId}-control`;
+    const htmlFor = htmlForProp ?? (toggle ? toggleId : undefined);
     const s = sizeConfig[size] ?? sizeConfig.md;
 
     const labelClasses = cn(
@@ -112,7 +127,8 @@ export const SettingRow = forwardRef<HTMLDivElement, SettingRowProps>(
                       className: cn(iconVariant === "plain" ? cn("justify-center", s.icon) : s.box, iconClassName),
                     })
                   : cn(
-                      "flex shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary",
+                      "flex shrink-0 items-center justify-center rounded-lg bg-primary/10",
+                      toneText.primary,
                       s.icon,
                       iconClassName,
                     )
@@ -159,7 +175,10 @@ export const SettingRow = forwardRef<HTMLDivElement, SettingRowProps>(
             controlClassName,
           )}
         >
-          {control}
+          {/* `pointer-events-none` alone leaves the control usable with the keyboard. */}
+          <fieldset disabled={disabled} role="none" className="contents">
+            {toggle ? cloneElement(toggle, { id: toggleId }) : control}
+          </fieldset>
         </div>
       </div>
     );

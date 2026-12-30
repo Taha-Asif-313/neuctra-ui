@@ -3,18 +3,21 @@
 import React, {
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { cn } from "../../lib/cn";
+import { Portal } from "../../lib/Portal";
+import { useAnchoredPanel } from "../../lib/useAnchoredPanel";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
+import { useDescribedBy, useInnerControl } from "../../lib/useTrigger";
 
 export interface TooltipProps {
   /** Tooltip text/content. */
   content: React.ReactNode;
   /** Trigger element; the tooltip shows on its hover and keyboard focus. */
   children: React.ReactNode;
-  /** Side of the trigger the bubble appears on. */
+  /** Side of the trigger the bubble appears on; flips when there is no room. */
   position?: "top" | "bottom" | "left" | "right";
   /** Delay before showing, in ms. */
   delay?: number;
@@ -28,16 +31,11 @@ export interface TooltipProps {
   arrowClassName?: string;
 }
 
-// Gap between the trigger and the bubble, and the minimum distance the
-// bubble is kept from the viewport edge (see the positioning effect below).
-const GAP = 8;
-const VIEWPORT_MARGIN = 8;
-
 const ARROWS = {
-  top: "top-full left-1/2 -translate-x-1/2 border-t-foreground border-x-transparent border-b-transparent",
-  bottom: "bottom-full left-1/2 -translate-x-1/2 border-b-foreground border-x-transparent border-t-transparent",
-  left: "left-full top-1/2 -translate-y-1/2 border-l-foreground border-y-transparent border-r-transparent",
-  right: "right-full top-1/2 -translate-y-1/2 border-r-foreground border-y-transparent border-l-transparent",
+  top: "top-full -translate-x-1/2 border-t-foreground border-x-transparent border-b-transparent",
+  bottom: "bottom-full -translate-x-1/2 border-b-foreground border-x-transparent border-t-transparent",
+  left: "left-full -translate-y-1/2 border-l-foreground border-y-transparent border-r-transparent",
+  right: "right-full -translate-y-1/2 border-r-foreground border-y-transparent border-l-transparent",
 } as const;
 
 export const Tooltip: React.FC<TooltipProps> = ({
@@ -55,31 +53,33 @@ export const Tooltip: React.FC<TooltipProps> = ({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wrapperRef = useRef<HTMLSpanElement | null>(null);
   const bubbleRef = useRef<HTMLSpanElement | null>(null);
-  const [coords, setCoords] = useState<{ top: number; left: number } | null>(
-    null,
-  );
+  const shown = visible && !disabled;
+  const coords = useAnchoredPanel(shown, wrapperRef, bubbleRef, {
+    side: position,
+    align: "center",
+  });
+  const side = coords?.side ?? position;
+  // Points at the trigger also when the bubble was moved to stay on screen.
+  const arrow = side === "left" || side === "right" ? "top" : "left";
+
+  // On the focused control itself, which is what screen readers describe.
+  const control = useInnerControl(wrapperRef);
+  useDescribedBy(control, shown ? tooltipId : undefined);
 
   const show = () => {
     if (disabled) return;
+    // Hover and focus both start one.
+    if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setVisible(true), delay);
   };
 
   const hide = () => {
     if (timer.current) clearTimeout(timer.current);
     setVisible(false);
-    setCoords(null);
   };
 
-  // Clear the pending show-timer on unmount, and let Escape dismiss an open
-  // tooltip (a WCAG 1.4.13 requirement).
-  useEffect(() => {
-    if (!visible) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") hide();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [visible]);
+  // Escape dismisses an open tooltip (a WCAG 1.4.13 requirement).
+  useEscapeLayer(shown, hide);
 
   useEffect(
     () => () => {
@@ -87,58 +87,6 @@ export const Tooltip: React.FC<TooltipProps> = ({
     },
     [],
   );
-
-  // Position the bubble with measured, viewport-clamped fixed coordinates
-  // instead of a CSS-only absolute offset. A trigger near the edge of a
-  // narrow/max-width container would otherwise let the centered bubble
-  // extend past the viewport edge; nothing clips that overflow, so it grew
-  // the page's scrollWidth and produced a spurious horizontal scrollbar.
-  // Clamping here makes that overflow structurally impossible.
-  useLayoutEffect(() => {
-    if (!visible) return;
-    const trigger = wrapperRef.current;
-    const bubble = bubbleRef.current;
-    if (!trigger || !bubble) return;
-
-    const triggerRect = trigger.getBoundingClientRect();
-    const bubbleRect = bubble.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-
-    let top = 0;
-    let left = 0;
-
-    switch (position) {
-      case "bottom":
-        top = triggerRect.bottom + GAP;
-        left = triggerRect.left + triggerRect.width / 2 - bubbleRect.width / 2;
-        break;
-      case "left":
-        top = triggerRect.top + triggerRect.height / 2 - bubbleRect.height / 2;
-        left = triggerRect.left - bubbleRect.width - GAP;
-        break;
-      case "right":
-        top = triggerRect.top + triggerRect.height / 2 - bubbleRect.height / 2;
-        left = triggerRect.right + GAP;
-        break;
-      case "top":
-      default:
-        top = triggerRect.top - bubbleRect.height - GAP;
-        left = triggerRect.left + triggerRect.width / 2 - bubbleRect.width / 2;
-        break;
-    }
-
-    left = Math.min(
-      Math.max(left, VIEWPORT_MARGIN),
-      vw - bubbleRect.width - VIEWPORT_MARGIN,
-    );
-    top = Math.min(
-      Math.max(top, VIEWPORT_MARGIN),
-      vh - bubbleRect.height - VIEWPORT_MARGIN,
-    );
-
-    setCoords({ top, left });
-  }, [visible, position, content]);
 
   return (
     <span
@@ -148,36 +96,36 @@ export const Tooltip: React.FC<TooltipProps> = ({
       onMouseLeave={hide}
       onFocus={show}
       onBlur={hide}
-      aria-describedby={visible ? tooltipId : undefined}
+      aria-describedby={shown && !control ? tooltipId : undefined}
     >
       {children}
 
-      {visible && !disabled && (
-        <span
-          ref={bubbleRef}
-          id={tooltipId}
-          role="tooltip"
-          className={cn(
-            "pointer-events-none fixed z-50 w-max max-w-60 rounded-md px-2.5 py-1.5",
-            // break-words: a long unbroken token (URL, hash) wraps instead of
-            // stretching the bubble past max-w.
-            "bg-foreground text-background text-xs font-medium shadow-lg wrap-break-word",
-            "animate-in fade-in",
-            !coords && "invisible",
-            contentClassName,
-          )}
-          style={coords ? { top: coords.top, left: coords.left } : undefined}
-        >
-          {content}
+      {shown && (
+        <Portal>
           <span
-            aria-hidden="true"
+            ref={bubbleRef}
+            id={tooltipId}
+            role="tooltip"
             className={cn(
-              "absolute border-4",
-              ARROWS[position] ?? ARROWS.top,
-              arrowClassName,
+              // Above Dropdown menus too.
+              "pointer-events-none fixed z-[9999] w-max max-w-60 rounded-md px-2.5 py-1.5",
+              // break-words: a long unbroken token (URL, hash) wraps instead of
+              // stretching the bubble past max-w.
+              "bg-foreground text-background text-xs font-medium shadow-lg wrap-break-word",
+              "animate-in fade-in",
+              !coords && "invisible",
+              contentClassName,
             )}
-          />
-        </span>
+            style={{ top: coords?.top, left: coords?.left }}
+          >
+            {content}
+            <span
+              aria-hidden="true"
+              className={cn("absolute border-4", ARROWS[side] ?? ARROWS.top, arrowClassName)}
+              style={{ [arrow]: `clamp(8px, ${coords?.arrow[arrow] ?? 0}px, calc(100% - 8px))` }}
+            />
+          </span>
+        </Portal>
       )}
     </span>
   );

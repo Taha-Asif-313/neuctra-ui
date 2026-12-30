@@ -3,6 +3,8 @@
 import React, { forwardRef, useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown, Plus, RotateCcw, Save, X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { isComposing } from "../../lib/isComposing";
+import { controlBorder, toneText } from "../../lib/tone";
 import { Popover } from "./Popover";
 import { Button } from "./Button";
 import { Checkbox } from "./Checkbox";
@@ -168,9 +170,11 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(
       return () => cancelAnimationFrame(id);
     }, [openKey]);
 
-    // Popover's trigger wrapper (role="button") is the parent of our span.
+    // The focusable trigger is Popover's wrapper around our span.
     const focusTrigger = (key: string) =>
-      requestAnimationFrame(() => triggerRefs.current[key]?.parentElement?.focus());
+      requestAnimationFrame(() =>
+        triggerRefs.current[key]?.closest<HTMLElement>("button,[tabindex]")?.focus(),
+      );
 
     const closePanel = (returnFocus = true) => {
       const key = openKey;
@@ -193,6 +197,8 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(
     const remove = (key: string) => {
       if (openKey === key) setOpenKey(null);
       onChange(filters.filter((filter) => filter.key !== key));
+      const index = filters.findIndex((filter) => filter.key === key);
+      focusTrigger((filters[index + 1] ?? filters[index - 1])?.key ?? ADD_KEY);
     };
 
     // New filters start empty ("Any") and open their editor right away, so
@@ -209,6 +215,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(
       setOpenKey(null);
       if (onClear) onClear();
       else onChange([]);
+      focusTrigger(ADD_KEY);
     };
 
     const buttonBase = cn(
@@ -251,7 +258,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(
                   className={itemClasses}
                 >
                   <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                  {selected && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />}
+                  {selected && <Check aria-hidden="true" className={cn("h-4 w-4 shrink-0", toneText.primary)} />}
                 </button>
               );
             })}
@@ -282,9 +289,11 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(
       }
 
       return (
-        <form
+        // Not a <form>: a FilterBar may sit inside one, and forms can't nest.
+        <div
           className="p-1"
-          onSubmit={(event) => {
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || isComposing(event)) return;
             event.preventDefault();
             closePanel();
           }}
@@ -298,7 +307,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(
               value={typeof filter.value === "string" ? filter.value : ""}
               onChange={(event) => update(filter.key, event.target.value)}
               className={cn(
-                "w-full min-w-0 rounded-lg border border-border bg-input/30 px-3 py-1.5 text-foreground transition-colors",
+                `w-full min-w-0 rounded-lg border ${controlBorder} bg-input/30 px-3 py-1.5 text-foreground transition-colors`,
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:border-ring",
                 s.text,
               )}
@@ -312,8 +321,8 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(
               onChange={(event) => update(filter.key, event.target.value)}
             />
           )}
-          <p className="mt-1.5 px-0.5 text-xs text-muted-foreground">Press Enter to apply.</p>
-        </form>
+          <p className="mt-1.5 px-0.5 text-xs text-muted-foreground">Applies as you type. Press Enter to close.</p>
+        </div>
       );
     };
 

@@ -19,11 +19,13 @@ export default defineConfig({
 
   build: {
     lib: {
-      entry: resolve(__dirname, "src/index.ts"),
-      name: "NeuctraUi",
+      entry: {
+        index: resolve(__dirname, "src/index.ts"),
+        "theme-script": resolve(__dirname, "src/theme-script.ts"),
+      },
       // `.cjs` (not `.cjs.js`) — package.json sets "type": "module", so Node
       // parses every `.js` here as ESM and would choke on the CommonJS build.
-      fileName: (format) => (format === "es" ? "index.es.js" : "index.cjs"),
+      fileName: (format, name) => (format === "es" ? `${name}.es.js` : `${name}.cjs`),
       formats: ["es", "cjs"],
       // Emit dist/style.css. Without this, a function `fileName` makes Vite
       // fall back to the sanitized package name (dist/ui.css).
@@ -43,9 +45,10 @@ export default defineConfig({
       ],
       output: {
         // Rollup drops module-level directives when concatenating into one
-        // chunk. Every export in the entry is a client component, so re-add it
-        // at the top of the bundle for the Next.js App Router.
-        banner: '"use client";',
+        // chunk. Every export in the main entry is a client component, so re-add
+        // it at the top of the bundle for the Next.js App Router. theme-script
+        // goes without, as server files call it.
+        banner: (chunk) => (chunk.name === "theme-script" ? "" : '"use client";'),
       },
     },
 

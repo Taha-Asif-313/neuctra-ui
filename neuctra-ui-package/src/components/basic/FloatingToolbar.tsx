@@ -1,10 +1,11 @@
 "use client";
 
-import React, { forwardRef, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import React, { forwardRef, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 import { cn } from "../../lib/cn";
+import { toneText } from "../../lib/tone";
+import { Portal } from "../../lib/Portal";
 import { IconButton } from "./IconButton";
 import { Divider } from "./Divider";
 import { BulkActionBar, type BulkActionBarProps } from "./BulkActionBar";
@@ -44,6 +45,18 @@ export interface FloatingToolbarItemProps {
   style?: React.CSSProperties;
 }
 
+const Separator = ({ size, className }: { size: ToolbarSize; className?: string }) => (
+  <Divider
+    orientation="vertical"
+    spacing="none"
+    className={cn(
+      "mx-1 shrink-0 self-center",
+      (sizeConfig[size] ?? sizeConfig.md).divider,
+      className,
+    )}
+  />
+);
+
 export const FloatingToolbarItem = forwardRef<
   HTMLButtonElement,
   FloatingToolbarItemProps
@@ -55,6 +68,7 @@ export const FloatingToolbarItem = forwardRef<
     disabled = false,
     active,
     danger = false,
+    separatorBefore = false,
     size = "md",
     tabIndex,
     className,
@@ -64,29 +78,32 @@ export const FloatingToolbarItem = forwardRef<
 ) {
   const config = sizeConfig[size] ?? sizeConfig.md;
   return (
-    <IconButton
-      ref={ref}
-      variant="ghost"
-      size={config.icon}
-      icon={icon}
-      disabled={disabled}
-      onClick={onSelect}
-      aria-label={label}
-      aria-pressed={active === undefined ? undefined : active}
-      title={label}
-      tabIndex={tabIndex}
-      data-toolbar-item=""
-      className={cn(
-        "transition-colors focus-visible:ring-offset-0 disabled:opacity-50",
-        config.item,
-        danger
-          ? "text-destructive hover:bg-destructive/10"
-          : "text-popover-foreground hover:bg-accent",
-        active && !danger && "bg-accent text-accent-foreground",
-        className,
-      )}
-      style={style}
-    />
+    <>
+      {separatorBefore && <Separator size={size} />}
+      <IconButton
+        ref={ref}
+        variant="ghost"
+        size={config.icon}
+        icon={icon}
+        disabled={disabled}
+        onClick={onSelect}
+        aria-label={label}
+        aria-pressed={active === undefined ? undefined : active}
+        title={label}
+        tabIndex={tabIndex}
+        data-toolbar-item=""
+        className={cn(
+          "transition-colors focus-visible:ring-offset-0 disabled:opacity-50",
+          config.item,
+          danger
+            ? `${toneText.destructive} hover:bg-destructive/10`
+            : "text-popover-foreground hover:bg-accent",
+          active && !danger && "bg-accent text-accent-foreground",
+          className,
+        )}
+        style={style}
+      />
+    </>
   );
 });
 FloatingToolbarItem.displayName = "FloatingToolbarItem";
@@ -133,15 +150,10 @@ const FloatingToolbarBase = forwardRef<HTMLDivElement, FloatingToolbarProps>(
     },
     ref,
   ) {
-    const [mounted, setMounted] = useState(false);
     const [focusIndex, setFocusIndex] = useState(0);
     const barRef = useRef<HTMLDivElement | null>(null);
     const reduceMotion = useReducedMotion();
     const config = sizeConfig[size] ?? sizeConfig.md;
-
-    useEffect(() => {
-      setMounted(true);
-    }, []);
 
     // Roving tab stop: one Tab enters the toolbar, arrows move inside it.
     const enabledIndexes = items
@@ -161,6 +173,9 @@ const FloatingToolbarBase = forwardRef<HTMLDivElement, FloatingToolbarProps>(
 
     const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
       if (!enabledIndexes.length) return;
+      // These keys move the caret in a field passed as `children`.
+      const target = event.target as HTMLElement;
+      if (target.closest("input,textarea,select,[contenteditable]")) return;
       const current = enabledIndexes.indexOf(tabStop);
       let next: number | null = null;
       if (event.key === "ArrowRight") {
@@ -222,18 +237,11 @@ const FloatingToolbarBase = forwardRef<HTMLDivElement, FloatingToolbarProps>(
             {items.map((item, index) => (
               <React.Fragment key={`${item.label}-${index}`}>
                 {item.separatorBefore && index > 0 && (
-                  <Divider
-                    orientation="vertical"
-                    spacing="none"
-                    className={cn(
-                      "mx-1 shrink-0 self-center",
-                      config.divider,
-                      separatorClassName,
-                    )}
-                  />
+                  <Separator size={size} className={separatorClassName} />
                 )}
                 <FloatingToolbarItem
                   {...item}
+                  separatorBefore={false}
                   size={item.size ?? size}
                   tabIndex={index === tabStop ? 0 : -1}
                   className={cn(itemClassName, item.className)}
@@ -250,9 +258,7 @@ const FloatingToolbarBase = forwardRef<HTMLDivElement, FloatingToolbarProps>(
       </AnimatePresence>
     );
 
-    if (inline) return bar;
-    if (!mounted || typeof document === "undefined") return null;
-    return createPortal(bar, document.body);
+    return inline ? bar : <Portal>{bar}</Portal>;
   },
 );
 /** Props of `<FloatingToolbar selection>`: the bulk-selection bar (BulkActionBar's props). */

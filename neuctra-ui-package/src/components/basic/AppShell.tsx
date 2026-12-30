@@ -1,13 +1,33 @@
 "use client";
 
-import React, { forwardRef, useEffect, useId, useRef } from "react";
+import React, {
+  createContext,
+  forwardRef,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useEscapeLayer } from "../../lib/useEscapeLayer";
 import { useScrollLock } from "../../lib/useScrollLock";
 import { useFocusTrap } from "../../lib/useFocusTrap";
 import { useControllableState } from "../../lib/useControllableState";
+import { PortalHost } from "../../lib/Portal";
 import { IconButton } from "./IconButton";
+
+const DESKTOP = "(min-width: 1024px)";
+const subscribeDesktop = (onChange: () => void) => {
+  const query = window.matchMedia(DESKTOP);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+
+/** True inside another AppShell, which then owns the page's main landmark. */
+const InsideShell = createContext(false);
 
 export interface AppShellProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Sidebar content, reused in the mobile navigation panel. */
@@ -28,20 +48,21 @@ export interface AppShellProps extends React.HTMLAttributes<HTMLDivElement> {
   defaultMobileSidebarOpen?: boolean;
   /** Called whenever the mobile navigation open state changes. */
   onMobileSidebarOpenChange?: (open: boolean) => void;
-  /** Id assigned to the main landmark, used as a skip-link target. */
+  /** Id of the main region, used as a skip-link target. Defaults to `"main-content"`; a `contained` or nested shell has no id unless you set one, as the page's own main region uses it. */
   mainId?: string;
   /**
    * Fits the shell inside its parent instead of the viewport: the root fills
    * the parent's height, the main region scrolls internally, and the mobile
    * panel is positioned absolutely without locking page scroll. Use for
-   * embedded previews, split views, or shells inside another layout.
+   * embedded previews, split views, or shells inside another layout. Its main
+   * region is a plain `<div>`, since a page has only one `<main>`.
    */
   contained?: boolean;
   /** Heading and accessible name of the mobile navigation panel. */
   mobileNavLabel?: string;
   /** Accessible label of the mobile menu button. */
   menuButtonLabel?: string;
-  /** Styles the desktop sidebar column (default width `w-64`). */
+  /** Styles the desktop sidebar column (default width `w-64`; it shrinks along with a collapsed `Sidebar`). */
   sidebarClassName?: string;
   /** Styles the header bar. */
   headerClassName?: string;
@@ -68,7 +89,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(
       mobileSidebarOpen: controlledMobileOpen,
       defaultMobileSidebarOpen = false,
       onMobileSidebarOpenChange,
-      mainId = "main-content",
+      mainId,
       contained = false,
       mobileNavLabel = "Navigation",
       menuButtonLabel = "Open navigation",
@@ -94,29 +115,36 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(
       onChange: onMobileSidebarOpenChange,
     });
 
+    // The panel is hidden from 1024px up, so it must not hold focus or scroll.
+    const isDesktop = useSyncExternalStore(
+      subscribeDesktop,
+      () => window.matchMedia(DESKTOP).matches,
+      () => false,
+    );
+    const panelOpen = mobileOpen && !isDesktop;
+
     // A contained shell never owns the page, so it must not freeze its scroll.
-    useScrollLock(mobileOpen && !contained);
-    useFocusTrap(panelRef, mobileOpen);
+    useScrollLock(panelOpen && !contained);
+    useFocusTrap(panelRef, panelOpen);
+    useEscapeLayer(panelOpen, () => setMobileOpen(false));
 
     const setMobileOpenRef = useRef(setMobileOpen);
     setMobileOpenRef.current = setMobileOpen;
 
     useEffect(() => {
-      if (!mobileOpen) return;
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === "Escape") setMobileOpenRef.current(false);
-      };
-      const desktop = window.matchMedia("(min-width: 1024px)");
-      const onDesktop = (event: MediaQueryListEvent) => {
-        if (event.matches) setMobileOpenRef.current(false);
-      };
-      document.addEventListener("keydown", onKeyDown);
-      desktop.addEventListener("change", onDesktop);
-      return () => {
-        document.removeEventListener("keydown", onKeyDown);
-        desktop.removeEventListener("change", onDesktop);
-      };
-    }, [mobileOpen]);
+      if (mobileOpen && isDesktop) setMobileOpenRef.current(false);
+    }, [mobileOpen, isDesktop]);
+
+    // Client-side routing keeps the panel mounted, over the page just chosen.
+    const closeOnLink = (event: React.MouseEvent) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
+      if (!link || (link.target && link.target !== "_self")) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      setMobileOpen(false);
+    };
+
+    const embedded = useContext(InsideShell) || contained;
+    const Main = embedded ? "div" : "main";
 
     // Shared look for the menu and close buttons: muted ghost icon buttons.
     const iconButton =
@@ -137,6 +165,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(
           <aside
             className={cn(
               "hidden w-64 shrink-0 overflow-y-auto border-r border-border bg-card lg:block",
+              "has-[nav[data-collapsed]]:w-auto",
               contained ? "h-full" : "sticky top-0 h-screen",
               sidebarClassName,
             )}
@@ -178,8 +207,8 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(
               </div>
             </header>
 
-            <main
-              id={mainId}
+            <Main
+              id={mainId ?? (embedded ? undefined : "main-content")}
               tabIndex={-1}
               className={cn(
                 "mx-auto w-full flex-1 px-4 py-6 outline-none",
@@ -187,8 +216,8 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(
                 mainClassName,
               )}
             >
-              {children}
-            </main>
+              <InsideShell.Provider value={true}>{children}</InsideShell.Provider>
+            </Main>
 
             {footer && (
               <footer
@@ -206,7 +235,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(
         </div>
 
         <AnimatePresence>
-          {mobileOpen && (
+          {panelOpen && (
             <div
               className={cn(
                 "inset-0 z-50 lg:hidden",
@@ -229,9 +258,10 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(
                 aria-modal="true"
                 aria-labelledby={titleId}
                 tabIndex={-1}
-                initial={reduceMotion ? { opacity: 0 } : { x: "-100%" }}
-                animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
-                exit={reduceMotion ? { opacity: 0 } : { x: "-100%" }}
+                // Same markup for everyone: the server can't know the preference.
+                initial={{ x: "-100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "-100%" }}
                 transition={{
                   duration: reduceMotion ? 0 : 0.22,
                   ease: [0.32, 0.72, 0, 1],
@@ -242,23 +272,27 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(
                   mobileSidebarClassName,
                 )}
               >
-                <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
-                  <span
-                    id={titleId}
-                    className="text-sm font-semibold text-foreground"
-                  >
-                    {mobileNavLabel}
-                  </span>
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    icon={<X />}
-                    onClick={() => setMobileOpen(false)}
-                    aria-label={`Close ${mobileNavLabel.toLowerCase()}`}
-                    className={iconButton}
-                  />
-                </div>
-                <div className="min-h-0 flex-1 overflow-y-auto">{sidebar}</div>
+                <PortalHost>
+                  <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
+                    <span
+                      id={titleId}
+                      className="text-sm font-semibold text-foreground"
+                    >
+                      {mobileNavLabel}
+                    </span>
+                    <IconButton
+                      variant="ghost"
+                      size="sm"
+                      icon={<X />}
+                      onClick={() => setMobileOpen(false)}
+                      aria-label={`Close ${mobileNavLabel.toLowerCase()}`}
+                      className={iconButton}
+                    />
+                  </div>
+                  <div className="min-h-0 flex-1 overflow-y-auto" onClick={closeOnLink}>
+                    {sidebar}
+                  </div>
+                </PortalHost>
               </motion.div>
             </div>
           )}

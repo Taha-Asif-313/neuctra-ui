@@ -11,6 +11,7 @@ import {
 import { cn } from "../../lib/cn";
 import { iconBoxClass, type IconVariant } from "../../lib/iconBox";
 import { AnnouncementBar, type AnnouncementBarProps } from "./AnnouncementBar";
+import { toneText } from "../../lib/tone";
 
 /**
  * Static inline alert / banner. Unlike the toast system (ToastProvider),
@@ -30,8 +31,10 @@ export interface CalloutProps
   icon?: React.ReactNode | null;
   /** Icon style: "plain" (icon only), "soft" (tinted box) or "solid" (filled box in the theme colour). */
   iconVariant?: IconVariant;
-  /** Renders a close button; the callout removes itself unless controlled. */
+  /** Renders a close button; the callout removes itself unless `open` is set. A dismissed one stays away, so give it a new `key` for a new message. */
   dismissible?: boolean;
+  /** Controlled visibility; when set, the callout no longer hides itself on dismiss. */
+  open?: boolean;
   /** Fired when the callout is dismissed, before it hides itself. */
   onDismiss?: () => void;
 
@@ -52,25 +55,25 @@ export interface CalloutProps
    palette in both modes — no raw palette values, no dark: overrides. */
 const STYLES = {
   info: {
-    soft: "border-info/30 bg-info/10 text-info",
+    soft: `border-info/30 bg-info/10 ${toneText.info}`,
     outline: "border-info/50 text-info",
     icon: Info,
     tone: "info",
   },
   success: {
-    soft: "border-success/30 bg-success/10 text-success",
+    soft: `border-success/30 bg-success/10 ${toneText.success}`,
     outline: "border-success/50 text-success",
     icon: CheckCircle,
     tone: "success",
   },
   warning: {
-    soft: "border-warning/30 bg-warning/10 text-warning",
+    soft: `border-warning/30 bg-warning/10 ${toneText.warning}`,
     outline: "border-warning/50 text-warning",
     icon: AlertTriangle,
     tone: "warning",
   },
   error: {
-    soft: "border-destructive/30 bg-destructive/10 text-destructive",
+    soft: `border-destructive/30 bg-destructive/10 ${toneText.destructive}`,
     outline: "border-destructive/50 text-destructive",
     icon: AlertCircle,
     tone: "destructive",
@@ -93,6 +96,7 @@ const CalloutBase = forwardRef<HTMLDivElement, CalloutProps>(
       icon,
       iconVariant,
       dismissible = false,
+      open,
       onDismiss,
       className,
       iconClassName,
@@ -105,7 +109,7 @@ const CalloutBase = forwardRef<HTMLDivElement, CalloutProps>(
     ref,
   ) {
     const [hidden, setHidden] = useState(false);
-    if (hidden) return null;
+    if (!(open ?? !hidden)) return null;
 
     const config = STYLES[type] ?? STYLES.info;
     const DefaultIcon = config.icon;

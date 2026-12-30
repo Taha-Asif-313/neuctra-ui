@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import clsx from "clsx";
+import { cn } from "../../lib/cn";
+import { toneText } from "../../lib/tone";
 
 type HTMLElementTag = keyof HTMLElementTagNameMap;
 
@@ -23,7 +24,7 @@ export type TextProps<T extends HTMLElementTag = "span"> = {
   /** Truncates overflowing text to a single line with an ellipsis. */
   truncate?: boolean;
 
-  /** Named theme color, or any custom Tailwind/CSS class string. */
+  /** Named theme color, or any custom Tailwind/CSS class string. Defaults to "primary" for links and "default" for the rest. */
   color?: "default" | "muted" | "primary" | string;
 
   /** Additional classes merged onto the rendered element. */
@@ -40,7 +41,7 @@ const transformMap = {
 
 const colorMap: Record<string, string> = {
   default: "text-foreground",
-  primary: "text-primary",
+  primary: toneText.primary,
   muted: "text-muted-foreground",
 };
 
@@ -54,7 +55,7 @@ export function Text<T extends HTMLElementTag = "span">({
   underline,
   strikethrough,
   truncate,
-  color = "default",
+  color,
   className,
   ...rest
 }: TextProps<T>) {
@@ -63,9 +64,7 @@ export function Text<T extends HTMLElementTag = "span">({
 
   return (
     <Element
-      className={clsx(
-        className,
-
+      className={cn(
         transform && transformMap[transform],
 
         italic && "italic",
@@ -74,9 +73,11 @@ export function Text<T extends HTMLElementTag = "span">({
 
         truncate && "truncate",
 
-        isAnchor && "text-primary hover:opacity-80 underline",
+        isAnchor && "hover:opacity-80 underline",
 
-        colorMap[color] || color,
+        color ? colorMap[color] || color : colorMap[isAnchor ? "primary" : "default"],
+
+        className,
       )}
       {...(isAnchor && { rel: "noopener noreferrer" })}
       {...rest}

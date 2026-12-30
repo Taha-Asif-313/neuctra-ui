@@ -13,7 +13,7 @@ export interface WizardStep {
   title: React.ReactNode;
   /** Optional line under the step title. */
   description?: React.ReactNode;
-  /** Content rendered while this step is active. */
+  /** Content rendered while this step is active. It unmounts when the step changes, so keep its values in your own state to have them after Back. */
   content: React.ReactNode;
   /** Return false (or a promise resolving to false) to block leaving the step. */
   validate?: () => boolean | Promise<boolean>;
@@ -31,6 +31,10 @@ export interface WizardProps
   onStepChange?: (step: number) => void;
   /** Fired when the final step is completed successfully. May return a promise; the finish button shows a spinner until it settles. */
   onFinish?: () => void | Promise<void>;
+  /** Called when `validate` or `onFinish` throws or rejects; the user stays on the step. Without it the error goes to the console. */
+  onError?: (error: unknown) => void;
+  /** Heading level of the step title, to fit the page's outline. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   /** Layout of the stepper: across the top, or as a sidebar on wide screens. */
   orientation?: "horizontal" | "vertical";
   /** Scale of the stepper, padding and footer buttons. */
@@ -72,6 +76,8 @@ const WizardBase = forwardRef<HTMLDivElement, WizardProps>(
       defaultActiveStep = 0,
       onStepChange,
       onFinish,
+      onError,
+      headingLevel = 3,
       orientation = "horizontal",
       size = "md",
       nextLabel = "Next",
@@ -120,10 +126,21 @@ const WizardBase = forwardRef<HTMLDivElement, WizardProps>(
     // content instead of staying on a footer button.
     useEffect(() => {
       if (previousIndex.current !== null && previousIndex.current !== index) {
-        headingRef.current?.focus({ preventScroll: true });
+        // Scrolls too: after a long step the heading is above the screen.
+        headingRef.current?.focus();
       }
       previousIndex.current = index;
     }, [index]);
+
+    // Browsers drop the focus of a button that gets disabled while it is busy.
+    const focusedRef = useRef<HTMLElement | null>(null);
+    useEffect(() => {
+      if (busy) return;
+      if (!document.activeElement || document.activeElement === document.body) {
+        focusedRef.current?.focus();
+      }
+      focusedRef.current = null;
+    }, [busy]);
 
     // A ref guard (not just state) blocks double-clicks that land before the
     // next render, and the mounted check avoids setState after unmount when
@@ -131,11 +148,13 @@ const WizardBase = forwardRef<HTMLDivElement, WizardProps>(
     const run = async (task: () => Promise<void>) => {
       if (busyRef.current) return;
       busyRef.current = true;
+      focusedRef.current = document.activeElement as HTMLElement | null;
       setBusy(true);
       try {
         await task();
-      } catch {
-        // A rejected validation or finish handler keeps the user in place.
+      } catch (error) {
+        if (onError) onError(error);
+        else console.error(error);
       } finally {
         busyRef.current = false;
         if (mountedRef.current) setBusy(false);
@@ -160,9 +179,15 @@ const WizardBase = forwardRef<HTMLDivElement, WizardProps>(
         await onFinish?.();
       });
 
+    // The second click of a double-click would act on the next step, or finish.
+    const once = (action: () => Promise<void>) => (event: React.MouseEvent) => {
+      if (event.detail <= 1) void action();
+    };
+
     if (!step) return null;
 
     const vertical = orientation === "vertical";
+    const Heading = `h${headingLevel}` as "h3";
 
     return (
       <div
@@ -208,19 +233,19 @@ const WizardBase = forwardRef<HTMLDivElement, WizardProps>(
             className={cn("min-w-0 flex-1", s.pad, contentClassName)}
           >
             <div className="mb-4 space-y-1">
-              <h3
+              <Heading
                 id={headingId}
                 ref={headingRef}
                 tabIndex={-1}
                 aria-live="polite"
                 className={cn(
-                  "rounded-md font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "scroll-mt-20 rounded-md font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   s.title,
                   titleClassName,
                 )}
               >
                 {step.title}
-              </h3>
+              </Heading>
               {step.description && (
                 <p
                   className={cn(
@@ -233,7 +258,9 @@ const WizardBase = forwardRef<HTMLDivElement, WizardProps>(
                 </p>
               )}
             </div>
-            <div className="text-sm text-foreground">{step.content}</div>
+            <div key={index} className="text-sm text-foreground">
+              {step.content}
+            </div>
           </section>
         </div>
 
@@ -261,22 +288,24 @@ const WizardBase = forwardRef<HTMLDivElement, WizardProps>(
           )}
           {isLast ? (
             <Button
+              key="finish"
               type="button"
               size={s.button}
               loading={busy}
               loadingText={typeof finishLabel === "string" ? finishLabel : undefined}
-              onClick={() => void finish()}
+              onClick={once(finish)}
               iconBefore={<Check aria-hidden="true" />}
             >
               {finishLabel}
             </Button>
           ) : (
             <Button
+              key="next"
               type="button"
               size={s.button}
               loading={busy}
               loadingText={typeof nextLabel === "string" ? nextLabel : undefined}
-              onClick={() => void go(index + 1)}
+              onClick={once(() => go(index + 1))}
               iconAfter={<ArrowRight aria-hidden="true" />}
             >
               {nextLabel}

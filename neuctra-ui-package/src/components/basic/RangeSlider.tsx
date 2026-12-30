@@ -1,8 +1,9 @@
 "use client";
 
-import React, { forwardRef, useId } from "react";
+import React, { forwardRef, useId, useImperativeHandle, useRef } from "react";
 import { cn } from "../../lib/cn";
 import { useControllableState } from "../../lib/useControllableState";
+import { useFormReset } from "../../lib/useFormReset";
 
 /** @deprecated Use <Slider range> instead. Kept for 1.x, removed in 2.0. */
 export interface RangeSliderProps
@@ -13,7 +14,7 @@ export interface RangeSliderProps
   defaultValue?: [number, number];
   /** Fired with the next pair as either handle moves. */
   onChange?: (value: [number, number]) => void;
-  /** Fired once when the user releases a handle (pointer up or key up). */
+  /** Fired once when the user releases a handle (pointer up or key up) after changing the pair. */
   onChangeEnd?: (value: [number, number]) => void;
   /** Lowest selectable value. */
   min?: number;
@@ -137,10 +138,22 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     const gap = Math.max(0, minDistance);
     const percent = (input: number) => ((input - min) / span) * 100;
 
+    const rootRef = useRef<HTMLDivElement>(null);
+    useImperativeHandle(ref, () => rootRef.current!);
+    useFormReset(rootRef, () => {
+      if (value === undefined) setRange(defaultValue ?? [min, max]);
+    });
+
+    // The pair before the current drag or key press.
+    const before = useRef<[number, number] | null>(null);
+    const move = (next: [number, number]) => {
+      before.current ??= [lower, upper];
+      setRange(next);
+    };
     const setLower = (next: number) =>
-      setRange([clamp(Math.min(next, upper - gap), min, max), upper]);
+      move([clamp(Math.min(next, upper - gap), min, max), upper]);
     const setUpper = (next: number) =>
-      setRange([lower, clamp(Math.max(next, lower + gap), min, max)]);
+      move([lower, clamp(Math.max(next, lower + gap), min, max)]);
 
     // When both handles meet, the one that can still move must be on top:
     // in the upper half that is the lower handle (it can only go left).
@@ -171,7 +184,11 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       thumbClassName,
     );
 
-    const release = () => onChangeEnd?.([lower, upper]);
+    const release = () => {
+      const from = before.current;
+      before.current = null;
+      if (from && (from[0] !== lower || from[1] !== upper)) onChangeEnd?.([lower, upper]);
+    };
 
     const valuesText = (
       <span
@@ -186,7 +203,7 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
 
     return (
       <div
-        ref={ref}
+        ref={rootRef}
         role="group"
         aria-labelledby={label ? labelId : undefined}
         aria-disabled={disabled || undefined}

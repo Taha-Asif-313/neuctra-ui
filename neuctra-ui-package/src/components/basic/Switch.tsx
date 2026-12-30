@@ -1,7 +1,8 @@
 "use client";
-import React, { useState, useId, useRef } from "react";
-import clsx from "clsx";
+import React, { useId, useReducer, useRef } from "react";
 import { cn } from "../../lib/cn";
+import { useControllableState } from "../../lib/useControllableState";
+import { useFormReset } from "../../lib/useFormReset";
 
 export interface Option {
   /** Text shown next to the switch. */
@@ -21,6 +22,8 @@ export interface SwitchGroupProps {
   options?: Option[];
   /** Values of the currently-checked switches in `"group"` mode. */
   selectedValues?: string[];
+  /** Values that start checked in `"group"` mode when `selectedValues` is not passed. */
+  defaultValue?: string[];
   /** Called with the full updated array of checked values in `"group"` mode. */
   onChange?: (values: string[]) => void;
   // For single mode
@@ -28,8 +31,14 @@ export interface SwitchGroupProps {
   label?: string;
   /** Accessible name. In `"single"` mode it names the switch when there is no visible `label`; in `"group"` mode it names the group. */
   "aria-label"?: string;
+  /** Id of the element that names the switch in `"single"` mode, when that is not its own `label`. */
+  "aria-labelledby"?: string;
+  /** Id applied to the input in `"single"` mode. */
+  id?: string;
   /** Checked state of the switch in `"single"` mode. */
   checked?: boolean;
+  /** Initial state in `"single"` mode when `checked` is not passed. */
+  defaultChecked?: boolean;
   /** Called with the new checked state in `"single"` mode. */
   onCheckedChange?: (checked: boolean) => void;
 
@@ -39,7 +48,7 @@ export interface SwitchGroupProps {
   readOnly?: boolean;
   /** Marks the (single-mode) input as required for form submission. */
   required?: boolean;
-  /** Error message shown below the switch(es); also sets `aria-invalid`. */
+  /** Error message shown below the switch(es); also sets `aria-invalid` on the input(s). */
   error?: string;
 
   // 🎨 Customization
@@ -83,11 +92,15 @@ export const Switch: React.FC<SwitchGroupProps> = ({
   mode = "single",
   name,
   options,
-  selectedValues = [],
+  selectedValues,
+  defaultValue = [],
   onChange,
   label,
   "aria-label": ariaLabel,
-  checked = false,
+  "aria-labelledby": ariaLabelledBy,
+  id,
+  checked,
+  defaultChecked = false,
   onCheckedChange,
 
   disabled = false,
@@ -114,7 +127,23 @@ export const Switch: React.FC<SwitchGroupProps> = ({
   iconSize = 20,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
+  const [selected, setSelected] = useControllableState<string[]>({
+    value: selectedValues,
+    defaultValue,
+    onChange,
+  });
+  const [isOn, setIsOn] = useControllableState<boolean>({
+    value: checked,
+    defaultValue: defaultChecked,
+    onChange: onCheckedChange,
+  });
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  useFormReset(containerRef, () => {
+    if (mode === "single" && checked === undefined) setIsOn(defaultChecked);
+    if (mode === "group" && selectedValues === undefined) setSelected(defaultValue);
+    // The browser reset the native checkboxes, also when the state stays the same.
+    redraw();
+  });
 
   const generatedId = useId();
   const errorId = error ? `${generatedId}-error` : undefined;
@@ -127,18 +156,18 @@ export const Switch: React.FC<SwitchGroupProps> = ({
   const thumbSize = trackHeight - thumbInset * 2;
 
   const handleGroupChange = (value: string) => {
-    if (!onChange || disabled || readOnly || !options) return;
+    if (disabled || readOnly) return;
 
-    const updated = selectedValues.includes(value)
-      ? selectedValues.filter((v) => v !== value)
-      : [...selectedValues, value];
-
-    onChange(updated);
+    setSelected((current) =>
+      current.includes(value)
+        ? current.filter((v) => v !== value)
+        : [...current, value],
+    );
   };
 
   const handleSingleChange = () => {
-    if (!onCheckedChange || disabled || readOnly) return;
-    onCheckedChange(!checked);
+    if (disabled || readOnly) return;
+    setIsOn(!isOn);
   };
 
   /*
@@ -157,6 +186,7 @@ export const Switch: React.FC<SwitchGroupProps> = ({
   ) => (
     <>
       <input
+        id={mode === "single" ? id : undefined}
         type="checkbox"
         // `hidden` removed this from the tab order and the a11y tree, so the
         // switch was unreachable by keyboard and `required` blocked submits.
@@ -166,9 +196,14 @@ export const Switch: React.FC<SwitchGroupProps> = ({
         name={name}
         value={inputValue}
         checked={isChecked}
-        disabled={disabled || readOnly}
-        required={isRequired}
+        disabled={disabled}
+        // `disabled` would take a read-only switch out of the form and the tab order.
+        aria-readonly={readOnly || undefined}
+        onClick={readOnly ? (event) => event.preventDefault() : undefined}
+        required={isRequired && !readOnly}
         aria-label={mode === "single" && !label ? ariaLabel : undefined}
+        aria-labelledby={mode === "single" ? ariaLabelledBy : undefined}
+        aria-invalid={error ? true : undefined}
         aria-describedby={errorId}
         onChange={onToggle}
       />
@@ -177,7 +212,10 @@ export const Switch: React.FC<SwitchGroupProps> = ({
       <span
         className={cn(
           "relative inline-flex shrink-0 rounded-full transition-colors",
-          isChecked ? "bg-primary" : "bg-muted",
+          // The off track is 3:1 against the page, like `controlBorder`.
+          isChecked
+            ? "bg-primary"
+            : "bg-[color:color-mix(in_oklab,var(--foreground)_45%,var(--background))]",
           "peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background",
           switchClassName,
         )}
@@ -218,14 +256,13 @@ export const Switch: React.FC<SwitchGroupProps> = ({
       // lives on the real input, where it belongs.
       role={mode === "group" ? "group" : undefined}
       aria-label={mode === "group" ? ariaLabel : undefined}
-      aria-invalid={!!error}
-      aria-describedby={errorId}
+      aria-describedby={mode === "group" ? errorId : undefined}
       className={cn("flex flex-col gap-2 text-foreground", className)}
       style={style}
     >
       {mode === "single" ? (
         <label
-          className={clsx(
+          className={cn(
             "relative flex items-center justify-between cursor-pointer transition-colors",
             "text-foreground",
             disabled && "opacity-50 cursor-not-allowed",
@@ -236,23 +273,22 @@ export const Switch: React.FC<SwitchGroupProps> = ({
         >
           {/* TEXT */}
           <span
-            className={clsx("text-sm text-foreground", textClassName)}
+            className={cn("text-sm text-foreground", textClassName)}
             style={textStyle}
           >
             {label}
           </span>
 
-          {renderSwitch(checked, handleSingleChange, undefined, required)}
+          {renderSwitch(isOn, handleSingleChange, undefined, required)}
         </label>
       ) : (
-        options?.map((option, index) => {
-          const isChecked = selectedValues.includes(option.value);
+        options?.map((option) => {
+          const isChecked = selected.includes(option.value);
 
           return (
             <label
               key={option.value}
-              onFocus={() => setFocusedIndex(index)}
-              className={clsx(
+              className={cn(
                 "relative flex items-center justify-between cursor-pointer transition-colors",
                 "text-foreground",
                 disabled && "opacity-50 cursor-not-allowed",
@@ -263,7 +299,7 @@ export const Switch: React.FC<SwitchGroupProps> = ({
             >
               {/* TEXT */}
               <span
-                className={clsx("text-sm text-foreground", textClassName)}
+                className={cn("text-sm text-foreground", textClassName)}
                 style={textStyle}
               >
                 {option.label}

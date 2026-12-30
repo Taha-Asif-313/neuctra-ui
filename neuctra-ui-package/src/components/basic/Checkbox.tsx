@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState, useId, useRef, useEffect } from "react";
-import clsx from "clsx";
+import React, { useState, useId, useReducer, useRef, useEffect } from "react";
 import { cn } from "../../lib/cn";
+import { controlBorder } from "../../lib/tone";
+import { useControllableState } from "../../lib/useControllableState";
+import { useFormReset } from "../../lib/useFormReset";
 import { Switch, type SwitchGroupProps } from "./Switch";
 import { Toggle, type ToggleProps } from "./Toggle";
 
@@ -27,6 +29,8 @@ export interface CheckboxGroupProps {
   options?: Option[];
   /** Currently checked values in `mode="group"`. */
   selectedValues?: string[];
+  /** Initially checked values in `mode="group"` when `selectedValues` is not passed. */
+  defaultValue?: string[];
   /** Called with the full updated array of checked values in `mode="group"`. */
   onChange?: (values: string[]) => void;
 
@@ -35,6 +39,8 @@ export interface CheckboxGroupProps {
   label?: string;
   /** Checked state in `mode="single"`. */
   checked?: boolean;
+  /** Initial state in `mode="single"` when `checked` is not passed. */
+  defaultChecked?: boolean;
   /** Called with the next checked state in `mode="single"`. */
   onCheckedChange?: (checked: boolean) => void;
   /** Renders the mixed (partially checked) state in `mode="single"`, e.g. a "select all" box when only some rows are selected. Shows a dash and sets `aria-checked="mixed"`. Toggling still calls `onCheckedChange(!checked)`. */
@@ -46,9 +52,9 @@ export interface CheckboxGroupProps {
 
   /** Disables the checkbox(es) and prevents toggling. */
   disabled?: boolean;
-  /** Prevents toggling while keeping the checkbox(es) visually active. */
+  /** Prevents toggling while keeping the checkbox(es) focusable and in the form's data. */
   readOnly?: boolean;
-  /** Marks the input(s) as required for native form validation. */
+  /** Native form validation: the checkbox, or at least one of the group, has to be checked. */
   required?: boolean;
   /** Error message rendered below the component. */
   error?: string;
@@ -111,11 +117,13 @@ const CheckboxBase: React.FC<CheckboxGroupProps> = ({
   name,
 
   options = [],
-  selectedValues = [],
+  selectedValues,
+  defaultValue = [],
   onChange,
 
   label,
-  checked = false,
+  checked,
+  defaultChecked = false,
   onCheckedChange,
   indeterminate = false,
   "aria-label": ariaLabel,
@@ -150,7 +158,24 @@ const CheckboxBase: React.FC<CheckboxGroupProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const singleInputRef = useRef<HTMLInputElement>(null);
-  const mixed = mode === "single" && indeterminate && !checked;
+  const [selected, setSelected] = useControllableState<string[]>({
+    value: selectedValues,
+    defaultValue,
+    onChange,
+  });
+  const [isOn, setIsOn] = useControllableState<boolean>({
+    value: checked,
+    defaultValue: defaultChecked,
+    onChange: onCheckedChange,
+  });
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  useFormReset(containerRef, () => {
+    if (mode === "single" && checked === undefined) setIsOn(defaultChecked);
+    if (mode === "group" && selectedValues === undefined) setSelected(defaultValue);
+    // The browser reset the native checkboxes, also when the state stays the same.
+    redraw();
+  });
+  const mixed = mode === "single" && indeterminate && !isOn;
 
   // `indeterminate` is a DOM property only (no HTML attribute), so it has to
   // be synced imperatively for the native input to expose the mixed state.
@@ -166,23 +191,28 @@ const CheckboxBase: React.FC<CheckboxGroupProps> = ({
      Handlers
   ========================= */
   const handleGroupChange = (value: string) => {
-    if (!onChange || disabled || readOnly) return;
+    if (disabled || readOnly) return;
     // The click path runs through the <label>, so a per-option `disabled` has
     // to be re-checked here — the input's own `disabled` attribute alone let
     // disabled options stay toggleable.
     if (options.find((o) => o.value === value)?.disabled) return;
 
-    const updated = selectedValues.includes(value)
-      ? selectedValues.filter((v) => v !== value)
-      : [...selectedValues, value];
-
-    onChange(updated);
+    setSelected((current) =>
+      current.includes(value)
+        ? current.filter((v) => v !== value)
+        : [...current, value],
+    );
   };
 
   const handleSingleChange = () => {
-    if (!onCheckedChange || disabled || readOnly) return;
-    onCheckedChange(!checked);
+    if (disabled || readOnly) return;
+    setIsOn(!isOn);
   };
+
+  // `disabled` would take a read-only checkbox out of the form and the tab order.
+  const keepState = readOnly
+    ? (event: React.MouseEvent) => event.preventDefault()
+    : undefined;
 
   /*
    * The old group keyboard handler lived here. It was unreachable: it bailed on
@@ -203,7 +233,7 @@ const CheckboxBase: React.FC<CheckboxGroupProps> = ({
         "inline-flex items-center justify-center rounded border transition-colors shrink-0",
         isChecked || isMixed
           ? "border-primary bg-primary"
-          : "border-border bg-transparent",
+          : `${controlBorder} bg-transparent`,
         // The real input is sr-only, so the focus ring has to be rendered here.
         "peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background",
         iconClassName,
@@ -252,10 +282,16 @@ const CheckboxBase: React.FC<CheckboxGroupProps> = ({
 
     if (renderItem) {
       return (
-        <div className={className} style={style}>
+        <div
+          ref={containerRef}
+          className={className}
+          style={style}
+          onFocus={() => setFocusedIndex(0)}
+          onBlur={() => setFocusedIndex(null)}
+        >
           {renderItem({
-            checked,
-            focused: false,
+            checked: isOn,
+            focused: focusedIndex === 0,
             toggle,
           })}
         </div>
@@ -263,7 +299,7 @@ const CheckboxBase: React.FC<CheckboxGroupProps> = ({
     }
 
     return (
-      <div className={className} style={style}>
+      <div ref={containerRef} className={className} style={style}>
         <label
           className={cn(
             // Without visible text the row collapses to just the box, so it
@@ -295,9 +331,11 @@ const CheckboxBase: React.FC<CheckboxGroupProps> = ({
             // + `peer` keeps it invisible but focusable and announced.
             className="sr-only peer"
             name={name}
-            checked={checked}
-            disabled={disabled || readOnly}
-            required={required}
+            checked={isOn}
+            disabled={disabled}
+            aria-readonly={readOnly || undefined}
+            onClick={keepState}
+            required={required && !readOnly}
             aria-label={ariaLabel}
             aria-checked={mixed ? "mixed" : undefined}
             aria-invalid={error ? true : undefined}
@@ -305,7 +343,7 @@ const CheckboxBase: React.FC<CheckboxGroupProps> = ({
             onChange={toggle}
           />
 
-          {customIcon ? customIcon(checked) : DefaultIcon(checked, mixed)}
+          {customIcon ? customIcon(isOn) : DefaultIcon(isOn, mixed)}
         </label>
 
         {error && (
@@ -330,27 +368,29 @@ const CheckboxBase: React.FC<CheckboxGroupProps> = ({
       ref={containerRef}
       role="group"
       aria-label={ariaLabel}
-      aria-invalid={error ? true : undefined}
       aria-describedby={errorId}
       className={cn("flex flex-col gap-2", containerClassName || className)}
       style={containerStyle || style}
     >
       {options.map((option, index) => {
-        const isChecked = selectedValues.includes(option.value);
-        const focused = focusedIndex === index;
-
+        const isChecked = selected.includes(option.value);
         const toggle = () => handleGroupChange(option.value);
 
         if (renderItem) {
           return (
-            <React.Fragment key={option.value}>
+            <div
+              key={option.value}
+              className="contents"
+              onFocus={() => setFocusedIndex(index)}
+              onBlur={() => setFocusedIndex(null)}
+            >
               {renderItem({
                 option,
                 checked: isChecked,
-                focused,
+                focused: focusedIndex === index,
                 toggle,
               })}
-            </React.Fragment>
+            </div>
           );
         }
 
@@ -359,7 +399,6 @@ const CheckboxBase: React.FC<CheckboxGroupProps> = ({
         return (
           <label
             key={option.value}
-            onFocus={() => setFocusedIndex(index)}
             className={cn(
               "relative flex items-center justify-between gap-3",
               itemDisabled
@@ -383,7 +422,11 @@ const CheckboxBase: React.FC<CheckboxGroupProps> = ({
               name={name}
               value={option.value}
               checked={isChecked}
-              disabled={itemDisabled || readOnly}
+              disabled={itemDisabled}
+              aria-readonly={readOnly || undefined}
+              onClick={keepState}
+              required={required && !readOnly && selected.length === 0}
+              aria-invalid={error ? true : undefined}
               onChange={toggle}
             />
 

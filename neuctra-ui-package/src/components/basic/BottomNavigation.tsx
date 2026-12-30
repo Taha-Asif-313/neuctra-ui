@@ -4,6 +4,7 @@ import React, { forwardRef } from "react";
 import { cn } from "../../lib/cn";
 import { useControllableState } from "../../lib/useControllableState";
 import { Badge } from "./Badge";
+import { toneText } from "../../lib/tone";
 
 /** A single destination in a BottomNavigation. */
 export interface BottomNavigationItem {
@@ -131,7 +132,7 @@ export const BottomNavigation = forwardRef<HTMLElement, BottomNavigationProps>(
                     "group relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                     active
-                      ? "text-primary"
+                      ? toneText.primary
                       : "text-muted-foreground hover:text-foreground",
                     item.disabled && "cursor-not-allowed opacity-50 hover:text-muted-foreground",
                     itemClassName,

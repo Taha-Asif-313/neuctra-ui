@@ -41,7 +41,7 @@ export interface VirtualListProps<T> {
   ariaLabel?: string;
   /** Content shown in place of the rows when `items` is empty. */
   emptyState?: React.ReactNode;
-  /** Fired once each time the user scrolls within `endReachedThreshold` of the bottom, e.g. to load the next page. */
+  /** Fired once each time the user scrolls within `endReachedThreshold` of the bottom, e.g. to load the next page, and again when new items leave the view near the end. Scrolling away and back retries a failed load. */
   onEndReached?: () => void;
   /** Distance from the bottom, in pixels, that triggers `onEndReached`. */
   endReachedThreshold?: number;
@@ -83,7 +83,7 @@ function VirtualListInner<T>(
     typeof height === "number" ? height : null,
   );
   const frame = useRef<number | null>(null);
-  const endFiredFor = useRef<number>(-1);
+  const endFiredFor = useRef<string | null>(null);
   const onEndReachedRef = useRef(onEndReached);
   onEndReachedRef.current = onEndReached;
 
@@ -141,15 +141,27 @@ function VirtualListInner<T>(
     node.scrollTop = Math.max(0, totalHeight - viewport);
   }, [viewport, scrollTop, totalHeight]);
 
-  // Fire onEndReached once per data length, so appending a page re-arms it.
+  // Appending a page, switching to other items or scrolling away re-arms
+  // onEndReached. Items are told apart by key: an inline array is new on every render.
+  const last = items[items.length - 1];
+  const lastKey =
+    last === undefined
+      ? ""
+      : getKey
+        ? getKey(last, items.length - 1)
+        : typeof last === "object"
+          ? (last as { id?: unknown } | null)?.id
+          : last;
+  const itemsKey = `${items.length}:${String(lastKey)}`;
   useEffect(() => {
     if (!onEndReachedRef.current || !items.length || viewport === 0) return;
-    if (endFiredFor.current === items.length) return;
-    if (scrollTop + viewport >= totalHeight - endReachedThreshold) {
-      endFiredFor.current = items.length;
+    if (scrollTop + viewport < totalHeight - endReachedThreshold) {
+      endFiredFor.current = null;
+    } else if (endFiredFor.current !== itemsKey) {
+      endFiredFor.current = itemsKey;
       onEndReachedRef.current();
     }
-  }, [scrollTop, viewport, totalHeight, endReachedThreshold, items.length]);
+  }, [scrollTop, viewport, totalHeight, endReachedThreshold, items.length, itemsKey]);
 
   useEffect(
     () => () => {

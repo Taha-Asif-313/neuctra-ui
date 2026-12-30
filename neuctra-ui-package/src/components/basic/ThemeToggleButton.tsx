@@ -3,6 +3,7 @@
 import React from "react";
 import { Sun, Moon } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useIsClient } from "../../lib/Portal";
 import { useOptionalTheme } from "./ThemeProvider";
 
 /**
@@ -58,13 +59,14 @@ export const ThemeToggleButton: React.FC<ThemeToggleProps> = ({
     );
   }
   const { isDark, toggle } = normalize(source);
+  // Server HTML can't know the visitor's theme, only `getThemeScript`'s class does.
+  const unknown = !useIsClient() && !isDark;
 
   return (
     <button
       onClick={toggle}
       type="button"
-      aria-label={ariaLabel ?? (isDark ? "Switch to light mode" : "Switch to dark mode")}
-      aria-pressed={isDark}
+      aria-label={ariaLabel ?? (unknown ? "Switch theme" : isDark ? "Switch to light mode" : "Switch to dark mode")}
       className={cn(
         "relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full",
         "text-foreground transition-colors duration-200 hover:bg-accent",
@@ -80,6 +82,7 @@ export const ThemeToggleButton: React.FC<ThemeToggleProps> = ({
         className={cn(
           "absolute text-warning transition-all duration-300",
           isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0",
+          unknown && "dark:rotate-0 dark:scale-100 dark:opacity-100",
           sunClassName,
         )}
       />
@@ -89,6 +92,7 @@ export const ThemeToggleButton: React.FC<ThemeToggleProps> = ({
         className={cn(
           "absolute text-info transition-all duration-300",
           isDark ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100",
+          unknown && "dark:rotate-90 dark:scale-0 dark:opacity-0",
           moonClassName,
         )}
       />

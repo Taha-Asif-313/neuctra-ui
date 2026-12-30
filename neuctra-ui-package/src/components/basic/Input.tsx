@@ -2,6 +2,7 @@
 
 import React, {
   forwardRef,
+  useEffect,
   useState,
   useId,
   useImperativeHandle,
@@ -10,19 +11,21 @@ import React, {
 } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { controlBorder, toneText } from "../../lib/tone";
 
 /**
  * Per-size layout values. The prefix/suffix slots are absolutely positioned, so
  * the input's horizontal padding has to reserve exactly the space the icon
  * occupies at that size — inset + icon width + gap. Keeping all of it in one
- * table is what stops padding and icon size from drifting apart.
+ * table is what stops padding and icon size from drifting apart. Text prefixes
+ * have any length, so --prefix-space carries their measured width.
  *
  * Every class here is a complete literal so Tailwind's scanner still sees it.
  */
 const SIZE_CONFIG = {
   xs: {
     base: "py-1 text-[11px]",
-    padLeft: { none: "pl-2.5", icon: "pl-7", text: "pl-7", both: "pl-10" },
+    padLeft: { none: "pl-2.5", icon: "pl-7", text: "pl-[max(1.75rem,var(--prefix-space,0px))]", both: "pl-[max(2.5rem,var(--prefix-space,0px))]" },
     padRight: { none: "pr-2.5", suffix: "pr-7" },
     iconSize: 12,
     prefixInset: "left-2",
@@ -34,7 +37,7 @@ const SIZE_CONFIG = {
   },
   sm: {
     base: "py-1.5 text-xs",
-    padLeft: { none: "pl-3", icon: "pl-8", text: "pl-8", both: "pl-12" },
+    padLeft: { none: "pl-3", icon: "pl-8", text: "pl-[max(2rem,var(--prefix-space,0px))]", both: "pl-[max(3rem,var(--prefix-space,0px))]" },
     padRight: { none: "pr-3", suffix: "pr-8" },
     iconSize: 14,
     prefixInset: "left-2.5",
@@ -46,7 +49,7 @@ const SIZE_CONFIG = {
   },
   md: {
     base: "py-2 text-sm",
-    padLeft: { none: "pl-4", icon: "pl-10", text: "pl-9", both: "pl-14" },
+    padLeft: { none: "pl-4", icon: "pl-10", text: "pl-[max(2.25rem,var(--prefix-space,0px))]", both: "pl-[max(3.5rem,var(--prefix-space,0px))]" },
     padRight: { none: "pr-4", suffix: "pr-10" },
     iconSize: 16,
     prefixInset: "left-3",
@@ -58,7 +61,7 @@ const SIZE_CONFIG = {
   },
   lg: {
     base: "py-2.5 text-base",
-    padLeft: { none: "pl-4", icon: "pl-11", text: "pl-10", both: "pl-16" },
+    padLeft: { none: "pl-4", icon: "pl-11", text: "pl-[max(2.5rem,var(--prefix-space,0px))]", both: "pl-[max(4rem,var(--prefix-space,0px))]" },
     padRight: { none: "pr-4", suffix: "pr-11" },
     iconSize: 20,
     prefixInset: "left-3.5",
@@ -91,10 +94,10 @@ export interface InputFieldProps {
     | "textarea";
   /** Placeholder text shown inside the field. */
   placeholder?: string;
-  /** Short descriptive text shown next to the label. */
+  /** Short descriptive text shown next to the label, and read out with the field. */
   description?: string;
 
-  /** Controlled value. When provided, the component ignores its internal state. */
+  /** Controlled value. Leave it out and the field keeps its own, like a native input. */
   value?: string;
   /** Initial value for uncontrolled usage. */
   defaultValue?: string;
@@ -232,26 +235,36 @@ export const Input = forwardRef<
   // the label does nothing. Fall back to a generated id.
   const generatedId = useId();
   const fieldId = id ?? generatedId;
-  const describedBy = helperText || error ? `${fieldId}-description` : undefined;
+  const message = typeof error === "string" && error ? error : helperText;
+  const messageId = `${fieldId}-description`;
+  const hintId = `${fieldId}-hint`;
+  const describedBy =
+    [description && hintId, message && messageId].filter(Boolean).join(" ") || undefined;
 
-  const [localValue, setLocalValue] = useState(defaultValue || "");
   const [visible, setVisible] = useState(false);
 
   const hasPrefixIcon = Boolean(PrefixIcon);
   const hasPrefixText = Boolean(prefix);
   const hasPrefix = hasPrefixIcon || hasPrefixText;
 
-  const currentValue = value !== undefined ? value : localValue;
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    if (value === undefined) setLocalValue(e.target.value);
-    onChange?.(e);
-  };
+  const prefixRef = useRef<HTMLDivElement>(null);
+  const [prefixSpace, setPrefixSpace] = useState(0);
+  useEffect(() => {
+    const el = prefixRef.current;
+    if (!el || !hasPrefixText || typeof ResizeObserver === "undefined") return;
+    // Also fires when a hidden tab with this field is shown, or a font loads.
+    const observer = new ResizeObserver(() => {
+      if (el.offsetWidth) setPrefixSpace(el.offsetLeft + el.offsetWidth + 8);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasPrefixText]);
+  const fieldStyle = (
+    prefixSpace ? { "--prefix-space": `${prefixSpace}px`, ...inputStyle } : inputStyle
+  ) as CSSProperties | undefined;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (type === "number" && e.key === "-" && !e.metaKey && !e.ctrlKey) {
+    if (type === "number" && Number(min) >= 0 && e.key === "-" && !e.metaKey && !e.ctrlKey) {
       e.preventDefault();
     }
   };
@@ -275,7 +288,7 @@ export const Input = forwardRef<
   };
 
   const baseInputStyles =
-    "w-full min-w-0 rounded-lg border border-border bg-input/30 " +
+    `w-full min-w-0 rounded-lg border ${controlBorder} bg-input/30 ` +
     "text-foreground outline-none transition-colors " +
     "placeholder:text-muted-foreground " +
     "disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 " +
@@ -287,9 +300,9 @@ export const Input = forwardRef<
       className={cn("w-full space-y-1.5", wrapperClassName)}
       style={wrapperStyle}
     >
-      {label && (
+      {(label || description) && (
         <div className="flex items-center justify-between leading-none gap-2">
-          <label
+          {label && <label
             htmlFor={fieldId}
             className={cn(
               "flex items-center gap-1.5 font-medium leading-none",
@@ -303,10 +316,10 @@ export const Input = forwardRef<
             )}
             {label}
             {required && <span className="ml-1 text-destructive">*</span>}
-          </label>
+          </label>}
 
           {description && (
-            <span className={cn("text-xs leading-none text-muted-foreground", descriptionClassName)}>
+            <span id={hintId} className={cn("text-xs leading-none text-muted-foreground", descriptionClassName)}>
               {description}
             </span>
           )}
@@ -316,6 +329,7 @@ export const Input = forwardRef<
       <div className="relative">
         {hasPrefix && (
           <div
+            ref={prefixRef}
             className={cn(
               "absolute inset-y-0 flex items-center text-muted-foreground pointer-events-none",
               sizes.prefixInset,
@@ -327,7 +341,7 @@ export const Input = forwardRef<
               <PrefixIcon size={sizes.iconSize} strokeWidth={1.5} />
             )}
             {hasPrefixText && (
-              <span className={cn("font-medium", sizes.textSize)}>{prefix}</span>
+              <span className={cn("whitespace-nowrap font-medium", sizes.textSize)}>{prefix}</span>
             )}
           </div>
         )}
@@ -337,8 +351,9 @@ export const Input = forwardRef<
             ref={inputRef as React.RefObject<HTMLTextAreaElement>}
             id={fieldId}
             name={name}
-            value={currentValue}
-            onChange={handleChange}
+            value={value}
+            defaultValue={value === undefined ? defaultValue : undefined}
+            onChange={onChange}
             onFocus={onFocus}
             onBlur={onBlur}
             placeholder={placeholder}
@@ -350,7 +365,7 @@ export const Input = forwardRef<
             aria-label={label ? undefined : ariaLabel}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
-            style={inputStyle}
+            style={fieldStyle}
             className={cn(
               baseInputStyles,
               getPadding(),
@@ -366,8 +381,9 @@ export const Input = forwardRef<
             id={fieldId}
             type={type === "password" ? (visible ? "text" : "password") : type}
             name={name}
-            value={currentValue}
-            onChange={handleChange}
+            value={value}
+            defaultValue={value === undefined ? defaultValue : undefined}
+            onChange={onChange}
             onFocus={onFocus}
             onBlur={onBlur}
             onKeyDown={handleKeyDown}
@@ -382,7 +398,7 @@ export const Input = forwardRef<
             aria-label={label ? undefined : ariaLabel}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
-            style={inputStyle}
+            style={fieldStyle}
             className={cn(
               baseInputStyles,
               getPadding(),
@@ -428,21 +444,21 @@ export const Input = forwardRef<
         )}
       </div>
 
-      {(helperText || error) && (
+      {message && (
         <p
-          id={describedBy}
+          id={messageId}
           role={error ? "alert" : undefined}
           className={cn(
             "text-xs font-medium",
             error
               ? "text-destructive"
               : success
-                ? "text-success"
+                ? toneText.success
                 : "text-muted-foreground",
             helperTextClassName,
           )}
         >
-          {error && typeof error === "string" ? error : helperText}
+          {message}
         </p>
       )}
     </div>

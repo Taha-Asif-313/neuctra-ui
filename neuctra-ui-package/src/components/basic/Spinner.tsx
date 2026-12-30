@@ -48,7 +48,7 @@ const SpinnerBase = forwardRef<HTMLSpanElement, SpinnerProps>(
           className={cn(
             "inline-block rounded-full border-current border-t-transparent animate-spin motion-reduce:animate-[spin_1.5s_linear_infinite]",
             SIZES[size] ?? SIZES.md,
-            colorClassName ?? "text-primary",
+            colorClassName,
           )}
         />
         <span className={cn("sr-only", labelClassName)}>{label}</span>

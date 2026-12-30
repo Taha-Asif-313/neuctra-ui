@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, CSSProperties } from "react";
+import React, { useEffect, useRef, useState, CSSProperties } from "react";
 import { User } from "lucide-react";
 import { cn } from "../../lib/cn";
 
@@ -11,7 +11,7 @@ type StatusPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 export interface AvatarProps {
   /** Image source URL. When missing, or when it fails to load, the fallback initials (or icon) render instead. */
   src?: string;
-  /** Accessibility label for the image, and the source used to derive initials when fallback isn't provided. */
+  /** Accessibility label for the image (default "User avatar"; the online/offline status is added to it), and the source used to derive initials when fallback isn't provided. */
   alt?: string;
   /** Avatar dimensions. "responsive" currently resolves to the same fixed size as "md" internally. */
   size?: AvatarSize;
@@ -118,7 +118,7 @@ const getStatusBorderWidth = (
 
 export const Avatar: React.FC<AvatarProps> = ({
   src,
-  alt = "User avatar",
+  alt,
   size = "md",
   variant = "circular",
   isOnline = false,
@@ -135,18 +135,28 @@ export const Avatar: React.FC<AvatarProps> = ({
   fallbackClassName = "",
   iconClassName = "",
 }) => {
-  const [imageError, setImageError] = useState(false);
+  // The src that failed, so a new src gets its own try.
+  const [failedSrc, setFailedSrc] = useState<string>();
+  const imgRef = useRef<HTMLImageElement>(null);
+  // A server-rendered image can fail before React listens: load it again so onError runs.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth === 0) img.src = img.src;
+  }, []);
   const clickable = !!onClick;
   const resolvedSize = size === "responsive" ? "md" : size;
 
   const initials =
     fallback ||
-    alt
+    (alt ?? "")
       .split(" ")
       .map((n) => n[0])
       .join("")
       .toUpperCase()
       .slice(0, 2);
+
+  const status = isOnline ? "online" : isOffline ? "offline" : "";
+  const name = alt ?? "User avatar";
 
   // Presence uses the status palette: success = online, muted = offline —
   // not the brand primary, which may be any hue the theme defines. Border
@@ -164,16 +174,17 @@ export const Avatar: React.FC<AvatarProps> = ({
     <div
       role={clickable ? "button" : "img"}
       tabIndex={clickable ? 0 : -1}
-      aria-label={alt}
+      aria-label={[name, status].filter(Boolean).join(", ")}
       onClick={onClick}
-      className={`relative inline-flex items-center justify-center 
-        ${dimensionMap[resolvedSize]} 
-        ${variantMap[variant]} 
-        bg-background text-foreground
-        transition-all duration-200 
-        ${clickable ? "cursor-pointer hover:scale-105 active:scale-95" : ""} 
-        ${ring ? "ring-2 ring-border ring-offset-2" : ""} 
-        ${className}`}
+      className={cn(
+        "relative inline-flex items-center justify-center",
+        dimensionMap[resolvedSize],
+        variantMap[variant],
+        "bg-background text-foreground transition-all duration-200",
+        clickable && "cursor-pointer hover:scale-105 active:scale-95",
+        ring && "ring-2 ring-border ring-offset-2",
+        className,
+      )}
       style={{
         ...style,
         ...(ring ? { ringColor: "var(--border)" } : {}),
@@ -185,11 +196,12 @@ export const Avatar: React.FC<AvatarProps> = ({
         }
       }}
     >
-      {src && !imageError ? (
+      {src && src !== failedSrc ? (
         <img
+          ref={imgRef}
           src={src}
-          alt={alt}
-          onError={() => setImageError(true)}
+          alt={name}
+          onError={() => setFailedSrc(src)}
           className={cn(
             "w-full h-full object-cover",
             variantMap[variant],
@@ -216,20 +228,15 @@ export const Avatar: React.FC<AvatarProps> = ({
       {/* Status Dot - Now properly visible */}
       {(isOnline || isOffline) && (
         <span
-          aria-label={isOnline ? "Online" : "Offline"}
           title={isOnline ? "Online" : "Offline"}
-          className={`
-            absolute
-            ${statusPositionMap[statusPosition]}
-            ${statusColor}
-            ${statusDotSize}
-            ${statusBorderWidth}
-            border-background
-            rounded-full
-            shadow-md
-            z-10
-            ${statusClassName}
-          `}
+          className={cn(
+            "absolute z-10 rounded-full border-background shadow-md",
+            statusPositionMap[statusPosition],
+            statusColor,
+            statusDotSize,
+            statusBorderWidth,
+            statusClassName,
+          )}
           style={{
             ...statusStyle,
           }}
