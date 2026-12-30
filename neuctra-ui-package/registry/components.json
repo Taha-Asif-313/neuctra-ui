@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema#",
   "package": "@neuctra/ui",
-  "version": "1.1.7",
-  "generatedAt": "2026-12-25T18:35:30.029Z",
+  "version": "1.1.8",
+  "generatedAt": "2026-12-30T14:32:04.806Z",
   "componentCount": 134,
   "components": [
     {
@@ -2829,6 +2829,13 @@
           "description": "(appearance=switch mode) Text shown next to the switch in `\"single\"` mode."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "(appearance=switch mode) Accessible name. In `\"single\"` mode it names the switch when there is no visible `label`; in `\"group\"` mode it names the group."
+        },
+        {
           "name": "checked",
           "type": "boolean",
           "required": false,
@@ -3025,6 +3032,7 @@
             "selectedValues",
             "onChange",
             "label",
+            "aria-label",
             "checked",
             "onCheckedChange",
             "disabled",
@@ -3537,6 +3545,13 @@
           "required": false,
           "default": null,
           "description": "Label rendered above the field."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the field when there is no visible `label`; ignored when `label` is set."
         },
         {
           "name": "helperText",
@@ -4339,6 +4354,13 @@
           "description": "Label rendered above the trigger."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the trigger when there is no visible `label`; the shown date is read after it."
+        },
+        {
           "name": "error",
           "type": "string",
           "required": false,
@@ -4625,6 +4647,7 @@
             "locale",
             "weekStartsOn",
             "label",
+            "aria-label",
             "helperText",
             "error",
             "success",
@@ -4663,6 +4686,7 @@
             "locale",
             "weekStartsOn",
             "label",
+            "aria-label",
             "helperText",
             "error",
             "success",
@@ -4782,6 +4806,13 @@
           "required": false,
           "default": null,
           "description": "Label rendered above the trigger."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the trigger when there is no visible `label`; the shown date is read after it."
         },
         {
           "name": "helperText",
@@ -5014,6 +5045,13 @@
           "required": false,
           "default": null,
           "description": "Label rendered above the trigger."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the trigger when there is no visible `label`; the shown date is read after it."
         },
         {
           "name": "helperText",
@@ -5395,7 +5433,7 @@
         }
       ],
       "extends": [],
-      "example": "// Headless = you control everything inside\nconst [open, setOpen] = useState(false);\n\n<DrawerButton\n  label=\"Headless Drawer\"\n  onClick={() => setOpen(true)}\n/>\n\n<Drawer\n  isOpen={open}\n  onClose={() => setOpen(false)}\n  position=\"right\"\n  renderContent={(close) => (\n    <div className=\"p-6\">\n      <p className=\"mb-4 text-lg font-semibold\">\n        Fully custom content\n      </p>\n\n      <button\n        onClick={close}\n        className=\"px-4 py-2 rounded bg-primary text-white hover:opacity-90\"\n      >\n        Close Drawer\n      </button>\n    </div>\n  )}\n/>",
+      "example": "// Headless = you control everything inside\nconst [open, setOpen] = useState(false);\n\n<DrawerButton\n  label=\"Headless Drawer\"\n  onClick={() => setOpen(true)}\n/>\n\n<Drawer\n  isOpen={open}\n  onClose={() => setOpen(false)}\n  position=\"right\"\n  renderContent={(close) => (\n    <div className=\"p-6\">\n      <p className=\"mb-4 text-lg font-semibold\">\n        Fully custom content\n      </p>\n\n      <button\n        onClick={close}\n        className=\"px-4 py-2 rounded bg-primary text-primary-foreground hover:opacity-90\"\n      >\n        Close Drawer\n      </button>\n    </div>\n  )}\n/>",
       "deprecated": "Use <Button>. Kept for 1.x, removed in 2.0.",
       "partOf": "Drawer",
       "use": "DrawerButton"
@@ -7131,6 +7169,13 @@
           "required": false,
           "default": null,
           "description": "Label text rendered above the field."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the field when there is no visible `label`; ignored when `label` is set."
         },
         {
           "name": "name",
@@ -10490,6 +10535,13 @@
       "description": "The RadioGroup component is a fully accessible and highly customizable selection control built with TypeScript and Tailwind CSS. It allows users to select a single option from a list with full keyboard navigation, rich content support, and complete styling flexibility.",
       "props": [
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the group."
+        },
+        {
           "name": "name",
           "type": "string",
           "required": false,
@@ -11316,6 +11368,13 @@
           "description": "Label text rendered above the select."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the field when there is no visible `label`; ignored when `label` is set."
+        },
+        {
           "name": "name",
           "type": "string",
           "required": false,
@@ -11763,6 +11822,7 @@
             "groupBy",
             "placeholder",
             "label",
+            "aria-label",
             "helperText",
             "error",
             "success",
@@ -13067,6 +13127,13 @@
           "description": "Text shown next to the switch in `\"single\"` mode."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name. In `\"single\"` mode it names the switch when there is no visible `label`; in `\"group\"` mode it names the group."
+        },
+        {
           "name": "checked",
           "type": "boolean",
           "required": false,
@@ -14098,6 +14165,13 @@
           "required": false,
           "default": null,
           "description": "Label rendered above the field."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the field when there is no visible `label`; ignored when `label` is set."
         },
         {
           "name": "placeholder",

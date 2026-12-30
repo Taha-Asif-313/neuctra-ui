@@ -45,11 +45,18 @@ export default function ApiKeys({ keys, reload, canCreate }) {
     }
   }
 
-  async function revoke(id, name) {
+  function closeNewKey() {
+    setNewKey("");
+    // The button that had focus is gone, so keyboard users land back at the top of this panel.
+    document.getElementById("keys-heading")?.focus();
+  }
+
+  async function revoke({ id, name, prefix }) {
     if (!window.confirm(`Revoke "${name}"? Tools using it stop working at once.`)) return;
     setError("");
     try {
       await api(`/keys/${id}`, { method: "DELETE" });
+      if (newKey.startsWith(prefix)) setNewKey("");
       await reload();
     } catch (err) {
       setError(err.message);
@@ -61,7 +68,7 @@ export default function ApiKeys({ keys, reload, canCreate }) {
   return (
     <div className="dash-enter grid gap-4 xl:grid-cols-2">
       <Panel aria-labelledby="keys-heading">
-        <h2 id="keys-heading" className="text-sm font-semibold">Your keys</h2>
+        <h2 id="keys-heading" tabIndex={-1} className="text-sm font-semibold outline-none">Your keys</h2>
         <p className="mt-1 text-xs leading-5 text-secondary">Use one key per tool or machine. Anyone with a key uses your plan, so keep it secret.</p>
         <div className="mt-5 space-y-4">
           {keys && <ProgressLine label="Keys" used={keys.length} limit={MAX_KEYS} />}
@@ -76,12 +83,25 @@ export default function ApiKeys({ keys, reload, canCreate }) {
           <FormError error={error} />
 
           {newKey && (
-            <div role="status" className="rounded-xl border border-primary p-4 ring-1 ring-primary">
-              <p className="text-sm font-medium">Copy your new key now</p>
-              <p className="mt-1 text-xs leading-5 text-secondary">It is shown only once. If you lose it, revoke it and create another.</p>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <code className="min-w-0 flex-1 break-all rounded-md bg-muted px-3 py-2 font-mono text-xs">{newKey}</code>
-                <CopyButton value={newKey} label="Copy key" />
+            <div role="status" className="rounded-xl border border-primary p-4">
+              <div className="flex items-start gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                  <KeyRound size={16} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold">Copy your new key now</p>
+                  <p className="mt-0.5 text-xs leading-5 text-secondary">It is shown only once. If you lose it, revoke it and create another.</p>
+                </div>
+              </div>
+              <code className="mt-4 block select-all break-all rounded-lg bg-muted px-3 py-2.5 font-mono text-xs leading-5">{newKey}</code>
+              <div className="mt-3 flex gap-2">
+                <CopyButton
+                  value={newKey}
+                  label="Copy key"
+                  className="flex-1 justify-center bg-primary text-xs text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground focus-visible:ring-offset-2"
+                  iconClassName="text-primary-foreground"
+                />
+                <Button variant="outline" size="xs" className="h-9 px-5" onClick={closeNewKey}>Done</Button>
               </div>
             </div>
           )}
@@ -101,7 +121,7 @@ export default function ApiKeys({ keys, reload, canCreate }) {
                     <p className="truncate text-xs font-medium">{key.name}</p>
                     <p className="mt-0.5 text-[11px] text-secondary"><span className="block font-mono sm:mr-2 sm:inline">{key.prefix}…</span>Created {new Date(key.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</p>
                   </div>
-                  <Button variant="outline" size="xs" aria-label={`Revoke ${key.name}`} onClick={() => revoke(key.id, key.name)}>Revoke</Button>
+                  <Button variant="outline" size="xs" aria-label={`Revoke ${key.name}`} onClick={() => revoke(key)}>Revoke</Button>
                 </li>
               ))}
             </ul>
